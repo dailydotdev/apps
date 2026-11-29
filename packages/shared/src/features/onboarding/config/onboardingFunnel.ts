@@ -1,20 +1,24 @@
-import type { FunnelJSON } from '@dailydotdev/shared/src/features/onboarding/types/funnel';
+import type { FunnelJSON } from '../types/funnel';
+import { ThemeMode } from '../../../contexts/SettingsContext';
+import {
+  COMPLETED_STEP_ID,
+  FunnelStepTransitionType,
+  FunnelStepType,
+  NEXT_STEP_ID,
+} from '../types/funnel';
 
 /**
- * The production signup onboarding funnel, verbatim from
- * `GET /boot/funnels/onboarding` (organic-v12, captured 2026-10-28). The repo
- * has no copy of it: the page fetches it at request time.
+ * The signup onboarding funnel served at /onboarding. Keep `id`, `version`
+ * and step ids stable: funnel analytics (`funnel_id`, `funnel_version`,
+ * `step_id`) are keyed on them, so bump `version` when the flow changes.
  */
 export const ONBOARDING_FUNNEL = {
   id: 'organic-v12',
   version: 1,
-  entry_point: 'dac2daa4-6a2f-40fe-9afb-27c40111ad95',
+  entryPoint: 'dac2daa4-6a2f-40fe-9afb-27c40111ad95',
   parameters: {
     theme: {
-      mode: 'dark',
-    },
-    cookieConsent: {
-      show: false,
+      mode: ThemeMode.Dark,
     },
   },
   chapters: [
@@ -25,7 +29,7 @@ export const ONBOARDING_FUNNEL = {
         {
           id: 'dac2daa4-6a2f-40fe-9afb-27c40111ad95',
           name: 'Signup',
-          type: 'heroLanding',
+          type: FunnelStepType.HeroLanding,
           parameters: {
             headline: "Where developers discover what's next",
             background: 'desk',
@@ -38,7 +42,7 @@ export const ONBOARDING_FUNNEL = {
           },
           transitions: [
             {
-              on: 'complete',
+              on: FunnelStepTransitionType.Complete,
               destination: 'd32c098b-2cae-43c6-b82f-ac2ae47cb5ab',
             },
           ],
@@ -46,7 +50,7 @@ export const ONBOARDING_FUNNEL = {
         {
           id: 'd32c098b-2cae-43c6-b82f-ac2ae47cb5ab',
           name: 'Who are you',
-          type: 'userRole',
+          type: FunnelStepType.UserRole,
           parameters: {
             headline: '',
             explainer: '',
@@ -55,7 +59,7 @@ export const ONBOARDING_FUNNEL = {
           },
           transitions: [
             {
-              on: 'complete',
+              on: FunnelStepTransitionType.Complete,
               destination: 'c5f28806-d604-42bd-ad50-a3f175ab9af4',
             },
           ],
@@ -63,7 +67,7 @@ export const ONBOARDING_FUNNEL = {
         {
           id: 'c5f28806-d604-42bd-ad50-a3f175ab9af4',
           name: 'How did you hear about us',
-          type: 'acquisition',
+          type: FunnelStepType.Acquisition,
           parameters: {
             headline: '',
             explainer: '',
@@ -71,7 +75,7 @@ export const ONBOARDING_FUNNEL = {
           },
           transitions: [
             {
-              on: 'complete',
+              on: FunnelStepTransitionType.Complete,
               destination: 'tags',
             },
           ],
@@ -79,7 +83,7 @@ export const ONBOARDING_FUNNEL = {
         {
           id: 'tags',
           name: 'Tag Selection',
-          type: 'editTags',
+          type: FunnelStepType.EditTags,
           parameters: {
             headline: 'Pick tags that are relevant to you',
             cta: '',
@@ -87,7 +91,7 @@ export const ONBOARDING_FUNNEL = {
           },
           transitions: [
             {
-              on: 'complete',
+              on: FunnelStepTransitionType.Complete,
               destination: 'reading_reminder',
             },
           ],
@@ -101,19 +105,19 @@ export const ONBOARDING_FUNNEL = {
         {
           id: 'reading_reminder',
           name: 'Reading Reminder',
-          type: 'readingReminder',
+          type: FunnelStepType.ReadingReminder,
           parameters: {
             headline: '',
             cta: '',
           },
           transitions: [
             {
-              on: 'complete',
+              on: FunnelStepTransitionType.Complete,
               destination: 'pwa',
             },
             {
-              on: 'skip',
-              destination: 'next',
+              on: FunnelStepTransitionType.Skip,
+              destination: NEXT_STEP_ID,
               placement: 'default',
             },
           ],
@@ -121,7 +125,7 @@ export const ONBOARDING_FUNNEL = {
         {
           id: 'pwa',
           name: 'Install PWA',
-          type: 'installPwa',
+          type: FunnelStepType.InstallPwa,
           parameters: {
             headline: '',
             cta: '',
@@ -141,12 +145,12 @@ export const ONBOARDING_FUNNEL = {
           },
           transitions: [
             {
-              on: 'complete',
+              on: FunnelStepTransitionType.Complete,
               destination: 'extension',
             },
             {
-              on: 'skip',
-              destination: 'next',
+              on: FunnelStepTransitionType.Skip,
+              destination: NEXT_STEP_ID,
               placement: 'default',
             },
           ],
@@ -154,15 +158,15 @@ export const ONBOARDING_FUNNEL = {
         {
           id: 'extension',
           name: 'Browser Extension',
-          type: 'browserExtension',
+          type: FunnelStepType.BrowserExtension,
           transitions: [
             {
-              on: 'complete',
-              destination: 'finish',
+              on: FunnelStepTransitionType.Complete,
+              destination: COMPLETED_STEP_ID,
             },
             {
-              on: 'skip',
-              destination: 'finish',
+              on: FunnelStepTransitionType.Skip,
+              destination: COMPLETED_STEP_ID,
               placement: 'default',
             },
           ],
@@ -178,4 +182,4 @@ export const ONBOARDING_FUNNEL = {
       ],
     },
   ],
-} as unknown as FunnelJSON;
+} as FunnelJSON;

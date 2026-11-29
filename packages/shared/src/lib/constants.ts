@@ -186,8 +186,6 @@ export const broadcastChannel = new BroadcastChannel(BROADCAST_CHANNEL_NAME);
 
 export const coresDocsLink = 'https://r.daily.dev/cores';
 
-export const webFunnelPrefix = '/helloworld';
-
 export const creatorsTermsOfService = 'https://r.daily.dev/creators-terms';
 
 export const boostDocsLink = 'https://r.daily.dev/boost';

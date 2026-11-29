@@ -19,7 +19,7 @@ export const AD_REQUEST_CMP_TIMEOUT_MS = 3_000;
 export const useAdRequestConsent = (
   enabled: boolean,
 ): AdRequestConsent | null => {
-  const { geo, isAuthReady, isFunnel } = useAuthContext();
+  const { geo, isAuthReady } = useAuthContext();
   const requiresCmp = requiresCertifiedCmp(geo?.region);
   const tcf = useTcfConsent();
   const [cmpTimedOut, setCmpTimedOut] = useState(false);
@@ -33,7 +33,6 @@ export const useAdRequestConsent = (
     cmpConfigured &&
     !isExtension &&
     !isIOSNative() &&
-    !isFunnel &&
     !tcf;
 
   useEffect(() => {

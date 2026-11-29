@@ -29,7 +29,6 @@ jest.mock('../../lib/func', () => ({
 let client: QueryClient;
 let region: string | undefined;
 let isAuthReady: boolean;
-let isFunnel: boolean;
 let isLoggedIn: boolean;
 const wrapper = ({ children }: { children: ReactNode }) => (
   <TestBootProvider
@@ -38,7 +37,6 @@ const wrapper = ({ children }: { children: ReactNode }) => (
       geo: { region },
       isGdprCovered: true,
       isAuthReady,
-      isFunnel,
       isLoggedIn,
     }}
   >
@@ -64,7 +62,6 @@ beforeEach(() => {
   client = new QueryClient(defaultQueryClientTestingConfig);
   region = 'PL';
   isAuthReady = true;
-  isFunnel = false;
   isLoggedIn = true;
   jest.mocked(useTcfConsent).mockReturnValue(undefined);
   jest.spyOn(tcf, 'hasTcfApi').mockReturnValue(false);
@@ -277,19 +274,13 @@ it('does not wait when the CMP is not configured', async () => {
   expect(tcf.startTcfSubscription).not.toHaveBeenCalled();
 });
 
-it.each(['onboarding', 'ios'])(
-  'does not wait on %s where the web CMP does not load',
-  async (surface) => {
-    configureCmp();
-    isFunnel = surface === 'onboarding';
-    jest.spyOn(func, 'isIOSNative').mockReturnValue(surface === 'ios');
-    renderHook(() => useTestAdQuery(), { wrapper });
-    await waitFor(() =>
-      expect(ads.fetchAdByPlacement).toHaveBeenCalledTimes(1),
-    );
-    expect(tcf.startTcfSubscription).not.toHaveBeenCalled();
-  },
-);
+it('does not wait on iOS where the web CMP does not load', async () => {
+  configureCmp();
+  jest.spyOn(func, 'isIOSNative').mockReturnValue(true);
+  renderHook(() => useTestAdQuery(), { wrapper });
+  await waitFor(() => expect(ads.fetchAdByPlacement).toHaveBeenCalledTimes(1));
+  expect(tcf.startTcfSubscription).not.toHaveBeenCalled();
+});
 
 it('starts the wait budget only when auth is ready to load the CMP', async () => {
   jest.useFakeTimers();

@@ -151,14 +151,8 @@ function InternalApp({ Component, pageProps, router }: AppProps): ReactElement {
 
   const { unreadCount } = useNotificationContext();
   const unreadText = getUnreadText(unreadCount);
-  const {
-    user,
-    trackingId,
-    isFunnel,
-    shouldShowLogin,
-    closeLogin,
-    loginState,
-  } = useAuthContext();
+  const { user, trackingId, shouldShowLogin, closeLogin, loginState } =
+    useAuthContext();
   // Users arriving from the extension install link land on `/?ref=install`.
   const isComingFromInstall = router.query.ref === 'install';
   useIubendaConsentMirror();
@@ -185,7 +179,6 @@ function InternalApp({ Component, pageProps, router }: AppProps): ReactElement {
       isRouterReady: router.isReady,
       hasRoutedInstallReferral: installReferralRoutedRef.current,
       isComingFromInstall,
-      isFunnel,
       isOnboardingActionsReady,
       isOnboardingComplete,
     });
@@ -202,7 +195,6 @@ function InternalApp({ Component, pageProps, router }: AppProps): ReactElement {
     // `router.pathname` is depended on explicitly because the `router` ref is
     // stable across in-app navigations.
   }, [
-    isFunnel,
     isOnboardingActionsReady,
     router,
     router.pathname,
@@ -285,7 +277,6 @@ function InternalApp({ Component, pageProps, router }: AppProps): ReactElement {
   const isStandaloneApp = useIsStandaloneApp();
   const seo = (pageProps?.seo || layoutProps?.seo) as Record<string, unknown>;
 
-  const showAppStoreBanner = !router.pathname.startsWith('/helloworld');
   const isImageGenerator = router.pathname.startsWith('/image-generator');
   const canonical = canonicalFromRouter(router);
 
@@ -320,12 +311,10 @@ function InternalApp({ Component, pageProps, router }: AppProps): ReactElement {
           <meta name="format-detection" content="telephone=no" />
           <meta name="mobile-web-app-capable" content="yes" />
           <meta name="slack-app-id" content="A07AM7XC529" />
-          {showAppStoreBanner && (
-            <meta
-              name="apple-itunes-app"
-              content={`app-id=6740634400, app-argument=${canonical}`}
-            />
-          )}
+          <meta
+            name="apple-itunes-app"
+            content={`app-id=6740634400, app-argument=${canonical}`}
+          />
           <meta
             name="facebook-domain-verification"
             content="78sk2yqe8k6z8uznxwj6q82gklhy42"

@@ -13,7 +13,6 @@ import {
   getFunnelStepByPosition,
   funnelPositionAtom,
 } from '../store/funnel.store';
-import type { FunnelSession } from '../types/funnelBoot';
 import type { LogEvent } from '../../../hooks/log/useLogQueue';
 
 type TrackOnMouseCapture = MouseEventHandler<HTMLElement>;
@@ -29,7 +28,9 @@ export type TrackOnNavigate = (event: {
 
 interface UseFunnelTrackingProps {
   funnel: FunnelJSON;
-  session: FunnelSession;
+  sessionId: string;
+  // The step a resumed session picks up at.
+  initialStepId?: FunnelStep['id'] | null;
 }
 
 interface UseFunnelTrackingReturn {
@@ -74,9 +75,9 @@ const trackOnMouseCapture = ({
 
 export const useFunnelTracking = ({
   funnel,
-  session,
+  sessionId,
+  initialStepId,
 }: UseFunnelTrackingProps): UseFunnelTrackingReturn => {
-  const { id: sessionId } = session;
   const { logEvent, sendBeacon } = useLogContext();
   const position = useAtomValue(funnelPositionAtom);
   const step = useMemo(
@@ -117,7 +118,7 @@ export const useFunnelTracking = ({
 
     if (!didInit) {
       const firstStepId = funnel?.chapters[0]?.steps[0]?.id;
-      const isResumedSession = session.currentStep !== firstStepId;
+      const isResumedSession = !!initialStepId && initialStepId !== firstStepId;
 
       trackFunnelEventRef.current?.({
         name: isResumedSession
@@ -129,8 +130,8 @@ export const useFunnelTracking = ({
     funnel?.chapters,
     funnel.id,
     funnel.version,
+    initialStepId,
     logEvent,
-    session?.currentStep,
     sessionId,
     step?.id,
     step?.type,
