@@ -11,7 +11,7 @@ import {
   Status,
 } from '../open-links-in/kit';
 import { CvProviders } from './providers';
-import { LaptopFrame, MenuCrop, PhoneFrame } from './embed';
+import { LaptopFrame, PhoneFrame } from './embed';
 
 const meta: Meta = {
   title: 'Growth/CV upload/1. Review',
@@ -51,8 +51,9 @@ export const Review: Story = {
             The six places from the proposal, each on a phone and on desktop, in
             the look of Tsahi&apos;s video: one progress ring, one progress card
             and one CV row, reused everywhere. Every frame is the production
-            page, loaded at a phone&apos;s or a laptop&apos;s width, with only
-            the new piece added. Copy is from the video.
+            page inside the app around it (sidebar, header and phone nav bar),
+            loaded at a phone&apos;s or a laptop&apos;s width, with only the new
+            piece added. Copy is from the video.
           </p>
         </PageHeader>
 
@@ -131,10 +132,7 @@ export const Review: Story = {
             </Cell>
           </PhoneRow>
           <Desktop>
-            <Cell
-              label="Desktop: Work Experience"
-              note="The settings sidebar is left out."
-            >
+            <Cell label="Desktop: Work Experience">
               <LaptopFrame story="settings-work" theme={theme} />
             </Cell>
           </Desktop>
@@ -150,7 +148,7 @@ export const Review: Story = {
             </Cell>
           </PhoneRow>
           <Desktop>
-            <Cell label="Desktop" note="The settings sidebar is left out.">
+            <Cell label="Desktop">
               <LaptopFrame story="add-work" theme={theme} />
             </Cell>
           </Desktop>
@@ -160,11 +158,14 @@ export const Review: Story = {
           title="6. The profile menu card leads with the CV"
           description="The header's profile menu, with ProfileCompletion's card leading with Fill from CV while work or education is missing. Once the CV is in, it goes back to the next missing step."
         >
-          <PhoneRow>
-            <Cell label="Desktop: the header's profile menu">
-              <MenuCrop story="profile-menu" theme={theme} />
+          <Desktop>
+            <Cell
+              label="Desktop: the header's profile menu"
+              note="On laptop pages with the sidebar, the rail's avatar opens the You panel, not this menu. The menu only opens from the header on pages without the sidebar, so the card would need a place in the You panel too."
+            >
+              <LaptopFrame story="profile-menu" theme={theme} />
             </Cell>
-          </PhoneRow>
+          </Desktop>
         </Section>
       </Page>
     );

@@ -4,7 +4,10 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { AuthContextProvider } from '@dailydotdev/shared/src/contexts/AuthContext';
 import { getLogContextStatic } from '@dailydotdev/shared/src/contexts/LogContext';
 import { SettingsContextProvider } from '@dailydotdev/shared/src/contexts/SettingsContext';
+import { NotificationsContextProvider } from '@dailydotdev/shared/src/contexts/NotificationsContext';
+import { GrowthBookContext } from '../../mock/GrowthBookProvider';
 import type { ProfileCompletion } from '@dailydotdev/shared/src/lib/user';
+import { ActionType } from '@dailydotdev/shared/src/graphql/actions';
 import {
   generateQueryKey,
   RequestKey,
@@ -42,9 +45,26 @@ export const user = {
   profileCompletion: completion,
 };
 
+// A loaded GrowthBook, so MainLayout stops holding the sidebar for boot.
+// Flags still come from the mock's useFeature.
+const growthbook = {
+  ready: true,
+  getFeatureValue: (_id: string, fallback: unknown) => fallback,
+  isOn: () => false,
+  getAttributes: () => ({}),
+  setAttributes: () => Promise.resolve(),
+  subscribe: () => noop,
+} as never;
+
 const seed = (client: QueryClient): void => {
   client.setQueryData(generateQueryKey(RequestKey.Actions, user), {
-    actions: [],
+    // The proposal's ring replaces the profile's completion card.
+    actions: [
+      {
+        type: ActionType.DismissProfileCompletionIndicator,
+        completedAt: new Date('2026-11-01'),
+      },
+    ],
     serverLoaded: true,
   });
 };
@@ -71,37 +91,41 @@ export const CvProviders = ({
 
   return (
     <QueryClientProvider client={queryClient}>
-      <AuthContextProvider
-        user={user as never}
-        firstLoad={false}
-        isFetched
-        loadingUser={false}
-        tokenRefreshed
-        loadedUserFromCache
-        getRedirectUri={() => ''}
-        updateUser={noop as never}
-        refetchBoot={noop as never}
-        visit={{ visitId: 'sb', sessionId: 'sb' } as never}
-        accessToken={null as never}
-        squads={[]}
-        feeds={undefined}
-        geo={{} as never}
-        isAndroidApp={false}
-      >
-        {/* Not loaded, so it leaves the theme to Storybook's toolbar. */}
-        <SettingsContextProvider loadedSettings={false}>
-          <LogContext.Provider
-            value={{
-              logEvent: noop,
-              logEventStart: noop,
-              logEventEnd: noop,
-              sendBeacon: noop,
-            }}
-          >
-            {children}
-          </LogContext.Provider>
-        </SettingsContextProvider>
-      </AuthContextProvider>
+      <GrowthBookContext.Provider value={{ growthbook }}>
+        <AuthContextProvider
+          user={user as never}
+          firstLoad={false}
+          isFetched
+          loadingUser={false}
+          tokenRefreshed
+          loadedUserFromCache
+          getRedirectUri={() => ''}
+          updateUser={noop as never}
+          refetchBoot={noop as never}
+          visit={{ visitId: 'sb', sessionId: 'sb' } as never}
+          accessToken={null as never}
+          squads={[]}
+          feeds={undefined}
+          geo={{} as never}
+          isAndroidApp={false}
+        >
+          {/* Not loaded, so it leaves the theme to Storybook's toolbar. */}
+          <SettingsContextProvider loadedSettings={false}>
+            <LogContext.Provider
+              value={{
+                logEvent: noop,
+                logEventStart: noop,
+                logEventEnd: noop,
+                sendBeacon: noop,
+              }}
+            >
+              <NotificationsContextProvider isNotificationsReady>
+                {children}
+              </NotificationsContextProvider>
+            </LogContext.Provider>
+          </SettingsContextProvider>
+        </AuthContextProvider>
+      </GrowthBookContext.Provider>
     </QueryClientProvider>
   );
 };

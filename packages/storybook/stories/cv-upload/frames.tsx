@@ -50,10 +50,7 @@ import { HorizontalSeparator } from '@dailydotdev/shared/src/components/utilitie
 import UserWorkExperienceForm from '@dailydotdev/shared/src/features/profile/components/experience/forms/UserWorkExperienceForm';
 import useUserExperienceForm from '@dailydotdev/shared/src/hooks/useUserExperienceForm';
 import { useReferralLadder } from '@dailydotdev/shared/src/hooks/referral/useReferralLadder';
-import { ShellBlock } from '@dailydotdev/shared/src/components/shell/ShellBlock';
-import { ShellPageProvider } from '@dailydotdev/shared/src/components/shell/ShellPageContext';
-import { blockRest } from '@dailydotdev/shared/src/components/shell/constants';
-import { useLaptopLayout } from '@dailydotdev/shared/src/hooks/layout/useLaptopLayout';
+import MainLayout from '@dailydotdev/shared/src/components/MainLayout';
 import {
   useViewSize,
   ViewSize,
@@ -67,7 +64,9 @@ import {
   AccountPageAddSquare,
   AccountPageContainer,
 } from '../../../webapp/components/layouts/SettingsLayout/AccountPageContainer';
-import { SETTINGS_PAGE_HEADER_PORTAL_ID } from '../../../webapp/components/layouts/SettingsLayout';
+import SettingsLayout from '../../../webapp/components/layouts/SettingsLayout';
+import ProfileLayout from '../../../webapp/components/layouts/ProfileLayout';
+import FooterNavBarLayout from '../../../webapp/components/layouts/FooterNavBarLayout';
 import { user } from './providers';
 import {
   CvCompletionCard,
@@ -78,25 +77,32 @@ import {
 } from './screens';
 
 // The production pages with the proposal's pieces added, each at the width
-// its iframe gives it, so the phone and laptop layouts are the real ones.
-// Wrappers carry the classes of the page or layout that renders them in the
-// app.
+// its iframe gives it, inside the layouts the webapp wraps them in: the
+// sidebar, the header and the phone's bottom bar are production's own.
 
 const noop = (): void => undefined;
 const profile = user as unknown as PublicProfile;
 
-// MainLayout's shell for a leaf page: the phone block on top, content under
-// it.
-const Shell = ({ children }: { children: ReactNode }): ReactElement => (
-  <ShellPageProvider>
-    <ShellBlock />
-    <div
-      className="min-h-screen bg-background-default pt-[var(--shell-top,var(--shell-top-rest))] tablet:pt-0"
-      style={{ '--shell-top-rest': blockRest.page } as CSSProperties}
-    >
-      {children}
-    </div>
-  </ShellPageProvider>
+// getLayout for the profile: the footer bar, MainLayout and ProfileLayout.
+const ProfileApp = ({
+  showSidebar = true,
+  children,
+}: {
+  showSidebar?: boolean;
+  children: ReactNode;
+}): ReactElement => (
+  <FooterNavBarLayout>
+    <MainLayout activePage={`/${user.username}`} showSidebar={showSidebar}>
+      <ProfileLayout
+        user={profile}
+        userStats={{ upvotes: 0, views: 0, numFollowers: 0, numFollowing: 0 }}
+        sources={{ edges: [], pageInfo: { hasNextPage: false } } as never}
+        noindex={false}
+      >
+        {children}
+      </ProfileLayout>
+    </MainLayout>
+  </FooterNavBarLayout>
 );
 
 export enum ProfileLfg {
@@ -161,9 +167,14 @@ const EditMenu = ({
 export const ProfilePage = ({
   lfg = ProfileLfg.None,
   isEditMenuOpen,
+  showSidebar,
+  children,
 }: {
   lfg?: ProfileLfg;
   isEditMenuOpen?: boolean;
+  showSidebar?: boolean;
+  // Drawn over the page, like a menu the header opened.
+  children?: ReactNode;
 }): ReactElement => {
   const isTablet = useViewSize(ViewSize.Tablet);
   const pageRef = useRef<HTMLDivElement>(null);
@@ -172,7 +183,7 @@ export const ProfilePage = ({
   useLayoutEffect(() => setIsMounted(true), []);
 
   return (
-    <Shell>
+    <ProfileApp showSidebar={showSidebar}>
       <div
         ref={pageRef}
         className="relative tablet:rounded-16 tablet:border tablet:border-t-0 tablet:border-border-subtlest-tertiary laptop:border-t"
@@ -213,7 +224,8 @@ export const ProfilePage = ({
           <EditMenu container={pageRef.current} />
         )}
       </div>
-    </Shell>
+      {children}
+    </ProfileApp>
   );
 };
 
@@ -230,31 +242,15 @@ const settingsPages = {
   },
 };
 
-// SettingsLayout's column. On laptop the page header portals into the
-// layout's slot; the sidebar is left out.
-const SettingsColumn = ({
-  children,
-}: {
-  children: ReactNode;
-}): ReactElement => {
-  const isLaptopLayout = useLaptopLayout();
-
-  return (
-    <Shell>
-      {isLaptopLayout && (
-        <div id={SETTINGS_PAGE_HEADER_PORTAL_ID} className="contents" />
-      )}
-      <div
-        className={classNames(
-          'mx-auto flex w-full gap-4 tablet:p-6',
-          isLaptopLayout ? 'max-w-3xl' : 'max-w-5xl',
-        )}
-      >
-        {children}
-      </div>
-    </Shell>
-  );
-};
+// getSettingsLayout: the footer bar, MainLayout with the sidebar's settings
+// panel, and SettingsLayout.
+const SettingsApp = ({ children }: { children: ReactNode }): ReactElement => (
+  <FooterNavBarLayout>
+    <MainLayout showSidebar>
+      <SettingsLayout>{children}</SettingsLayout>
+    </MainLayout>
+  </FooterNavBarLayout>
+);
 
 // The settings list page as webapp/pages/settings/profile/experience
 // renders it, empty: the empty state's words and the CV row, no mascot.
@@ -268,7 +264,7 @@ const SettingsPage = ({
   const addUrl = `/settings/profile/experience/edit?type=${type}`;
 
   return (
-    <SettingsColumn>
+    <SettingsApp>
       <AccountPageContainer
         title={page.title}
         phoneActions={<AccountPageAddSquare href={addUrl} label={page.label} />}
@@ -297,7 +293,7 @@ const SettingsPage = ({
           <CvRow isPhone={!isTablet} />
         </div>
       </AccountPageContainer>
-    </SettingsColumn>
+    </SettingsApp>
   );
 };
 
@@ -324,7 +320,7 @@ export const AddWork = (): ReactElement => {
   });
 
   return (
-    <SettingsColumn>
+    <SettingsApp>
       <FormProvider {...methods}>
         <form className="flex flex-1 flex-col">
           <AccountPageContainer
@@ -352,7 +348,7 @@ export const AddWork = (): ReactElement => {
           </AccountPageContainer>
         </form>
       </FormProvider>
-    </SettingsColumn>
+    </SettingsApp>
   );
 };
 
@@ -361,14 +357,16 @@ const panelBand = '-mx-3 px-3 hover:bg-surface-float';
 const panelBandBetween = '-my-1.5 py-1.5';
 
 // ProfileMenu as production renders it, open, with the CV-first card in
-// ProfileCompletion's place.
+// ProfileCompletion's place. On laptop the rail's avatar opens the You
+// panel instead, so the header's menu only shows on pages without the
+// sidebar; the profile stands in for one here.
 export const ProfileMenuCvFirst = (): ReactElement => {
   const { logout } = useAuthContext();
   const { isEligible: isReferralLadderEligible, isCompleted } =
     useReferralLadder();
 
   return (
-    <div className="relative min-h-screen bg-background-default">
+    <ProfilePage showSidebar={false}>
       <InteractivePopup
         onClose={noop}
         closeOutsideClick
@@ -412,6 +410,6 @@ export const ProfileMenuCvFirst = (): ReactElement => {
         </nav>
         <ProfileMenuFooter />
       </InteractivePopup>
-    </div>
+    </ProfilePage>
   );
 };
