@@ -36,6 +36,7 @@ import { ClickableText } from '@dailydotdev/shared/src/components/buttons/Clicka
 import { cloudinaryStreakFire } from '@dailydotdev/shared/src/lib/image';
 import { GooglePlayIcon } from '@dailydotdev/shared/src/components/icons/GooglePlay';
 import { TerminalIcon } from '@dailydotdev/shared/src/components/icons/Terminal';
+import { SignalIcon } from '@dailydotdev/shared/src/components/icons/Signal';
 import { MegaphoneIcon } from '@dailydotdev/shared/src/components/icons/Megaphone';
 import { DocsIcon } from '@dailydotdev/shared/src/components/icons/Docs';
 import { FeedbackIcon } from '@dailydotdev/shared/src/components/icons/Feedback';
@@ -310,7 +311,13 @@ const StoreLine = (): ReactElement => (
 
 // NewStreakModal at a 30-day milestone, rebuilt from its own parts, since
 // the line has to sit inside it: the slot iOS uses for its ask card.
-const StreakPopup = (): ReactElement => (
+const StreakPopup = ({
+  withStoreLine = true,
+  onClose = noop,
+}: {
+  withStoreLine?: boolean;
+  onClose?: () => void;
+}): ReactElement => (
   <div className="flex w-full max-w-[21.25rem] flex-col items-center rounded-16 border border-border-subtlest-secondary bg-background-default px-6 pb-6 shadow-2">
     <div className="relative flex h-14 w-full items-center justify-center tablet:justify-start">
       <Switch
@@ -323,7 +330,7 @@ const StreakPopup = (): ReactElement => (
       >
         Remind me to keep my streak
       </Switch>
-      <ModalClose onClick={noop} className="!-right-4 top-2" />
+      <ModalClose onClick={onClose} className="!-right-4 top-2" />
     </div>
     <span className="relative flex flex-col items-center justify-center">
       <img
@@ -343,9 +350,11 @@ const StreakPopup = (): ReactElement => (
     >
       Protect your streak with streak freezes
     </ClickableText>
-    <div className="mt-6 w-full">
-      <StoreLine />
-    </div>
+    {withStoreLine && (
+      <div className="mt-6 w-full">
+        <StoreLine />
+      </div>
+    )}
     <Checkbox name="show_streaks" className="mt-10" checked={false}>
       Never show this again
     </Checkbox>
@@ -467,41 +476,269 @@ const RateRow = (): ReactElement => (
   </div>
 );
 
-// Google's in-app review sheet: the app can only decide when to ask, the
-// sheet itself is Google's.
-const PlaySheet = (): ReactElement => (
-  <div className="flex h-[26rem] w-60 flex-col justify-end overflow-hidden rounded-24 border-4 border-border-subtlest-secondary bg-background-subtle">
-    <div className="flex flex-col items-center gap-3 rounded-t-16 bg-background-default px-4 pb-4 pt-5">
-      <span className="flex size-10 items-center justify-center rounded-10 bg-surface-invert">
+// Google's in-app review sheet, drawn from Play's own layout. Google owns
+// its text and look, and it follows the phone's light or dark theme; the app
+// only decides when to request it.
+const PlaySheet = ({
+  rating,
+  onRate,
+  onDone,
+}: {
+  rating: number;
+  onRate: (rating: number) => void;
+  onDone: () => void;
+}): ReactElement => (
+  <div className="flex flex-col gap-4 rounded-t-24 bg-background-default px-5 pb-4 pt-3 shadow-3">
+    <span className="mx-auto h-1 w-8 rounded-full bg-border-subtlest-secondary" />
+    <div className="flex items-center gap-3">
+      <span className="flex size-10 shrink-0 items-center justify-center rounded-10 bg-surface-invert">
         <LogoIcon className={{ container: 'h-6 text-surface-primary' }} />
       </span>
-      <Typography type={TypographyType.Callout} bold>
-        Rate daily.dev
-      </Typography>
-      <Typography
-        type={TypographyType.Caption1}
-        color={TypographyColor.Tertiary}
-        className="text-center"
-      >
-        Reviews are public and include your account info
-      </Typography>
-      <div className="flex gap-2 text-text-quaternary">
-        {[1, 2, 3, 4, 5].map((star) => (
-          <StarIcon key={star} size={IconSize.Medium} />
-        ))}
+      <div className="flex min-w-0 flex-col">
+        <Typography type={TypographyType.Callout} bold>
+          daily.dev
+        </Typography>
+        <Typography
+          type={TypographyType.Caption1}
+          color={TypographyColor.Tertiary}
+        >
+          {rating ? 'Posting publicly' : 'Rate this app'}
+        </Typography>
       </div>
-      <div className="flex w-full items-center justify-between pt-1">
-        <span className="flex items-center gap-1 text-text-quaternary typo-caption1">
-          <GooglePlayIcon size={IconSize.XSmall} />
-          Google Play
-        </span>
-        <span className="font-bold text-text-tertiary typo-footnote">
+    </div>
+    {!rating && (
+      <Typography
+        type={TypographyType.Footnote}
+        color={TypographyColor.Tertiary}
+      >
+        Tell others what you think
+      </Typography>
+    )}
+    <div className="flex justify-between px-2">
+      {[1, 2, 3, 4, 5].map((star) => (
+        <button
+          key={star}
+          type="button"
+          aria-label={`${star} star${star > 1 ? 's' : ''}`}
+          onClick={() => onRate(star)}
+          className={
+            star <= rating
+              ? 'text-accent-cheese-default'
+              : 'text-text-quaternary'
+          }
+        >
+          <StarIcon secondary={star <= rating} size={IconSize.Large} />
+        </button>
+      ))}
+    </div>
+    {rating > 0 && (
+      <>
+        <div className="rounded-8 border border-border-subtlest-secondary px-3 py-3 text-text-quaternary typo-footnote">
+          Describe your experience (optional)
+        </div>
+        <Typography
+          type={TypographyType.Caption1}
+          color={TypographyColor.Quaternary}
+        >
+          Reviews are public and include your account and device info.
+        </Typography>
+      </>
+    )}
+    <div className="flex items-center justify-between">
+      <span className="flex items-center gap-1 text-text-quaternary typo-caption1">
+        <GooglePlayIcon size={IconSize.XSmall} />
+        Google Play
+      </span>
+      <div className="flex gap-1">
+        <Button
+          variant={ButtonVariant.Tertiary}
+          size={ButtonSize.Small}
+          onClick={onDone}
+        >
           Not now
-        </span>
+        </Button>
+        {rating > 0 && (
+          <Button
+            variant={ButtonVariant.Primary}
+            size={ButtonSize.Small}
+            onClick={onDone}
+          >
+            Post
+          </Button>
+        )}
       </div>
     </div>
   </div>
 );
+
+type AndroidStep = 'moment' | 'sheet' | 'feed';
+
+const androidSteps: { step: AndroidStep; label: string; note: string }[] = [
+  {
+    step: 'moment',
+    label: '1. Happy moment',
+    note: 'The 30-day streak modal, as in production, with no review line. Close it to continue.',
+  },
+  {
+    step: 'sheet',
+    label: '2. Play sheet',
+    note: 'On close, the web app sends review-request and the app asks Google for its sheet. Pick stars to see it expand.',
+  },
+  {
+    step: 'feed',
+    label: '3. Back in the app',
+    note: 'Post and Not now look the same to us: Google never says whether a review was left, or whether the sheet showed at all.',
+  },
+];
+
+// Android's own chrome around the app: status bar on top, gesture bar at the
+// bottom, no browser bar, since the app runs daily.dev full screen in Chrome.
+const AndroidPhone = ({ children }: { children: ReactNode }): ReactElement => (
+  <div className="relative flex h-[36rem] w-72 shrink-0 flex-col overflow-hidden rounded-32 border-8 border-surface-invert bg-background-default">
+    <div className="flex h-7 shrink-0 items-center justify-between px-4 font-bold typo-caption1">
+      <span>9:41</span>
+      <span className="mx-auto size-3 rounded-full bg-surface-invert" />
+      <span className="flex items-center gap-1">
+        <SignalIcon size={IconSize.XXSmall} />
+        <span className="h-2 w-4 rounded-2 border border-text-primary" />
+      </span>
+    </div>
+    <div className="flex h-12 shrink-0 items-center border-b border-border-subtlest-tertiary px-4">
+      <LogoIcon className={{ container: 'h-5' }} />
+    </div>
+    <div className="flex flex-1 flex-col gap-3 p-4">
+      {[1, 2, 3].map((card) => (
+        <div
+          key={card}
+          className="flex h-28 flex-col gap-2 rounded-16 border border-border-subtlest-tertiary p-3"
+        >
+          <span className="h-3 w-3/4 rounded-4 bg-surface-float" />
+          <span className="h-3 w-1/2 rounded-4 bg-surface-float" />
+          <span className="mt-auto h-12 rounded-8 bg-surface-float" />
+        </div>
+      ))}
+    </div>
+    {children}
+    <div className="absolute inset-x-0 bottom-0 flex h-5 items-center justify-center">
+      <span className="h-1 w-24 rounded-full bg-text-primary" />
+    </div>
+  </div>
+);
+
+const AndroidDemo = (): ReactElement => {
+  const [step, setStep] = useState<AndroidStep>('moment');
+  const [rating, setRating] = useState(0);
+  const current = androidSteps.find((item) => item.step === step);
+  const goTo = (next: AndroidStep): void => {
+    setRating(0);
+    setStep(next);
+  };
+
+  return (
+    <div className="flex flex-col items-center gap-6 rounded-16 border border-border-subtlest-tertiary bg-background-default p-4 laptop:flex-row laptop:items-start">
+      <AndroidPhone>
+        {step === 'moment' && (
+          <div className="absolute inset-0 flex items-center justify-center bg-overlay-quaternary-onion">
+            <div className="w-[21.25rem] shrink-0 scale-[0.78]">
+              <StreakPopup
+                withStoreLine={false}
+                onClose={() => goTo('sheet')}
+              />
+            </div>
+          </div>
+        )}
+        {step === 'sheet' && (
+          <div className="absolute inset-0 flex flex-col justify-end bg-overlay-quaternary-onion pb-5">
+            <PlaySheet
+              rating={rating}
+              onRate={setRating}
+              onDone={() => goTo('feed')}
+            />
+          </div>
+        )}
+      </AndroidPhone>
+      <div className="flex min-w-0 flex-1 flex-col gap-4">
+        <div className="flex items-center gap-2">
+          <Pill status="planned" />
+          <Typography type={TypographyType.Body} bold>
+            The full flow on a phone
+          </Typography>
+        </div>
+        <div className="flex flex-wrap gap-2">
+          {androidSteps.map((item) => (
+            <Button
+              key={item.step}
+              variant={
+                item.step === step ? ButtonVariant.Primary : ButtonVariant.Float
+              }
+              size={ButtonSize.Small}
+              onClick={() => goTo(item.step)}
+            >
+              {item.label}
+            </Button>
+          ))}
+        </div>
+        <Typography
+          type={TypographyType.Callout}
+          color={TypographyColor.Secondary}
+        >
+          {current?.note}
+        </Typography>
+        <Typography
+          type={TypographyType.Footnote}
+          color={TypographyColor.Tertiary}
+        >
+          The same request follows an achievement, an upvote or a bookmark, only
+          for people past the minimum and outside the cooldown. Google also caps
+          how often its sheet shows, so a request can show nothing. It never
+          sits behind a button.
+        </Typography>
+      </div>
+    </div>
+  );
+};
+
+// One box in the Android message path.
+const PathStep = ({
+  title,
+  detail,
+}: {
+  title: string;
+  detail: string;
+}): ReactElement => (
+  <div className="flex min-w-0 flex-1 flex-col gap-1 rounded-12 border border-border-subtlest-tertiary bg-background-subtle p-3">
+    <Typography type={TypographyType.Footnote} bold>
+      {title}
+    </Typography>
+    <Typography type={TypographyType.Caption1} color={TypographyColor.Tertiary}>
+      {detail}
+    </Typography>
+  </div>
+);
+
+const androidPath = [
+  {
+    title: 'Web app',
+    detail:
+      'A happy moment passes the rules; postNativeMessage(review-request)',
+  },
+  {
+    title: 'Message channel',
+    detail: 'nativeBridge.ts wraps the port the app opens on page load',
+  },
+  {
+    title: 'Android app (v26)',
+    detail: 'LauncherActivity gets review-request on the channel',
+  },
+  {
+    title: 'Play review library',
+    detail: 'requestReviewFlow, then launchReviewFlow',
+  },
+  {
+    title: "Google's sheet",
+    detail: 'Shows, or silently doesn’t; nothing comes back',
+  },
+];
 
 const Row = ({
   label,
@@ -651,14 +888,50 @@ const Overview = (): ReactElement => {
             >
               Campaign 70: the same modal, linking to Google Play.
             </Before>
-            <div className="grid grid-cols-1 gap-4 tablet:grid-cols-2">
-              <Surface
-                title="Play rating sheet"
-                note="At a streak milestone, achievement, upvote or bookmark. Needs the next Android release for Google's in-app review API."
-              >
-                <PlaySheet />
-              </Surface>
+            <AndroidDemo />
+          </Section>
+
+          <Section
+            title="How Android works"
+            intro="The Android app is a Trusted Web Activity: it opens daily.dev full screen in Chrome, with no WebView of its own. So the web app can't call into it directly; it talks over a message channel Chrome provides."
+          >
+            <div className="flex flex-col gap-2 tablet:flex-row">
+              {androidPath.map((item) => (
+                <PathStep key={item.title} {...item} />
+              ))}
             </div>
+            <ul className="flex flex-col rounded-16 border border-border-subtlest-tertiary bg-background-default px-4">
+              <Row label="Android app" status="planned">
+                In dailydotdev/android: add the Play review library
+                (com.google.android.play:review), open a post-message channel to
+                daily.dev in LauncherActivity, and on review-request run
+                requestReviewFlow then launchReviewFlow. Ships as v26.
+              </Row>
+              <Row label="Web app" status="planned">
+                nativeBridge.ts keeps the port the app sends on load and wraps
+                it in the existing AndroidBridge shape, so postNativeMessage
+                works unchanged, and its other messages start working on Android
+                too. review-request is the same message iOS uses.
+              </Row>
+              <Row label="Spike first" status="open">
+                launchReviewFlow needs an app screen in front while Chrome shows
+                the page, so the app probably keeps a transparent activity for
+                it. Needs Chrome 115 or later.
+              </Row>
+              <Row label="Older versions" status="planned">
+                v25 and older never open the channel, so supports() is false and
+                nothing shows. Campaign 70 turns off once v26 reaches most
+                people.
+              </Row>
+              <Row label="Testing" status="open">
+                The sheet only shows when the app was installed from Play: test
+                through internal app sharing or the internal test track, on a
+                real phone. Debug builds show nothing.
+              </Row>
+              <Row label="Release" status="open">
+                Someone with the Play Console and signing key ships v26.
+              </Row>
+            </ul>
           </Section>
 
           <Section title="Web and extension menu">
@@ -846,10 +1119,9 @@ const Overview = (): ReactElement => {
                 returns, the web app writes when an ask shows, and Customer.io
                 reads as review_ask_at.
               </Row>
-              <Row label="Android bridge" status="open">
-                The Android app has no DailyAndroid bridge yet (nativeBridge.ts
-                expects one). The next release needs it, with Google&apos;s
-                in-app review API behind a review-request message.
+              <Row label="Android release" status="open">
+                v26 with the message channel and the Play review library, plus
+                the nativeBridge.ts change. See How Android works.
               </Row>
               <Row label="Bell notification" status="open">
                 A new notification type in daily-api, sent once by a daily job
