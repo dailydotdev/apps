@@ -563,7 +563,7 @@ const PlaySheet = ({
             size={ButtonSize.Small}
             onClick={onDone}
           >
-            Post
+            Submit
           </Button>
         )}
       </div>
@@ -587,7 +587,7 @@ const androidSteps: { step: AndroidStep; label: string; note: string }[] = [
   {
     step: 'feed',
     label: '3. Back in the app',
-    note: 'Post and Not now look the same to us: Google never says whether a review was left, or whether the sheet showed at all.',
+    note: 'Submit and Not now look the same to us: Google never says whether a review was left, or whether the sheet showed at all.',
   },
 ];
 
@@ -1132,8 +1132,9 @@ const Overview = (): ReactElement => {
                 toast holdout as a variant.
               </Row>
               <Row label="Store links" status="open">
-                Chrome Web Store and Edge Add-ons review URLs as constants; only
-                the Google Play URL exists in lib/constants.ts today.
+                Chrome Web Store and Edge Add-ons review URLs as constants.
+                lib/constants.ts only has playStoreUrl today, the Play listing
+                rather than its reviews.
               </Row>
               <Row label="Turning campaigns off" status="open">
                 65 and 66 when the extension asks reach 100% of the flag; 70
