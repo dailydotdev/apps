@@ -403,6 +403,11 @@ const committedAchievement: Achievement = {
   xp: 30,
 };
 
+// Mirrors achievementImageFallback from the production fix branch
+const achievementImageFallback = `data:image/svg+xml,${encodeURIComponent(
+  '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><text x="50" y="50" font-size="64" text-anchor="middle" dominant-baseline="central">🎉</text></svg>',
+)}`;
+
 const AchievementPopup = ({
   achievement = committedAchievement,
   withStoreLine = true,
@@ -423,7 +428,7 @@ const AchievementPopup = ({
           imgSrc={achievement.image}
           imgAlt={achievement.name}
           className="relative size-24 rounded-16 object-cover"
-          fallbackSrc="https://daily.dev/default-achievement.png"
+          fallbackSrc={achievementImageFallback}
         />
       )}
     </div>
@@ -1597,7 +1602,7 @@ const AllStates = (): ReactElement => {
               <State
                 title="Image fails"
                 tag="Edge case"
-                note="LazyImage swaps in production's fallback, daily.dev/default-achievement.png, but that URL returns 404 today, so the square stays empty. A separate production fix."
+                note="LazyImage swaps in a 🎉 emoji so the square never stays empty. Production's current fallback, daily.dev/default-achievement.png, returns 404; the fix ships in its own PR."
               >
                 <AchievementPopup achievement={brokenAchievement} />
               </State>
