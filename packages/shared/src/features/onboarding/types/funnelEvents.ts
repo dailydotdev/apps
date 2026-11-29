@@ -2,6 +2,7 @@ import type { FunnelStepTransitionType, FunnelStep } from './funnel';
 
 export enum FunnelEventName {
   StartFunnel = 'start funnel',
+  ResumeFunnel = 'resume funnel',
   CompleteFunnel = 'complete funnel',
   LeaveFunnel = 'leave funnel',
   FunnelStepView = 'funnel step view',
@@ -28,6 +29,7 @@ export enum FunnelTargetId {
 
 export type FunnelEvent =
   | { name: FunnelEventName.StartFunnel }
+  | { name: FunnelEventName.ResumeFunnel }
   | { name: FunnelEventName.CompleteFunnel }
   | { name: FunnelEventName.LeaveFunnel }
   | { name: FunnelEventName.FunnelStepView }

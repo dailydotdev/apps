@@ -34,6 +34,8 @@ export interface FunnelStepperProps {
   funnel: FunnelJSON;
   initialStepId?: string | null;
   onComplete?: () => void;
+  // Called with the step each transition moves to.
+  onStepChange?: (stepId: FunnelStep['id']) => void;
   sessionId: string;
   // eslint-disable-next-line @typescript-eslint/no-explicit-any -- step types have heterogeneous props and are selected by step.type at runtime
   stepComponentOverrides?: Partial<Record<FunnelStepType, ComponentType<any>>>;
@@ -75,6 +77,7 @@ export const FunnelStepper = ({
   initialStepId,
   sessionId,
   onComplete,
+  onStepChange,
   stepComponentOverrides,
   isOnboarding,
 }: FunnelStepperProps): ReactElement | null => {
@@ -88,7 +91,7 @@ export const FunnelStepper = ({
     trackOnNavigate,
     trackOnScroll,
     trackOnComplete,
-  } = useFunnelTracking({ funnel, sessionId });
+  } = useFunnelTracking({ funnel, sessionId, initialStepId });
   const { back, chapters, navigate, position, skip, step, stepMap, isReady } =
     useFunnelNavigation({
       funnel,
@@ -141,6 +144,7 @@ export const FunnelStepper = ({
       }
 
       if (!isLastStep) {
+        onStepChange?.(targetStepId);
         navigate({
           to: targetStepId,
           type,
@@ -159,6 +163,7 @@ export const FunnelStepper = ({
       navigate,
       trackOnComplete,
       onComplete,
+      onStepChange,
       isOnboarding,
     ],
   );

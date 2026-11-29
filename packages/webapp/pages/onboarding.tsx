@@ -39,6 +39,12 @@ import type { DehydratedState } from '@tanstack/react-query';
 import { dehydrate, QueryClient } from '@tanstack/react-query';
 import { redirectToApp } from '@dailydotdev/shared/src/features/onboarding/lib/utils';
 import { ONBOARDING_FUNNEL } from '@dailydotdev/shared/src/features/onboarding/config/onboardingFunnel';
+import type { FunnelSession } from '@dailydotdev/shared/src/features/onboarding/lib/funnelSession';
+import {
+  clearFunnelSession,
+  getOrCreateFunnelSession,
+  saveFunnelSessionStep,
+} from '@dailydotdev/shared/src/features/onboarding/lib/funnelSession';
 import { Provider as JotaiProvider, useAtom } from 'jotai/react';
 
 import { authAtom } from '@dailydotdev/shared/src/features/onboarding/store/onboarding.store';
@@ -312,8 +318,7 @@ const useOnboardingAuth = () => {
 
 function Onboarding(): ReactElement | null {
   const router = useRouter();
-  // Ties this visit's funnel analytics events together.
-  const [sessionId] = useState(() => crypto.randomUUID());
+  const { trackingId } = useAuthContext();
   // Capture a campaign referral from the onboarding link (e.g.
   // /onboarding?id=…&cid=<campaign>) into referralOrigin, so downstream
   // (engagement-ad skadi request) can target the campaign.
@@ -328,9 +333,24 @@ function Onboarding(): ReactElement | null {
   } = useOnboardingAuth();
   const { isOnboardingComplete, isOnboardingActionsReady, completeStep } =
     useOnboardingActions();
-  const [isFunnelReady, setFunnelReady] = useState(false);
+  // Ties the funnel analytics events together, across reloads like the
+  // server-side sessions did. Set once the funnel starts.
+  const [funnelSession, setFunnelSession] = useState<FunnelSession | null>(
+    null,
+  );
+  const isFunnelReady = !!funnelSession;
+
+  const onStepChange = useCallback(
+    (stepId: string) => {
+      if (funnelSession) {
+        saveFunnelSessionStep(funnelSession.id, stepId);
+      }
+    },
+    [funnelSession],
+  );
 
   const onComplete = useCallback(async () => {
+    clearFunnelSession();
     completeStep(ActionType.CompletedOnboarding);
 
     // todo: remove the completeStep for EditTag & ContentTypes
@@ -378,9 +398,15 @@ function Onboarding(): ReactElement | null {
       // 1. If the user is not onboarded still, we activate the funnel.
       // 2. FunnelStepper will router.replace to the first step
       //    to avoid conflicts, we need to keep this flow detached other redirects
-      setFunnelReady(true);
+      setFunnelSession(
+        getOrCreateFunnelSession({
+          funnel: ONBOARDING_FUNNEL,
+          userKey: trackingId,
+        }),
+      );
     }
   }, [
+    trackingId,
     isOnboardingComplete,
     isAuthReady,
     isAuthenticating,
@@ -408,7 +434,7 @@ function Onboarding(): ReactElement | null {
     );
   }
 
-  if (!isFunnelReady) {
+  if (!funnelSession) {
     return null;
   }
 
@@ -416,7 +442,9 @@ function Onboarding(): ReactElement | null {
     <div className="flex min-h-dvh min-w-full flex-col">
       <FunnelStepper
         funnel={ONBOARDING_FUNNEL}
-        sessionId={sessionId}
+        sessionId={funnelSession.id}
+        initialStepId={funnelSession.initialStepId}
+        onStepChange={onStepChange}
         onComplete={onComplete}
         isOnboarding
       />

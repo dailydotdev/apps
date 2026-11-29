@@ -29,6 +29,8 @@ export type TrackOnNavigate = (event: {
 interface UseFunnelTrackingProps {
   funnel: FunnelJSON;
   sessionId: string;
+  // The step a resumed session picks up at.
+  initialStepId?: FunnelStep['id'] | null;
 }
 
 interface UseFunnelTrackingReturn {
@@ -74,6 +76,7 @@ const trackOnMouseCapture = ({
 export const useFunnelTracking = ({
   funnel,
   sessionId,
+  initialStepId,
 }: UseFunnelTrackingProps): UseFunnelTrackingReturn => {
   const { logEvent, sendBeacon } = useLogContext();
   const position = useAtomValue(funnelPositionAtom);
@@ -114,9 +117,25 @@ export const useFunnelTracking = ({
     };
 
     if (!didInit) {
-      trackFunnelEventRef.current?.({ name: FunnelEventName.StartFunnel });
+      const firstStepId = funnel?.chapters[0]?.steps[0]?.id;
+      const isResumedSession = !!initialStepId && initialStepId !== firstStepId;
+
+      trackFunnelEventRef.current?.({
+        name: isResumedSession
+          ? FunnelEventName.ResumeFunnel
+          : FunnelEventName.StartFunnel,
+      });
     }
-  }, [funnel.id, funnel.version, logEvent, sessionId, step?.id, step?.type]);
+  }, [
+    funnel?.chapters,
+    funnel.id,
+    funnel.version,
+    initialStepId,
+    logEvent,
+    sessionId,
+    step?.id,
+    step?.type,
+  ]);
 
   const trackFunnelEvent = useCallback((event: FunnelEvent) => {
     trackFunnelEventRef?.current?.(event);

@@ -193,6 +193,36 @@ describe('FunnelStepper component', () => {
     expect(mockOnComplete).not.toHaveBeenCalled();
   });
 
+  it('reports the step each transition moves to and passes the resume step to tracking', async () => {
+    const onStepChange = jest.fn();
+    render(
+      <TestBootProvider client={client}>
+        <FunnelStepper
+          funnel={mockFunnel}
+          sessionId="session-id"
+          initialStepId="step1"
+          onStepChange={onStepChange}
+          stepComponentOverrides={{
+            [FunnelStepType.EditTags]: OptionStep,
+            [FunnelStepType.ReadingReminder]: TextStep,
+          }}
+        />
+      </TestBootProvider>,
+    );
+
+    await act(async () => {
+      fireEvent.click(screen.getByText('Option 1'));
+      await waitForNock();
+    });
+
+    expect(onStepChange).toHaveBeenCalledWith('step2');
+    expect(useFunnelTracking).toHaveBeenCalledWith({
+      funnel: mockFunnel,
+      sessionId: 'session-id',
+      initialStepId: 'step1',
+    });
+  });
+
   describe('iOS tracking prompt', () => {
     const acquisitionStep = {
       id: 'acquisition',
