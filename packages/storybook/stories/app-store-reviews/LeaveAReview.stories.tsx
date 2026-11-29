@@ -40,8 +40,6 @@ import { MegaphoneIcon } from '@dailydotdev/shared/src/components/icons/Megaphon
 import { DocsIcon } from '@dailydotdev/shared/src/components/icons/Docs';
 import { FeedbackIcon } from '@dailydotdev/shared/src/components/icons/Feedback';
 import { rateAppTitle } from '@dailydotdev/shared/src/hooks/useRateAppRow';
-import { AskCard } from '@dailydotdev/shared/src/components/appStoreReview/AskCard';
-import { streakReviewTargetId } from '@dailydotdev/shared/src/components/appStoreReview/common';
 import LogoIcon from '@dailydotdev/shared/src/svg/LogoIcon';
 import defaultUser from '@dailydotdev/shared/__tests__/fixture/loggedUser';
 import { defaultBootData, getBootMock } from '../../mock/boot';
@@ -505,44 +503,6 @@ const PlaySheet = (): ReactElement => (
   </div>
 );
 
-// Apple's in-app rating sheet: its text is fixed, the app only picks when
-// to request it.
-const AppleSheet = (): ReactElement => (
-  <div className="flex w-56 flex-col items-center gap-2 rounded-16 bg-surface-float pt-4 text-center shadow-2">
-    <span className="flex size-10 items-center justify-center rounded-10 bg-surface-invert">
-      <LogoIcon className={{ container: 'h-6 text-surface-primary' }} />
-    </span>
-    <Typography type={TypographyType.Callout} bold>
-      Enjoying daily.dev?
-    </Typography>
-    <Typography
-      type={TypographyType.Caption1}
-      color={TypographyColor.Tertiary}
-      className="px-4"
-    >
-      Tap a star to rate it on the App Store.
-    </Typography>
-    <div className="flex gap-2 text-accent-blueCheese-default">
-      {[1, 2, 3, 4, 5].map((star) => (
-        <StarIcon key={star} size={IconSize.Medium} />
-      ))}
-    </div>
-    <span className="w-full border-t border-border-subtlest-tertiary py-2 font-bold text-accent-blueCheese-default typo-callout">
-      Not Now
-    </span>
-  </div>
-);
-
-const IOSRate = (): ReactElement => (
-  <div className="flex flex-col items-center gap-3">
-    <AskCard targetId={streakReviewTargetId} className="max-w-72" />
-    <Typography type={TypographyType.Footnote} color={TypographyColor.Tertiary}>
-      Rate daily.dev ↓
-    </Typography>
-    <AppleSheet />
-  </div>
-);
-
 const Row = ({
   label,
   status,
@@ -658,7 +618,7 @@ const Overview = (): ReactElement => {
             <div className="grid grid-cols-1 gap-4 tablet:grid-cols-2">
               <Surface
                 title="Line in the streak popup"
-                note="The production milestone modal at 30 days. The line takes the slot iOS uses for its ask card, above the opt-out. Opens the browser's own store page: Chrome Web Store or Edge Add-ons."
+                note="The production milestone modal at 30 days. The line sits above the opt-out, in the slot iOS uses for its ask card. Opens the browser's own store page: Chrome Web Store or Edge Add-ons."
               >
                 <StreakPopup />
               </Surface>
@@ -701,22 +661,6 @@ const Overview = (): ReactElement => {
             </div>
           </Section>
 
-          <Section title="iOS app">
-            <Before status="shipped">
-              Our ask sheet (campaigns 74, 75, 76) and the 30+ day streak card
-              stay. Their Rate button opens the App Store, and Apple&apos;s
-              sheet is requested on its own 2s after the ask.
-            </Before>
-            <div className="grid grid-cols-1 gap-4 tablet:grid-cols-2">
-              <Surface
-                title="Rate opens Apple's sheet"
-                note="Rate requests Apple's in-app rating sheet, so people stay in the app, and the automatic request goes away. Apple shows it at most 3 times a year and never says whether it did, so a tap can show nothing. The profile row keeps opening the App Store."
-              >
-                <IOSRate />
-              </Surface>
-            </div>
-          </Section>
-
           <Section title="Web and extension menu">
             <Before status="off">Nothing: no way to rate on purpose.</Before>
             <div className="grid grid-cols-1 gap-4 tablet:grid-cols-2">
@@ -731,7 +675,7 @@ const Overview = (): ReactElement => {
 
           <Section
             title="Rules for every ask"
-            intro="One new minimum, and the iOS cooldown reused so every platform shares one clock."
+            intro="One new minimum, and the cooldown iOS already uses, so every platform shares one clock."
           >
             <ul className="flex flex-col rounded-16 border border-border-subtlest-tertiary bg-background-default px-4">
               <Row label="Minimum" status="planned">
@@ -788,12 +732,6 @@ const Overview = (): ReactElement => {
                   '–',
                 ],
                 [
-                  'iOS app, iPhone and iPad',
-                  'Ask sheet (74, 75, 76), 30+ day streak card, profile row',
-                  'Apple’s in-app sheet; the profile row opens the App Store',
-                  '–',
-                ],
-                [
                   'Android app',
                   'Play sheet at streak milestone, achievement, upvote, bookmark',
                   'Google’s in-app review sheet',
@@ -824,11 +762,7 @@ const Overview = (): ReactElement => {
                   'The first happy moment asks once, then the cooldown starts',
                   'Shown',
                 ],
-                [
-                  'Plus',
-                  'Same rules; on iOS a renewal also triggers campaign 75',
-                  'Shown',
-                ],
+                ['Plus', 'Same rules', 'Shown'],
                 [
                   'Achievements turned off',
                   'No achievement line; other moments still ask',
@@ -841,7 +775,7 @@ const Overview = (): ReactElement => {
                 ],
                 [
                   'Already reviewed',
-                  'We can’t tell. Apple and Google hide their sheets on their own; the extension stores don’t',
+                  'We can’t tell. Google hides its sheet on its own; the extension stores don’t',
                   'Shown',
                 ],
               ]}
@@ -884,12 +818,6 @@ const Overview = (): ReactElement => {
                   'profile_menu',
                 ],
                 [
-                  'iOS Rate',
-                  'Unchanged triggers',
-                  'Requests Apple’s sheet; no request on a timer',
-                  'Existing streak_milestone and campaign ids',
-                ],
-                [
                   'Android sheet',
                   'The same moments, from the web layer',
                   'Google’s sheet; it never reports back',
@@ -929,7 +857,7 @@ const Overview = (): ReactElement => {
               </Row>
               <Row label="Feature flag" status="open">
                 A new flag for the extension and web asks, default off, with the
-                toast holdout as a variant. app_store_review stays the iOS flag.
+                toast holdout as a variant.
               </Row>
               <Row label="Store links" status="open">
                 Chrome Web Store and Edge Add-ons review URLs as constants; only
@@ -954,10 +882,6 @@ const Overview = (): ReactElement => {
 
           <Section title="Open questions">
             <ul className="flex flex-col rounded-16 border border-border-subtlest-tertiary bg-background-default px-4">
-              <Row label="iOS moments" status="open">
-                Add asks after an achievement, upvote or bookmark on iOS, or
-                keep it to the 30+ day streak?
-              </Row>
               <Row label="Rate row title" status="open">
                 &ldquo;Rate daily.dev&rdquo; next to Send feedback, or the iOS
                 title, <q>{rateAppTitle}</q>, after Support?
