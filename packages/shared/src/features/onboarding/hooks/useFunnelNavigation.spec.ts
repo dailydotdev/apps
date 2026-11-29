@@ -9,8 +9,7 @@ import {
   NEXT_STEP_ID,
   FunnelStepType,
 } from '../types/funnel';
-import type { FunnelJSON, FunnelStepFact } from '../types/funnel';
-import { StepHeadlineAlign } from '../shared/StepHeadline';
+import type { FunnelJSON, FunnelStepReadingReminder } from '../types/funnel';
 
 // Mock dependencies
 jest.mock('next/navigation', () => ({
@@ -45,14 +44,10 @@ describe('useFunnelNavigation', () => {
       placement?: 'default' | 'bottom' | 'top';
     }>,
     headline = `${id} headline`,
-  ): FunnelStepFact => ({
+  ): FunnelStepReadingReminder => ({
     id,
-    type: FunnelStepType.Fact,
-    parameters: {
-      headline,
-      explainer: `${id} explainer`,
-      align: StepHeadlineAlign.Center,
-    },
+    type: FunnelStepType.ReadingReminder,
+    parameters: { headline },
     transitions,
     onTransition: jest.fn(),
   });

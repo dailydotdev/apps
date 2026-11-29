@@ -1,15 +1,6 @@
 import { getBasicUserInfo } from '@dailydotdev/shared/src/graphql/users';
 import { getServerSideProps } from '../pages/onboarding';
 
-jest.mock('@dailydotdev/shared/src/features/onboarding/funnelBoot', () => ({
-  ...jest.requireActual(
-    '@dailydotdev/shared/src/features/onboarding/funnelBoot',
-  ),
-  getFunnelBootData: jest.fn(() =>
-    Promise.resolve({ data: {}, response: { headers: new Headers() } }),
-  ),
-}));
-
 jest.mock('@dailydotdev/shared/src/graphql/users', () => ({
   ...jest.requireActual('@dailydotdev/shared/src/graphql/users'),
   getBasicUserInfo: jest.fn(),
@@ -20,8 +11,6 @@ const mockGetBasicUserInfo = getBasicUserInfo as jest.Mock;
 const runServerSideProps = async (query: Record<string, string>) => {
   const result = await getServerSideProps({
     query,
-    req: { headers: {}, socket: {} },
-    res: { setHeader: jest.fn() },
   } as never);
 
   if (!('props' in result)) {

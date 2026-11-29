@@ -303,6 +303,13 @@ const nextConfig: NextConfig = {
           destination: '/',
           permanent: false,
         },
+        // The paid web funnel is gone; old ad and campaign links land on
+        // signup. Next carries the query string over.
+        {
+          source: '/helloworld/:path*',
+          destination: '/onboarding',
+          permanent: false,
+        },
         {
           source: '/agent/:path*',
           destination: '/',

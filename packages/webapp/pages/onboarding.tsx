@@ -37,21 +37,8 @@ import Toast from '@dailydotdev/shared/src/components/notifications/Toast';
 import type { GetServerSideProps } from 'next';
 import type { DehydratedState } from '@tanstack/react-query';
 import { dehydrate, QueryClient } from '@tanstack/react-query';
-import {
-  FunnelBootFeatureKey,
-  getFunnelBootData,
-} from '@dailydotdev/shared/src/features/onboarding/funnelBoot';
-import { BootApp } from '@dailydotdev/shared/src/lib/boot';
-import { GdprConsentKey } from '@dailydotdev/shared/src/hooks/useCookieBanner';
-import {
-  ONBOARDING_BOOT_QUERY_KEY,
-  useOnboardingBoot,
-} from '@dailydotdev/shared/src/features/onboarding/hooks/useOnboardingBoot';
-import {
-  getCookiesAndHeadersFromRequest,
-  redirectToApp,
-  setResponseHeaderFromBoot,
-} from '@dailydotdev/shared/src/features/onboarding/lib/utils';
+import { redirectToApp } from '@dailydotdev/shared/src/features/onboarding/lib/utils';
+import { ONBOARDING_FUNNEL } from '@dailydotdev/shared/src/features/onboarding/config/onboardingFunnel';
 import { Provider as JotaiProvider, useAtom } from 'jotai/react';
 
 import { authAtom } from '@dailydotdev/shared/src/features/onboarding/store/onboarding.store';
@@ -100,44 +87,21 @@ const getInviteSeo = (
 
 type PageProps = {
   dehydratedState: DehydratedState;
-  initialStepId: string | null;
-  showCookieBanner?: boolean;
   seo?: NextSeoProps;
 };
 
 export const getServerSideProps: GetServerSideProps<PageProps> = async ({
   query,
-  req,
-  res,
 }) => {
   if (isLocalhost) {
     return { redirect: { destination: '/', permanent: false } };
   }
 
-  const { id, version } = query;
-  const { cookies, forwardedHeaders } = getCookiesAndHeadersFromRequest(req);
   const referral = getInviteReferral(query);
-
-  const [boot, referringUser] = await Promise.all([
-    getFunnelBootData({
-      app: BootApp.Webapp,
-      cookies,
-      id: id ? `${id}` : undefined,
-      version: version ? `${version}` : undefined,
-      forwardedHeaders,
-      featureKey: FunnelBootFeatureKey.Onboarding,
-    }),
-    referral && getBasicUserInfo(referral.userId).catch(() => null),
-  ]);
-
-  // Handle any cookies from the response
-  setResponseHeaderFromBoot(boot, res);
+  const referringUser =
+    referral && (await getBasicUserInfo(referral.userId).catch(() => null));
 
   const queryClient = new QueryClient();
-  await queryClient.prefetchQuery({
-    queryKey: ONBOARDING_BOOT_QUERY_KEY,
-    queryFn: () => boot.data,
-  });
 
   if (referral) {
     queryClient.setQueryData(
@@ -146,18 +110,9 @@ export const getServerSideProps: GetServerSideProps<PageProps> = async ({
     );
   }
 
-  // Check if the user already accepted cookies
-  const hasAcceptedCookies = cookies.includes(GdprConsentKey.Marketing);
-
-  // Determine the initial step ID
-  const initialStepId: string | null =
-    boot.data?.funnelState?.session?.currentStep;
-
   return {
     props: {
       dehydratedState: dehydrate(queryClient),
-      showCookieBanner: !hasAcceptedCookies,
-      initialStepId,
       ...(referringUser && { seo: getInviteSeo(referringUser) }),
     },
   };
@@ -218,9 +173,6 @@ const useOnboardingAuth = () => {
   const action = isValidAction(router.query.action)
     ? router.query.action
     : undefined;
-  const { data } = useOnboardingBoot();
-  const funnelState = data?.funnelState;
-
   const [auth, setAuth] = useAtom(authAtom);
   const { isLoginFlow, defaultDisplay } = auth;
   const updateAuth = useCallback(
@@ -350,7 +302,6 @@ const useOnboardingAuth = () => {
   return {
     auth,
     authOptionProps,
-    funnelState,
     isAuthReady,
     isAuthenticating: auth.isAuthenticating,
     isLoggedIn,
@@ -359,8 +310,10 @@ const useOnboardingAuth = () => {
   };
 };
 
-function Onboarding({ initialStepId }: PageProps): ReactElement | null {
+function Onboarding(): ReactElement | null {
   const router = useRouter();
+  // Ties this visit's funnel analytics events together.
+  const [sessionId] = useState(() => crypto.randomUUID());
   // Capture a campaign referral from the onboarding link (e.g.
   // /onboarding?id=…&cid=<campaign>) into referralOrigin, so downstream
   // (engagement-ad skadi request) can target the campaign.
@@ -369,7 +322,6 @@ function Onboarding({ initialStepId }: PageProps): ReactElement | null {
     isAuthenticating,
     isAuthReady,
     authOptionProps,
-    funnelState,
     isLoggedIn,
     screenBack,
     shouldVerify,
@@ -456,15 +408,15 @@ function Onboarding({ initialStepId }: PageProps): ReactElement | null {
     );
   }
 
-  if (!isFunnelReady || !funnelState) {
+  if (!isFunnelReady) {
     return null;
   }
 
   return (
     <div className="flex min-h-dvh min-w-full flex-col">
       <FunnelStepper
-        {...funnelState}
-        initialStepId={initialStepId}
+        funnel={ONBOARDING_FUNNEL}
+        sessionId={sessionId}
         onComplete={onComplete}
         isOnboarding
       />
@@ -473,13 +425,13 @@ function Onboarding({ initialStepId }: PageProps): ReactElement | null {
   );
 }
 
-function Page(props: PageProps) {
+function Page() {
   const { autoDismissNotifications } = useSettingsContext();
 
   return (
     <JotaiProvider>
       <ErrorBoundary feature="onboarding">
-        <Onboarding {...props} />
+        <Onboarding />
       </ErrorBoundary>
       <Toast autoDismissNotifications={autoDismissNotifications} />
     </JotaiProvider>

@@ -2,7 +2,6 @@ import type { FunnelStepTransitionType, FunnelStep } from './funnel';
 
 export enum FunnelEventName {
   StartFunnel = 'start funnel',
-  ResumeFunnel = 'resume funnel',
   CompleteFunnel = 'complete funnel',
   LeaveFunnel = 'leave funnel',
   FunnelStepView = 'funnel step view',
@@ -10,9 +9,6 @@ export enum FunnelEventName {
   ScrollFunnel = 'scroll funnel',
   HoverFunnelElement = 'hover funnel element',
   ClickFunnelElement = 'click funnel element',
-  CookieConsentView = 'cookie consent view',
-  AcceptCookieConsent = 'accept cookies',
-  RejectCookieConsent = 'decline cookies',
 }
 
 export enum FunnelTargetId {
@@ -20,21 +16,18 @@ export enum FunnelTargetId {
   StepCta = 'step cta',
   StepSkip = 'step skip',
   StepBack = 'step back',
-  SubPlan = 'subscription plan',
   SignupProvider = 'signup provider',
   Logo = 'logo',
   DownloadExtension = 'download extension',
   ExtensionFeature = 'extension feature',
   FeedTag = 'feed tag',
   FeedPreview = 'feed preview',
-  FeedContentType = 'feed content type',
   CommitmentBone = 'commitment bone',
   ReminderTime = 'reminder time',
 }
 
 export type FunnelEvent =
   | { name: FunnelEventName.StartFunnel }
-  | { name: FunnelEventName.ResumeFunnel }
   | { name: FunnelEventName.CompleteFunnel }
   | { name: FunnelEventName.LeaveFunnel }
   | { name: FunnelEventName.FunnelStepView }
@@ -58,10 +51,4 @@ export type FunnelEvent =
         | FunnelEventName.ClickFunnelElement;
       target_type: FunnelTargetId;
       target_id?: string;
-    }
-  | {
-      name: FunnelEventName.CookieConsentView;
-      target_id: 'gdpr' | 'non-gdpr';
-    }
-  | { name: FunnelEventName.AcceptCookieConsent }
-  | { name: FunnelEventName.RejectCookieConsent };
+    };
