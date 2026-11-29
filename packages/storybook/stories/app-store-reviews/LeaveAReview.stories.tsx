@@ -25,15 +25,20 @@ import {
 import { IconSize } from '@dailydotdev/shared/src/components/Icon';
 import { StarIcon } from '@dailydotdev/shared/src/components/icons/Star';
 import { MiniCloseIcon } from '@dailydotdev/shared/src/components/icons/MiniClose';
+import { BookmarkIcon } from '@dailydotdev/shared/src/components/icons/Bookmark';
 import { UpvoteIcon } from '@dailydotdev/shared/src/components/icons/Upvote';
 import { BellIcon } from '@dailydotdev/shared/src/components/icons/Bell';
 import { SnapshotIcon } from '@dailydotdev/shared/src/components/icons/Snapshot';
 import { ModalClose } from '@dailydotdev/shared/src/components/modals/common/ModalClose';
+import { ElementPlaceholder } from '@dailydotdev/shared/src/components/ElementPlaceholder';
 import { LazyImage } from '@dailydotdev/shared/src/components/LazyImage';
 import { Checkbox } from '@dailydotdev/shared/src/components/fields/Checkbox';
 import { Switch } from '@dailydotdev/shared/src/components/fields/Switch';
 import { ClickableText } from '@dailydotdev/shared/src/components/buttons/ClickableText';
-import { cloudinaryStreakFire } from '@dailydotdev/shared/src/lib/image';
+import {
+  cloudinaryStreakFire,
+  cloudinaryStreakSplash,
+} from '@dailydotdev/shared/src/lib/image';
 import { GooglePlayIcon } from '@dailydotdev/shared/src/components/icons/GooglePlay';
 import { TerminalIcon } from '@dailydotdev/shared/src/components/icons/Terminal';
 import { SignalIcon } from '@dailydotdev/shared/src/components/icons/Signal';
@@ -44,6 +49,7 @@ import { rateAppTitle } from '@dailydotdev/shared/src/hooks/useRateAppRow';
 import LogoIcon from '@dailydotdev/shared/src/svg/LogoIcon';
 import defaultUser from '@dailydotdev/shared/__tests__/fixture/loggedUser';
 import { defaultBootData, getBootMock } from '../../mock/boot';
+import { Frame } from '../startups-onboarding/frame';
 
 // "Leave a review" popover: what changes on each platform, before and after.
 // Before is the production modal with each campaign's stored payload; the
@@ -290,7 +296,7 @@ const Surface = ({
 
 // The line the streak and achievement popups gain: one row under their own
 // content, no image, no second popup.
-const StoreLine = (): ReactElement => (
+const StoreLine = ({ pressed }: { pressed?: boolean }): ReactElement => (
   <div className="flex items-center gap-2 border-t border-border-subtlest-tertiary pt-3">
     <Typography
       type={TypographyType.Footnote}
@@ -303,18 +309,24 @@ const StoreLine = (): ReactElement => (
       variant={ButtonVariant.Secondary}
       size={ButtonSize.XSmall}
       icon={<StarIcon />}
+      pressed={pressed}
     >
       Rate
     </Button>
   </div>
 );
 
-// NewStreakModal at a 30-day milestone, rebuilt from its own parts, since
-// the line has to sit inside it: the slot iOS uses for its ask card.
+// NewStreakModal at a milestone, rebuilt from its own parts, since the line
+// has to sit inside it: the slot iOS uses for its ask card. A new record
+// swaps the fire for production's splash and its own copy.
 const StreakPopup = ({
+  days = 30,
+  isRecord = false,
   withStoreLine = true,
   onClose = noop,
 }: {
+  days?: number;
+  isRecord?: boolean;
   withStoreLine?: boolean;
   onClose?: () => void;
 }): ReactElement => (
@@ -334,15 +346,28 @@ const StreakPopup = ({
     </div>
     <span className="relative flex flex-col items-center justify-center">
       <img
-        src={cloudinaryStreakFire}
-        alt="A large fire icon"
-        className="h-[10rem] w-[10rem] text-accent-bacon-default"
+        src={isRecord ? cloudinaryStreakSplash : cloudinaryStreakFire}
+        alt={isRecord ? 'A splash design for background' : 'A large fire icon'}
+        className={classNames(
+          'h-[10rem] text-accent-bacon-default',
+          isRecord ? 'ml-2 w-[15rem]' : 'w-[10rem]',
+        )}
       />
-      <strong className="absolute typo-tera">30</strong>
+      <strong className="absolute typo-tera">{days}</strong>
+      {isRecord && <span className="absolute mt-44 typo-tera">🏆</span>}
     </span>
-    <strong className="mt-10 typo-title1">30 days streak</strong>
-    <p className="mt-5 text-center text-text-tertiary typo-body">
-      New milestone reached! You are unstoppable.
+    <strong className={classNames('typo-title1', isRecord ? 'mt-20' : 'mt-10')}>
+      {isRecord ? 'New streak record!' : `${days} days streak`}
+    </strong>
+    <p
+      className={classNames(
+        'text-center text-text-tertiary typo-body',
+        isRecord ? 'mt-3' : 'mt-5',
+      )}
+    >
+      {isRecord
+        ? 'Epic win! You are in a league of your own'
+        : 'New milestone reached! You are unstoppable.'}
     </p>
     <ClickableText
       className="mt-6 justify-center text-center"
@@ -363,7 +388,14 @@ const StreakPopup = ({
 
 // AchievementCompletionModal's celebrate step, rebuilt from its own parts
 // with a production achievement, since the line has to sit inside it.
-const committedAchievement = {
+type Achievement = {
+  name: string;
+  description: string;
+  image: string;
+  xp: number;
+};
+
+const committedAchievement: Achievement = {
   name: 'Committed',
   description: 'Reach a 50-day reading streak',
   image:
@@ -371,33 +403,46 @@ const committedAchievement = {
   xp: 30,
 };
 
-const AchievementPopup = (): ReactElement => (
+const AchievementPopup = ({
+  achievement = committedAchievement,
+  withStoreLine = true,
+  isImageLoading = false,
+}: {
+  achievement?: Achievement;
+  withStoreLine?: boolean;
+  isImageLoading?: boolean;
+}): ReactElement => (
   <div className="relative flex w-full max-w-[22rem] flex-col gap-4 rounded-16 border border-border-subtlest-secondary bg-background-default p-6 shadow-2">
     <ModalClose className="top-2" onClick={noop} />
     <div className="relative mx-auto mt-2">
       <div className="absolute inset-2 rounded-full bg-accent-cheese-subtler blur-xl" />
-      <LazyImage
-        imgSrc={committedAchievement.image}
-        imgAlt={committedAchievement.name}
-        className="relative size-24 rounded-16 object-cover"
-        fallbackSrc="https://daily.dev/default-achievement.png"
-      />
+      {isImageLoading ? (
+        <ElementPlaceholder className="relative size-24 rounded-16" />
+      ) : (
+        <LazyImage
+          imgSrc={achievement.image}
+          imgAlt={achievement.name}
+          className="relative size-24 rounded-16 object-cover"
+          fallbackSrc="https://daily.dev/default-achievement.png"
+        />
+      )}
     </div>
     <div className="flex flex-col items-center gap-2 text-center">
       <Typography tag={TypographyTag.H2} type={TypographyType.Title3} bold>
         Achievement Unlocked!
       </Typography>
-      <Typography type={TypographyType.Title4} bold>
-        {committedAchievement.name}
+      <Typography type={TypographyType.Title4} bold className="break-words">
+        {achievement.name}
       </Typography>
       <Typography
         type={TypographyType.Callout}
         color={TypographyColor.Tertiary}
+        className="break-words"
       >
-        {committedAchievement.description}
+        {achievement.description}
       </Typography>
       <div className="text-text-invert rounded-14 bg-accent-cabbage-default px-3 py-1 font-bold typo-subhead">
-        +{committedAchievement.xp} XP
+        +{achievement.xp} XP
       </div>
     </div>
     <Button
@@ -408,32 +453,90 @@ const AchievementPopup = (): ReactElement => (
       Snapshot
     </Button>
     <Button variant={ButtonVariant.Secondary}>Choose next goal</Button>
-    <StoreLine />
+    {withStoreLine && <StoreLine />}
     <Checkbox name="disable_achievement_completion" checked={false}>
       Never show this again
     </Checkbox>
   </div>
 );
 
-// Toast markup without the fixed positioning, so it sits in the card.
-const ReviewToast = (): ReactElement => (
+type ToastAction = 'upvote' | 'bookmark';
+
+const toastCopy: Record<ToastAction, string> = {
+  upvote: 'Upvoted. Enjoying daily.dev? Rate us.',
+  bookmark: 'Bookmarked. Enjoying daily.dev? Rate us.',
+};
+
+// Toast markup without the fixed positioning, so it sits in the card. The
+// ring is production's auto-dismiss countdown, drawn part way through.
+const ReviewToast = ({
+  action = 'upvote',
+  message,
+  actionCopy = 'Rate',
+  withRing = false,
+}: {
+  action?: ToastAction;
+  message?: string;
+  actionCopy?: string;
+  withRing?: boolean;
+}): ReactElement => (
   <div className="invert flex w-full max-w-[22.5rem] flex-row items-center gap-2.5 rounded-12 border border-border-subtlest-tertiary bg-background-default py-2 pl-3 pr-2 shadow-3">
-    <UpvoteIcon secondary className="shrink-0 text-accent-avocado-default" />
-    <NotifMessage>Upvoted. Enjoying daily.dev? Rate us.</NotifMessage>
-    <Button variant={ButtonVariant.Subtle} size={ButtonSize.XSmall}>
-      Rate
+    {action === 'upvote' ? (
+      <UpvoteIcon secondary className="shrink-0 text-accent-avocado-default" />
+    ) : (
+      <BookmarkIcon secondary className="shrink-0 text-accent-bun-default" />
+    )}
+    <NotifMessage>{message ?? toastCopy[action]}</NotifMessage>
+    <Button
+      variant={ButtonVariant.Subtle}
+      size={ButtonSize.XSmall}
+      className="shrink-0"
+    >
+      {actionCopy}
     </Button>
     <button
       type="button"
       aria-label="Dismiss toast notification"
-      className="grid size-8 shrink-0 place-items-center rounded-full text-text-primary hover:bg-surface-float"
+      className="relative grid size-8 shrink-0 place-items-center rounded-full text-text-primary hover:bg-surface-float"
     >
+      {withRing && (
+        <svg
+          viewBox="0 0 36 36"
+          className="pointer-events-none absolute inset-0 size-full -rotate-90 text-accent-cabbage-default"
+          aria-hidden
+        >
+          <circle
+            cx="18"
+            cy="18"
+            r="15"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2.5"
+            pathLength={100}
+            strokeDasharray="100"
+            strokeDashoffset={60}
+          />
+        </svg>
+      )}
       <MiniCloseIcon size={IconSize.Small} />
     </button>
   </div>
 );
 
-const BellNotification = (): ReactElement => (
+type Browser = 'Chrome' | 'Edge';
+
+const browserStore: Record<Browser, string> = {
+  Chrome: 'the Chrome Web Store',
+  Edge: 'Edge Add-ons',
+};
+
+const BellNotification = ({
+  browser = 'Chrome',
+  isRead = false,
+}: {
+  browser?: Browser;
+  isRead?: boolean;
+}): ReactElement => (
   <div className="flex w-full max-w-[22.5rem] flex-col rounded-16 border border-border-subtlest-tertiary bg-background-default">
     <div className="flex items-center gap-2 border-b border-border-subtlest-tertiary px-4 py-3">
       <BellIcon />
@@ -441,28 +544,37 @@ const BellNotification = (): ReactElement => (
         Notifications
       </Typography>
     </div>
-    <div className="flex gap-3 bg-surface-float px-4 py-3">
+    <div
+      className={classNames(
+        'flex gap-3 px-4 py-3',
+        !isRead && 'bg-surface-float',
+      )}
+    >
       <span className="flex size-8 shrink-0 items-center justify-center rounded-10 bg-surface-invert">
         <LogoIcon className={{ container: 'h-5 text-surface-primary' }} />
       </span>
       <div className="flex min-w-0 flex-1 flex-col gap-1">
         <Typography type={TypographyType.Callout}>
           <strong>Two weeks on daily.dev.</strong> If it earned a spot on your
-          new tab, a quick rating on the Chrome Web Store helps other devs find
-          us.
+          new tab, a quick rating on {browserStore[browser]} helps other devs
+          find us.
         </Typography>
         <Typography
           type={TypographyType.Footnote}
           color={TypographyColor.Quaternary}
         >
-          Just now
+          {isRead ? '3d' : 'Just now'}
         </Typography>
       </div>
     </div>
   </div>
 );
 
-const RateRow = (): ReactElement => (
+const RateRow = ({
+  withRateRow = true,
+}: {
+  withRateRow?: boolean;
+}): ReactElement => (
   <div className="w-full max-w-[22.5rem] rounded-16 border border-border-subtlest-tertiary bg-background-default p-2">
     <ProfileSection
       items={[
@@ -470,7 +582,9 @@ const RateRow = (): ReactElement => (
         { title: 'Advertise', icon: MegaphoneIcon, onClick: noop },
         { title: 'Docs', icon: DocsIcon, onClick: noop },
         { title: 'Support', icon: FeedbackIcon, onClick: noop },
-        { title: rateAppTitle, icon: StarIcon, onClick: noop },
+        ...(withRateRow
+          ? [{ title: rateAppTitle, icon: StarIcon, onClick: noop }]
+          : []),
       ]}
     />
   </div>
@@ -544,7 +658,7 @@ const PlaySheet = ({
         </Typography>
       </>
     )}
-    <div className="flex items-center justify-between">
+    <div className="flex flex-wrap items-center justify-between gap-2">
       <span className="flex items-center gap-1 text-text-quaternary typo-caption1">
         <GooglePlayIcon size={IconSize.XSmall} />
         Google Play
@@ -593,8 +707,19 @@ const androidSteps: { step: AndroidStep; label: string; note: string }[] = [
 
 // Android's own chrome around the app: status bar on top, gesture bar at the
 // bottom, no browser bar, since the app runs daily.dev full screen in Chrome.
-const AndroidPhone = ({ children }: { children: ReactNode }): ReactElement => (
-  <div className="relative flex h-[36rem] w-72 shrink-0 flex-col overflow-hidden rounded-32 border-8 border-surface-invert bg-background-default">
+const AndroidPhone = ({
+  children,
+  className = 'w-72',
+}: {
+  children?: ReactNode;
+  className?: string;
+}): ReactElement => (
+  <div
+    className={classNames(
+      className,
+      'relative flex h-[36rem] shrink-0 flex-col overflow-hidden rounded-32 border-8 border-surface-invert bg-background-default',
+    )}
+  >
     <div className="flex h-7 shrink-0 items-center justify-between px-4 font-bold typo-caption1">
       <span>9:41</span>
       <span className="mx-auto size-3 rounded-full bg-surface-invert" />
@@ -1190,6 +1315,761 @@ const Overview = (): ReactElement => {
   );
 };
 
+// Review furniture for the All states page.
+const readIsPageLight = (): boolean =>
+  document.documentElement.classList.contains('light');
+
+const useIsPageLight = (): boolean => {
+  const [isLight, setIsLight] = useState(readIsPageLight);
+
+  useEffect(() => {
+    const observer = new MutationObserver(() => setIsLight(readIsPageLight()));
+    observer.observe(document.documentElement, { attributes: true });
+    return () => observer.disconnect();
+  }, []);
+
+  return isLight;
+};
+
+type Tag = 'Production' | 'New' | 'Edge case' | 'Not shown';
+
+const tagStyles: Record<Tag, string> = {
+  Production: 'bg-surface-float text-text-tertiary',
+  New: 'bg-accent-cabbage-flat text-accent-cabbage-default',
+  'Edge case': 'bg-accent-cheese-flat text-accent-cheese-default',
+  'Not shown': 'bg-accent-ketchup-flat text-accent-ketchup-default',
+};
+
+const State = ({
+  title,
+  tag,
+  note,
+  children,
+}: {
+  title: string;
+  tag: Tag;
+  note?: string;
+  children?: ReactNode;
+}): ReactElement => (
+  <figure className="flex min-w-0 max-w-full flex-col gap-2">
+    <figcaption className="flex max-w-[22.5rem] flex-col gap-1">
+      <span className="flex items-center gap-2">
+        <span className="font-bold typo-callout">{title}</span>
+        <span
+          className={classNames(
+            'rounded-6 px-1.5 py-0.5 font-bold typo-caption2',
+            tagStyles[tag],
+          )}
+        >
+          {tag}
+        </span>
+      </span>
+      {note && <span className="text-text-tertiary typo-footnote">{note}</span>}
+    </figcaption>
+    {children}
+  </figure>
+);
+
+const StateGrid = ({ children }: { children: ReactNode }): ReactElement => (
+  <div className="flex flex-wrap items-start gap-x-10 gap-y-12">{children}</div>
+);
+
+// The toolbar's theme on the left, the other one on the right: .invert flips
+// every token inside it.
+const ThemePair = ({ children }: { children: ReactNode }): ReactElement => {
+  const isLight = useIsPageLight();
+
+  return (
+    <div className="flex flex-wrap items-start gap-4">
+      {[false, true].map((isInverted) => (
+        <div
+          key={isInverted ? 'inverted' : 'page'}
+          className={classNames(
+            'flex flex-col gap-2 rounded-16 bg-background-subtle p-4 text-text-primary',
+            isInverted && 'invert',
+          )}
+        >
+          <span className="text-text-quaternary typo-caption1">
+            {isLight !== isInverted ? 'Light' : 'Dark'}
+          </span>
+          {children}
+        </div>
+      ))}
+    </div>
+  );
+};
+
+const Arrow = ({ label }: { label: string }): ReactElement => (
+  <span className="flex shrink-0 flex-col items-center self-center px-1 text-text-quaternary typo-caption1">
+    {label}
+    <span aria-hidden>→</span>
+  </span>
+);
+
+// A step in a flow, sized like the thing it shows.
+const Step = ({
+  index,
+  title,
+  children,
+}: {
+  index: number;
+  title: string;
+  children: ReactNode;
+}): ReactElement => (
+  <div className="flex min-w-0 flex-col gap-2">
+    <span className="font-bold text-text-tertiary typo-caption1">
+      {index}. {title}
+    </span>
+    {children}
+  </div>
+);
+
+const Note = ({ children }: { children: ReactNode }): ReactElement => (
+  <div className="flex w-60 flex-col gap-1 rounded-12 border border-dashed border-border-subtlest-secondary p-3 text-text-tertiary typo-footnote">
+    {children}
+  </div>
+);
+
+const storeUrl: Record<Browser, string> = {
+  Chrome: 'chromewebstore.google.com/…/reviews',
+  Edge: 'microsoftedge.microsoft.com/addons/…',
+};
+
+// The browser's store page in a new tab: the store's own, not ours.
+const StoreTab = ({ browser }: { browser: Browser }): ReactElement => (
+  <div className="flex w-64 flex-col overflow-hidden rounded-12 border border-border-subtlest-tertiary bg-background-default">
+    <div className="flex items-center gap-2 border-b border-border-subtlest-tertiary bg-surface-float px-3 py-2">
+      <span className="size-2 rounded-full bg-text-quaternary" />
+      <span className="truncate text-text-tertiary typo-caption1">
+        {storeUrl[browser]}
+      </span>
+    </div>
+    <div className="flex flex-col gap-2 p-3">
+      <Typography type={TypographyType.Footnote} bold>
+        daily.dev on {browserStore[browser]}
+      </Typography>
+      <div className="flex gap-1 text-text-quaternary">
+        {[1, 2, 3, 4, 5].map((star) => (
+          <StarIcon key={star} size={IconSize.Small} />
+        ))}
+      </div>
+      <span className="h-8 rounded-8 bg-surface-float" />
+    </div>
+  </div>
+);
+
+const longAchievement: Achievement = {
+  name: 'Relentlessly Curious Reader of Every Single Changelog',
+  description:
+    'Read at least one post every day for 365 days in a row, including weekends, holidays and release days',
+  image: committedAchievement.image,
+  xp: 1000,
+};
+
+const brokenAchievement: Achievement = {
+  ...committedAchievement,
+  image: 'https://media.daily.dev/image/upload/missing-achievement.png',
+};
+
+const qaChecks = [
+  'Light and dark theme on every surface; the toast inverts against the page',
+  'Phone, tablet and laptop widths: the popups fit at 320 wide, the toast wraps and never covers the bottom nav or the sponsor strip',
+  'Keyboard: Tab reaches Rate in each popup and the toast, Enter opens the store, Esc closes the popup; focus returns where it was',
+  'Screen reader: the toast is announced once (role alert); Rate has a clear name',
+  'Chrome opens the Chrome Web Store reviews page, Edge opens Edge Add-ons, each in a new tab, and the popup stays open',
+  'A fresh account (under 14 days or 5 reading days) never sees an automatic ask; the menu row still shows',
+  'After any ask shows, no other automatic ask for 120 days on any platform, including iOS',
+  'The bookmark toast with Change folder is never replaced by the review toast',
+  'Toast holdout sees every other ask but no toast',
+  'Achievements turned off: no achievement line, the streak line still works',
+  'Each ask logs impression, click and dismiss with target_type app_store_review and its target_id',
+  'Campaigns 65, 66 and 70 stop once the flag reaches 100% (70 after the Android release)',
+  'Android: installed from Play, the sheet shows after the moment; on v25 or older nothing happens',
+];
+
+const devices = [
+  { label: 'Phone · 375', width: 375, height: 812, shown: 200 },
+  { label: 'Tablet · 768', width: 768, height: 1024, shown: 300 },
+  { label: 'Laptop · 1280', width: 1280, height: 800, shown: 420 },
+  { label: 'Desktop · 1920', width: 1920, height: 1080, shown: 520 },
+];
+
+const AllStates = (): ReactElement => {
+  const theme = useIsPageLight() ? 'light' : 'dark';
+
+  return (
+    <Providers>
+      <div className="flex min-h-screen justify-center bg-background-default px-4 py-10">
+        <div className="flex w-full max-w-[90rem] flex-col gap-16">
+          <header className="flex max-w-[45rem] flex-col gap-2">
+            <Typography
+              type={TypographyType.Caption1}
+              color={TypographyColor.Brand}
+              bold
+            >
+              LEAVE A REVIEW · ALL STATES
+            </Typography>
+            <Typography
+              type={TypographyType.LargeTitle}
+              tag={TypographyTag.H1}
+              bold
+            >
+              Every case to check
+            </Typography>
+            <Typography
+              type={TypographyType.Body}
+              color={TypographyColor.Tertiary}
+            >
+              Each case is tagged New (what we build), Production (unchanged),
+              Edge case, or Not shown (who gets nothing). Pairs show both themes
+              side by side; the toolbar theme sets which one is on the left.
+              Buttons marked live react to hover, focus and click.
+            </Typography>
+          </header>
+
+          <Section
+            title="1. Streak popup"
+            intro="NewStreakModal at a milestone. The line only shows to people past the minimum and outside the cooldown."
+          >
+            <StateGrid>
+              <State
+                title="Eligible, 30 days"
+                tag="New"
+                note="The line sits above the opt-out."
+              >
+                <ThemePair>
+                  <StreakPopup />
+                </ThemePair>
+              </State>
+              <State
+                title="Four-digit streak"
+                tag="Edge case"
+                note="The number sits on the fire at typo-tera; 1,000 days is the widest it gets."
+              >
+                <StreakPopup days={1000} />
+              </State>
+              <State
+                title="New streak record"
+                tag="New"
+                note="Production's record version: splash, trophy and its own copy. The line takes the same slot."
+              >
+                <StreakPopup days={120} isRecord />
+              </State>
+              <State
+                title="Not eligible"
+                tag="Production"
+                note="Under the minimum, asked in the last 120 days, or in a platform with no store: the production modal, unchanged."
+              >
+                <StreakPopup withStoreLine={false} />
+              </State>
+              <State
+                title="Popup turned off"
+                tag="Not shown"
+                note="Never show this again, checked earlier: no popup, so no line. The other asks still run."
+              />
+            </StateGrid>
+          </Section>
+
+          <Section
+            title="2. Achievement popup"
+            intro="AchievementCompletionModal's celebrate step, after an unlock."
+          >
+            <StateGrid>
+              <State title="Eligible" tag="New">
+                <ThemePair>
+                  <AchievementPopup />
+                </ThemePair>
+              </State>
+              <State
+                title="Long name and description"
+                tag="Edge case"
+                note="Both wrap; the line and buttons keep their place."
+              >
+                <AchievementPopup achievement={longAchievement} />
+              </State>
+              <State
+                title="Image loading"
+                tag="Edge case"
+                note="A placeholder at the image's size while it loads, so nothing jumps."
+              >
+                <AchievementPopup isImageLoading />
+              </State>
+              <State
+                title="Image fails"
+                tag="Edge case"
+                note="LazyImage swaps in production's fallback, daily.dev/default-achievement.png, but that URL returns 404 today, so the square stays empty. A separate production fix."
+              >
+                <AchievementPopup achievement={brokenAchievement} />
+              </State>
+              <State title="Not eligible" tag="Production">
+                <AchievementPopup withStoreLine={false} />
+              </State>
+              <State
+                title="Achievements turned off"
+                tag="Not shown"
+                note="No popup, so no line. The streak line and toast still work."
+              />
+            </StateGrid>
+          </Section>
+
+          <Section
+            title="3. Rate button"
+            intro="The same Rate button in both popups. It opens the store in a new tab right away, so it has no loading or disabled state."
+          >
+            <StateGrid>
+              <State title="Default" tag="New">
+                <div className="w-[21.25rem]">
+                  <StoreLine />
+                </div>
+              </State>
+              <State
+                title="Live"
+                tag="New"
+                note="Hover it, Tab to it for the focus ring, click it."
+              >
+                <div className="w-[21.25rem]">
+                  <StoreLine />
+                </div>
+              </State>
+              <State title="Pressed" tag="New">
+                <div className="w-[21.25rem]">
+                  <StoreLine pressed />
+                </div>
+              </State>
+              <State
+                title="Phone width, 320"
+                tag="Edge case"
+                note="The text wraps to two lines; Rate stays on the right."
+              >
+                <div className="w-[17rem]">
+                  <StoreLine />
+                </div>
+              </State>
+            </StateGrid>
+          </Section>
+
+          <Section
+            title="4. Toast"
+            intro="Right after an upvote, or after a bookmark once its own toast is gone."
+          >
+            <StateGrid>
+              <State title="After an upvote" tag="New">
+                <ThemePair>
+                  <ReviewToast />
+                </ThemePair>
+              </State>
+              <State title="After a bookmark" tag="New">
+                <ReviewToast action="bookmark" />
+              </State>
+              <State
+                title="Auto-dismiss on"
+                tag="New"
+                note="With the auto-dismiss setting on, production's ring counts down on the close button."
+              >
+                <ReviewToast withRing />
+              </State>
+              <State
+                title="Phone width, 320"
+                tag="Edge case"
+                note="The message wraps; Rate and close keep their size."
+              >
+                <div className="w-[17rem]">
+                  <ReviewToast />
+                </div>
+              </State>
+              <State
+                title="Bookmark first"
+                tag="Production"
+                note="The bookmark toast with Change folder shows first. The review toast only follows once it's gone, never on top of it."
+              >
+                <div className="flex flex-col gap-2">
+                  <ReviewToast
+                    action="bookmark"
+                    message="Bookmarked! Saved to Quick saves"
+                    actionCopy="Change folder"
+                  />
+                  <span className="text-center text-text-quaternary typo-caption1">
+                    then, once it closes
+                  </span>
+                  <ReviewToast action="bookmark" />
+                </div>
+              </State>
+              <State
+                title="Above the sponsor strip"
+                tag="Edge case"
+                note="Non-Plus users on tablet and up have a strip at the bottom; the toast lifts clear of it."
+              >
+                <div className="relative flex h-40 w-[25rem] flex-col justify-end overflow-hidden rounded-12 border border-border-subtlest-tertiary bg-background-subtle">
+                  <div className="flex justify-center px-4 pb-3">
+                    <ReviewToast />
+                  </div>
+                  <div className="flex h-10 items-center justify-center bg-surface-float text-text-quaternary typo-caption1">
+                    Sponsor strip
+                  </div>
+                </div>
+              </State>
+              <State
+                title="Holdout, cooldown or new account"
+                tag="Not shown"
+                note="The upvote or bookmark works as today, with no toast."
+              />
+            </StateGrid>
+          </Section>
+
+          <Section
+            title="5. Day-14 bell notification"
+            intro="Sent once, on the first day someone passes the minimum."
+          >
+            <StateGrid>
+              <State title="Chrome, unread" tag="New">
+                <ThemePair>
+                  <BellNotification />
+                </ThemePair>
+              </State>
+              <State title="Edge, unread" tag="New">
+                <BellNotification browser="Edge" />
+              </State>
+              <State title="Read" tag="New">
+                <BellNotification isRead />
+              </State>
+              <State title="Phone width, 320" tag="Edge case">
+                <div className="w-[17rem]">
+                  <BellNotification />
+                </div>
+              </State>
+              <State
+                title="Web without the extension"
+                tag="Not shown"
+                note="No store to send them to, so no notification."
+              />
+            </StateGrid>
+          </Section>
+
+          <Section
+            title="6. Menu row"
+            intro="Always there, only opened on purpose, so it never starts the cooldown."
+          >
+            <StateGrid>
+              <State title="Chrome or Edge" tag="New">
+                <ThemePair>
+                  <RateRow />
+                </ThemePair>
+              </State>
+              <State title="Live" tag="New" note="Hover and focus the rows.">
+                <RateRow />
+              </State>
+              <State
+                title="Safari, Firefox, mobile browsers"
+                tag="Not shown"
+                note="No extension store page, so the menu stays as today until the reach question is settled."
+              >
+                <RateRow withRateRow={false} />
+              </State>
+              <State
+                title="Logged out"
+                tag="Not shown"
+                note="The profile menu needs an account."
+              />
+            </StateGrid>
+          </Section>
+
+          <Section
+            title="7. Google Play sheet"
+            intro="Google's own sheet; we only choose when to request it. It follows the phone's theme."
+          >
+            <StateGrid>
+              <State title="Opened" tag="New">
+                <ThemePair>
+                  <div className="w-72">
+                    <PlaySheet rating={0} onRate={noop} onDone={noop} />
+                  </div>
+                </ThemePair>
+              </State>
+              <State title="One star" tag="New">
+                <div className="w-72">
+                  <PlaySheet rating={1} onRate={noop} onDone={noop} />
+                </div>
+              </State>
+              <State title="Five stars" tag="New">
+                <div className="w-72">
+                  <PlaySheet rating={5} onRate={noop} onDone={noop} />
+                </div>
+              </State>
+              <State
+                title="Small phone"
+                tag="Edge case"
+                note="Google lays it out; shown to check the moment around it still reads."
+              >
+                <AndroidPhone className="w-64">
+                  <div className="absolute inset-0 flex flex-col justify-end bg-overlay-quaternary-onion pb-5">
+                    <PlaySheet rating={4} onRate={noop} onDone={noop} />
+                  </div>
+                </AndroidPhone>
+              </State>
+              <State
+                title="Google skips it"
+                tag="Not shown"
+                note="Google caps how often the sheet shows. The request runs, nothing appears, and our cooldown still starts."
+              >
+                <AndroidPhone />
+              </State>
+              <State
+                title="App v25 or older"
+                tag="Not shown"
+                note="No message channel, so the web app never asks."
+              />
+            </StateGrid>
+          </Section>
+
+          <Section
+            title="8. Flows"
+            intro="Each ask from the moment to what happens after."
+          >
+            <div className="flex flex-col gap-10">
+              <div className="flex flex-col gap-3">
+                <Typography type={TypographyType.Body} bold>
+                  Streak or achievement line, Chrome
+                </Typography>
+                <div className="flex flex-wrap items-start gap-3">
+                  <Step index={1} title="Milestone">
+                    <div className="w-[21.25rem]">
+                      <StreakPopup />
+                    </div>
+                  </Step>
+                  <Arrow label="Rate" />
+                  <Step index={2} title="New tab">
+                    <StoreTab browser="Chrome" />
+                  </Step>
+                  <Arrow label="after" />
+                  <Step index={3} title="Back on daily.dev">
+                    <Note>
+                      The popup is still open. The cooldown started when the
+                      line showed, so no automatic ask for 120 days.
+                    </Note>
+                  </Step>
+                </div>
+              </div>
+              <div className="flex flex-col gap-3">
+                <Typography type={TypographyType.Body} bold>
+                  Toast, Edge
+                </Typography>
+                <div className="flex flex-wrap items-start gap-3">
+                  <Step index={1} title="Upvote">
+                    <Button
+                      variant={ButtonVariant.Tertiary}
+                      size={ButtonSize.Small}
+                      icon={<UpvoteIcon secondary />}
+                      pressed
+                    >
+                      42
+                    </Button>
+                  </Step>
+                  <Arrow label="right away" />
+                  <Step index={2} title="Toast">
+                    <ReviewToast withRing />
+                  </Step>
+                  <Arrow label="Rate" />
+                  <Step index={3} title="New tab">
+                    <StoreTab browser="Edge" />
+                  </Step>
+                  <Arrow label="or" />
+                  <Step index={4} title="Close or timeout">
+                    <Note>
+                      The toast goes away. It counts as asked: the cooldown
+                      started when it showed.
+                    </Note>
+                  </Step>
+                </div>
+              </div>
+              <div className="flex flex-col gap-3">
+                <Typography type={TypographyType.Body} bold>
+                  Day-14 bell
+                </Typography>
+                <div className="flex flex-wrap items-start gap-3">
+                  <Step index={1} title="Daily job">
+                    <Note>
+                      Finds people who passed the minimum today and were never
+                      sent it.
+                    </Note>
+                  </Step>
+                  <Arrow label="sends" />
+                  <Step index={2} title="Bell">
+                    <BellNotification />
+                  </Step>
+                  <Arrow label="click" />
+                  <Step index={3} title="New tab">
+                    <StoreTab browser="Chrome" />
+                  </Step>
+                </div>
+              </div>
+              <div className="flex flex-col gap-3">
+                <Typography type={TypographyType.Body} bold>
+                  Menu row
+                </Typography>
+                <div className="flex flex-wrap items-start gap-3">
+                  <Step index={1} title="Profile menu">
+                    <RateRow />
+                  </Step>
+                  <Arrow label="click" />
+                  <Step index={2} title="New tab">
+                    <StoreTab browser="Chrome" />
+                  </Step>
+                  <Arrow label="after" />
+                  <Step index={3} title="Nothing else">
+                    <Note>
+                      Opening it on purpose doesn&apos;t start the cooldown, so
+                      the automatic asks keep their schedule.
+                    </Note>
+                  </Step>
+                </div>
+              </div>
+              <div className="flex flex-col gap-3">
+                <Typography type={TypographyType.Body} bold>
+                  Android
+                </Typography>
+                <AndroidDemo />
+              </div>
+            </div>
+          </Section>
+
+          <Section
+            title="9. Loading and errors"
+            intro="Where each surface can wait or fail."
+          >
+            <StateGrid>
+              <State
+                title="Popups"
+                tag="Production"
+                note="They open from data that's already loaded, so the only wait is the achievement image (section 2)."
+              />
+              <State
+                title="Toast and menu row"
+                tag="Production"
+                note="No data to load; they render with the action."
+              />
+              <State
+                title="Bell list"
+                tag="Production"
+                note="Production's notification list loading state, unchanged."
+              />
+              <State
+                title="Store page"
+                tag="Edge case"
+                note="Opens in the browser's own tab. If the store is down or the reader is offline, the browser shows it; the popup isn't affected."
+              />
+              <State
+                title="Play sheet"
+                tag="Edge case"
+                note="Google shows its own wait, or nothing. We never hear back, so there's no error to show."
+              />
+            </StateGrid>
+          </Section>
+
+          <Section
+            title="10. Screen sizes"
+            intro="Real frames at each width, in the toolbar theme. Click one to use it live."
+          >
+            <div className="flex flex-col gap-8">
+              {[
+                {
+                  storyId: 'leave-a-review-popover--device-streak',
+                  title: 'Streak popup over the feed',
+                },
+                {
+                  storyId: 'leave-a-review-popover--device-toast',
+                  title: 'Toast over the feed',
+                },
+              ].map((scene) => (
+                <div key={scene.storyId} className="flex flex-col gap-3">
+                  <Typography type={TypographyType.Body} bold>
+                    {scene.title}
+                  </Typography>
+                  <div className="flex flex-wrap items-start gap-6">
+                    {devices.map((device) => (
+                      <div
+                        key={device.label}
+                        className="flex flex-col gap-2"
+                        style={{ width: device.shown }}
+                      >
+                        <span className="text-text-tertiary typo-footnote">
+                          {device.label}
+                        </span>
+                        <Frame
+                          storyId={scene.storyId}
+                          title={`${scene.title}, ${device.label}`}
+                          width={device.width}
+                          height={device.height}
+                          theme={theme}
+                        />
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              ))}
+            </div>
+          </Section>
+
+          <Section title="11. QA checklist">
+            <ul className="flex flex-col gap-2 rounded-16 border border-border-subtlest-tertiary bg-background-default p-4">
+              {qaChecks.map((check) => (
+                <li key={check}>
+                  <Checkbox name={check} checked={false}>
+                    {check}
+                  </Checkbox>
+                </li>
+              ))}
+            </ul>
+          </Section>
+        </div>
+      </div>
+    </Providers>
+  );
+};
+
+// A feed page at the frame's own width: bottom nav on phones, the sponsor
+// strip on tablet and up, with a surface on top.
+const DeviceScene = ({
+  scene,
+}: {
+  scene: 'streak' | 'toast';
+}): ReactElement => (
+  <Providers>
+    <div className="relative flex h-screen flex-col overflow-hidden bg-background-default">
+      <div className="flex h-14 shrink-0 items-center border-b border-border-subtlest-tertiary px-4">
+        <LogoIcon className={{ container: 'h-6' }} />
+      </div>
+      <div className="grid min-h-0 flex-1 grid-cols-1 content-start gap-4 overflow-hidden p-4 tablet:grid-cols-2 laptop:grid-cols-3 desktop:grid-cols-4">
+        {[1, 2, 3, 4, 5, 6, 7, 8].map((card) => (
+          <div
+            key={card}
+            className="flex h-64 flex-col gap-2 rounded-16 border border-border-subtlest-tertiary p-4"
+          >
+            <span className="h-3 w-3/4 rounded-4 bg-surface-float" />
+            <span className="h-3 w-1/2 rounded-4 bg-surface-float" />
+            <span className="mt-auto h-32 rounded-12 bg-surface-float" />
+          </div>
+        ))}
+      </div>
+      <div className="flex h-14 shrink-0 items-center justify-center border-t border-border-subtlest-tertiary text-text-quaternary typo-caption1 tablet:hidden">
+        Bottom navigation
+      </div>
+      <div className="hidden h-12 shrink-0 items-center justify-center bg-surface-float text-text-quaternary typo-caption1 tablet:flex">
+        Sponsor strip
+      </div>
+      {scene === 'streak' && (
+        <div className="absolute inset-0 flex items-end justify-center bg-overlay-quaternary-onion tablet:items-center">
+          <StreakPopup />
+        </div>
+      )}
+      {scene === 'toast' && (
+        <div className="absolute inset-x-0 bottom-16 flex justify-center px-4 tablet:bottom-14">
+          <ReviewToast withRing />
+        </div>
+      )}
+    </div>
+  </Providers>
+);
+
 const meta: Meta = {
   title: 'Growth/App Store reviews/Leave a review popover',
   id: 'leave-a-review-popover',
@@ -1200,8 +2080,23 @@ export default meta;
 
 type Story = StoryObj;
 
-// Named like the component so the sidebar shows one entry.
 export const Plan: Story = {
-  name: 'Leave a review popover',
+  name: 'Overview',
   render: () => <Overview />,
+};
+
+export const States: Story = {
+  name: 'All states',
+  render: () => <AllStates />,
+};
+
+// Loaded in the All states frames at each device width.
+export const DeviceStreak: Story = {
+  name: 'Device: streak popup',
+  render: () => <DeviceScene scene="streak" />,
+};
+
+export const DeviceToast: Story = {
+  name: 'Device: toast',
+  render: () => <DeviceScene scene="toast" />,
 };
