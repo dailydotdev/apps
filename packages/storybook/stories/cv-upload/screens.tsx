@@ -80,7 +80,7 @@ export const ProgressRing = ({
       />
     </svg>
     {hasChip && (
-      <span className="absolute left-1/2 top-[calc(100%+0.25rem)] -translate-x-1/2 -translate-y-1/2 rounded-8 bg-brand-default px-2.5 py-1 font-bold text-white typo-caption2">
+      <span className="absolute left-1/2 top-[calc(100%+0.25rem)] -translate-x-1/2 -translate-y-1/2 rounded-8 bg-brand-default px-2.5 py-1 font-bold text-white typo-footnote">
         {progress}%
       </span>
     )}
