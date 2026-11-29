@@ -21,6 +21,7 @@ const mockRequest = jest.fn();
 const mockFollow = jest.fn();
 const mockUnfollow = jest.fn();
 let mockFeedSettings: FeedSettings;
+let mockHasForYouControls = false;
 
 jest.mock('../../../../graphql/batch', () => ({
   gqlBatchRequest: (...args: unknown[]) => mockRequest(...args),
@@ -30,7 +31,10 @@ jest.mock('../../../../hooks/useFeedSettings', () => ({
   default: () => ({ feedSettings: mockFeedSettings }),
 }));
 jest.mock('../../../../features/feedExplain/useFeedExplainMode', () => ({
-  useForYouControls: () => ({ isAvailable: false, version: 1 }),
+  useForYouControls: () => ({ isAvailable: mockHasForYouControls, version: 1 }),
+}));
+jest.mock('../../../../features/feedExplain/components/ForYouTopics', () => ({
+  ForYouTopics: () => null,
 }));
 jest.mock('../../../../hooks/useTagAndSource', () => ({
   __esModule: true,
@@ -81,6 +85,7 @@ const renderComponent = (type = FeedType.Main) => {
 
 beforeEach(() => {
   jest.clearAllMocks();
+  mockHasForYouControls = false;
   mockFeedSettings = { includeTags: ['docker', 'legacy-tag'] };
   mockRequest.mockImplementation((query) => {
     if (query === TAG_DIRECTORY_QUERY) {
@@ -206,6 +211,23 @@ it('searches my tags and the directory together, including backend display title
   );
   expect(
     screen.getByText('None of your tags match this search.'),
+  ).toBeInTheDocument();
+});
+
+it('moves the For You lists aside on phones while searching, so the results lead', async () => {
+  mockHasForYouControls = true;
+  renderComponent();
+  await screen.findByRole('heading', { name: 'Popular tags' });
+  const forYou = screen.getByRole('heading', {
+    name: 'Follow more topics',
+  }).parentElement;
+  expect(forYou).not.toHaveClass('hidden');
+  fireEvent.input(screen.getByRole('textbox', { name: 'Search tags' }), {
+    target: { value: 'docker' },
+  });
+  expect(forYou).toHaveClass('hidden', 'tablet:flex');
+  expect(
+    screen.getByRole('heading', { name: 'Results for “docker”' }),
   ).toBeInTheDocument();
 });
 
