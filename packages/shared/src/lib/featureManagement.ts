@@ -382,15 +382,6 @@ export const featurePlusSale = new Feature<PlusSaleConfig>(
   },
 );
 
-// Kill switches for the programmatic slots, NOT experiments: never ramp or
-// target with them. Both are off while no ad partner's tag fills the slots;
-// turning one on in GrowthBook brings that surface's anchors back without
-// a deploy once a tag is wired up again.
-// The /read template's slots.
-export const featureReadAds = new Feature('read_ads', false);
-// The organic post page's slots.
-export const featureOrganicAds = new Feature('organic_ads', false);
-
 // Shows ads to a Plus member wherever a free reader would get them, so the
 // team can see ads without leaving Plus. Off is the default: Plus stays ad-free.
 export const featureForceAd = new Feature('force_ad', false);

@@ -1,4 +1,4 @@
-import type { ReactElement, ReactNode } from 'react';
+import type { ReactElement } from 'react';
 import React, { useContext } from 'react';
 import dynamic from 'next/dynamic';
 import { PageWidgets } from '../utilities';
@@ -45,33 +45,12 @@ const SquadEntityCard = dynamic(
   },
 );
 
-/**
- * The points in the rail an ad template may follow with a slot, in render
- * order. MentionedToolsWidget has no position on purpose — it is itself a
- * commercial unit and /read skips DirectAd for the same reason; the organic
- * template deliberately groups its programmatic unit with the direct-sold
- * one instead.
- */
-export enum PostWidgetPosition {
-  Source = 'source',
-  Creator = 'creator',
-  DirectAd = 'directAd',
-  Lfg = 'lfg',
-  Share = 'share',
-  SimilarPosts = 'similarPosts',
-}
-
 export type PostWidgetsProps = Omit<PostHeaderActionsProps, 'contextMenuId'> &
   Omit<ShareMobileProps, 'link'> & {
-    /** Ad templates optimise for impressions, not accounts. */
+    /** The /read template optimises for impressions, not accounts. */
     hideSignupWidget?: boolean;
-    /** Ad templates give the table of contents' space to a slot instead. */
     hideToc?: boolean;
-    /** Renders a slot after the widget at each position. */
-    getRailAd?: (position: PostWidgetPosition) => ReactNode;
-    /** Rendered last, below the footer links. */
-    trailing?: ReactNode;
-    /** Drops the internal sidebar ad and video player, for ad templates. */
+    /** Drops the internal sidebar ad and video player, for the /read template. */
     hideAdWidget?: boolean;
     hidePluginsWidget?: boolean;
     /**
@@ -81,28 +60,6 @@ export type PostWidgetsProps = Omit<PostHeaderActionsProps, 'contextMenuId'> &
     isHybrid?: boolean;
   };
 
-/**
- * Half the rail's widgets decide internally whether they have anything to show,
- * so an ad placed after one can end up following nothing and landing against
- * the previous ad. `display: contents` keeps the pair in the rail's own flex
- * flow, and the slot hides itself whenever it comes out first — which only
- * happens when its widget rendered nothing.
- */
-function WidgetWithAd({
-  widget,
-  ad,
-}: {
-  widget: ReactNode;
-  ad: ReactNode;
-}): ReactElement {
-  return (
-    <div className="contents">
-      {widget}
-      <div className="contents [&:first-child]:hidden">{ad}</div>
-    </div>
-  );
-}
-
 export function PostWidgets({
   onCopyPostLink,
   post,
@@ -110,8 +67,6 @@ export function PostWidgets({
   origin,
   hideSignupWidget = false,
   hideToc = false,
-  getRailAd,
-  trailing,
   hideAdWidget,
   hidePluginsWidget,
   isHybrid = false,
@@ -145,83 +100,43 @@ export function PostWidgets({
     );
   }
 
-  const withAd = (
-    position: PostWidgetPosition,
-    widget: ReactNode,
-  ): ReactNode => {
-    const ad = getRailAd?.(position);
-
-    if (!ad) {
-      return widget;
-    }
-
-    // After the direct-sold widget the programmatic unit IS the backfill:
-    // it must render exactly when the widget has nothing (Plus, no fill),
-    // so the first-child-hidden rule that protects every other position
-    // would remove it at the moment it matters most.
-    if (position === PostWidgetPosition.DirectAd) {
-      return (
-        <>
-          {widget}
-          {ad}
-        </>
-      );
-    }
-
-    return <WidgetWithAd widget={widget} ad={ad} />;
-  };
-
   return (
     <PageWidgets className={className}>
       {!hideSignupWidget && <PostSignupWidget post={post} />}
-      {withAd(PostWidgetPosition.Source, sourceCard)}
-      {withAd(
-        PostWidgetPosition.Creator,
-        creator && (
-          <UserEntityCard
-            className={{
-              container: cardClasses,
-            }}
-            user={creator as UserShortProfile}
-            postId={post.id}
-          />
-        ),
+      {sourceCard}
+      {creator && (
+        <UserEntityCard
+          className={{
+            container: cardClasses,
+          }}
+          user={creator as UserShortProfile}
+          postId={post.id}
+        />
       )}
-      {!hideAdWidget &&
-        withAd(
-          PostWidgetPosition.DirectAd,
-          <PostSidebarAdWidget
-            postId={post.id}
-            source={post.source}
-            className={{ container: cardClasses }}
-            isAdvertiseLinkStart={isHybrid}
-          />,
-        )}
+      {!hideAdWidget && (
+        <PostSidebarAdWidget
+          postId={post.id}
+          source={post.source}
+          className={{ container: cardClasses }}
+          isAdvertiseLinkStart={isHybrid}
+        />
+      )}
       {!hideAdWidget && <PostExcoPlayerWidget post={post} placement="rail" />}
       <MentionedToolsWidget postTags={post.tags || []} />
       {!hidePluginsWidget && <PostPluginsWidget postTags={post.tags || []} />}
-      {withAd(PostWidgetPosition.Lfg, <LfgRailPromo origin={origin} />)}
-      {withAd(
-        PostWidgetPosition.Share,
-        <>
-          <ShareBar post={post} isBordered={isHybrid} />
-          <ShareMobile
-            post={post}
-            origin={origin}
-            link={post.commentsPermalink}
-            onCopyPostLink={onCopyPostLink}
-          />
-        </>,
-      )}
-      {withAd(
-        PostWidgetPosition.SimilarPosts,
-        tokenRefreshed && (
-          <FurtherReading currentPost={post} hideToc={hideToc} />
-        ),
+      <LfgRailPromo origin={origin} />
+      <ShareBar post={post} isBordered={isHybrid} />
+      <ShareMobile
+        post={post}
+        origin={origin}
+        link={post.commentsPermalink}
+        onCopyPostLink={onCopyPostLink}
+      />
+      {tokenRefreshed && (
+        <FurtherReading currentPost={post} hideToc={hideToc} />
       )}
       <FeaturedArchives postId={post.id} />
       <FooterLinks />
-      {trailing}
     </PageWidgets>
   );
 }

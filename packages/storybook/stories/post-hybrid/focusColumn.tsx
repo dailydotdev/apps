@@ -86,19 +86,6 @@ import { CollectionSources } from './collectionSources';
 import { VideoSummary } from './videoSummary';
 import { CollectionSourceStack } from '@dailydotdev/shared/src/components/post/collection/CollectionSourceStack';
 
-/** The page's programmatic units, by where they sit in the column. */
-export interface ColumnAds {
-  /** Top leaderboard, first thing in the card from tablet up. */
-  leading?: ReactNode;
-  /** Between TLDR segments; receives the segment index. */
-  inSummary?: (index: number) => ReactNode;
-  aboveComments?: ReactNode;
-  comments?: {
-    interleaveEvery: number;
-    renderInterleaved: (occurrence: number) => ReactNode;
-  };
-}
-
 /** What a column renders as: the hybrid arm, or the redesign as it shipped. */
 /**
  * The engagement row. The hybrid ships production's own row; the
@@ -117,9 +104,6 @@ export enum ColumnMode {
 interface FocusColumnProps {
   post: Post;
   mode?: ColumnMode;
-  ads?: ColumnAds;
-  /** TLDR segments, split by the page at the production ad cadence. */
-  summarySegments?: string[];
   /** The redesign's flat direct-sold card, under the article. */
   inlineAd?: ReactNode;
   hideCommentAd?: boolean;
@@ -166,8 +150,6 @@ const readPlacementClass = {
 export const FocusColumn = ({
   post,
   mode = ColumnMode.Hybrid,
-  ads,
-  summarySegments,
   inlineAd,
   hideCommentAd,
   isModal = false,
@@ -285,12 +267,6 @@ export const FocusColumn = ({
   const placementClass = readPlacementClass[mode];
   const inlineReadCta = renderReadCta(placementClass.inline);
 
-  const segments =
-    summarySegments ?? (article.summary ? [article.summary] : []);
-  // The organic cadence can split the TLDR four times; in the hybrid the
-  // button stays one paragraph from the title instead of under every unit.
-  const isReadInSummary =
-    isHybrid && segments.length > 1 && !article.contentHtml;
   const summarySnapshotButton = article.summary ? (
     <TextSnapshotButton
       filename={`daily-summary-${article.id}`}
@@ -301,22 +277,20 @@ export const FocusColumn = ({
   ) : null;
 
   let summary: ReactNode = null;
-  if (segments.length === 1 && isVideoType) {
+  if (article.summary && isVideoType) {
     summary = (
-      <VideoSummary summary={segments[0]} trailing={summarySnapshotButton} />
+      <VideoSummary
+        summary={article.summary}
+        trailing={summarySnapshotButton}
+      />
     );
-  } else if (segments.length > 0) {
-    summary = segments.map((segment, index, all) => (
-      // eslint-disable-next-line react/no-array-index-key
-      <React.Fragment key={index}>
-        <p className="select-text break-words text-text-secondary typo-markdown">
-          {segment}
-          {index === all.length - 1 && summarySnapshotButton}
-        </p>
-        {index === 0 && isReadInSummary && inlineReadCta}
-        {index < all.length - 1 && ads?.inSummary?.(index)}
-      </React.Fragment>
-    ));
+  } else if (article.summary) {
+    summary = (
+      <p className="select-text break-words text-text-secondary typo-markdown">
+        {article.summary}
+        {summarySnapshotButton}
+      </p>
+    );
   }
 
   const postBody = article.contentHtml ? (
@@ -395,14 +369,13 @@ export const FocusColumn = ({
     <div
       ref={columnRef}
       className={classNames(
-        '@container/column flex w-full min-w-0 flex-col gap-4 px-4 py-6 tablet:px-6',
+        'flex w-full min-w-0 flex-col gap-4 px-4 py-6 @container/column tablet:px-6',
         // The profile and Squad pages pad their card 16px, then 24px from
         // tablet; the redesign's lone column went to 32px on laptops.
         !isHybrid && 'laptop:px-8',
       )}
     >
       <SelectionSnapshotBar containerRef={columnRef} post={article} />
-      {ads?.leading}
       <div className="flex min-h-8 min-w-0 items-center gap-2">
         {author ? (
           <div className="flex min-w-0 shrink items-center gap-3">
@@ -651,7 +624,7 @@ export const FocusColumn = ({
           )}
         >
           {postBody && <div className="flex flex-col gap-4">{postBody}</div>}
-          {!isReadInSummary && inlineReadCta}
+          {inlineReadCta}
         </div>
       )}
 
@@ -694,16 +667,12 @@ export const FocusColumn = ({
 
       {!isModal && <PostAnsweredQuestions post={article} />}
 
-      {ads?.aboveComments}
-
       <div
         ref={discussionRef}
         className="scroll-mt-[calc(var(--safe-area-top,0px)+var(--shell-top,4rem))]"
       >
         <Discussion
           post={post}
-          interleaveEvery={ads?.comments?.interleaveEvery}
-          renderInterleaved={ads?.comments?.renderInterleaved}
           asShipped={!isHybrid}
           hideCommentAd={hideCommentAd}
           onRegisterFocusComment={(fn) => {

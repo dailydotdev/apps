@@ -41,8 +41,6 @@ export function BasePostContent({
   navigationProps,
   engagementProps,
   shouldOnboardAuthor,
-  aboveComments,
-  commentAds,
   isPostPage,
   boostOrigin,
 }: BasePostContentProps): ReactElement {
@@ -88,7 +86,6 @@ export function BasePostContent({
       {children}
       {!!post?.id && <PostSignupWidget post={post} inline className="my-6" />}
       {isPostPage && <PostAnsweredQuestions post={post} className="mt-6" />}
-      {aboveComments}
       {!!engagementProps && !!post?.id && (
         <PostExcoPlayerWidget post={post} placement="inline" className="my-6" />
       )}
@@ -98,9 +95,6 @@ export function BasePostContent({
           onCopyLinkClick={onCopyPostLink}
           logOrigin={origin}
           shouldOnboardAuthor={shouldOnboardAuthor}
-          hideInternalAd={!!commentAds}
-          interleaveEvery={commentAds?.interleaveEvery}
-          renderInterleaved={commentAds?.renderInterleaved}
           actionsClassName={hasCapsule ? 'hidden tablet:flex' : undefined}
           isPostPage={isPostPage}
         />

@@ -1,4 +1,4 @@
-import type { LegacyRef, ReactElement, ReactNode } from 'react';
+import type { LegacyRef, ReactElement } from 'react';
 import React, { useEffect, useRef, useState } from 'react';
 import classNames from 'classnames';
 import type { Post } from '@dailydotdev/shared/src/graphql/posts';
@@ -33,12 +33,8 @@ import { useStoredCommentDraft } from '@dailydotdev/shared/src/components/fields
 interface DiscussionProps {
   post: Post;
   onRegisterFocusComment?: (fn: () => void) => void;
-  /** The thread's programmatic MPU, every `interleaveEvery` comments. */
-  interleaveEvery?: number;
-  renderInterleaved?: (occurrence: number) => ReactNode;
   /** The redesign as it shipped: production's comment ad and spacing. */
   asShipped?: boolean;
-  /** Production drops it wherever programmatic units run (hideInternalAd). */
   hideCommentAd?: boolean;
 }
 
@@ -51,8 +47,6 @@ interface DiscussionProps {
 export const Discussion = ({
   post,
   onRegisterFocusComment,
-  interleaveEvery,
-  renderInterleaved,
   asShipped = false,
   hideCommentAd = false,
 }: DiscussionProps): ReactElement => {
@@ -133,7 +127,6 @@ export const Discussion = ({
       </div>
       <DiscussionShareRow post={post} withSquads />
       {!isPlus &&
-        !renderInterleaved &&
         !hideCommentAd &&
         (asShipped ? (
           <AdAsComment postId={post.id} source={post.source} />
@@ -177,8 +170,6 @@ export const Discussion = ({
           onShare={(comment) => openShareComment(comment, post)}
           onClickUpvote={(id, count) => onShowUpvoted(id, count, 'comment')}
           modalParentSelector={() => document.body}
-          interleaveEvery={interleaveEvery}
-          renderInterleaved={renderInterleaved}
         />
       </div>
       <div className={asShipped ? 'mt-2' : 'mt-4 [&>*]:!my-0'}>
