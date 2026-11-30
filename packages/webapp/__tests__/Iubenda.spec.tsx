@@ -505,8 +505,6 @@ describe('Iubenda configuration', () => {
   it('declares the vendors from the shared list, never the whole GVL', async () => {
     await renderAndLoad();
     expect(config().tcfVendors).toBe(tcfVendorIds.join(','));
-    // the video player's ads run under our consent string
-    expect(tcfVendorIds).toContain(444);
     expect(tcfVendorIds).not.toContain(656);
   });
 

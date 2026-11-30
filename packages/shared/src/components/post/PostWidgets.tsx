@@ -14,7 +14,6 @@ import type { SourceTooltip } from '../../graphql/sources';
 import { SourceType } from '../../graphql/sources';
 import EntityCardSkeleton from '../cards/entity/EntityCardSkeleton';
 import { PostSidebarAdWidget } from './PostSidebarAdWidget';
-import { PostExcoPlayerWidget } from './PostExcoPlayerWidget';
 import { FeaturedArchives } from '../widgets/FeaturedArchives';
 import { MentionedToolsWidget } from '../brand/MentionedToolsWidget';
 import { PostPluginsWidget } from './PostPluginsWidget';
@@ -121,7 +120,6 @@ export function PostWidgets({
           isAdvertiseLinkStart={isHybrid}
         />
       )}
-      {!hideAdWidget && <PostExcoPlayerWidget post={post} placement="rail" />}
       <MentionedToolsWidget postTags={post.tags || []} />
       {!hidePluginsWidget && <PostPluginsWidget postTags={post.tags || []} />}
       <LfgRailPromo origin={origin} />

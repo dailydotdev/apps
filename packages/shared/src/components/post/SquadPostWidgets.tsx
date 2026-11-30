@@ -15,7 +15,6 @@ import SourceEntityCard from '../cards/entity/SourceEntityCard';
 import UserEntityCard from '../cards/entity/UserEntityCard';
 import type { UserShortProfile } from '../../lib/user';
 import { PostSidebarAdWidget } from './PostSidebarAdWidget';
-import { PostExcoPlayerWidget } from './PostExcoPlayerWidget';
 import { FeaturedArchives } from '../widgets/FeaturedArchives';
 import { PostSignupWidget } from './PostSignupWidget';
 import { LfgRailPromo } from '../../features/lfg/components/LfgRailPromo';
@@ -71,7 +70,6 @@ export function SquadPostWidgets({
         className={{ container: cardClasses }}
         isAdvertiseLinkStart={isHybrid}
       />
-      <PostExcoPlayerWidget post={post} placement="rail" />
       {canShare && (
         <>
           <ShareBar post={post} isBordered={isHybrid} />

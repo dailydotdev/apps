@@ -17,7 +17,6 @@ import SourceEntityCard from '@dailydotdev/shared/src/components/cards/entity/So
 import SquadEntityCard from '@dailydotdev/shared/src/components/cards/entity/SquadEntityCard';
 import UserEntityCard from '@dailydotdev/shared/src/components/cards/entity/UserEntityCard';
 import { MentionedToolsWidget } from '@dailydotdev/shared/src/components/brand/MentionedToolsWidget';
-import { PostExcoPlayerWidget } from '@dailydotdev/shared/src/components/post/PostExcoPlayerWidget';
 import { PostPluginsWidget } from '@dailydotdev/shared/src/components/post/PostPluginsWidget';
 import { LfgRailPromo } from '@dailydotdev/shared/src/features/lfg/components/LfgRailPromo';
 import ShareBar from '@dailydotdev/shared/src/components/ShareBar';
@@ -79,7 +78,6 @@ export const HybridRail = ({ post }: HybridRailProps): ReactElement => {
         source={post.source}
         className={cardClasses}
       />
-      <PostExcoPlayerWidget post={post} placement="rail" />
     </>
   );
   const lfg = <LfgRailPromo origin={Origin.ArticlePage} />;

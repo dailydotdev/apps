@@ -62,7 +62,6 @@ import { PostTagList } from '../tags/PostTagList';
 import { PostSignupWidget } from '../PostSignupWidget';
 import { useHasPostCapsule } from '../PostCapsule';
 import { PostAnsweredQuestions } from '../PostAnsweredQuestions';
-import { PostExcoPlayerWidget } from '../PostExcoPlayerWidget';
 import { PostClickbaitShield } from '../common/PostClickbaitShield';
 import { CollectionSourceStack } from '../collection/CollectionSourceStack';
 import { CollectionSubscribeButton } from '../collection/CollectionSubscribeButton';
@@ -675,8 +674,6 @@ export function PostHybridColumn({
       {communitySentimentData && (
         <CommunitySentiment data={communitySentimentData} />
       )}
-
-      <PostExcoPlayerWidget post={post} placement="inline" />
 
       <PostHybridDiscussion
         post={post}
