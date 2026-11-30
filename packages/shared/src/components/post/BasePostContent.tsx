@@ -14,7 +14,6 @@ import {
 } from '../../features/getApp/hooks/useMobileAppHeader';
 import { useIsPhone } from '../../hooks/useViewSize';
 import { useHasPostCapsule } from './PostCapsule';
-import { PostExcoPlayerWidget } from './PostExcoPlayerWidget';
 import { BoostOriginContextProvider } from '../../features/boost/BoostOriginContext';
 
 const Custom404 = dynamic(
@@ -41,8 +40,6 @@ export function BasePostContent({
   navigationProps,
   engagementProps,
   shouldOnboardAuthor,
-  aboveComments,
-  commentAds,
   isPostPage,
   boostOrigin,
 }: BasePostContentProps): ReactElement {
@@ -88,19 +85,12 @@ export function BasePostContent({
       {children}
       {!!post?.id && <PostSignupWidget post={post} inline className="my-6" />}
       {isPostPage && <PostAnsweredQuestions post={post} className="mt-6" />}
-      {aboveComments}
-      {!!engagementProps && !!post?.id && (
-        <PostExcoPlayerWidget post={post} placement="inline" className="my-6" />
-      )}
       {!!engagementProps && (
         <PostEngagements
           post={post}
           onCopyLinkClick={onCopyPostLink}
           logOrigin={origin}
           shouldOnboardAuthor={shouldOnboardAuthor}
-          hideInternalAd={!!commentAds}
-          interleaveEvery={commentAds?.interleaveEvery}
-          renderInterleaved={commentAds?.renderInterleaved}
           actionsClassName={hasCapsule ? 'hidden tablet:flex' : undefined}
           isPostPage={isPostPage}
         />

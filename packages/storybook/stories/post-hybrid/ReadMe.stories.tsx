@@ -44,10 +44,7 @@ const folders = [
     'Production today and the hybrid side by side: every width, logged in and out, every post type, and the full change list.',
   ],
   ['2. Logged in', 'Every post type as a member sees it. Plus is a control.'],
-  [
-    '3. Logged out',
-    'Every post type as a visitor sees it, without programmatic ads.',
-  ],
+  ['3. Logged out', 'Every post type as a visitor sees it.'],
   [
     '4. Post modal',
     'The modal the feed opens: production today, the redesign as shipped, and the hybrid.',
@@ -55,10 +52,6 @@ const folders = [
   [
     '5. Design parity',
     'Every redesign decision checked against the hybrid, with live frames side by side.',
-  ],
-  [
-    'Post Page Hybrid, ad slots',
-    'The logged-out page with production’s programmatic slots drawn in, and the ad inventory.',
   ],
 ];
 
@@ -245,11 +238,7 @@ export const Overview: StoryObj = {
           <p>
             These stories match that: the thread ad is empty by default. The
             “Fill the thread ad” control shows it, in its tighter hybrid
-            version. Logged-out visitors on articles and videos never get it at
-            all; production’s programmatic units replace it. Those units are not
-            the /articles arbitrage template either: they run on the regular
-            post page since the post_adsense experiment won, and live in their
-            own folder so the main pages read clean.
+            version.
           </p>
         </div>
       </Section>

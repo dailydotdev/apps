@@ -8,11 +8,10 @@ import { PollPostContent } from '@dailydotdev/shared/src/components/post/poll/Po
 import { SocialTwitterPostContent } from '@dailydotdev/shared/src/components/post/SocialTwitterPostContent';
 import { BriefPostContent } from '@dailydotdev/shared/src/components/post/brief/BriefPostContent';
 import type { PostContentProps } from '@dailydotdev/shared/src/components/post/common';
-import { PostWidgetPosition } from '@dailydotdev/shared/src/components/post/PostWidgets';
 import { ActivePostContextProvider } from '@dailydotdev/shared/src/contexts/ActivePostContext';
 import { Origin } from '@dailydotdev/shared/src/lib/log';
 import type { PageProps } from './page';
-import { railAdSlot, Shell, useOrganicAds } from './page';
+import { Shell } from './page';
 
 // pages/posts/[id]'s CONTENT_MAP, for the types these stories cover.
 const contentByType: Partial<
@@ -32,20 +31,15 @@ const contentByType: Partial<
 
 /**
  * Production's post page today, rendered from the real components with the
- * same props pages/posts/[id] passes, and the same organic slots drawn as
- * slot boxes. The baseline every other frame is compared against, and the
+ * same props pages/posts/[id] passes. The baseline every other frame is compared against, and the
  * layout the dedicated types (brief, and in the redesign poll and X posts)
  * keep in every version.
  */
 export const ClassicPostPage = ({
   post,
-  viewer,
-  programmatic = false,
   shell = true,
 }: PageProps): ReactElement => {
-  const ads = useOrganicAds(post, viewer, programmatic);
   const Content = contentByType[post.type] as ComponentType<PostContentProps>;
-  const { column, segments } = ads;
 
   return (
     <Shell shell={shell}>
@@ -55,48 +49,6 @@ export const ClassicPostPage = ({
           isPostPage
           post={post}
           origin={Origin.ArticlePage}
-          contentLeading={
-            column?.leading && (
-              <div className="hidden pb-2 pt-4 tablet:block">
-                {column.leading}
-              </div>
-            )
-          }
-          renderSummarySegments={
-            segments
-              ? () => (
-                  <>
-                    {segments.map((segment, index) => (
-                      // eslint-disable-next-line react/no-array-index-key
-                      <React.Fragment key={index}>
-                        <div className="mb-6 overflow-hidden text-text-secondary">
-                          <p className="select-text break-words typo-markdown">
-                            {segment}
-                          </p>
-                        </div>
-                        {index < segments.length - 1 && (
-                          <div className="my-6">
-                            {column?.inSummary?.(index)}
-                          </div>
-                        )}
-                      </React.Fragment>
-                    ))}
-                  </>
-                )
-              : undefined
-          }
-          aboveComments={
-            column?.aboveComments && (
-              <div className="my-6">{column.aboveComments}</div>
-            )
-          }
-          commentAds={column?.comments}
-          getWidgetRailAd={
-            ads.isLive
-              ? (position) =>
-                  position === PostWidgetPosition.DirectAd ? railAdSlot : null
-              : undefined
-          }
           className={{
             container:
               'mb-16 min-h-page max-w-[69.25rem] tablet:mb-8 laptop:mb-0 laptop:pb-6 laptopL:pb-0',

@@ -33,7 +33,6 @@ export type PostHybridContentProps = Omit<
   'onReadArticle' | 'onCopyPostLink' | 'onClose'
 > & {
   onClose?: PostWidgetsProps['onClose'];
-  getRailAd?: PostWidgetsProps['getRailAd'];
   shouldTrackView?: boolean;
   className?: string;
 };
@@ -50,7 +49,6 @@ function PostHybridContentRaw({
   origin,
   isModal = false,
   onClose,
-  getRailAd,
   shouldTrackView,
   className,
   ...columnProps
@@ -95,7 +93,6 @@ function PostHybridContentRaw({
         onClose={onClose}
         onReadArticle={onReadArticle}
         onCopyPostLink={onCopyPostLink}
-        getRailAd={getRailAd}
         isHybrid
         className={classNames(
           '!gap-4 border-t border-border-subtlest-tertiary py-6 laptop:!w-80 laptop:!max-w-none laptop:shrink-0',

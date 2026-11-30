@@ -11,7 +11,6 @@ import {
 } from '@dailydotdev/shared/src/graphql/posts';
 import type { PostCommentsData } from '@dailydotdev/shared/src/graphql/comments';
 import { POST_COMMENTS_QUERY } from '@dailydotdev/shared/src/graphql/comments';
-import type { Source } from '@dailydotdev/shared/src/graphql/sources';
 import { SourceType } from '@dailydotdev/shared/src/graphql/sources';
 import type { MockedGraphQLResponse } from '@dailydotdev/shared/__tests__/helpers/graphql';
 import { mockGraphQL } from '@dailydotdev/shared/__tests__/helpers/graphql';
@@ -24,22 +23,6 @@ jest.mock('next/router', () => ({
 }));
 
 let mockTopicSignupEvaluated = false;
-
-// The template units sit behind the read_ads kill switch, off while no ad
-// tag fills the slots.
-jest.mock('@dailydotdev/shared/src/components/GrowthBookProvider', () => {
-  const actual = jest.requireActual(
-    '@dailydotdev/shared/src/components/GrowthBookProvider',
-  );
-
-  return {
-    ...actual,
-    useFeature: (feature: { id: string }) => {
-      const value = actual.useFeature(feature);
-      return feature.id === 'read_ads' ? true : value;
-    },
-  };
-});
 
 jest.mock('@dailydotdev/shared/src/hooks/useConditionalFeature', () => ({
   __esModule: true,
@@ -125,27 +108,6 @@ const renderPage = (overrides: Partial<Post> = {}) => {
   );
 };
 
-const firingObserver = class {
-  constructor(private callback: IntersectionObserverCallback) {}
-
-  observe = (target: Element): void => {
-    this.callback(
-      [{ isIntersecting: true, target } as IntersectionObserverEntry],
-      this as unknown as IntersectionObserver,
-    );
-  };
-
-  disconnect = jest.fn();
-
-  unobserve = jest.fn();
-} as unknown as typeof IntersectionObserver;
-
-const mountedUnits = () =>
-  screen
-    .getAllByTestId(/^ad-slot-/)
-    .map((el) => el.getAttribute('data-testid'))
-    .sort();
-
 describe('ReadPostPage', () => {
   it('offers no snapshots', async () => {
     const paragraph =
@@ -185,56 +147,5 @@ describe('ReadPostPage', () => {
     // Evaluating post_topic_signup would enrol read traffic in a second
     // experiment.
     expect(mockTopicSignupEvaluated).toBe(false);
-  });
-
-  describe('ad units', () => {
-    // Units mount their slot node only once they intersect; the suite-wide
-    // observer mock never fires.
-    const originalObserver = global.IntersectionObserver;
-    const longSummary = Array.from(
-      { length: 12 },
-      (_, i) => `Sentence ${i} explains how traces surface breaking changes.`,
-    ).join(' ');
-
-    beforeEach(() => {
-      global.IntersectionObserver = firingObserver;
-    });
-
-    afterEach(() => {
-      global.IntersectionObserver = originalObserver;
-    });
-
-    it('carries the template units', async () => {
-      renderPage({ summary: longSummary });
-      expect(await screen.findByTestId('postContainer')).toBeInTheDocument();
-      expect(mountedUnits()).toEqual(
-        expect.arrayContaining([
-          'ad-slot-2',
-          'ad-slot-11',
-          'ad-slot-12',
-          'ad-slot-17',
-          'ad-slot-18',
-          'ad-slot-19',
-        ]),
-      );
-    });
-
-    it('carries no unit for a post in an ad-free squad', async () => {
-      renderPage({
-        summary: longSummary,
-        source: {
-          ...(post.source as Source),
-          type: SourceType.Squad,
-          features: {
-            verified: true,
-            adFree: true,
-            links: false,
-            products: false,
-          },
-        },
-      });
-      expect(await screen.findByTestId('postContainer')).toBeInTheDocument();
-      expect(screen.queryAllByTestId(/^ad-slot-/)).toHaveLength(0);
-    });
   });
 });
