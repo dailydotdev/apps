@@ -1,6 +1,7 @@
 import type { ReactElement } from 'react';
 import React from 'react';
 import classNames from 'classnames';
+import { largeNumberFormat } from '../lib/numberFormat';
 
 interface ReputationEarnedChipProps {
   amount: number;
@@ -26,7 +27,7 @@ export const ReputationEarnedChip = ({
         className,
       )}
     >
-      +{amount.toLocaleString('en-US')}
+      +{largeNumberFormat(amount)}
       {withLabel && ' reputation'}
     </span>
   );
