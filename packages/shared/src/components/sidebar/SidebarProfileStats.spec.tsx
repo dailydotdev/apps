@@ -37,9 +37,9 @@ const gain = (id: string, amount: number, createdAt: Date) => ({
   },
 });
 
-const renderStats = () =>
+const renderStats = (statsUser = user) =>
   render(
-    <TestBootProvider client={new QueryClient()} auth={{ user }}>
+    <TestBootProvider client={new QueryClient()} auth={{ user: statsUser }}>
       <SidebarProfileStats />
     </TestBootProvider>,
   );
@@ -83,4 +83,11 @@ it('saves the current count right away, not when the menu closes', async () => {
 
   await screen.findByText('+50');
   expect(setCache).toHaveBeenLastCalledWith(`seen_reputation_${user.id}`, 60);
+});
+
+it('shortens a big gain so it fits next to the Cores balance', async () => {
+  await setCache(`seen_reputation_${user.id}`, 10);
+  renderStats({ ...user, reputation: 1260 });
+
+  expect(await screen.findByText('+1.2K')).toBeInTheDocument();
 });
