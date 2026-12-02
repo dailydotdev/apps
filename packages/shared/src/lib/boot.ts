@@ -85,6 +85,8 @@ export type Boot = {
   };
   /** Absent when the API honored `engagement=lazy` */
   engagementCreatives?: EngagementCreative[];
+  /** This visit is the new user's next visit, for the core ad events */
+  coreNextVisit?: boolean;
 };
 
 export type BootCacheData = Pick<
