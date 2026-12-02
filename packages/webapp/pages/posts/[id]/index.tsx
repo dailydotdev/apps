@@ -3,11 +3,7 @@ import React, { useCallback, useMemo, useState } from 'react';
 import { useRouter } from 'next/router';
 import dynamic from 'next/dynamic';
 import { POST_CONTENT_MAP } from '@dailydotdev/shared/src/components/post/postContentMap';
-import type {
-  GetStaticPathsResult,
-  GetStaticPropsContext,
-  GetStaticPropsResult,
-} from 'next';
+import type { GetServerSidePropsContext, GetServerSidePropsResult } from 'next';
 import type { ParsedUrlQuery } from 'querystring';
 import type { Post, PostData } from '@dailydotdev/shared/src/graphql/posts';
 import {
@@ -91,6 +87,7 @@ import {
   PostSEOSchema,
 } from '../../../components/PostSEOSchema';
 import type { DynamicSeoProps } from '../../../components/common';
+import { setPublicPageCacheControl } from '../../../lib/cacheControl';
 import useSharedByToast from '../../../hooks/useSharedByToast';
 import {
   getPostCanonicalUrl,
@@ -400,17 +397,17 @@ PostPage.layoutProps = {};
 
 export default PostPage;
 
-export async function getStaticPaths(): Promise<GetStaticPathsResult> {
-  return { paths: [], fallback: 'blocking' };
-}
-
-export async function getStaticProps({
+export async function getServerSideProps({
   params,
-}: GetStaticPropsContext<PostParams>): Promise<GetStaticPropsResult<Props>> {
+  res,
+}: GetServerSidePropsContext<PostParams>): Promise<
+  GetServerSidePropsResult<Props>
+> {
+  setPublicPageCacheControl(res);
+
   if (!params?.id) {
     return {
       notFound: true,
-      revalidate: 60,
     };
   }
 
@@ -425,7 +422,6 @@ export async function getStaticProps({
     if (post?.slug && id !== post.id && id !== post.slug) {
       return {
         redirect: { destination: `/posts/${post.slug}`, permanent: true },
-        revalidate: 60,
       };
     }
 
@@ -482,7 +478,6 @@ export async function getStaticProps({
         topComments,
         seo,
       },
-      revalidate: 60,
     };
   } catch (err) {
     const clientError = err as ClientError;
@@ -499,15 +494,15 @@ export async function getStaticProps({
 
       const { postId } = responseErrors?.[0]?.extensions ?? {};
 
-      // FORBIDDEN lands here for every post in a private squad, since the ISR
-      // fetch is unauthenticated. Without seo these fell back to index,follow.
+      // FORBIDDEN lands here for every post in a private squad, since the
+      // server-side fetch is unauthenticated. Without seo these fell back to
+      // index,follow.
       return {
         props: {
           id: postId || id,
           error: errorCode,
           seo: { ...noindexSeoProps },
         },
-        revalidate: 60,
       };
     }
     throw err;
