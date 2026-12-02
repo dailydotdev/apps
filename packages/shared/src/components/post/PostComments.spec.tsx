@@ -64,44 +64,8 @@ const setComments = (count: number): void => {
 
 const renderThread = (count: number) => {
   setComments(count);
-  return render(
-    <PostComments
-      post={post}
-      origin={Origin.ArticlePage}
-      interleaveEvery={5}
-      renderInterleaved={() => <div data-testid="interleaved" />}
-    />,
-  );
+  return render(<PostComments post={post} origin={Origin.ArticlePage} />);
 };
-
-describe('PostComments interleaving', () => {
-  it('leaves a short thread untouched', () => {
-    renderThread(4);
-
-    expect(screen.getAllByTestId('comment')).toHaveLength(4);
-    expect(screen.queryByTestId('interleaved')).not.toBeInTheDocument();
-  });
-
-  it('breaks a long thread up on the interval', () => {
-    renderThread(11);
-
-    expect(screen.getAllByTestId('interleaved')).toHaveLength(2);
-  });
-
-  it('never renders after the last comment, where the block below already sits', () => {
-    renderThread(10);
-
-    expect(screen.getAllByTestId('interleaved')).toHaveLength(1);
-  });
-
-  it('renders no interleaved node without the props', () => {
-    setComments(11);
-    render(<PostComments post={post} origin={Origin.ArticlePage} />);
-
-    expect(screen.queryByTestId('interleaved')).not.toBeInTheDocument();
-    expect(screen.getAllByTestId('comment')).toHaveLength(11);
-  });
-});
 
 describe('PostComments hash scrolling', () => {
   let scrollIntoView: jest.Mock;
@@ -247,30 +211,6 @@ describe('PostComments teaser (logged out)', () => {
     const skeleton = container.querySelector('[data-comments-teaser] > button');
     fireEvent.click(skeleton as HTMLButtonElement);
     expect(onTeaserSignup).toHaveBeenCalledTimes(1);
-  });
-
-  it('counts only the visible comments for interleaved ads', () => {
-    const reply = { node: { id: 'r' } };
-    const edges = Array.from({ length: 3 }, (_, index) => ({
-      node: { id: `c${index}`, children: { edges: [reply, reply] } },
-    }));
-    mockUsePostComments.mockReturnValue({
-      queryKey: ['post-comments', post.id],
-      comments: { postComments: { edges } },
-      isLoading: false,
-      commentsCount: 3,
-    } as unknown as ReturnType<typeof usePostComments>);
-    render(
-      <PostComments
-        post={post}
-        origin={Origin.ArticlePage}
-        teaser
-        interleaveEvery={2}
-        renderInterleaved={() => <div data-testid="interleaved" />}
-      />,
-    );
-
-    expect(screen.getAllByTestId('interleaved')).toHaveLength(1);
   });
 
   describe('a linked comment', () => {

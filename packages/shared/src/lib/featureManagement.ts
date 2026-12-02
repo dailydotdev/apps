@@ -176,8 +176,6 @@ export const featureAdLabel = new Feature<AdLabelVariant>(
   AdLabelVariant.Control,
 );
 
-export const featureAdRemoveCopy = new Feature('ad_remove_copy', 'Remove');
-
 export const featureYearInReview = new Feature('year_in_review_2025', false);
 
 export const featureProfileCompletionIndicator = new Feature(
@@ -382,32 +380,11 @@ export const featurePlusSale = new Feature<PlusSaleConfig>(
   },
 );
 
-// Kill switches for the programmatic slots, NOT experiments: never ramp or
-// target with them. Both are off while no ad partner's tag fills the slots;
-// turning one on in GrowthBook brings that surface's anchors back without
-// a deploy once a tag is wired up again.
-// The /read template's slots.
-export const featureReadAds = new Feature('read_ads', false);
-// The organic post page's slots.
-export const featureOrganicAds = new Feature('organic_ads', false);
-
 // Shows ads to a Plus member wherever a free reader would get them, so the
 // team can see ads without leaving Plus. Off is the default: Plus stays ad-free.
 export const featureForceAd = new Feature('force_ad', false);
 
 export const featureAdEntityParams = new Feature('ad_entity_params', false);
-
-export type ExcoPlayerConfig = {
-  /** The EX.CO player the embed script loads. */
-  playerId: string;
-};
-
-// The EX.CO video player on the post page. The playlist comes from the post
-// (`excoPlaylistId`), and the empty default is the off state: no script, no
-// player.
-export const featureExcoPlayer = new Feature<ExcoPlayerConfig>('exco_player', {
-  playerId: '',
-});
 
 // Kill switch for the batched GraphQL transport (`graphql/batch.ts`). Off is
 // the control: the API only accepts batched bodies once its own change ships.

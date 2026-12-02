@@ -21,7 +21,6 @@ import {
   useSettingsContext,
 } from '@dailydotdev/shared/src/contexts/SettingsContext';
 import { ReadPostContent } from '@dailydotdev/shared/src/components/post/read/ReadPostContent';
-import { PhoneTopAdStrip } from '@dailydotdev/shared/src/components/post/read/PhoneTopAdStrip';
 import { getLayout } from '../../components/layouts/MainLayout';
 import FooterNavBarLayout from '../../components/layouts/FooterNavBarLayout';
 import { getPageSeoTitles } from '../../components/layouts/utils';
@@ -116,27 +115,7 @@ const ReadPostPage = ({
   );
 };
 
-const getReadPostPageLayout: typeof getLayout = (
-  page,
-  pageProps,
-  layoutProps,
-) =>
-  getLayout(page, pageProps, {
-    ...layoutProps,
-    // Only the pinned phone ad here, no sign-up strip: this template
-    // carries no auth banner.
-    customBanner: (
-      <PhoneTopAdStrip
-        surface="read"
-        post={
-          (pageProps as Partial<ReadPostPageProps> | undefined)?.initialData
-            ?.post
-        }
-      />
-    ),
-  });
-
-ReadPostPage.getLayout = getReadPostPageLayout;
+ReadPostPage.getLayout = getLayout;
 ReadPostPage.layoutProps = {
   showSidebar: false,
   hideFeedbackWidget: true,

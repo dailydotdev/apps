@@ -1,11 +1,5 @@
 import type { ReactElement, ReactNode } from 'react';
-import React, {
-  useCallback,
-  useContext,
-  useMemo,
-  useRef,
-  useState,
-} from 'react';
+import React, { useCallback, useContext, useMemo, useState } from 'react';
 import type {
   QueryObserverResult,
   RefetchOptions,
@@ -25,11 +19,7 @@ import type { Feed } from '../graphql/feed';
 import { checkIsExtension, isIOSNative, isNullOrUndefined } from '../lib/func';
 import { AFTER_AUTH_PARAM } from '../components/auth/common';
 import { Continent, outsideGdpr } from '../lib/geo';
-import {
-  invalidPlusRegions,
-  onboardingUrl,
-  webFunnelPrefix,
-} from '../lib/constants';
+import { invalidPlusRegions, onboardingUrl } from '../lib/constants';
 
 export interface LoginState {
   trigger: AuthTriggersType;
@@ -92,7 +82,6 @@ export interface AuthContextData {
   isAndroidApp?: boolean;
   isGdprCovered?: boolean;
   isValidRegion?: boolean;
-  isFunnel?: boolean;
   feeds?: Feed[];
 }
 
@@ -188,7 +177,6 @@ export const AuthContextProvider = ({
   const referral = user?.referralId || user?.referrer;
   const referralOrigin = user?.referralOrigin;
   const router = useRouter();
-  const isFunnelRef = useRef(!!router?.pathname?.startsWith(webFunnelPrefix));
   const isValidRegion = useMemo(
     () => !invalidPlusRegions.includes(geo?.region),
     [geo?.region],
@@ -228,7 +216,6 @@ export const AuthContextProvider = ({
 
   const value = useMemo<AuthContextData>(
     () => ({
-      isFunnel: isFunnelRef.current,
       isAuthReady,
       isAuthReadyOrCached: isAuthReady || isCachedSessionReady,
       user: endUser,

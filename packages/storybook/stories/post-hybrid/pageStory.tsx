@@ -10,9 +10,7 @@ export interface PageArgs {
   kind: PostKind;
   viewer: Viewer;
   actionBar: ActionBarStyle;
-  programmatic: boolean;
   commentAd: boolean;
-  stickyRail: boolean;
   shell: boolean;
 }
 
@@ -26,9 +24,7 @@ export const pageMeta = (args: Partial<PageArgs>): Meta<PageArgs> => ({
     kind: PostKind.Article,
     viewer: Viewer.Member,
     actionBar: ActionBarStyle.Classic,
-    programmatic: false,
     commentAd: false,
-    stickyRail: false,
     shell: true,
     ...args,
   },
@@ -57,17 +53,11 @@ export const pageMeta = (args: Partial<PageArgs>): Meta<PageArgs> => ({
       control: 'inline-radio',
       options: Object.values(ActionBarStyle),
     },
-    programmatic: {
-      name: 'Programmatic ads (logged out)',
-      description:
-        "Production's organic slots, live for every logged-out visitor on articles and videos.",
-    },
     commentAd: {
       name: 'Fill the thread ad',
       description:
         'The direct-sold ad above the comments. Wired in production, but its placement (/v1/a/post) currently returns no ad, so it is off by default.',
     },
-    stickyRail: { name: 'Proposed sticky rail tower' },
     shell: { name: 'App sidebar placeholder' },
   },
   render: ({ kind, viewer, version, commentAd, ...props }) => (

@@ -73,6 +73,10 @@
   & :where(a) {
     @apply typo-markdown text-text-link hover:underline;
   }
+  & :where(h1, h2, h3, h4, h5, h6, blockquote) :where(a) {
+    font-size: inherit;
+    line-height: inherit;
+  }
   & :where(a[data-mention-username]) {
     @apply relative text-text-primary hover:underline bg-text-highlight-default font-bold px-1 rounded-6;
 

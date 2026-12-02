@@ -114,7 +114,7 @@ const dockBottom = `calc(${cluster.floor} + ${
 // Without a spot in the header he reacts just below it, so he never covers
 // its buttons.
 const belowStyle: CSSProperties = {
-  top: `calc(var(--safe-area-top, 0px) + var(--phone-top-ad-height, 0px) + var(--shell-top, 0px) + ${topButton.gap}px)`,
+  top: `calc(var(--safe-area-top, 0px) + var(--shell-top, 0px) + ${topButton.gap}px)`,
   right: topButton.inset,
   width: SPOT,
   height: SPOT,

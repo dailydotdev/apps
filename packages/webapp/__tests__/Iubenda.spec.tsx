@@ -127,7 +127,7 @@ const renderComponent = (auth: Partial<AuthContextData> = {}) =>
   render(
     <TestBootProvider
       client={new QueryClient()}
-      auth={{ isAuthReady: true, isFunnel: false, ...auth }}
+      auth={{ isAuthReady: true, ...auth }}
     >
       <Iubenda />
     </TestBootProvider>,
@@ -361,13 +361,6 @@ describe('Iubenda injection gating', () => {
     expect(injectedScripts()).toHaveLength(0);
   });
 
-  it('stays out of the funnel, which has its own consent step', () => {
-    renderComponent({ isFunnel: true });
-
-    expect(win._iub?.csConfiguration).toBeUndefined();
-    expect(injectedScripts()).toHaveLength(0);
-  });
-
   it('never loads inside the iOS native wrapper', () => {
     mockIsIOSNative.mockReturnValue(true);
 
@@ -393,7 +386,7 @@ describe('Iubenda injection gating', () => {
     const { rerender } = render(
       <TestBootProvider
         client={new QueryClient()}
-        auth={{ isAuthReady: false, isFunnel: false }}
+        auth={{ isAuthReady: false }}
       >
         <Iubenda />
       </TestBootProvider>,
@@ -401,10 +394,7 @@ describe('Iubenda injection gating', () => {
     expect(injectedScripts()).toHaveLength(0);
 
     rerender(
-      <TestBootProvider
-        client={new QueryClient()}
-        auth={{ isAuthReady: true, isFunnel: false }}
-      >
+      <TestBootProvider client={new QueryClient()} auth={{ isAuthReady: true }}>
         <Iubenda />
       </TestBootProvider>,
     );
@@ -515,8 +505,6 @@ describe('Iubenda configuration', () => {
   it('declares the vendors from the shared list, never the whole GVL', async () => {
     await renderAndLoad();
     expect(config().tcfVendors).toBe(tcfVendorIds.join(','));
-    // the video player's ads run under our consent string
-    expect(tcfVendorIds).toContain(444);
     expect(tcfVendorIds).not.toContain(656);
   });
 

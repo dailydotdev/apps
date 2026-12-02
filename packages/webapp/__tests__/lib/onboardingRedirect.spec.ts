@@ -7,7 +7,6 @@ const justSignedUp: OnboardingRedirectParams = {
   isRouterReady: true,
   hasRoutedInstallReferral: false,
   isComingFromInstall: false,
-  isFunnel: false,
   isOnboardingActionsReady: true,
   isOnboardingComplete: false,
 };
@@ -62,10 +61,6 @@ describe('getOnboardingRedirect', () => {
     expect(
       redirect({ pathname: '/', isOnboardingActionsReady: false }),
     ).toBeNull();
-  });
-
-  it('stays put on the funnel', () => {
-    expect(redirect({ pathname: '/', isFunnel: true })).toBeNull();
   });
 
   it('stays put until the router is ready', () => {

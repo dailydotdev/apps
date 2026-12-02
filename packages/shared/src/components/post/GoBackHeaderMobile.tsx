@@ -25,7 +25,7 @@ export const GoBackButton = ({
   showLogo?: boolean;
   compactLogo?: boolean;
   fallbackPath?: string;
-}): JSX.Element | null => {
+}): ReactElement | null => {
   const router = useRouter();
   const goHome = useCallback(() => router.push('/'), [router]);
   const featureTheme = useFeatureTheme();
@@ -102,7 +102,7 @@ export function GoBackHeaderMobile({
   return (
     <span
       className={classNames(
-        'sticky top-[var(--phone-top-ad-height,0px)] z-postNavigation hidden flex-row items-center border-b border-border-subtlest-tertiary px-4 py-2 tablet:flex laptop:hidden',
+        'sticky top-0 z-postNavigation hidden flex-row items-center border-b border-border-subtlest-tertiary px-4 py-2 tablet:flex laptop:hidden',
         scrollClassName,
         isMobileAppHeader && 'transition-transform duration-200 ease-out',
         isHidden && '-translate-y-full',

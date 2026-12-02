@@ -303,6 +303,13 @@ const nextConfig: NextConfig = {
           destination: '/',
           permanent: false,
         },
+        // The paid web funnel is gone; old ad and campaign links land on
+        // signup. Next carries the query string over.
+        {
+          source: '/helloworld/:path*',
+          destination: '/onboarding',
+          permanent: false,
+        },
         {
           source: '/agent/:path*',
           destination: '/',
@@ -562,7 +569,7 @@ const nextConfig: NextConfig = {
           // Static page (headers can't come from the page itself); framing is
           // limited to our own origin and our extensions. This CSP takes
           // precedence over the global X-Frame-Options in modern browsers.
-          source: '/embed/:page(mf|exco)',
+          source: '/embed/mf',
           headers: [
             {
               key: 'Content-Security-Policy',
