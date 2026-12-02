@@ -1,7 +1,8 @@
 import { ApiError, gqlClient } from '@dailydotdev/shared/src/graphql/common';
 import type { Post } from '@dailydotdev/shared/src/graphql/posts';
 import { PostType } from '@dailydotdev/shared/src/graphql/posts';
-import { getStaticProps } from '../pages/posts/[id]/index';
+import { getServerSideProps } from '../pages/posts/[id]/index';
+import { PUBLIC_PAGE_CACHE_CONTROL } from '../lib/cacheControl';
 import { shouldNoindexPost } from '../lib/seo';
 
 jest.mock('@dailydotdev/shared/src/graphql/common', () => {
@@ -16,6 +17,8 @@ jest.mock('@dailydotdev/shared/src/graphql/common', () => {
 });
 
 const mockRequest = gqlClient.request as jest.Mock;
+const setHeader = jest.fn();
+const res = { setHeader };
 
 type TestPost = {
   id: string;
@@ -59,9 +62,10 @@ const createPost = ({
   },
 });
 
-describe('post static props seo', () => {
+describe('post server-side props', () => {
   beforeEach(() => {
     mockRequest.mockReset();
+    setHeader.mockReset();
   });
 
   it.each([
@@ -76,8 +80,9 @@ describe('post static props seo', () => {
         .mockResolvedValueOnce({ post: createPost({ type, upvotes }) })
         .mockResolvedValueOnce({ topComments: [] });
 
-      const result = await getStaticProps({
+      const result = await getServerSideProps({
         params: { id: 'post-id' },
+        res,
       } as never);
 
       expect(result).toMatchObject({
@@ -97,8 +102,9 @@ describe('post static props seo', () => {
       })
       .mockResolvedValueOnce({ topComments: [] });
 
-    const result = await getStaticProps({
+    const result = await getServerSideProps({
       params: { id: 'post-id' },
+      res,
     } as never);
 
     expect(result).toMatchObject({
@@ -121,8 +127,9 @@ describe('post static props seo', () => {
       })
       .mockResolvedValueOnce({ topComments: [] });
 
-    const result = await getStaticProps({
+    const result = await getServerSideProps({
       params: { id: 'post-id' },
+      res,
     } as never);
 
     expect(result).toMatchObject({
@@ -138,13 +145,13 @@ describe('post static props seo', () => {
     const post = createPost({ type: PostType.Article, upvotes: 10 });
     mockRequest.mockResolvedValueOnce({ post });
 
-    const result = await getStaticProps({
+    const result = await getServerSideProps({
       params: { id: 'old-title-post-id' },
+      res,
     } as never);
 
     expect(result).toEqual({
       redirect: { destination: `/posts/${post.slug}`, permanent: true },
-      revalidate: 60,
     });
     expect(mockRequest).toHaveBeenCalledTimes(1);
   });
@@ -157,11 +164,16 @@ describe('post static props seo', () => {
         .mockResolvedValueOnce({ post })
         .mockResolvedValueOnce({ topComments: [] });
 
-      const result = await getStaticProps({
+      const result = await getServerSideProps({
         params: { id: post[key] },
+        res,
       } as never);
 
       expect(result).toHaveProperty('props');
+      expect(setHeader).toHaveBeenCalledWith(
+        'Cache-Control',
+        PUBLIC_PAGE_CACHE_CONTROL,
+      );
     },
   );
 
@@ -169,7 +181,7 @@ describe('post static props seo', () => {
     const post = createPost({ type: PostType.Article, upvotes: 10 });
     mockRequest.mockResolvedValueOnce({ post: { ...post, numComments: 0 } });
 
-    await getStaticProps({ params: { id: 'post-id' } } as never);
+    await getServerSideProps({ params: { id: 'post-id' }, res } as never);
 
     expect(mockRequest).toHaveBeenCalledTimes(1);
 
@@ -177,7 +189,7 @@ describe('post static props seo', () => {
       .mockResolvedValueOnce({ post: { ...post, numComments: 3 } })
       .mockResolvedValueOnce({ topComments: [] });
 
-    await getStaticProps({ params: { id: 'post-id' } } as never);
+    await getServerSideProps({ params: { id: 'post-id' }, res } as never);
 
     expect(mockRequest).toHaveBeenCalledTimes(3);
     expect(mockRequest).toHaveBeenLastCalledWith(expect.anything(), {
@@ -199,7 +211,7 @@ describe('post static props seo', () => {
     ).toBe(true);
   });
 
-  // The ISR fetch is unauthenticated, so posts in private squads always fail
+  // The server-side fetch is unauthenticated, so posts in private squads always fail
   // with FORBIDDEN. This fallback used to ship no seo, leaving them indexable.
   it('should noindex the error fallback', async () => {
     mockRequest.mockRejectedValue({
@@ -208,8 +220,9 @@ describe('post static props seo', () => {
       },
     });
 
-    const result = await getStaticProps({
+    const result = await getServerSideProps({
       params: { id: 'post-id' },
+      res,
     } as never);
 
     expect(result).toMatchObject({
