@@ -16,7 +16,6 @@ import { LazyImage } from '../../LazyImage';
 import { cloudinaryPostImageCoverPlaceholder } from '../../../lib/image';
 import { TruncateText } from '../../utilities';
 import Markdown from '../../Markdown';
-import { PostAnsweredQuestions } from '../PostAnsweredQuestions';
 import { GoBackHeaderMobile } from '../GoBackHeaderMobile';
 import { PostWidgets } from '../PostWidgets';
 import PostEngagements from '../PostEngagements';
@@ -162,11 +161,6 @@ export function ReadPostContent({
             appendTooltipTo={() => globalThis?.document?.body}
           />
         )}
-
-        {/* Same block the post page shows: the questions that likely brought
-            an anonymous visitor here (the component self-hides for logged-in
-            users and question-less posts). */}
-        <PostAnsweredQuestions post={post} />
 
         {/* The production engagement block verbatim — counts, actions, share,
             sort control, composer and thread — so everything from here to the

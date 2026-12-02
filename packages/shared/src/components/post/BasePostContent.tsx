@@ -5,7 +5,6 @@ import classNames from 'classnames';
 import PostEngagements from './PostEngagements';
 import type { BasePostContentProps } from './common';
 import { PostHeaderActions } from './PostHeaderActions';
-import { PostAnsweredQuestions } from './PostAnsweredQuestions';
 import { ButtonSize } from '../buttons/common';
 import { PostSignupWidget } from './PostSignupWidget';
 import {
@@ -84,7 +83,6 @@ export function BasePostContent({
       )}
       {children}
       {!!post?.id && <PostSignupWidget post={post} inline className="my-6" />}
-      {isPostPage && <PostAnsweredQuestions post={post} className="mt-6" />}
       {!!engagementProps && (
         <PostEngagements
           post={post}

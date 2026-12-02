@@ -61,7 +61,6 @@ import { showsVerifiedBadge } from '../../../features/squads/lib/features';
 import { PostTagList } from '../tags/PostTagList';
 import { PostSignupWidget } from '../PostSignupWidget';
 import { useHasPostCapsule } from '../PostCapsule';
-import { PostAnsweredQuestions } from '../PostAnsweredQuestions';
 import { PostClickbaitShield } from '../common/PostClickbaitShield';
 import { CollectionSourceStack } from '../collection/CollectionSourceStack';
 import { CollectionSubscribeButton } from '../collection/CollectionSubscribeButton';
@@ -682,7 +681,6 @@ export function PostHybridColumn({
         onCopyLinkClick={onCopyPostLink}
         actionsClassName={hasCapsule ? 'hidden tablet:flex' : undefined}
         isPostPage={!isModal}
-        beforeDiscussion={!isModal && <PostAnsweredQuestions post={post} />}
       />
     </div>
   );
