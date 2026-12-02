@@ -45,7 +45,6 @@ import { IconSize } from '@dailydotdev/shared/src/components/Icon';
 import { PostUpvotesCommentsCount } from '@dailydotdev/shared/src/components/post/PostUpvotesCommentsCount';
 import { PostTagList } from '@dailydotdev/shared/src/components/post/tags/PostTagList';
 import { PostSignupWidget } from '@dailydotdev/shared/src/components/post/PostSignupWidget';
-import { PostAnsweredQuestions } from '@dailydotdev/shared/src/components/post/PostAnsweredQuestions';
 import {
   CommunitySentiment,
   mapCommunitySentimentPost,
@@ -664,8 +663,6 @@ export const FocusColumn = ({
       )}
 
       <PostContentShare post={post} />
-
-      {!isModal && <PostAnsweredQuestions post={article} />}
 
       <div
         ref={discussionRef}
