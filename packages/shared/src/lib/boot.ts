@@ -13,6 +13,7 @@ import type {
 import type { Feed } from '../graphql/feed';
 import type { Continent } from './geo';
 import type { EngagementCreative } from './engagementAds';
+import type { BootAdEvent } from './bootAdEvents';
 import { getStoredConsentHeaders } from './tcf';
 
 interface NotificationsBootData {
@@ -85,8 +86,8 @@ export type Boot = {
   };
   /** Absent when the API honored `engagement=lazy` */
   engagementCreatives?: EngagementCreative[];
-  /** This visit is the new user's next visit, for the core ad events */
-  coreNextVisit?: boolean;
+  /** Browser copies of server ad events, absent when there are none */
+  adEvents?: BootAdEvent[];
 };
 
 export type BootCacheData = Pick<

@@ -1,36 +1,7 @@
-import {
-  AD_ATTRIBUTION_COOKIE,
-  CORE_X_EVENTS,
-  saveAdAttribution,
-  trackCoreNextVisit,
-} from './coreAdEvents';
-
-const user = { id: 'u1', email: 'dev@daily.dev' };
+import { AD_ATTRIBUTION_COOKIE, saveAdAttribution } from './coreAdEvents';
 
 beforeEach(() => {
-  localStorage.clear();
   document.cookie = `${AD_ATTRIBUTION_COOKIE}=; max-age=0; path=/`;
-});
-
-describe('trackCoreNextVisit', () => {
-  it('reports the next visit once per browser', () => {
-    const trackEvent = jest.fn();
-
-    trackCoreNextVisit(trackEvent, user);
-    trackCoreNextVisit(trackEvent, user);
-
-    expect(trackEvent).toHaveBeenCalledTimes(1);
-    expect(trackEvent).toHaveBeenCalledWith(
-      'NextVisit',
-      { content_name: 'core' },
-      {
-        eventId: 'core-next-visit-u1',
-        xEventId: CORE_X_EVENTS.nextVisit,
-        email: 'dev@daily.dev',
-        custom: true,
-      },
-    );
-  });
 });
 
 describe('saveAdAttribution', () => {
