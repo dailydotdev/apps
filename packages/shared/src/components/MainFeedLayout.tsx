@@ -14,11 +14,8 @@ import React, {
 import dynamic from 'next/dynamic';
 import classNames from 'classnames';
 import { useRouter } from 'next/router';
-import {
-  cancelIdleCallback,
-  requestIdleCallback,
-} from 'next/dist/client/request-idle-callback';
 import type { QueryKey } from '@tanstack/react-query';
+import { cancelIdleCallback, requestIdleCallback } from '../lib/idleCallback';
 import type { FeedGridWidgets, FeedProps } from './Feed';
 import Feed from './Feed';
 import { feedGutter, feedWidth, listFeedGutter } from './utilities/common';

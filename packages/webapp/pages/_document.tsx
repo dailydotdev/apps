@@ -1,14 +1,20 @@
 import type { ReactElement } from 'react';
 import React from 'react';
-import type { DocumentProps } from 'next/document';
-import { Html, Head, Main, NextScript } from 'next/document';
+import type {
+  DocumentContext,
+  DocumentInitialProps,
+  DocumentProps,
+} from 'next/document';
+import NextDocument, { Html, Head, Main, NextScript } from 'next/document';
 
 const CHATGPT_EMBED_PAGES = ['/embed/chatgpt/post'];
 
-const Document = ({ __NEXT_DATA__ }: DocumentProps): ReactElement => (
+type Props = DocumentProps & { isChatGptEmbed?: boolean };
+
+const Document = ({ isChatGptEmbed }: Props): ReactElement => (
   <Html>
     <Head>
-      {CHATGPT_EMBED_PAGES.includes(__NEXT_DATA__.page) && (
+      {isChatGptEmbed && (
         // eslint-disable-next-line @next/next/no-sync-scripts
         <script src="/embed/chatgpt/bootstrap.js" />
       )}
@@ -19,5 +25,12 @@ const Document = ({ __NEXT_DATA__ }: DocumentProps): ReactElement => (
     </body>
   </Html>
 );
+
+Document.getInitialProps = async (
+  ctx: DocumentContext,
+): Promise<DocumentInitialProps & { isChatGptEmbed: boolean }> => ({
+  ...(await NextDocument.getInitialProps(ctx)),
+  isChatGptEmbed: CHATGPT_EMBED_PAGES.includes(ctx.pathname),
+});
 
 export default Document;
