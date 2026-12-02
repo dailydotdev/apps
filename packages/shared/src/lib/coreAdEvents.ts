@@ -1,11 +1,12 @@
 import type { PixelsContextData } from '../contexts/PixelsContext';
 import { storageWrapper } from './storageWrapper';
-import { setCookie } from './cookie';
+import { getCookies, setCookie } from './cookie';
 
 // The browser copies of the core ad events that daily-api sends from the
 // server (src/common/coreAdEvents.ts). Both use the same event ids, so Meta
 // and X count each conversion once. Paid campaigns for the core product
-// optimize on the next visit: the first visit at least 2 hours after signup.
+// optimize on the next visit: the first visit at least 2 hours after signup,
+// which the server decides and flags on the boot response of that visit.
 
 type TrackEvent = PixelsContextData['trackEvent'];
 
@@ -15,15 +16,6 @@ export const CORE_X_EVENTS = {
   signup: 'tw-o6izs-okoq6',
   nextVisit: 'tw-o6izs-rlk0i',
 } as const;
-
-const HOUR_MS = 60 * 60 * 1000;
-// Matches NEXT_VISIT_MIN_MS in daily-api
-export const NEXT_VISIT_MIN_HOURS = 2;
-// The server sends the event up to 72 hours after signup, from any app. Meta
-// dedupes a browser event against the server one within 48 hours, so the
-// browser stays out after 48 hours: its copy is then never more than 46 hours
-// after the server's.
-export const NEXT_VISIT_BROWSER_MAX_HOURS = 48;
 
 export const getCoreSignupEventId = (userId: string): string =>
   `core-signup-${userId}`;
@@ -50,7 +42,6 @@ const markOnce = (key: string): boolean => {
 interface CoreAdUser {
   id: string;
   email?: string;
-  createdAt?: string;
 }
 
 export const trackCoreSignup = (
@@ -69,23 +60,14 @@ export const trackCoreSignup = (
 };
 
 /**
- * Called on every page load of a logged-in user. Sends the next visit once,
- * when the account is between 2 and 48 hours old.
+ * Called when the boot response flags the next visit. Sends it once per
+ * browser, as the flag stays on the cached boot data until the next refetch.
  */
 export const trackCoreNextVisit = (
   trackEvent: TrackEvent,
-  user: CoreAdUser | undefined,
-  now = Date.now(),
+  user: CoreAdUser,
 ): void => {
-  const createdAt = user?.createdAt ? new Date(user.createdAt).getTime() : 0;
-  const age = now - createdAt;
-  if (
-    !user ||
-    !createdAt ||
-    age < NEXT_VISIT_MIN_HOURS * HOUR_MS ||
-    age >= NEXT_VISIT_BROWSER_MAX_HOURS * HOUR_MS ||
-    !markOnce(getNextVisitTrackedKey(user.id))
-  ) {
+  if (!markOnce(getNextVisitTrackedKey(user.id))) {
     return;
   }
 
@@ -117,6 +99,20 @@ const firstString = (value: unknown): string | undefined => {
     : undefined;
 };
 
+const parseAdAttribution = (
+  value?: string,
+): { fbclid?: string; twclid?: string } | undefined => {
+  try {
+    const parsed = JSON.parse(value ?? 'null');
+    return {
+      fbclid: firstString(parsed?.fbclid),
+      twclid: firstString(parsed?.twclid),
+    };
+  } catch {
+    return undefined;
+  }
+};
+
 /**
  * Keeps the ad click ids of a landing visit in a cookie on .daily.dev, so the
  * signup that follows, even after redirects that drop the query, can be
@@ -133,9 +129,17 @@ export const saveAdAttribution = (
   }
 
   try {
+    // An ad click from one platform keeps the other platform's earlier one
+    const saved = parseAdAttribution(
+      getCookies([AD_ATTRIBUTION_COOKIE])?.[AD_ATTRIBUTION_COOKIE],
+    );
     setCookie(
       AD_ATTRIBUTION_COOKIE,
-      JSON.stringify({ fbclid, twclid, savedAt: now }),
+      JSON.stringify({
+        fbclid: fbclid ?? saved?.fbclid,
+        twclid: twclid ?? saved?.twclid,
+        savedAt: now,
+      }),
       {
         domain: process.env.NEXT_PUBLIC_DOMAIN,
         path: '/',

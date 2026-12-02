@@ -5,13 +5,7 @@ import {
   trackCoreNextVisit,
 } from './coreAdEvents';
 
-const HOUR_MS = 60 * 60 * 1000;
-const now = Date.now();
-const userCreated = (hoursAgo: number) => ({
-  id: 'u1',
-  email: 'dev@daily.dev',
-  createdAt: new Date(now - hoursAgo * HOUR_MS).toISOString(),
-});
+const user = { id: 'u1', email: 'dev@daily.dev' };
 
 beforeEach(() => {
   localStorage.clear();
@@ -19,11 +13,11 @@ beforeEach(() => {
 });
 
 describe('trackCoreNextVisit', () => {
-  it('reports the next visit once, 2 hours after signup', () => {
+  it('reports the next visit once per browser', () => {
     const trackEvent = jest.fn();
 
-    trackCoreNextVisit(trackEvent, userCreated(3), now);
-    trackCoreNextVisit(trackEvent, userCreated(3), now);
+    trackCoreNextVisit(trackEvent, user);
+    trackCoreNextVisit(trackEvent, user);
 
     expect(trackEvent).toHaveBeenCalledTimes(1);
     expect(trackEvent).toHaveBeenCalledWith(
@@ -36,15 +30,6 @@ describe('trackCoreNextVisit', () => {
         custom: true,
       },
     );
-  });
-
-  it('skips the signup session and accounts past the dedup window', () => {
-    const trackEvent = jest.fn();
-
-    trackCoreNextVisit(trackEvent, userCreated(1), now);
-    trackCoreNextVisit(trackEvent, userCreated(50), now);
-
-    expect(trackEvent).not.toHaveBeenCalled();
   });
 });
 
@@ -64,5 +49,16 @@ describe('saveAdAttribution', () => {
     saveAdAttribution({ utm_source: 'meta' }, 6);
 
     expect(document.cookie).toContain('tw1');
+  });
+
+  it('keeps the other platform click id on a new ad click', () => {
+    saveAdAttribution({ fbclid: 'IwAR1' }, 5);
+    saveAdAttribution({ twclid: 'tw1' }, 6);
+
+    expect(document.cookie).toContain(
+      encodeURIComponent(
+        JSON.stringify({ fbclid: 'IwAR1', twclid: 'tw1', savedAt: 6 }),
+      ),
+    );
   });
 });
