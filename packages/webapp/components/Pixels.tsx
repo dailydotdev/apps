@@ -211,6 +211,20 @@ const GtagTracking = ({
   });
 
   gtag('js', new Date());
+
+  let googsrc = null;
+  try {
+    googsrc = new URLSearchParams(window.location.search).get('googsrc');
+    if (googsrc) {
+      window.sessionStorage.setItem('dd_googsrc', googsrc);
+    } else {
+      googsrc = window.sessionStorage.getItem('dd_googsrc');
+    }
+  } catch (e) {}
+  if (googsrc) {
+    gtag('set', { googsrc: googsrc.slice(0, 100) });
+  }
+
   gtag('config', GA_ID);
 })();
       `}
