@@ -1,7 +1,6 @@
 import createDOMPurify from 'dompurify';
 import type { GetServerSidePropsContext } from 'next/dist/types';
 import type { NextRouter } from 'next/router';
-import type { FunnelBootResponse } from '../types/funnelBoot';
 import { AFTER_AUTH_PARAM } from '../../../components/auth/common';
 import { getPathnameWithQuery } from '../../../lib';
 
@@ -81,16 +80,6 @@ export const getCookiesAndHeadersFromRequest = (
 
   return { cookies: allCookies, forwardedHeaders };
 };
-
-export function setResponseHeaderFromBoot(
-  boot: FunnelBootResponse,
-  res: GetServerSidePropsContext['res'],
-) {
-  const setCookieHeader = boot.response.headers.get('set-cookie');
-  if (setCookieHeader) {
-    res.setHeader('Set-Cookie', setCookieHeader);
-  }
-}
 
 export const redirectToApp = async (router: NextRouter) => {
   const params = new URLSearchParams(window.location.search);

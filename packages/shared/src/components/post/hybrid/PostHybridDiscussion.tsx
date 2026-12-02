@@ -70,10 +70,6 @@ interface PostHybridDiscussionProps {
   beforeDiscussion?: ReactNode;
   /** The phone page's capsule carries the actions, as on the classic page. */
   actionsClassName?: string;
-  /** The programmatic thread units replace the internal comment ad. */
-  hideInternalAd?: boolean;
-  interleaveEvery?: number;
-  renderInterleaved?: (occurrence: number) => ReactNode;
   isPostPage?: boolean;
 }
 
@@ -90,9 +86,6 @@ export function PostHybridDiscussion({
   onCopyLinkClick,
   actionsClassName,
   beforeDiscussion,
-  hideInternalAd,
-  interleaveEvery,
-  renderInterleaved,
   isPostPage = false,
 }: PostHybridDiscussionProps): ReactElement {
   const { completeAction } = useActions();
@@ -244,7 +237,7 @@ export function PostHybridDiscussion({
           />
         </div>
         <DiscussionShareRow post={post} withSquads />
-        {!isPlusAdFree && !hideInternalAd && (
+        {!isPlusAdFree && (
           <div className="py-2 empty:hidden">
             <AdAsComment postId={post.id} source={post.source} isCompact />
           </div>
@@ -274,8 +267,6 @@ export function PostHybridDiscussion({
           post={post}
           sortBy={sortBy}
           origin={origin}
-          interleaveEvery={interleaveEvery}
-          renderInterleaved={renderInterleaved}
           isComposerOpen={isComposerOpen}
           onShare={(comment) => openShareComment(comment, post)}
           onClickUpvote={(id, count) => onShowUpvoted(id, count, 'comment')}

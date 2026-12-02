@@ -122,9 +122,9 @@ export const openIubendaPreferences = (): boolean => {
 };
 
 export const Iubenda = (): ReactElement | null => {
-  const { isAuthReady, isFunnel, geo } = useAuthContext();
+  const { isAuthReady, geo } = useAuthContext();
   const { saveCookies } = useConsentCookie(GdprConsentKey.Necessary);
-  const enabled = isAuthReady && !isFunnel && !isIOSNative();
+  const enabled = isAuthReady && !isIOSNative();
   const tcf = useTcfConsent();
   useConsentCookie(GdprConsentKey.Marketing);
   const previousConsent = useRef<string>(undefined);

@@ -9,7 +9,6 @@ import { PostRelationType } from '../../../graphql/posts';
 import type { PostWidgetsProps } from '../PostWidgets';
 import { FooterLinks } from '../../footer';
 import { PostSidebarAdWidget } from '../PostSidebarAdWidget';
-import { PostExcoPlayerWidget } from '../PostExcoPlayerWidget';
 import { FeaturedArchives } from '../../widgets/FeaturedArchives';
 import { PostSignupWidget } from '../PostSignupWidget';
 import { LfgRailPromo } from '../../../features/lfg/components/LfgRailPromo';
@@ -35,7 +34,6 @@ export const CollectionPostWidgets = ({
         className={{ container: 'w-full bg-transparent' }}
         isAdvertiseLinkStart={isHybrid}
       />
-      <PostExcoPlayerWidget post={post} placement="rail" />
       <ShareBar post={post} isBordered={isHybrid} />
       <ShareMobile
         post={post}

@@ -179,11 +179,9 @@ function AuthOptionsInner({
   const [registrationHints, setRegistrationHints] = useState<RegistrationError>(
     {},
   );
-  const { refetchBoot, user, isFunnel, isAndroidApp, isAuthReady } =
-    useAuthContext();
+  const { refetchBoot, user, isAndroidApp, isAuthReady } = useAuthContext();
   const router = useRouter();
-  const isOnboardingOrFunnel =
-    !!router?.pathname?.startsWith('/onboarding') || isFunnel;
+  const isOnboardingOrFunnel = !!router?.pathname?.startsWith('/onboarding');
   const isStartups = isStartupsAuthTrigger(trigger);
   const signupIntent = isStartups ? SignupIntent.Company : undefined;
   const [socialError, setSocialError] = useState<string>();

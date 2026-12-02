@@ -1,108 +1,13 @@
 import type { ReactElement } from 'react';
-import React, { useMemo } from 'react';
+import React from 'react';
 import classNames from 'classnames';
 import type { Post } from '@dailydotdev/shared/src/graphql/posts';
-import { PostType } from '@dailydotdev/shared/src/graphql/posts';
-import { splitTextForAds } from '@dailydotdev/shared/src/components/post/read/splitContentForAds';
-import {
-  COMMENTS_PER_INTERLEAVED_AD,
-  CONTENT_CHARS_PER_AD,
-  MAX_CONTENT_ADS_PER_SECTION,
-} from '@dailydotdev/shared/src/components/post/read/slots';
 import { ActivePostContextProvider } from '@dailydotdev/shared/src/contexts/ActivePostContext';
 import { ColumnMode, FocusColumn } from './focusColumn';
-import type { ActionBarStyle, ColumnAds } from './focusColumn';
-import { AdSlot, ORGANIC_SLOT, ProgrammaticAdFormat } from './adSlot';
+import type { ActionBarStyle } from './focusColumn';
 import { HybridRail } from './rail';
 import { InlineAd } from './inlineAd';
 import { Viewer } from './providers';
-
-export interface OrganicAds {
-  isLive: boolean;
-  /** Live in production for this viewer and post, drawn or not. */
-  isEligible: boolean;
-  column?: ColumnAds;
-  segments?: string[];
-}
-
-/**
- * Production's organic map, as useOrganicAdSlots gates it: programmatic
- * units for logged-out visitors, on articles and videos. `enabled` lets the
- * stories show the page with or without them.
- */
-export const useOrganicAds = (
-  post: Post,
-  viewer: Viewer,
-  enabled = true,
-): OrganicAds =>
-  useMemo(() => {
-    const isEligible =
-      viewer === Viewer.Anonymous &&
-      (post.type === PostType.Article || post.type === PostType.VideoYouTube);
-    const isLive = enabled && isEligible;
-    if (!isLive) {
-      return { isLive, isEligible };
-    }
-
-    return {
-      isLive,
-      isEligible,
-      segments: post.summary
-        ? splitTextForAds(
-            post.summary,
-            CONTENT_CHARS_PER_AD,
-            MAX_CONTENT_ADS_PER_SECTION + 1,
-          )
-        : undefined,
-      column: {
-        leading: (
-          <AdSlot
-            slot={ORGANIC_SLOT.topLeaderboard}
-            format={ProgrammaticAdFormat.Leaderboard}
-            name="Top leaderboard, pinned for the first 10s"
-            hideOnPhone
-          />
-        ),
-        inSummary: (index) => (
-          <AdSlot
-            slot={ORGANIC_SLOT.inContentMpu}
-            format={ProgrammaticAdFormat.MediumRectangle}
-            name={`In the TLDR, #${index + 1}${
-              index > 0 ? ' (hidden on phones)' : ''
-            }`}
-            hideOnPhone={index > 0}
-            className="my-2"
-          />
-        ),
-        aboveComments: (
-          <AdSlot
-            slot={ORGANIC_SLOT.aboveCommentsMpu}
-            format={ProgrammaticAdFormat.MediumRectangle}
-            name="Above the comments"
-          />
-        ),
-        comments: {
-          interleaveEvery: COMMENTS_PER_INTERLEAVED_AD,
-          renderInterleaved: (occurrence) => (
-            <AdSlot
-              slot={ORGANIC_SLOT.commentMpu}
-              format={ProgrammaticAdFormat.MediumRectangle}
-              name={`In the thread, every ${COMMENTS_PER_INTERLEAVED_AD} comments (#${occurrence})`}
-              hideOnPhone
-            />
-          ),
-        },
-      },
-    };
-  }, [post, viewer, enabled]);
-
-export const railAdSlot = (
-  <AdSlot
-    slot={ORGANIC_SLOT.railAfterDirectAd}
-    format={ProgrammaticAdFormat.MediumRectangle}
-    name="Rail, after the direct-sold card"
-  />
-);
 
 export const ShellSidebar = (): ReactElement => (
   <nav
@@ -139,21 +44,9 @@ export const Shell = ({
     children
   );
 
-const PhoneStrip = (): ReactElement => (
-  <div className="sticky top-0 z-3 flex justify-center bg-background-default py-1 tablet:hidden">
-    <div className="flex h-[3.125rem] w-80 items-center justify-center rounded-6 border border-border-subtlest-tertiary bg-background-subtle text-text-quaternary typo-caption2">
-      {ORGANIC_SLOT.topLeaderboardPhone} · 320x50 phone strip, pinned
-    </div>
-  </div>
-);
-
 export interface PageProps {
   post: Post;
   viewer: Viewer;
-  /** Production's logged-out programmatic units, drawn as slot boxes. */
-  programmatic?: boolean;
-  /** Adds the 300x600 sticky tower at the foot of the rail. */
-  stickyRail?: boolean;
   /** Draws the app's sidebar so the breakpoints land as they do live. */
   shell?: boolean;
   actionBar?: ActionBarStyle;
@@ -168,49 +61,22 @@ export interface PageProps {
  */
 export const HybridPostPage = ({
   post,
-  viewer,
-  programmatic = false,
-  stickyRail = false,
   shell = true,
   actionBar,
-}: PageProps): ReactElement => {
-  const ads = useOrganicAds(post, viewer, programmatic);
-
-  return (
-    <Shell shell={shell}>
-      <ActivePostContextProvider post={post}>
-        {ads.isLive && <PhoneStrip />}
-        <div className="mx-auto flex w-full flex-col laptop:max-w-5xl laptop:flex-row laptop:gap-4 laptop:p-4 laptop:pb-6 laptopL:max-w-6xl">
-          <main className="flex min-w-0 flex-1 flex-col border-border-subtlest-tertiary bg-background-default laptop:rounded-16 laptop:border">
-            <FocusColumn
-              post={post}
-              ads={ads.column}
-              summarySegments={ads.segments}
-              hideCommentAd={ads.isEligible}
-              actionBar={actionBar}
-            />
-          </main>
-          <aside className="flex w-full flex-col gap-4 border-t border-border-subtlest-tertiary px-4 py-6 tablet:px-6 laptop:w-80 laptop:shrink-0 laptop:border-0 laptop:p-0">
-            <HybridRail
-              post={post}
-              railAd={ads.isLive ? railAdSlot : undefined}
-            />
-            {stickyRail && viewer !== Viewer.Plus && (
-              <div className="sticky top-4 hidden laptop:block">
-                <AdSlot
-                  slot="new"
-                  format={ProgrammaticAdFormat.HalfPage}
-                  name="Sticky tower, follows the reader down the thread"
-                  proposed
-                />
-              </div>
-            )}
-          </aside>
-        </div>
-      </ActivePostContextProvider>
-    </Shell>
-  );
-};
+}: PageProps): ReactElement => (
+  <Shell shell={shell}>
+    <ActivePostContextProvider post={post}>
+      <div className="mx-auto flex w-full flex-col laptop:max-w-5xl laptop:flex-row laptop:gap-4 laptop:p-4 laptop:pb-6 laptopL:max-w-6xl">
+        <main className="flex min-w-0 flex-1 flex-col border-border-subtlest-tertiary bg-background-default laptop:rounded-16 laptop:border">
+          <FocusColumn post={post} actionBar={actionBar} />
+        </main>
+        <aside className="flex w-full flex-col gap-4 border-t border-border-subtlest-tertiary px-4 py-6 tablet:px-6 laptop:w-80 laptop:shrink-0 laptop:border-0 laptop:p-0">
+          <HybridRail post={post} />
+        </aside>
+      </div>
+    </ActivePostContextProvider>
+  </Shell>
+);
 
 /**
  * The redesign as the experiment shipped it, for side-by-side review: one
@@ -221,41 +87,27 @@ export const HybridPostPage = ({
 export const RedesignPostPage = ({
   post,
   viewer,
-  programmatic = false,
   shell = true,
-}: PageProps): ReactElement => {
-  const ads = useOrganicAds(post, viewer, programmatic);
-
-  return (
-    <Shell shell={shell}>
-      <ActivePostContextProvider post={post}>
-        {ads.isLive && <PhoneStrip />}
-        <div className="mx-auto w-full max-w-[72rem]">
-          <article className="flex w-full flex-col rounded-24 bg-background-default">
-            <div className="relative flex flex-col justify-center gap-8 laptop:flex-row">
-              <div className="flex min-w-0 flex-1 flex-col laptop:max-w-[48rem]">
-                <FocusColumn
-                  post={post}
-                  mode={ColumnMode.Redesign}
-                  ads={ads.column}
-                  summarySegments={ads.segments}
-                  hideCommentAd={ads.isEligible}
-                  inlineAd={
-                    viewer !== Viewer.Plus && (
-                      <InlineAd postId={post.id} source={post.source} />
-                    )
-                  }
-                />
-              </div>
-              {ads.isLive && (
-                <div className="w-full px-4 pt-2 laptop:w-[18.75rem] laptop:shrink-0 laptop:px-0 laptop:pt-6">
-                  {railAdSlot}
-                </div>
-              )}
+}: PageProps): ReactElement => (
+  <Shell shell={shell}>
+    <ActivePostContextProvider post={post}>
+      <div className="mx-auto w-full max-w-[72rem]">
+        <article className="flex w-full flex-col rounded-24 bg-background-default">
+          <div className="relative flex flex-col justify-center gap-8 laptop:flex-row">
+            <div className="flex min-w-0 flex-1 flex-col laptop:max-w-[48rem]">
+              <FocusColumn
+                post={post}
+                mode={ColumnMode.Redesign}
+                inlineAd={
+                  viewer !== Viewer.Plus && (
+                    <InlineAd postId={post.id} source={post.source} />
+                  )
+                }
+              />
             </div>
-          </article>
-        </div>
-      </ActivePostContextProvider>
-    </Shell>
-  );
-};
+          </div>
+        </article>
+      </div>
+    </ActivePostContextProvider>
+  </Shell>
+);

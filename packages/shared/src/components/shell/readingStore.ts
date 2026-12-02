@@ -3,6 +3,7 @@ import type { Post } from '../../graphql/posts';
 import { WebKitMessageHandlers } from '../../lib/ios';
 import { hasNativeHandler, postNativeMessage } from '../../lib/nativeBridge';
 import { getAbsoluteWebappUrl } from '../../lib/links';
+import { publicApiUrl } from '../../lib/config';
 
 // The article the wrapper shows behind the post while the post page is the
 // reading drawer. The wrapper reports the page's state as it changes.
@@ -97,6 +98,15 @@ const appHosts = (): string[] =>
 // or share hand-off that belongs to the destination.
 export const isOutsideLink = (anchor: HTMLAnchorElement): boolean =>
   /^https?:$/.test(anchor.protocol) && !appHosts().includes(anchor.host);
+
+// The post behind a redirect link (`api.daily.dev/r/<id>`): the redirect only
+// counts the read when it can tell who is reading.
+export const getRedirectPostId = (anchor: HTMLAnchorElement): string | null => {
+  if (!publicApiUrl || anchor.host !== new URL(publicApiUrl).host) {
+    return null;
+  }
+  return anchor.pathname.match(/^\/r\/([^/]+)\/?$/)?.[1] ?? null;
+};
 
 const shareIntents =
   /^(?:[a-z0-9-]+\.)?(?:twitter\.com|x\.com|facebook\.com|linkedin\.com|reddit\.com|wa\.me|whatsapp\.com|t\.me|telegram\.me)$/;

@@ -62,7 +62,6 @@ import { PostTagList } from '../tags/PostTagList';
 import { PostSignupWidget } from '../PostSignupWidget';
 import { useHasPostCapsule } from '../PostCapsule';
 import { PostAnsweredQuestions } from '../PostAnsweredQuestions';
-import { PostExcoPlayerWidget } from '../PostExcoPlayerWidget';
 import { PostClickbaitShield } from '../common/PostClickbaitShield';
 import { CollectionSourceStack } from '../collection/CollectionSourceStack';
 import { CollectionSubscribeButton } from '../collection/CollectionSubscribeButton';
@@ -99,28 +98,9 @@ const GoBackHeaderMobile = dynamic(
   },
 );
 
-/**
- * The page's programmatic units, by where they sit in the column. Only the
- * webapp post page passes them; the modal never carries ad markup.
- */
-export interface PostHybridAds {
-  /** Top leaderboard, first thing in the card. */
-  contentLeading?: ReactNode;
-  /** The TLDR split at the page's ad cadence. */
-  summarySegments?: string[];
-  /** Between TLDR segments; receives the segment index. */
-  renderSummaryAd?: (index: number) => ReactNode;
-  aboveComments?: ReactNode;
-  commentAds?: {
-    interleaveEvery: number;
-    renderInterleaved: (occurrence: number) => ReactNode;
-  };
-}
-
 export interface PostHybridColumnProps {
   post: Post;
   origin: PostOrigin;
-  ads?: PostHybridAds;
   /** In the post modal: a clamped title, no Boost, no answered questions. */
   isModal?: boolean;
   onClose?: () => void;
@@ -158,7 +138,6 @@ const ArticleLink = ({
 export function PostHybridColumn({
   post,
   origin,
-  ads,
   isModal = false,
   onClose,
   shouldOnboardAuthor,
@@ -295,11 +274,6 @@ export function PostHybridColumn({
   // the accessibility tree.
   const inlineReadCta = getReadCta('flex laptop:hidden');
 
-  const segments =
-    ads?.summarySegments ?? (article.summary ? [article.summary] : []);
-  // With the TLDR split by ads, the button stays one paragraph from the title
-  // instead of under the last unit.
-  const isReadInSummary = segments.length > 1 && !article.contentHtml;
   const summarySnapshotButton = article.summary ? (
     <TextSnapshotButton
       filename={`daily-summary-${article.id}`}
@@ -310,28 +284,23 @@ export function PostHybridColumn({
   ) : null;
 
   let summary: ReactNode = null;
-  if (segments.length === 1 && isVideoType) {
+  if (article.summary && isVideoType) {
     summary = (
       <PostHybridVideoSummary
-        summary={segments[0]}
+        summary={article.summary}
         trailing={summarySnapshotButton}
       />
     );
-  } else if (segments.length > 0) {
-    summary = segments.map((segment, index, all) => (
-      // eslint-disable-next-line react/no-array-index-key
-      <React.Fragment key={index}>
-        <p
-          className="select-text break-words text-text-secondary typo-markdown"
-          data-testid={index === 0 ? 'tldr-container' : undefined}
-        >
-          {segment}
-          {index === all.length - 1 && summarySnapshotButton}
-        </p>
-        {index === 0 && isReadInSummary && inlineReadCta}
-        {index < all.length - 1 && ads?.renderSummaryAd?.(index)}
-      </React.Fragment>
-    ));
+  } else if (article.summary) {
+    summary = (
+      <p
+        className="select-text break-words text-text-secondary typo-markdown"
+        data-testid="tldr-container"
+      >
+        {article.summary}
+        {summarySnapshotButton}
+      </p>
+    );
   }
 
   const postBody = article.contentHtml ? (
@@ -455,7 +424,6 @@ export function PostHybridColumn({
         <GoBackHeaderMobile className="-mt-6 bg-background-subtle" />
       )}
       <SelectionSnapshotBar containerRef={columnRef} post={article} />
-      {ads?.contentLeading}
       <div className="flex min-h-8 min-w-0 items-center gap-2">
         {headerSource}
         <div className="ml-auto flex shrink-0 items-center gap-2">
@@ -689,7 +657,7 @@ export function PostHybridColumn({
           )}
         >
           {postBody}
-          {!isReadInSummary && inlineReadCta}
+          {inlineReadCta}
         </div>
       )}
 
@@ -707,8 +675,6 @@ export function PostHybridColumn({
         <CommunitySentiment data={communitySentimentData} />
       )}
 
-      <PostExcoPlayerWidget post={post} placement="inline" />
-
       <PostHybridDiscussion
         post={post}
         origin={origin}
@@ -716,15 +682,7 @@ export function PostHybridColumn({
         onCopyLinkClick={onCopyPostLink}
         actionsClassName={hasCapsule ? 'hidden tablet:flex' : undefined}
         isPostPage={!isModal}
-        hideInternalAd={!!ads?.commentAds}
-        interleaveEvery={ads?.commentAds?.interleaveEvery}
-        renderInterleaved={ads?.commentAds?.renderInterleaved}
-        beforeDiscussion={
-          <>
-            {!isModal && <PostAnsweredQuestions post={post} />}
-            {ads?.aboveComments}
-          </>
-        }
+        beforeDiscussion={!isModal && <PostAnsweredQuestions post={post} />}
       />
     </div>
   );

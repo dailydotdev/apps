@@ -398,7 +398,7 @@ export function ShellBlock({
       )}
       style={{
         display: gone === 'out' ? 'none' : undefined,
-        top: 'calc(var(--safe-area-top, 0px) + var(--phone-top-ad-height, 0px))',
+        top: 'var(--safe-area-top, 0px)',
         transform: `translateY(calc((-100% - var(--safe-area-top, 0px)) * ${offset}))`,
         transition: arriving
           ? 'none'

@@ -1,4 +1,4 @@
-import type { ReactElement, ReactNode } from 'react';
+import type { ReactElement } from 'react';
 import React, { useContext } from 'react';
 import type { Post } from '@dailydotdev/shared/src/graphql/posts';
 import {
@@ -17,7 +17,6 @@ import SourceEntityCard from '@dailydotdev/shared/src/components/cards/entity/So
 import SquadEntityCard from '@dailydotdev/shared/src/components/cards/entity/SquadEntityCard';
 import UserEntityCard from '@dailydotdev/shared/src/components/cards/entity/UserEntityCard';
 import { MentionedToolsWidget } from '@dailydotdev/shared/src/components/brand/MentionedToolsWidget';
-import { PostExcoPlayerWidget } from '@dailydotdev/shared/src/components/post/PostExcoPlayerWidget';
 import { PostPluginsWidget } from '@dailydotdev/shared/src/components/post/PostPluginsWidget';
 import { LfgRailPromo } from '@dailydotdev/shared/src/features/lfg/components/LfgRailPromo';
 import ShareBar from '@dailydotdev/shared/src/components/ShareBar';
@@ -33,8 +32,6 @@ import { SidebarAd } from './sidebarAd';
 
 interface HybridRailProps {
   post: Post;
-  /** The programmatic unit under the direct-sold card, when ads are live. */
-  railAd?: ReactNode;
 }
 
 const cardClasses = { container: 'w-full bg-transparent' };
@@ -47,7 +44,7 @@ const cardClasses = { container: 'w-full bg-transparent' };
  * box keeps its border like every other card in the rail, and the direct-sold
  * card's "Advertise here" sits flush left.
  */
-export const HybridRail = ({ post, railAd }: HybridRailProps): ReactElement => {
+export const HybridRail = ({ post }: HybridRailProps): ReactElement => {
   const { tokenRefreshed } = useContext(AuthContext);
   const { source } = post;
   const isSquadSource = source?.type === SourceType.Squad;
@@ -81,8 +78,6 @@ export const HybridRail = ({ post, railAd }: HybridRailProps): ReactElement => {
         source={post.source}
         className={cardClasses}
       />
-      {railAd}
-      <PostExcoPlayerWidget post={post} placement="rail" />
     </>
   );
   const lfg = <LfgRailPromo origin={Origin.ArticlePage} />;
