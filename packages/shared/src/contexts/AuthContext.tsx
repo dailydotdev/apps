@@ -5,7 +5,7 @@ import type {
   RefetchOptions,
 } from '@tanstack/react-query';
 import { useRouter } from 'next/router';
-import { useGrowthBook } from '@growthbook/growthbook-react';
+import { GrowthBookContext } from '@growthbook/growthbook-react';
 import type { AnonymousUser, LoggedUser } from '../lib/user';
 import { deleteAccount, logout as dispatchLogout } from '../lib/user';
 import { clearSlackShareSnapshot } from '../hooks/integrations/slack/slackShareSnapshot';
@@ -181,7 +181,7 @@ export const AuthContextProvider = ({
     () => !invalidPlusRegions.includes(geo?.region),
     [geo?.region],
   );
-  const growthbook = useGrowthBook();
+  const { growthbook } = useContext(GrowthBookContext);
   // Before boot, wait until the flags and route params that feed query keys
   // are built from have settled, or the feed would be requested twice
   const isCachedSessionReady =
