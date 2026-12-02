@@ -23,7 +23,7 @@
   },
   "dependencies": {
     "@dailydotdev/shared": "workspace:*",
-    "@growthbook/growthbook": "0.26.0",
+    "@growthbook/growthbook": "1.6.2",
     "@hookform/resolvers": "5.2.2",
     "@intercom/messenger-js-sdk": "^0.0.18",
     "@kickass-coderz/react": "^0.0.5",

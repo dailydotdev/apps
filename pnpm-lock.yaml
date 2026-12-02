@@ -338,11 +338,11 @@ importers:
         specifier: ^3.2.2
         version: 3.2.2(react@19.3.1)
       '@growthbook/growthbook':
-        specifier: 0.26.0
-        version: 0.26.0
+        specifier: 1.6.2
+        version: 1.6.2
       '@growthbook/growthbook-react':
-        specifier: ^0.17.0
-        version: 0.17.0(react@19.3.1)
+        specifier: 1.6.2
+        version: 1.6.2(react@19.3.1)
       '@hookform/resolvers':
         specifier: 5.2.2
         version: 5.2.2(react-hook-form@7.54.2(react@19.3.1))
@@ -742,8 +742,8 @@ importers:
         specifier: workspace:*
         version: link:../shared
       '@growthbook/growthbook':
-        specifier: 0.26.0
-        version: 0.26.0
+        specifier: 1.6.2
+        version: 1.6.2
       '@hookform/resolvers':
         specifier: 5.2.2
         version: 5.2.2(react-hook-form@7.54.2(react@19.3.1))
@@ -1940,18 +1940,14 @@ packages:
   '@floating-ui/utils@0.2.12':
     resolution: {integrity: sha512-HpCo8tmWzLVad5s2d19EhAz5zqrrQ6s69qd6moPMQvkOuSwDT1YgRfWSVuc4ennqrgv3OHppiOGMQ7oC13yIww==}
 
-  '@growthbook/growthbook-react@0.17.0':
-    resolution: {integrity: sha512-od+bSg3RD9AXfi/TWFDSzRaB6RuJLkUX5eFOZz8u8wL8yDbgd5RF9cwu4lQIF9/tyG1WLu4qipV+SM2v5s4BcQ==}
+  '@growthbook/growthbook-react@1.6.2':
+    resolution: {integrity: sha512-96Bo2Jwd4NBn/kBLN4ceF299PhTw8fQltRykD32hu2xMW8/LXhB8swxbPshGK+Xfa2gjgt24kpZ5oSvaVLLT7w==}
     engines: {node: '>=10'}
     peerDependencies:
-      react: ^16.8.0-0 || ^17.0.0-0 || ^18.0.0-0
+      react: ^16.8.0-0 || ^17.0.0-0 || ^18.0.0-0 || ^19.0.0-0
 
-  '@growthbook/growthbook@0.26.0':
-    resolution: {integrity: sha512-Y5TOOxm8j1UEirj2AA2VQTrvJK5UGFmo6jJQLGUbNN3CSIjr+4qwb2s5dtiyNGX5Qzq/BV2/SB9G/mC+Lpc5sg==}
-    engines: {node: '>=10'}
-
-  '@growthbook/growthbook@0.27.0':
-    resolution: {integrity: sha512-gt/DWXfgyudY3gXAUjzKm9kMjVfCzfRc8d0nQQiXCP523ow23jThrmBzkRKCN+zxYVxUKcHjP9yjU9EKJqP4Fw==}
+  '@growthbook/growthbook@1.6.2':
+    resolution: {integrity: sha512-x3sK6Lff4BVusIzcdBeHZqA3B4kLs3kM/pJ7vvLTJwb6N/+Yn99EF1yc0XU6cfDVqFq6uFkvIFhMwDWUaKD73g==}
     engines: {node: '>=10'}
 
   '@hookform/resolvers@5.2.2':
@@ -5912,8 +5908,8 @@ packages:
   dom-accessibility-api@0.6.3:
     resolution: {integrity: sha512-7ZgogeTnjuHbo+ct10G9Ffp0mif17idi0IyWNVA/wcwcm7NPOD/WEHVP3n7n3MhXqxoIYm8d6MuZohYWIZ4T3w==}
 
-  dom-mutator@0.5.0:
-    resolution: {integrity: sha512-bbeX8HWE8JGzraFgbVBX4ws2g3heZFuTtrleQBuN7huy+7n2n7etSuVnot3/1z3jdY2MiwuvoS4Ep1UT2rrGBw==}
+  dom-mutator@0.6.0:
+    resolution: {integrity: sha512-iCt9o0aYfXMUkz/43ZOAUFQYotjGB+GNbYJiJdz4TgXkyToXbbRy5S6FbTp72lRBtfpUMwEc1KmpFEU4CZeoNg==}
     engines: {node: '>=10'}
 
   dom-serializer@0.2.2:
@@ -11441,18 +11437,14 @@ snapshots:
   '@floating-ui/utils@0.2.12':
     optional: true
 
-  '@growthbook/growthbook-react@0.17.0(react@19.3.1)':
+  '@growthbook/growthbook-react@1.6.2(react@19.3.1)':
     dependencies:
-      '@growthbook/growthbook': 0.27.0
+      '@growthbook/growthbook': 1.6.2
       react: 19.3.1
 
-  '@growthbook/growthbook@0.26.0':
+  '@growthbook/growthbook@1.6.2':
     dependencies:
-      dom-mutator: 0.5.0
-
-  '@growthbook/growthbook@0.27.0':
-    dependencies:
-      dom-mutator: 0.5.0
+      dom-mutator: 0.6.0
 
   '@hookform/resolvers@5.2.2(react-hook-form@7.54.2(react@19.3.1))':
     dependencies:
@@ -15434,7 +15426,7 @@ snapshots:
 
   dom-accessibility-api@0.6.3: {}
 
-  dom-mutator@0.5.0: {}
+  dom-mutator@0.6.0: {}
 
   dom-serializer@0.2.2:
     dependencies:

@@ -16,8 +16,6 @@ import {
   GrowthBook,
   GrowthBookContext,
   GrowthBookProvider as Provider,
-  useFeatureValue,
-  useFeatureIsOn as gbUseFeatureIsOn,
 } from '@growthbook/growthbook-react';
 import type { WidenPrimitives, JSONValue } from '@growthbook/growthbook';
 import dynamic from 'next/dynamic';
@@ -211,14 +209,22 @@ export const GrowthBookProvider = ({
   );
 };
 
-export const useFeatureIsOn = (feature?: Feature<JSONValue>): boolean =>
-  feature ? gbUseFeatureIsOn(feature.id) : false;
-
-export const useFeature: GetFeatureValue = (feature) =>
-  useFeatureValue(feature.id, feature.defaultValue);
-
 export const useGrowthBookContext = (): GrowthBookContextValue =>
   useContext(GrowthBookContext);
+
+export const useFeatureIsOn = (feature?: Feature<JSONValue>): boolean => {
+  const { growthbook } = useGrowthBookContext();
+
+  return !!feature && !!growthbook?.isOn(feature.id);
+};
+
+export const useFeature: GetFeatureValue = (feature) => {
+  const { growthbook } = useGrowthBookContext();
+
+  return growthbook
+    ? growthbook.getFeatureValue(feature.id, feature.defaultValue)
+    : (feature.defaultValue as WidenPrimitives<typeof feature.defaultValue>);
+};
 
 // Re-exported so harnesses (Storybook, tests) can pin an experiment arm without
 // depending on the GrowthBook package directly.
