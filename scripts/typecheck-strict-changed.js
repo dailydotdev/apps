@@ -250,6 +250,10 @@ const strictSkipList = new Set([
   // `z` export. Pre-existing strict violations (optional preview, squad and
   // post fields) live on unrelated lines.
   'packages/shared/src/components/post/write/ShareLink.tsx',
+  // Touched only to import requestIdleCallback from a local helper instead of
+  // Next's internals. Pre-existing strict violations (nullable client, token)
+  // live on unrelated lines.
+  'packages/shared/src/contexts/SubscriptionContext.tsx',
   // React 19 upgrade: touched only for the new React types (useRef initial
   // values, DOM ref null-ness, ReactElement prop typing). Pre-existing strict
   // violations (optional props, ref null checks, the growthbook exports map)

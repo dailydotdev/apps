@@ -75,7 +75,10 @@ export const getCookiesAndHeadersFromRequest = (
     },
   );
   if (!forwardedHeaders['x-forwarded-for']) {
-    forwardedHeaders['x-forwarded-for'] = req.socket.remoteAddress ?? '';
+    forwardedHeaders['x-forwarded-for'] =
+      req.socket?.remoteAddress ??
+      (req.headers['cf-connecting-ip'] as string) ??
+      '';
   }
 
   return { cookies: allCookies, forwardedHeaders };

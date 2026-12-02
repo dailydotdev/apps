@@ -1,6 +1,6 @@
 import type { ReactElement, ReactNode } from 'react';
 import React, { useEffect, useMemo, useState } from 'react';
-import { requestIdleCallback } from 'next/dist/client/request-idle-callback';
+import { requestIdleCallback } from '../lib/idleCallback';
 
 export interface ProgressiveEnhancementContextData {
   windowLoaded: boolean;
