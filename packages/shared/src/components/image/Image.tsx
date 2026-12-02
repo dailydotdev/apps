@@ -41,11 +41,17 @@ export const HIGH_PRIORITY_IMAGE_PROPS: Pick<
 };
 
 const ImageComponent = (
-  { fallbackSrc, src, alt, fetchPriority = 'auto', ...props }: ImageProps,
+  {
+    fallbackSrc,
+    src,
+    alt,
+    fetchPriority = 'auto',
+    type = ImageType.Post,
+    ...props
+  }: ImageProps,
   ref?: Ref<HTMLImageElement>,
 ): ReactElement => {
-  const finalFallbackSrc =
-    fallbackSrc ?? fallbackSrcByType[props.type ?? ImageType.Post];
+  const finalFallbackSrc = fallbackSrc ?? fallbackSrcByType[type];
 
   const onError = (event: SyntheticEvent<HTMLImageElement>): void => {
     if (finalFallbackSrc && finalFallbackSrc !== event.currentTarget.src) {
