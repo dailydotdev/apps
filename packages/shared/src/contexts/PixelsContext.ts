@@ -8,6 +8,8 @@ export interface PixelEventOptions {
   xEventId?: string;
   // Hashed by the X pixel to match the conversion to an X user
   email?: string;
+  // Not one of Meta's standard events, so it goes through trackCustom
+  custom?: boolean;
 }
 
 export interface PixelsContextData {
