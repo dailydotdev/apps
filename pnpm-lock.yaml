@@ -48,6 +48,9 @@ overrides:
 packageExtensionsChecksum: sha256-eZMQ4MSwwkiqFDfLk4lvGgDqkfKxnnJAu5evrKDz7fU=
 
 patchedDependencies:
+  '@tippyjs/react@4.2.6':
+    hash: e5adfd88e5230a07c1d90c662bbc39935370b191e160ae2c1b7a6a1a43af903a
+    path: patches/@tippyjs__react@4.2.6.patch
   graphql-request@3.7.0:
     hash: 0ab9ec08fff95d6fe401cbe554d4f92ca596df7c35c2636c4fd3fb2e914936aa
     path: patches/graphql-request@3.7.0.patch
@@ -372,7 +375,7 @@ importers:
         version: 1.2.8(@types/react-dom@19.3.0(@types/react@19.3.0))(@types/react@19.3.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@tippyjs/react':
         specifier: ^4.2.6
-        version: 4.2.6(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+        version: 4.2.6(patch_hash=e5adfd88e5230a07c1d90c662bbc39935370b191e160ae2c1b7a6a1a43af903a)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@tiptap/core':
         specifier: ^3.32.0
         version: 3.32.0(@tiptap/pm@3.32.0)
@@ -13454,7 +13457,7 @@ snapshots:
     dependencies:
       '@testing-library/dom': 10.4.0
 
-  '@tippyjs/react@4.2.6(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
+  '@tippyjs/react@4.2.6(patch_hash=e5adfd88e5230a07c1d90c662bbc39935370b191e160ae2c1b7a6a1a43af903a)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
     dependencies:
       react: 19.3.1
       react-dom: 19.3.1(react@19.3.1)
