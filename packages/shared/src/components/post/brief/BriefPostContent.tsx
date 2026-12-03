@@ -1,5 +1,5 @@
 import classNames from 'classnames';
-import type { ReactElement } from 'react';
+import type { ReactElement, RefObject } from 'react';
 import React, { useMemo, useEffect, useRef, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { useRouter } from 'next/router';
@@ -405,20 +405,20 @@ const BriefPostContentRaw = ({
               <Markdown content={contentHtml} />
             </div>
             <SelectionSnapshotBar
-              containerRef={briefBodyRef}
+              containerRef={briefBodyRef as RefObject<HTMLElement>}
               origin={Origin.BriefTextSelection}
               post={post}
             />
             <ParagraphSnapshotButtons
               ariaLabel={getBriefBlockLabel}
-              containerRef={briefBodyRef}
+              containerRef={briefBodyRef as RefObject<HTMLElement>}
               omit={BRIEF_SOURCE_LINK_SELECTOR}
               origin={Origin.BriefParagraph}
               post={post}
               selector={BRIEF_BLOCK_SELECTOR}
             />
             <BriefMustKnowSnapshotButton
-              containerRef={briefBodyRef}
+              containerRef={briefBodyRef as RefObject<HTMLElement>}
               post={post}
             />
             <BriefShareBand post={post} />
