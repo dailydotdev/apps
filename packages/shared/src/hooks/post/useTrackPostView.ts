@@ -13,11 +13,11 @@ export const useTrackPostView = ({
   post,
   shouldTrack = true,
 }: UseTrackPostViewProps): void => {
-  const { user } = useAuthContext();
+  const { user, isTokenValid } = useAuthContext();
   const onSendViewPost = useViewPost();
 
   useEffect(() => {
-    if (!shouldTrack || !post?.id || !user?.id) {
+    if (!shouldTrack || !post?.id || !user?.id || !isTokenValid) {
       return;
     }
 
@@ -28,5 +28,5 @@ export const useTrackPostView = ({
     // Tags ride along with the id; a new array for the same post is no reason
     // to count the view again.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [onSendViewPost, post?.id, shouldTrack, user?.id]);
+  }, [onSendViewPost, post?.id, shouldTrack, user?.id, isTokenValid]);
 };

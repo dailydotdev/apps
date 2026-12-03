@@ -107,7 +107,7 @@ const BriefPostContentRaw = ({
   const { openModal } = useLazyModal();
   const { logEvent } = useLogContext();
   const { isPlus, logSubscriptionEvent } = usePlusSubscription();
-  const { user, isAuthReady } = useAuthContext();
+  const { user, isAuthReady, isTokenValid } = useAuthContext();
   const isNotPlus = !isPlus && !!isAuthReady;
   const {
     value: { full: plusCta },
@@ -199,12 +199,12 @@ const BriefPostContentRaw = ({
   };
 
   useEffect(() => {
-    if (!shouldTrackView || !post?.id || !user?.id) {
+    if (!shouldTrackView || !post?.id || !user?.id || !isTokenValid) {
       return;
     }
 
     onSendViewPost(post.id);
-  }, [post?.id, onSendViewPost, user?.id, shouldTrackView]);
+  }, [post?.id, onSendViewPost, user?.id, shouldTrackView, isTokenValid]);
 
   const shouldManageSlack = router?.query?.lzym === LazyModal.SlackIntegration;
 

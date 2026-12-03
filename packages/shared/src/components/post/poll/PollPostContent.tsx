@@ -57,7 +57,7 @@ function PollPostContentRaw({
   const hasPollResults = !!post?.numPollVotes;
   const router = useRouter();
   const isBoostButtonVisible = useShowBoostButton({ post });
-  const { user } = useAuthContext();
+  const { user, isTokenValid } = useAuthContext();
   const { checkHasCompleted, isActionsFetched } = useActions();
   const hasClosedBanner = checkHasCompleted(
     ActionType.ClosedNewPostBoostBanner,
@@ -122,12 +122,12 @@ function PollPostContentRaw({
   };
 
   useEffect(() => {
-    if (!shouldTrackView || !post?.id || !user?.id) {
+    if (!shouldTrackView || !post?.id || !user?.id || !isTokenValid) {
       return;
     }
 
     onSendViewPost(post.id);
-  }, [post.id, onSendViewPost, user?.id, shouldTrackView]);
+  }, [post.id, onSendViewPost, user?.id, shouldTrackView, isTokenValid]);
 
   return (
     <PostContentContainer
