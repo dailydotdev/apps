@@ -12,14 +12,49 @@ jest.mock('../lib/agentMarkdownAccess', () => ({
   trackAgentSignupWallAllocation: jest.fn(),
 }));
 
-const runsOn = (url: string): boolean =>
-  unstable_doesMiddlewareMatch({ config, url });
+const runsOn = (
+  url: string,
+  {
+    headers,
+    cookies,
+  }: {
+    headers?: Record<string, string>;
+    cookies?: Record<string, string>;
+  } = {},
+): boolean => unstable_doesMiddlewareMatch({ config, url, headers, cookies });
 
 describe('proxy matcher', () => {
-  it('runs on the post page and its markdown twin', () => {
-    expect(runsOn('/posts/abc123')).toBe(true);
+  it('runs on the post page when it asks for markdown', () => {
+    expect(
+      runsOn('/posts/abc123', { headers: { accept: 'text/markdown' } }),
+    ).toBe(true);
+    expect(
+      runsOn('/posts/abc123', {
+        headers: { accept: 'text/html;q=0.9, text/x-markdown' },
+      }),
+    ).toBe(true);
     expect(runsOn('/posts/abc123.md')).toBe(true);
     expect(runsOn('/api/md/posts/abc123')).toBe(true);
+  });
+
+  it('runs on the post page document for the laptop mirror', () => {
+    expect(runsOn('/posts/abc123', { cookies: { dl_v: 'v2' } })).toBe(true);
+    expect(
+      runsOn('/posts/abc123', {
+        cookies: { dl_v: 'v2' },
+        headers: { 'x-nextjs-data': '1' },
+      }),
+    ).toBe(false);
+  });
+
+  it('skips the plain post page', () => {
+    expect(runsOn('/posts/abc123')).toBe(false);
+    expect(
+      runsOn('/posts/abc123', {
+        headers: { accept: 'text/html,application/xhtml+xml,*/*;q=0.8' },
+      }),
+    ).toBe(false);
+    expect(runsOn('/posts/abc123', { cookies: { dl_v: 'v1' } })).toBe(false);
   });
 
   // The matcher spells these out, so a new markdown route that is missing
