@@ -57,7 +57,7 @@ export function SocialTwitterPostContentRaw({
   shouldTrackView = true,
 }: SocialTwitterPostContentRawProps): ReactElement {
   const isBoostButtonVisible = useShowBoostButton({ post });
-  const { user } = useAuthContext();
+  const { user, isTokenValid } = useAuthContext();
   const { checkHasCompleted, isActionsFetched } = useActions();
   const hasClosedBanner = checkHasCompleted(
     ActionType.ClosedNewPostBoostBanner,
@@ -90,12 +90,12 @@ export function SocialTwitterPostContentRaw({
   }
 
   useEffect(() => {
-    if (!shouldTrackView || !post?.id || !user?.id) {
+    if (!shouldTrackView || !post?.id || !user?.id || !isTokenValid) {
       return;
     }
 
     onSendViewPost(post.id);
-  }, [post.id, onSendViewPost, user?.id, shouldTrackView]);
+  }, [post.id, onSendViewPost, user?.id, shouldTrackView, isTokenValid]);
 
   const { title } = useSmartTitle(post);
   const isThread = post.subType === 'thread';
