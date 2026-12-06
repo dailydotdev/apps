@@ -30,6 +30,8 @@
     "react-swipeable": "^6.2.0"
   },
   "devDependencies": {
+    "@svgr/plugin-svgo": "^5.5.0",
+    "@svgr/webpack": "^5.5.0",
     "@swc/core": "1.15.18",
     "@swc/jest": "0.2.39",
     "@tailwindcss/container-queries": "^0.1.1",

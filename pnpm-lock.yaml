@@ -473,6 +473,12 @@ importers:
         specifier: 4.1.8
         version: 4.1.8
     devDependencies:
+      '@svgr/plugin-svgo':
+        specifier: ^5.5.0
+        version: 5.5.0
+      '@svgr/webpack':
+        specifier: ^5.5.0
+        version: 5.5.0
       '@swc/core':
         specifier: 1.15.18
         version: 1.15.18(@swc/helpers@0.5.23)

@@ -6,3 +6,5 @@ public/sw.js
 workbox-*.js
 
 certificates
+# icon sprite that next.config.ts generates on build
+public/app/assets/icons.svg
