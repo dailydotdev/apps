@@ -1,4 +1,5 @@
-import type { ComponentType } from 'react';
+import type { Attributes, ComponentType } from 'react';
+import { createElement } from 'react';
 import dynamic from 'next/dynamic';
 import { requestIdleCallback } from './idleCallback';
 
@@ -40,10 +41,15 @@ export const lazyComponent = <P>(
     return loading;
   };
 
-  const Component = dynamic(
+  const Loaded = dynamic(
     () => preload().then((component) => ({ default: component })),
     { ssr: false },
-  ) as LazyComponent<P>;
+  ) as ComponentType<P>;
+  const Component = ((props: P) =>
+    createElement(
+      Loaded as ComponentType<P & Attributes>,
+      props as P & Attributes,
+    )) as LazyComponent<P>;
   Component.preload = () => {
     preload();
   };

@@ -1,5 +1,11 @@
 import type { ComponentType, ReactElement } from 'react';
-import React, { useEffect, useRef, useState } from 'react';
+import React, {
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from 'react';
 import classNames from 'classnames';
 import type { DragEndEvent } from '@dnd-kit/core';
 import { useSettingsContext } from '../../../contexts/SettingsContext';
@@ -68,31 +74,70 @@ export function WebappShortcutsRow({
   const isVisible =
     enabled && showTopSites && (shortcuts.length > 0 || manualRow.canAdd);
   // Drag and drop (dnd-kit) is a chunk of its own: the tiles paint without it
-  // and become sortable once the browser is idle. If it never loads, they
-  // still open and edit, they just don't reorder.
+  // and become sortable once the browser is idle, or as soon as the pointer
+  // or focus reaches the row. If it never loads, they still open and edit,
+  // they just don't reorder.
+  const rowRef = useRef<HTMLDivElement>(null);
+  const isMountedRef = useRef(false);
+  const isLoadingTilesRef = useRef(false);
+  const focusedLabelRef = useRef<string | null>(null);
   const [SortableTiles, setSortableTiles] =
     useState<ComponentType<SortableShortcutTilesProps>>();
+
+  const loadTiles = useCallback(() => {
+    if (isLoadingTilesRef.current) {
+      return;
+    }
+
+    isLoadingTilesRef.current = true;
+    loadSortableTiles()
+      .then((component) => {
+        if (!isMountedRef.current) {
+          return;
+        }
+
+        // The sortable tiles replace the static ones, so the focused tile
+        // has to be focused again once they mount.
+        const { activeElement } = document;
+        focusedLabelRef.current =
+          activeElement && rowRef.current?.contains(activeElement)
+            ? activeElement.getAttribute('aria-label')
+            : null;
+        setSortableTiles(() => component);
+      })
+      .catch(() => {
+        isLoadingTilesRef.current = false;
+      });
+  }, []);
+
+  useEffect(() => {
+    isMountedRef.current = true;
+    return () => {
+      isMountedRef.current = false;
+    };
+  }, []);
+
   useEffect(() => {
     if (!isVisible || SortableTiles) {
       return undefined;
     }
 
-    let cancelled = false;
-    const handle = requestIdleCallback(() => {
-      loadSortableTiles()
-        .then((component) => {
-          if (!cancelled) {
-            setSortableTiles(() => component);
-          }
-        })
-        .catch(() => null);
-    });
+    const handle = requestIdleCallback(loadTiles);
+    return () => cancelIdleCallback(handle);
+  }, [isVisible, SortableTiles, loadTiles]);
 
-    return () => {
-      cancelled = true;
-      cancelIdleCallback(handle);
-    };
-  }, [isVisible, SortableTiles]);
+  useLayoutEffect(() => {
+    const label = focusedLabelRef.current;
+    if (!SortableTiles || !label) {
+      return;
+    }
+
+    focusedLabelRef.current = null;
+    Array.from(rowRef.current?.querySelectorAll('[aria-label]') ?? [])
+      .find((element) => element.getAttribute('aria-label') === label)
+      ?.closest<HTMLElement>('a, button')
+      ?.focus({ preventScroll: true });
+  }, [SortableTiles]);
 
   // Same drag-guard plumbing as `ShortcutLinksHub` — see that file for the
   // full rationale on post-drag click + native URL-drag suppression.
@@ -118,8 +163,11 @@ export function WebappShortcutsRow({
 
   return (
     <div
+      ref={rowRef}
       role="toolbar"
       aria-label="Shortcuts"
+      onPointerEnter={SortableTiles ? undefined : loadTiles}
+      onFocus={SortableTiles ? undefined : loadTiles}
       onClickCapture={suppressClickCapture}
       onAuxClickCapture={suppressClickCapture}
       onDragStartCapture={suppressNativeDragCapture}
