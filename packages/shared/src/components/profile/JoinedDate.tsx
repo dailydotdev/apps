@@ -1,10 +1,11 @@
 import type { HTMLAttributes, ReactElement } from 'react';
 import React from 'react';
-import { format, isValid } from 'date-fns';
+import type { DatePattern } from '../../lib/dateFormat';
+import { formatDatePattern, isValidDate } from '../../lib/dateFormat';
 
 export interface JoinedDateProps extends HTMLAttributes<HTMLDivElement> {
   date: Date;
-  dateFormat?: string;
+  dateFormat?: DatePattern;
 }
 
 export default function JoinedDate({
@@ -12,14 +13,16 @@ export default function JoinedDate({
   dateFormat = 'MMMM y',
   ...props
 }: JoinedDateProps): ReactElement | null {
-  if (!isValid(date)) {
+  if (!isValidDate(date)) {
     return null;
   }
 
   return (
     <div {...props}>
       Joined&nbsp;
-      <time dateTime={date.toISOString()}>{format(date, dateFormat)}</time>
+      <time dateTime={date.toISOString()}>
+        {formatDatePattern(date, dateFormat)}
+      </time>
     </div>
   );
 }

@@ -1,7 +1,6 @@
 import type { ReactElement, ReactNode } from 'react';
 import React, { useMemo, useState } from 'react';
 import classNames from 'classnames';
-import { format } from 'date-fns';
 import { ArrowIcon, SettingsIcon } from '../../icons';
 import { webappUrl } from '../../../lib/constants';
 import { useAuthContext } from '../../../contexts/AuthContext';
@@ -30,6 +29,7 @@ import {
 import { IconSize } from '../../Icon';
 import { Tooltip } from '../../tooltip/Tooltip';
 import { DEFAULT_TIMEZONE } from '../../../lib/timezones';
+import { formatDatePattern } from '../../../lib/dateFormat';
 import { Origin } from '../../../lib/log';
 import { PatchyPanelHeader } from '../../../features/patchy/PatchyPanelHeader';
 import type { PatchyMood } from '../../../features/patchy/patchyConfig';
@@ -112,8 +112,11 @@ export const StreakQuestsSection = ({
   const timezone = user?.timezone ?? DEFAULT_TIMEZONE;
   // Compact label (e.g. "Jun 23") — no year; the full date with year lives in
   // the hover tooltip so the strip stays tidy day-to-day.
-  const todayLabel = useMemo(() => format(new Date(), 'MMM d'), []);
-  const fullDateLabel = useMemo(() => format(new Date(), 'MMMM d, yyyy'), []);
+  const todayLabel = useMemo(() => formatDatePattern(new Date(), 'MMM d'), []);
+  const fullDateLabel = useMemo(
+    () => formatDatePattern(new Date(), 'MMMM d, yyyy'),
+    [],
+  );
   // The streak hero only shows when reading streaks are on. When it's off the
   // panel is quests-only (and the panel title is already "Daily Quests").
   const heroShown = isStreakEnabled && !!streak;

@@ -1,6 +1,5 @@
 import {
   addDays,
-  format,
   isEqual,
   isSameDay,
   isSameYear,
@@ -9,14 +8,168 @@ import {
 } from 'date-fns';
 import { pluralize } from './strings';
 
+export const isValidDate = (date: Date): boolean =>
+  !Number.isNaN(date.getTime());
+
+const MONTH_NAMES = [
+  'January',
+  'February',
+  'March',
+  'April',
+  'May',
+  'June',
+  'July',
+  'August',
+  'September',
+  'October',
+  'November',
+  'December',
+];
+const DAY_NAMES = [
+  'Sunday',
+  'Monday',
+  'Tuesday',
+  'Wednesday',
+  'Thursday',
+  'Friday',
+  'Saturday',
+];
+
+const padNumber = (value: number, length: number): string =>
+  String(value).padStart(length, '0');
+
+const formatTimezoneOffset = (date: Date): string => {
+  const offset = date.getTimezoneOffset();
+  const absoluteOffset = Math.abs(offset);
+
+  return `GMT${offset > 0 ? '-' : '+'}${padNumber(
+    Math.floor(absoluteOffset / 60),
+    2,
+  )}:${padNumber(absoluteOffset % 60, 2)}`;
+};
+
+// Years before 1 AD count down from 1 BC, as date-fns renders them.
+const getEraYear = (date: Date): number => {
+  const year = date.getFullYear();
+
+  return year > 0 ? year : 1 - year;
+};
+
+const patternTokenFormatters: Record<string, (date: Date) => string> = {
+  y: (date) => String(getEraYear(date)),
+  yyyy: (date) => padNumber(getEraYear(date), 4),
+  M: (date) => String(date.getMonth() + 1),
+  MM: (date) => padNumber(date.getMonth() + 1, 2),
+  MMM: (date) => MONTH_NAMES[date.getMonth()].slice(0, 3),
+  MMMM: (date) => MONTH_NAMES[date.getMonth()],
+  d: (date) => String(date.getDate()),
+  dd: (date) => padNumber(date.getDate(), 2),
+  EEE: (date) => DAY_NAMES[date.getDay()].slice(0, 3),
+  eee: (date) => DAY_NAMES[date.getDay()].slice(0, 3),
+  iiiii: (date) => DAY_NAMES[date.getDay()][0],
+  H: (date) => String(date.getHours()),
+  HH: (date) => padNumber(date.getHours(), 2),
+  h: (date) => String(date.getHours() % 12 || 12),
+  mm: (date) => padNumber(date.getMinutes(), 2),
+  ss: (date) => padNumber(date.getSeconds(), 2),
+  a: (date) => (date.getHours() < 12 ? 'AM' : 'PM'),
+  OOOO: formatTimezoneOffset,
+};
+
+const patternTokenRegExp = /(\w)\1*|''|'(''|[^'])+('|$)|./g;
+
+// Every pattern the app formats. A new one must be added here, which makes
+// datePattern.spec.ts check it against date-fns before it can ship.
+export type DatePattern =
+  | 'EEE MMM dd yyyy HH:mm:ss OOOO'
+  | "d MMMM yyyy 'at' HH:mm"
+  | 'EEE'
+  | 'MMM'
+  | 'MMM dd HH:mm'
+  | 'MMM dd, yyyy HH:mm'
+  | 'MMM yyyy'
+  | 'MMMM y'
+  | 'MMM d. yyyy'
+  | 'MMM d, yyyy'
+  | 'MMM d'
+  | 'MMMM d, yyyy'
+  | 'eee, MMM d, h:mm a'
+  | 'EEE, MMM d'
+  | 'iiiii'
+  | 'HH'
+  | 'HH:mm'
+  | 'yyyy-MM-dd'
+  | 'dd-MM-yyyy'
+  | 'MMM d, yyyy · HH:mm'
+  | 'MMMM dd, yyyy'
+  | "yyyy-MM-dd'T'HH:mm";
+
+// A small subset of date-fns `format` patterns (en-US, the device time zone),
+// so first-load code does not pull in the full formatter and locale.
+export const formatDatePattern = (
+  value: Date | number | string,
+  pattern: DatePattern,
+): string => {
+  const date = new Date(value);
+
+  if (!isValidDate(date)) {
+    throw new RangeError('Invalid time value');
+  }
+
+  return (pattern.match(patternTokenRegExp) ?? [])
+    .map((token) => {
+      if (token === "''") {
+        return "'";
+      }
+
+      if (token[0] === "'") {
+        return token.replace(/^'|'$/g, '').replace(/''/g, "'");
+      }
+
+      if (!/[a-zA-Z]/.test(token[0])) {
+        return token;
+      }
+
+      const formatter = patternTokenFormatters[token];
+
+      if (!formatter) {
+        throw new RangeError(`Unsupported date pattern token: ${token}`);
+      }
+
+      return formatter(date);
+    })
+    .join('');
+};
+
+const localDateRegExp = /^(\d{1,4})-(\d{1,2})-(\d{1,2})$/;
+
+// Parses a plain local date (yyyy-MM-dd) as midnight in the device time zone,
+// or an invalid date when the value is not a real calendar day.
+export const parseLocalDate = (value: string): Date => {
+  const match = localDateRegExp.exec(value);
+  const [year, month, day] = (match?.slice(1) ?? []).map(Number);
+
+  if (!year) {
+    return new Date(NaN);
+  }
+
+  const date = new Date(0);
+  date.setFullYear(year, month - 1, day);
+  date.setHours(0, 0, 0, 0);
+
+  if (date.getMonth() !== month - 1 || date.getDate() !== day) {
+    return new Date(NaN);
+  }
+
+  return date;
+};
+
 export const oneMinute = 60;
 export const oneHour = 3600;
 export const oneDay = 86400;
 const oneWeek = 7 * oneDay;
 const oneMonth = 30 * oneDay;
 export const oneYear = oneDay * 365;
-export const isValidDate = (date: Date): boolean =>
-  !Number.isNaN(date.getTime());
 
 // Reads an ISO day stamp persisted through `usePersistentContext`, the
 // once-per-day guard idiom shared by the quest offers popup and the reading
@@ -72,7 +225,7 @@ export const publishTimeRelativeShort = (
 // "15 April 2024 at 14:30".
 export const getFullNotificationDate = (
   value: Date | number | string,
-): string => format(new Date(value), "d MMMM yyyy 'at' HH:mm");
+): string => formatDatePattern(value, "d MMMM yyyy 'at' HH:mm");
 
 export const publishTimeLiveTimer: typeof publishTimeRelativeShort = (
   value,
@@ -211,9 +364,9 @@ export const getReadHistoryDateFormat = (currentDate: Date): string => {
     return 'Yesterday';
   }
 
-  const dayOfTheWeek = format(currentDate, 'EEE');
+  const dayOfTheWeek = formatDatePattern(currentDate, 'EEE');
   const dayOfTheMonth = currentDate.getDate();
-  const month = format(currentDate, 'MMM');
+  const month = formatDatePattern(currentDate, 'MMM');
   const currentYear = currentDate.getFullYear();
   const year = currentYear === today.getFullYear() ? '' : ` ${currentYear}`;
 
@@ -361,7 +514,10 @@ export const formatDate = ({ value, type, now }: FormatDateProps): string => {
   if (type === TimeFormatType.Transaction) {
     const isCurrentYear = isSameYear(date, new Date());
 
-    return format(date, `MMM dd${isCurrentYear ? ' ' : ', yyyy '}HH:mm`);
+    return formatDatePattern(
+      date,
+      isCurrentYear ? 'MMM dd HH:mm' : 'MMM dd, yyyy HH:mm',
+    );
   }
 
   if (type === TimeFormatType.LastActivity) {
@@ -392,11 +548,11 @@ export const formatDateRange = (
   const parts: string[] = [];
 
   if (startDate) {
-    parts.push(format(new Date(startDate), 'MMM yyyy'));
+    parts.push(formatDatePattern(startDate, 'MMM yyyy'));
   }
 
   if (endDate) {
-    parts.push(format(new Date(endDate), 'MMM yyyy'));
+    parts.push(formatDatePattern(endDate, 'MMM yyyy'));
   }
 
   return parts.join(' - ');
