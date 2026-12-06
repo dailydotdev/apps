@@ -3,8 +3,6 @@ import React, { useState } from 'react';
 import type { TippyProps } from '@tippyjs/react';
 import Tippy from '@tippyjs/react';
 import styles from './BaseTooltip.module.css';
-import { isTouchDevice } from '../../lib/tooltip';
-import { isTesting } from '../../lib/constants';
 import type {
   BaseTooltipContainerProps,
   TooltipPosition,
@@ -13,9 +11,6 @@ import { BaseTooltipContainer } from './BaseTooltipContainer';
 
 const DEFAULT_DELAY_MS = 300;
 const DEFAULT_DURATION = 200;
-
-export const getShouldLoadTooltip = (): boolean =>
-  !isTouchDevice() && !isTesting;
 
 export interface TooltipProps extends Pick<
   BaseTooltipProps,

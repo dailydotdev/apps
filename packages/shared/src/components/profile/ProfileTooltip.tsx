@@ -8,12 +8,18 @@ import { LinkWithTooltip } from '../tooltips/LinkWithTooltip';
 import { SimpleTooltip } from '../tooltips/SimpleTooltip';
 import type { MostReadTag, UserReadingRank } from '../../graphql/users';
 import { getUserShortInfo } from '../../graphql/users';
-import UserEntityCard from '../cards/entity/UserEntityCard';
 import { useLogContext } from '../../contexts/LogContext';
-import { LogEvent, Origin } from '../../lib/log';
-import { LfgHoverCardStrip } from '../../features/lfg/components/LfgLookingStrip';
+import { LogEvent } from '../../lib/log';
 import { generateQueryKey, RequestKey } from '../../lib/query';
 import type { UserShortProfile } from '../../lib/user';
+import { lazyComponent } from '../../lib/lazyComponent';
+
+// The card loads on hover, alongside the user it shows.
+const ProfileTooltipCard = lazyComponent(() =>
+  import(
+    /* webpackChunkName: "profileTooltipCard" */ './ProfileTooltipCard'
+  ).then((mod) => mod.ProfileTooltipCard),
+);
 
 type TippyInstance = Parameters<NonNullable<BaseTooltipProps['onShow']>>[0];
 
@@ -177,21 +183,16 @@ export function ProfileTooltip({
     container: { bgClassName: '' },
     content:
       !isLoading && tooltipUser ? (
-        <UserEntityCard
-          user={tooltipUser}
-          footer={
-            <LfgHoverCardStrip
-              userId={tooltipUser.id}
-              kind={tooltipUser.lfgKind}
-              origin={Origin.LfgHoverCard}
-            />
-          }
-        />
+        <ProfileTooltipCard user={tooltipUser} />
       ) : undefined,
     plugins:
       onTooltipMouseEnter || onTooltipMouseLeave ? [hoverPlugin] : undefined,
     trigger: 'mouseenter',
     ...tooltip,
+    onTrigger: (instance, event) => {
+      ProfileTooltipCard.preload();
+      tooltip.onTrigger?.(instance, event);
+    },
     onShow: (instance) => {
       logEvent({
         event_name: LogEvent.HoverUserCard,
