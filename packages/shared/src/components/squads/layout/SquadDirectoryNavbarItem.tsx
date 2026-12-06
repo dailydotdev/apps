@@ -15,6 +15,9 @@ interface SquadNavbarItemProps {
   // Override the default "…'s directory page" label when this row is reused
   // outside the Squads directory (e.g. the explore / notifications headers).
   ariaLabel?: string;
+  // Pass false when the target page's data is heavy, so Next.js does not
+  // fetch it for every link in view (it still prefetches on hover).
+  prefetch?: boolean;
 }
 
 export function SquadDirectoryNavbarItem({
@@ -25,6 +28,7 @@ export function SquadDirectoryNavbarItem({
   onClick,
   elementProps = {},
   ariaLabel,
+  prefetch,
 }: SquadNavbarItemProps): ReactElement {
   const button = (
     <Button
@@ -54,7 +58,7 @@ export function SquadDirectoryNavbarItem({
     >
       {path ? (
         // TODO: WT-2239 - Remove legacyBehavior prop once all SquadDirectoryNavbarItem components are updated
-        <Link href={path} legacyBehavior>
+        <Link href={path} prefetch={prefetch} legacyBehavior>
           {button}
         </Link>
       ) : (

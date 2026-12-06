@@ -1,8 +1,7 @@
 import type { ReactElement } from 'react';
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import classNames from 'classnames';
 import type { PostHighlightFeed } from '../../graphql/highlights';
-import { stripHtmlTags } from '../../lib/strings';
 import { PostType } from '../../graphql/posts';
 import { ArrowIcon } from '../icons/Arrow';
 import { IconSize } from '../Icon';
@@ -42,19 +41,7 @@ export const HighlightItem = ({
       ? highlight.post.sharedPost
       : highlight.post;
 
-  const tldr = useMemo(() => {
-    const summary = post.summary?.trim();
-    if (summary) {
-      return summary;
-    }
-
-    const html = post.contentHtml?.trim();
-    if (html) {
-      return stripHtmlTags(html).slice(0, 300);
-    }
-
-    return '';
-  }, [post]);
+  const tldr = post.summary?.trim() ?? '';
 
   return (
     <article
