@@ -2,6 +2,7 @@ import { ClientError } from 'graphql-request';
 import type { GraphQLError } from 'graphql-request/dist/types';
 import { graphqlUrl } from '../lib/config';
 import { gqlClient } from './common';
+import { isPersistedReference, persistedFetch } from './persistedQueries';
 
 // The API rejects a longer array with a 400.
 export const GQL_MAX_BATCH_SIZE = 10;
@@ -90,7 +91,9 @@ const getClientHeaders = (): Record<string, string> => {
 const operationNamePattern = /(?:query|mutation|subscription)\s+(\w+)/;
 
 const getOperationName = (document: string): string | undefined =>
-  document.match(operationNamePattern)?.[1];
+  isPersistedReference(document)
+    ? undefined
+    : document.match(operationNamePattern)?.[1];
 
 const toClientError = (
   item: BatchItem,
@@ -158,7 +161,7 @@ const flush = async (): Promise<void> => {
   let response: Response;
 
   try {
-    response = await globalThis.fetch(graphqlUrl, {
+    response = await persistedFetch(graphqlUrl, {
       method: 'POST',
       credentials: 'include',
       headers: { ...getClientHeaders(), 'Content-Type': 'application/json' },

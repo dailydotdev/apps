@@ -4,6 +4,7 @@ import type { GraphQLError } from 'graphql-request/dist/types';
 import type { ZodError } from 'zod';
 import type { PublicProfile, UserShortProfile } from '../lib/user';
 import { graphqlUrl } from '../lib/config';
+import { createPersistedFetch } from './persistedQueries';
 import type { UserTransactionStatus } from './njord';
 // GraphQL Relay pagination types
 
@@ -241,9 +242,11 @@ GraphQLClient.prototype.unsetHeader = function unsetHeader(name: string) {
 // API can attribute requests such as feeds to their originating client.
 export const dailyClientHeader = 'X-Daily-Client';
 
+const fetchAtLoad = globalThis.fetch;
+
 export const gqlClient = new GraphQLClient(graphqlUrl, {
   credentials: 'include',
-  fetch: globalThis.fetch,
+  fetch: createPersistedFetch(() => fetchAtLoad),
 });
 
 const withoutRequestKey = (

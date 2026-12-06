@@ -1,0 +1,295 @@
+import { createHash, webcrypto } from 'crypto';
+import { TextEncoder } from 'util';
+import nock from 'nock';
+import { Response as NodeResponse } from 'node-fetch';
+import { gqlClient } from './common';
+import { gqlBatchRequest, setGqlBatchingEnabled } from './batch';
+import {
+  resetGqlPersistedQueries,
+  setGqlPersistedQueriesEnabled,
+} from './persistedQueries';
+
+const QUERY_A = `query A {
+  a
+}`;
+const QUERY_B = `query B {
+  b
+}`;
+const MUTATION = `mutation Vote($id: ID!) {
+  vote(id: $id) {
+    _
+  }
+}`;
+
+const apiUrl = 'http://localhost:3000';
+const sha256 = (text: string) =>
+  createHash('sha256').update(text, 'utf8').digest('hex');
+const persisted = (text: string) => ({
+  extensions: { persistedQuery: { version: 1, sha256Hash: sha256(text) } },
+});
+const notFound = {
+  data: null,
+  errors: [
+    {
+      message: 'PersistedQueryNotFound',
+      extensions: { code: 'PERSISTED_QUERY_NOT_FOUND' },
+    },
+  ],
+};
+// What the API answers today, with no persisted query support, to a body
+// without a query.
+const unknownQuery = { errors: [{ message: 'Unknown query' }] };
+// And inside a batch, where the item is the bare error.
+const unknownBatchItem = {
+  code: 'MER_ERR_GQL_PERSISTED_QUERY_NOT_FOUND',
+  name: 'FastifyError',
+  statusCode: 400,
+  message: 'Unknown query',
+};
+
+let bodies: unknown[] = [];
+
+const recordBody = (body: unknown): boolean => {
+  bodies.push(body);
+
+  return true;
+};
+
+beforeAll(() => {
+  // jsdom has neither; browsers and Node do.
+  Object.defineProperty(globalThis, 'crypto', {
+    value: webcrypto,
+    configurable: true,
+  });
+  Object.defineProperty(globalThis, 'TextEncoder', {
+    value: TextEncoder,
+    configurable: true,
+  });
+  Object.defineProperty(globalThis, 'Response', {
+    value: NodeResponse,
+    configurable: true,
+  });
+});
+
+beforeEach(() => {
+  nock.cleanAll();
+  bodies = [];
+  resetGqlPersistedQueries();
+  setGqlPersistedQueriesEnabled(false);
+  setGqlBatchingEnabled(false);
+});
+
+afterEach(() => {
+  setGqlPersistedQueriesEnabled(false);
+  setGqlBatchingEnabled(false);
+});
+
+describe('persisted queries', () => {
+  it('sends the full text while the flag is off', async () => {
+    nock(apiUrl)
+      .post('/graphql', recordBody)
+      .reply(200, { data: { a: 1 } });
+
+    await expect(gqlClient.request(QUERY_A)).resolves.toEqual({ a: 1 });
+    expect(bodies).toEqual([{ query: QUERY_A }]);
+  });
+
+  it('sends only the hash while the flag is on', async () => {
+    setGqlPersistedQueriesEnabled(true);
+    nock(apiUrl)
+      .post('/graphql', recordBody)
+      .reply(200, { data: { a: 1 } });
+
+    await expect(gqlClient.request(QUERY_A)).resolves.toEqual({ a: 1 });
+    expect(bodies).toEqual([persisted(QUERY_A)]);
+  });
+
+  it('retries a mutation once with its text when the hash is unknown', async () => {
+    setGqlPersistedQueriesEnabled(true);
+    nock(apiUrl)
+      .post('/graphql', recordBody)
+      .reply(200, notFound)
+      .post('/graphql', recordBody)
+      .reply(200, { data: { vote: { _: true } } });
+
+    await expect(gqlClient.request(MUTATION, { id: 'p1' })).resolves.toEqual({
+      vote: { _: true },
+    });
+    expect(bodies).toEqual([
+      { variables: { id: 'p1' }, ...persisted(MUTATION) },
+      { query: MUTATION, variables: { id: 'p1' } },
+    ]);
+  });
+
+  it('falls back to text against an API without persisted queries', async () => {
+    setGqlPersistedQueriesEnabled(true);
+    nock(apiUrl)
+      .post('/graphql', recordBody)
+      .reply(200, unknownQuery)
+      .post('/graphql', recordBody)
+      .reply(200, { data: { a: 1 } })
+      .post('/graphql', recordBody)
+      .reply(200, { data: { a: 2 } });
+
+    await expect(gqlClient.request(QUERY_A)).resolves.toEqual({ a: 1 });
+    await expect(gqlClient.request(QUERY_A)).resolves.toEqual({ a: 2 });
+    // The second call knows the hash is missing and sends the text directly.
+    expect(bodies).toEqual([
+      persisted(QUERY_A),
+      { query: QUERY_A },
+      { query: QUERY_A },
+    ]);
+  });
+
+  it('keeps real errors from the API as they are', async () => {
+    setGqlPersistedQueriesEnabled(true);
+    const forbidden = {
+      data: null,
+      errors: [{ message: 'Forbidden', extensions: { code: 'FORBIDDEN' } }],
+    };
+    nock(apiUrl).post('/graphql', recordBody).reply(200, forbidden);
+
+    await expect(gqlClient.request(QUERY_A)).rejects.toMatchObject({
+      response: { errors: forbidden.errors },
+    });
+    expect(bodies).toHaveLength(1);
+  });
+
+  it('retries only the batch items the API did not know', async () => {
+    setGqlPersistedQueriesEnabled(true);
+    setGqlBatchingEnabled(true);
+    nock(apiUrl)
+      .post('/graphql', recordBody)
+      .reply(200, [{ data: { a: 1 } }, notFound])
+      .post('/graphql', recordBody)
+      .reply(200, [{ data: { b: 2 } }]);
+
+    const [first, second] = await Promise.all([
+      gqlBatchRequest(QUERY_A),
+      gqlBatchRequest(QUERY_B),
+    ]);
+
+    expect(first).toEqual({ a: 1 });
+    expect(second).toEqual({ b: 2 });
+    expect(bodies).toEqual([
+      [
+        { operationName: 'A', ...persisted(QUERY_A) },
+        { operationName: 'B', ...persisted(QUERY_B) },
+      ],
+      [{ query: QUERY_B, operationName: 'B' }],
+    ]);
+  });
+
+  it('retries batch items the API answers with a bare error', async () => {
+    setGqlPersistedQueriesEnabled(true);
+    setGqlBatchingEnabled(true);
+    nock(apiUrl)
+      .post('/graphql', recordBody)
+      .reply(200, [unknownBatchItem, { data: { b: 2 } }])
+      .post('/graphql', recordBody)
+      .reply(200, [{ data: { a: 1 } }]);
+
+    const results = await Promise.all([
+      gqlBatchRequest(QUERY_A),
+      gqlBatchRequest(QUERY_B),
+    ]);
+
+    expect(results).toEqual([{ a: 1 }, { b: 2 }]);
+    expect(bodies[1]).toEqual([{ query: QUERY_A, operationName: 'A' }]);
+  });
+
+  it('stops hashing for the session when the API does not support it', async () => {
+    setGqlPersistedQueriesEnabled(true);
+    nock(apiUrl)
+      .post('/graphql', recordBody)
+      .reply(200, {
+        data: null,
+        errors: [{ message: 'PersistedQueryNotSupported' }],
+      })
+      .post('/graphql', recordBody)
+      .reply(200, { data: { a: 1 } })
+      .post('/graphql', recordBody)
+      .reply(200, { data: { b: 2 } });
+
+    await gqlClient.request(QUERY_A);
+    await gqlClient.request(QUERY_B);
+
+    expect(bodies).toEqual([
+      persisted(QUERY_A),
+      { query: QUERY_A },
+      { query: QUERY_B },
+    ]);
+  });
+
+  it('stops hashing after repeated misses without a single hit', async () => {
+    setGqlPersistedQueriesEnabled(true);
+    const queries = ['query C { c }', 'query D { d }', 'query E { e }'];
+    const scope = nock(apiUrl);
+    queries.forEach(() => {
+      scope
+        .post('/graphql', recordBody)
+        .reply(200, unknownQuery)
+        .post('/graphql', recordBody)
+        .reply(200, { data: { ok: true } });
+    });
+    scope.post('/graphql', recordBody).reply(200, { data: { a: 1 } });
+
+    // eslint-disable-next-line no-restricted-syntax
+    for (const query of queries) {
+      // eslint-disable-next-line no-await-in-loop
+      await gqlClient.request(query);
+    }
+    await gqlClient.request(QUERY_A);
+
+    expect(bodies.at(-1)).toEqual({ query: QUERY_A });
+  });
+
+  it('never hashes subscriptions', async () => {
+    setGqlPersistedQueriesEnabled(true);
+    const subscription = 'subscription S { s }';
+    nock(apiUrl)
+      .post('/graphql', recordBody)
+      .reply(200, { data: { s: 1 } });
+
+    await gqlClient.request(subscription);
+
+    expect(bodies).toEqual([{ query: subscription }]);
+  });
+
+  describe('build-time references', () => {
+    const id = sha256(QUERY_A).slice(0, 16);
+    const reference = `#persisted:${id}`;
+    const byId = {
+      extensions: { persistedQuery: { version: 1, sha256Hash: id } },
+    };
+
+    it('always sends a reference by hash, even with the flag off', async () => {
+      nock(apiUrl)
+        .post('/graphql', recordBody)
+        .reply(200, { data: { a: 1 } });
+
+      await expect(gqlClient.request(reference)).resolves.toEqual({ a: 1 });
+      expect(bodies).toEqual([byId]);
+    });
+
+    it('surfaces an unknown reference as an error, with no text to retry', async () => {
+      nock(apiUrl).post('/graphql', recordBody).reply(200, notFound);
+
+      await expect(gqlClient.request(reference)).rejects.toMatchObject({
+        response: { errors: notFound.errors },
+      });
+      expect(bodies).toHaveLength(1);
+    });
+
+    it('sends references by hash inside a batch', async () => {
+      setGqlBatchingEnabled(true);
+      nock(apiUrl)
+        .post('/graphql', recordBody)
+        .reply(200, [{ data: { a: 1 } }, { data: { b: 2 } }]);
+
+      await Promise.all([gqlBatchRequest(reference), gqlBatchRequest(QUERY_B)]);
+
+      expect(bodies).toEqual([[byId, { query: QUERY_B, operationName: 'B' }]]);
+    });
+  });
+});
