@@ -79,7 +79,7 @@
   ],
   "web_accessible_resources": [
     {
-      "resources": ["index.html", "companion.html", "js/companion.bundle.js", "css/companion.css"],
+      "resources": ["index.html", "companion.html", "js/companion.bundle.js", "css/companion.css", "assets/icons.svg"],
       "matches": ["*://*/*"]
     },
     {

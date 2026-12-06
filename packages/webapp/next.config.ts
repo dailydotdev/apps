@@ -2,6 +2,7 @@ import { withSerwist } from '@serwist/turbopack';
 // eslint-disable-next-line import/no-extraneous-dependencies
 import withBundleAnalyzerInit from '@next/bundle-analyzer';
 import { readFileSync } from 'fs';
+import { writeIconSprite } from '@dailydotdev/shared/iconSprite';
 import type { NextConfig } from 'next';
 import type { Redirect, Rewrite } from 'next/dist/lib/load-custom-routes';
 import { getMarkdownRewrites } from './lib/markdownRoutes';
@@ -14,16 +15,26 @@ const withBundleAnalyzer = withBundleAnalyzerInit({
   enabled: process.env.ANALYZE === 'true',
 });
 
-const svgrOptions = {
-  icon: true,
-  svgo: true,
-  replaceAttrValues: {
-    '#fff': 'currentcolor',
-    '#FFF': 'currentcolor',
-    '#FFFFFF': 'currentcolor',
-  },
-  svgProps: {
-    className: 'icon',
+// Served from the app origin, not the CDN asset prefix: `<use href>` only
+// loads same-origin sprites. Generated on every build, so it isn't committed.
+const iconSpritePath = '/app/assets/icons.svg';
+const iconSprite = writeIconSprite(`./public${iconSpritePath}`);
+const iconSpriteUrl = `${iconSpritePath}?v=${iconSprite.version}`;
+
+const iconLoader = {
+  loader: require.resolve('@dailydotdev/shared/iconSpriteLoader'),
+  options: {
+    icon: true,
+    svgo: true,
+    replaceAttrValues: {
+      '#fff': 'currentcolor',
+      '#FFF': 'currentcolor',
+      '#FFFFFF': 'currentcolor',
+    },
+    svgProps: {
+      className: 'icon',
+    },
+    spriteUrl: iconSpriteUrl,
   },
 };
 
@@ -106,12 +117,7 @@ const nextConfig: NextConfig = {
   turbopack: {
     rules: {
       '*.svg': {
-        loaders: [
-          {
-            loader: '@svgr/webpack',
-            options: svgrOptions,
-          },
-        ],
+        loaders: [iconLoader],
         as: '*.js',
       },
     },
@@ -129,6 +135,10 @@ const nextConfig: NextConfig = {
   ...withBundleAnalyzer({
     compiler: {
       reactRemoveProperties: { properties: ['^data-testid$'] },
+      // `_document` inlines the symbols of the icons a page server renders.
+      defineServer: {
+        'process.env.ICON_SPRITE': iconSprite.svg,
+      },
     },
     webpack: (config, { isServer }) => {
       // Grab the existing rule that handles SVG imports
@@ -148,12 +158,7 @@ const nextConfig: NextConfig = {
           resourceQuery: {
             not: [...fileLoaderRule.resourceQuery.not, /url/],
           }, // exclude if *.svg?url
-          use: [
-            {
-              loader: '@svgr/webpack',
-              options: svgrOptions,
-            },
-          ],
+          use: [iconLoader],
         },
       );
 
@@ -204,6 +209,7 @@ const nextConfig: NextConfig = {
     },
     env: {
       CURRENT_VERSION: version,
+      ICON_SPRITE_URL: iconSpriteUrl,
       // If both CHROME and EDGE IDs are present (e.g. in a shared CI environment),
       // Chrome silently takes precedence. Since the ID is baked into the build and
       // getBrowserExtensionInstallId cannot distinguish the user's browser, this is expected.
@@ -526,6 +532,18 @@ const nextConfig: NextConfig = {
       ].join(' ');
 
       return [
+        {
+          // Versioned by the `v` query, which changes with the sprite. The
+          // ChatGPT widget fetches it from OpenAI's origin.
+          source: iconSpritePath,
+          headers: [
+            {
+              key: 'Cache-Control',
+              value: 'public, max-age=31536000, immutable',
+            },
+            { key: 'Access-Control-Allow-Origin', value: '*' },
+          ],
+        },
         {
           source: '/:path*',
           headers: [

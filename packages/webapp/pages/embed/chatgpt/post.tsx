@@ -25,6 +25,7 @@ import {
 import { AlertContextProvider } from '@dailydotdev/shared/src/contexts/AlertContext';
 import type { FeaturesReadyContextValue } from '@dailydotdev/shared/src/components/GrowthBookProvider';
 import { FeaturesReadyContext } from '@dailydotdev/shared/src/components/GrowthBookProvider';
+import { inlineIconSprite } from '@dailydotdev/shared/src/components/SpriteIcon';
 
 interface ToolPost {
   id: string;
@@ -455,10 +456,27 @@ const ChatGptPosts = ({
   );
 };
 
+// The widget runs on OpenAI's origin, which `<use href>` can't load the icon
+// sprite from, so the cards wait for its symbols to be inlined.
+const useInlineIconSprite = (): boolean => {
+  const [isReady, setIsReady] = useState(false);
+
+  useEffect(() => {
+    fetch(process.env.ICON_SPRITE_URL as string)
+      .then((res) => res.text())
+      .then((sprite) => inlineIconSprite(sprite, document.body))
+      .catch(() => undefined)
+      .finally(() => setIsReady(true));
+  }, []);
+
+  return isReady;
+};
+
 export default function ChatGptPostEmbed(): ReactElement {
   const { toolOutput, theme, displayMode, userId } = useHostGlobals();
   const sizeRef = useHostSize();
   const client = useQueryClient();
+  const isIconSpriteReady = useInlineIconSprite();
   const { data } = useQuery<ToolData>({
     queryKey: TOOL_DATA_KEY,
     queryFn: skipToken,
@@ -517,7 +535,7 @@ export default function ChatGptPostEmbed(): ReactElement {
               }
             </style>
             <div ref={sizeRef}>
-              {data && (
+              {data && isIconSpriteReady && (
                 <ChatGptPosts
                   data={data}
                   displayMode={displayMode}

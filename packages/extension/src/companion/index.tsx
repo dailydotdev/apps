@@ -7,12 +7,19 @@ import {
 } from '@dailydotdev/shared/src/contexts/SettingsContext';
 import { setOnError } from '@dailydotdev/shared/src/components/ProfilePicture';
 import { getCompanionWrapper } from '@dailydotdev/shared/src/lib/extension';
+import { inlineIconSprite } from '@dailydotdev/shared/src/components/SpriteIcon';
 import type { CompanionData } from './App';
 import App from './App';
 
 let root: ReturnType<typeof createRoot> | undefined;
 
-const renderApp = (props: CompanionData) => {
+// The page's origin can't load the extension's sprite through `<use href>`,
+// so its symbols go inside the companion's shadow root instead.
+const iconSprite = fetch(browser.runtime.getURL('assets/icons.svg'))
+  .then((res) => res.text())
+  .catch(() => '');
+
+const renderApp = (props: CompanionData, sprite: string) => {
   setOnError((e) => {
     const target = e.target as HTMLImageElement;
     target.onerror = null;
@@ -28,6 +35,10 @@ const renderApp = (props: CompanionData) => {
       return;
     }
 
+    if (container.parentNode) {
+      inlineIconSprite(sprite, container.parentNode);
+    }
+
     root = createRoot(container);
   }
 
@@ -35,14 +46,14 @@ const renderApp = (props: CompanionData) => {
   root.render(<App {...props} />);
 };
 
-browser.runtime.onMessage.addListener((props) => {
+const onMessage = (props: CompanionData, sprite: string) => {
   const { settings, postData } = props;
   if (!settings || settings?.optOutCompanion) {
     return;
   }
 
   if (postData) {
-    renderApp(props);
+    renderApp(props, sprite);
     return;
   }
 
@@ -53,4 +64,9 @@ browser.runtime.onMessage.addListener((props) => {
     root.unmount();
     root = undefined;
   }
+};
+
+browser.runtime.onMessage.addListener((props) => {
+  // Every message waits on the same promise, so they still run in order.
+  iconSprite.then((sprite) => onMessage(props, sprite));
 });
