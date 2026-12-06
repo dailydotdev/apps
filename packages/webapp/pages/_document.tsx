@@ -18,6 +18,7 @@ const iconSymbols = new Map<string, string>(
     ],
   ),
 );
+const spriteStarterId = iconSymbols.keys().next().value;
 
 type Props = DocumentProps & {
   isChatGptEmbed?: boolean;
@@ -42,8 +43,9 @@ const Document = ({ isChatGptEmbed, serverIcons }: Props): ReactElement => (
       {!isChatGptEmbed && (
         // Starts loading the sprite with the HTML, as the same request the
         // icons rendered on the client make (a preload would not be reused).
+        // It references a real symbol: Firefox skips an empty fragment.
         <svg aria-hidden width="0" height="0" style={{ position: 'absolute' }}>
-          <use href={`${process.env.ICON_SPRITE_URL}#`} />
+          <use href={`${process.env.ICON_SPRITE_URL}#${spriteStarterId}`} />
         </svg>
       )}
       <Main />
