@@ -16,6 +16,7 @@ import classNames from 'classnames';
 import { useRouter } from 'next/router';
 import type { QueryKey } from '@tanstack/react-query';
 import { cancelIdleCallback, requestIdleCallback } from '../lib/idleCallback';
+import { lazyComponent } from '../lib/lazyComponent';
 import type { FeedGridWidgets, FeedProps } from './Feed';
 import Feed from './Feed';
 import { feedGutter, feedWidth, listFeedGutter } from './utilities/common';
@@ -131,7 +132,6 @@ import {
 import { useFeedExplainMode } from '../features/feedExplain/useFeedExplainMode';
 import { useFeedTuneState } from '../features/feedExplain/useFeedTuneState';
 import { FeedTuneProvider } from '../features/feedExplain/FeedTuneContext';
-import { FeedExplainBar } from '../features/feedExplain/components/FeedExplainBar';
 
 // Their own chunk, so readers who never place a widget never download it;
 // the placeholder holds a card's cell while it loads.
@@ -231,6 +231,12 @@ const useFeedGridWidgets = ({
       ) : null,
   };
 };
+
+const FeedExplainBar = lazyComponent(() =>
+  import(
+    /* webpackChunkName: "feedExplainBar" */ '../features/feedExplain/components/FeedExplainBar'
+  ).then((mod) => mod.FeedExplainBar),
+);
 
 const FeedTunePanel = dynamic(() =>
   import(
@@ -715,14 +721,15 @@ export default function MainFeedLayout({
       closeTune();
     }
   }, [isTuneOpen, canExplain, isExplaining, feedName, closeTune]);
-  // Where For You explains its posts, Debug's card, Tune and the hidden
-  // post's Show less offer load once the page is idle, so none of them waits
-  // for its chunk when first used.
+  // Where For You explains its posts, Debug's bar and card, Tune and the
+  // hidden post's Show less offer load once the page is idle, so none of them
+  // waits for its chunk when first used.
   useEffect(() => {
     if (!canExplainPosts) {
       return undefined;
     }
     const handle = requestIdleCallback(() => {
+      FeedExplainBar.preload();
       Promise.all([
         import(
           /* webpackChunkName: "feedExplainCard" */ '../features/feedExplain/components/FeedExplainCard'

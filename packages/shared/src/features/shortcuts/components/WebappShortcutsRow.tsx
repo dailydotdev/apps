@@ -1,32 +1,30 @@
-import type { ReactElement } from 'react';
-import React, { useEffect, useRef } from 'react';
+import type { ComponentType, ReactElement } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import classNames from 'classnames';
-import {
-  closestCenter,
-  DndContext,
-  KeyboardSensor,
-  PointerSensor,
-  useSensor,
-  useSensors,
-} from '@dnd-kit/core';
 import type { DragEndEvent } from '@dnd-kit/core';
-import {
-  horizontalListSortingStrategy,
-  SortableContext,
-  sortableKeyboardCoordinates,
-} from '@dnd-kit/sortable';
 import { useSettingsContext } from '../../../contexts/SettingsContext';
 import { useLogContext } from '../../../contexts/LogContext';
 import { LogEvent, ShortcutsSourceType, TargetType } from '../../../lib/log';
-import { ShortcutTile } from './ShortcutTile';
+import { ShortcutTileView } from './ShortcutTileView';
 import { AddShortcutTile } from './AddShortcutTile';
-import {
-  useDragClickGuard,
-  DRAG_ACTIVATION_DISTANCE_PX,
-} from '../hooks/useDragClickGuard';
+import type { SortableShortcutTilesProps } from './SortableShortcutTiles';
+import { useDragClickGuard } from '../hooks/useDragClickGuard';
 import { DEFAULT_SHORTCUTS_APPEARANCE } from '../types';
 import type { ShortcutsAppearance } from '../types';
 import { useManualShortcutsRow } from '../hooks/useManualShortcutsRow';
+import {
+  cancelIdleCallback,
+  requestIdleCallback,
+} from '../../../lib/idleCallback';
+import { retryImport } from '../../../lib/lazyComponent';
+
+const loadSortableTiles = () =>
+  retryImport(
+    () =>
+      import(
+        /* webpackChunkName: "sortableShortcutTiles" */ './SortableShortcutTiles'
+      ),
+  ).then((mod) => mod.SortableShortcutTiles);
 
 interface WebappShortcutsRowProps {
   className?: string;
@@ -67,14 +65,34 @@ export function WebappShortcutsRow({
     });
   }, [enabled, showTopSites, shortcuts.length, logEvent]);
 
-  const sensors = useSensors(
-    useSensor(PointerSensor, {
-      activationConstraint: { distance: DRAG_ACTIVATION_DISTANCE_PX },
-    }),
-    useSensor(KeyboardSensor, {
-      coordinateGetter: sortableKeyboardCoordinates,
-    }),
-  );
+  const isVisible =
+    enabled && showTopSites && (shortcuts.length > 0 || manualRow.canAdd);
+  // Drag and drop (dnd-kit) is a chunk of its own: the tiles paint without it
+  // and become sortable once the browser is idle. If it never loads, they
+  // still open and edit, they just don't reorder.
+  const [SortableTiles, setSortableTiles] =
+    useState<ComponentType<SortableShortcutTilesProps>>();
+  useEffect(() => {
+    if (!isVisible || SortableTiles) {
+      return undefined;
+    }
+
+    let cancelled = false;
+    const handle = requestIdleCallback(() => {
+      loadSortableTiles()
+        .then((component) => {
+          if (!cancelled) {
+            setSortableTiles(() => component);
+          }
+        })
+        .catch(() => null);
+    });
+
+    return () => {
+      cancelled = true;
+      cancelIdleCallback(handle);
+    };
+  }, [isVisible, SortableTiles]);
 
   // Same drag-guard plumbing as `ShortcutLinksHub` — see that file for the
   // full rationale on post-drag click + native URL-drag suppression.
@@ -94,10 +112,7 @@ export function WebappShortcutsRow({
     manualRow.reorderShortcuts(active.id as string, over.id as string);
   };
 
-  if (!enabled || !showTopSites) {
-    return null;
-  }
-  if (shortcuts.length === 0 && !manualRow.canAdd) {
+  if (!isVisible) {
     return null;
   }
 
@@ -120,28 +135,27 @@ export function WebappShortcutsRow({
         className,
       )}
     >
-      <DndContext
-        sensors={sensors}
-        collisionDetection={closestCenter}
-        onDragStart={armDragSuppression}
-        onDragCancel={armDragSuppression}
-        onDragEnd={handleDragEnd}
-      >
-        <SortableContext
-          items={shortcuts.map((s) => s.url)}
-          strategy={horizontalListSortingStrategy}
-        >
-          {shortcuts.map((shortcut) => (
-            <ShortcutTile
-              key={shortcut.url}
-              shortcut={shortcut}
-              appearance={appearance}
-              onEdit={manualRow.onEdit}
-              onRemove={manualRow.onRemove}
-            />
-          ))}
-        </SortableContext>
-      </DndContext>
+      {SortableTiles ? (
+        <SortableTiles
+          shortcuts={shortcuts}
+          appearance={appearance}
+          onEdit={manualRow.onEdit}
+          onRemove={manualRow.onRemove}
+          onDragStart={armDragSuppression}
+          onDragCancel={armDragSuppression}
+          onDragEnd={handleDragEnd}
+        />
+      ) : (
+        shortcuts.map((shortcut) => (
+          <ShortcutTileView
+            key={shortcut.url}
+            shortcut={shortcut}
+            appearance={appearance}
+            onEdit={manualRow.onEdit}
+            onRemove={manualRow.onRemove}
+          />
+        ))
+      )}
       {manualRow.canAdd && (
         <AddShortcutTile
           appearance={appearance}
