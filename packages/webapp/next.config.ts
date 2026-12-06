@@ -2,6 +2,7 @@ import { withSerwist } from '@serwist/turbopack';
 // eslint-disable-next-line import/no-extraneous-dependencies
 import withBundleAnalyzerInit from '@next/bundle-analyzer';
 import { readFileSync } from 'fs';
+import { resolve } from 'path';
 import { writeIconSprite } from '@dailydotdev/shared/iconSprite';
 import type { NextConfig } from 'next';
 import type { Redirect, Rewrite } from 'next/dist/lib/load-custom-routes';
@@ -164,6 +165,12 @@ const nextConfig: NextConfig = {
 
       // Modify the file loader rule to ignore *.svg, since we have it handled now.
       fileLoaderRule.exclude = /\.svg$/i;
+      config.module.rules.push({
+        test: /\.tsx?$/,
+        exclude: /node_modules/,
+        enforce: 'pre',
+        use: [{ loader: resolve('./inlineLogEnumsLoader.js') }],
+      });
       config.module.rules.push({
         test: /\.m?js/,
         resolve: {
