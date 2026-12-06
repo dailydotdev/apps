@@ -32,6 +32,8 @@ const loadSortableTiles = () =>
       ),
   ).then((mod) => mod.SortableShortcutTiles);
 
+const SORTABLE_TILES_IDLE_TIMEOUT_MS = 2000;
+
 interface WebappShortcutsRowProps {
   className?: string;
 }
@@ -74,8 +76,8 @@ export function WebappShortcutsRow({
   const isVisible =
     enabled && showTopSites && (shortcuts.length > 0 || manualRow.canAdd);
   // Drag and drop (dnd-kit) is a chunk of its own: the tiles paint without it
-  // and become sortable once the browser is idle, or as soon as the pointer
-  // or focus reaches the row. If it never loads, they still open and edit,
+  // and become sortable once the browser is idle, or as soon as the pointer,
+  // a touch or focus reaches the row. If it never loads, they still open and edit,
   // they just don't reorder.
   const rowRef = useRef<HTMLDivElement>(null);
   const isMountedRef = useRef(false);
@@ -122,7 +124,9 @@ export function WebappShortcutsRow({
       return undefined;
     }
 
-    const handle = requestIdleCallback(loadTiles);
+    const handle = requestIdleCallback(loadTiles, {
+      timeout: SORTABLE_TILES_IDLE_TIMEOUT_MS,
+    });
     return () => cancelIdleCallback(handle);
   }, [isVisible, SortableTiles, loadTiles]);
 
@@ -168,6 +172,7 @@ export function WebappShortcutsRow({
       aria-label="Shortcuts"
       onPointerEnter={SortableTiles ? undefined : loadTiles}
       onFocus={SortableTiles ? undefined : loadTiles}
+      onTouchStart={SortableTiles ? undefined : loadTiles}
       onClickCapture={suppressClickCapture}
       onAuxClickCapture={suppressClickCapture}
       onDragStartCapture={suppressNativeDragCapture}
