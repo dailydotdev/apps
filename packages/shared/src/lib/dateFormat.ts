@@ -78,11 +78,37 @@ const patternTokenFormatters: Record<string, (date: Date) => string> = {
 
 const patternTokenRegExp = /(\w)\1*|''|'(''|[^'])+('|$)|./g;
 
+// Every pattern the app formats. A new one must be added here, which makes
+// datePattern.spec.ts check it against date-fns before it can ship.
+export type DatePattern =
+  | 'EEE MMM dd yyyy HH:mm:ss OOOO'
+  | "d MMMM yyyy 'at' HH:mm"
+  | 'EEE'
+  | 'MMM'
+  | 'MMM dd HH:mm'
+  | 'MMM dd, yyyy HH:mm'
+  | 'MMM yyyy'
+  | 'MMMM y'
+  | 'MMM d. yyyy'
+  | 'MMM d, yyyy'
+  | 'MMM d'
+  | 'MMMM d, yyyy'
+  | 'eee, MMM d, h:mm a'
+  | 'EEE, MMM d'
+  | 'iiiii'
+  | 'HH'
+  | 'HH:mm'
+  | 'yyyy-MM-dd'
+  | 'dd-MM-yyyy'
+  | 'MMM d, yyyy · HH:mm'
+  | 'MMMM dd, yyyy'
+  | "yyyy-MM-dd'T'HH:mm";
+
 // A small subset of date-fns `format` patterns (en-US, the device time zone),
 // so first-load code does not pull in the full formatter and locale.
 export const formatDatePattern = (
   value: Date | number | string,
-  pattern: string,
+  pattern: DatePattern,
 ): string => {
   const date = new Date(value);
 
@@ -490,7 +516,7 @@ export const formatDate = ({ value, type, now }: FormatDateProps): string => {
 
     return formatDatePattern(
       date,
-      `MMM dd${isCurrentYear ? ' ' : ', yyyy '}HH:mm`,
+      isCurrentYear ? 'MMM dd HH:mm' : 'MMM dd, yyyy HH:mm',
     );
   }
 

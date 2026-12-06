@@ -1,10 +1,11 @@
 import type { HTMLAttributes, ReactElement } from 'react';
 import React from 'react';
+import type { DatePattern } from '../../lib/dateFormat';
 import { formatDatePattern, isValidDate } from '../../lib/dateFormat';
 
 export interface JoinedDateProps extends HTMLAttributes<HTMLDivElement> {
   date: Date;
-  dateFormat?: string;
+  dateFormat?: DatePattern;
 }
 
 export default function JoinedDate({

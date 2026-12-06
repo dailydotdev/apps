@@ -2,7 +2,9 @@
 // patterns the app uses.
 import { format, parse, parseISO, differenceInCalendarDays } from 'date-fns';
 import { formatInTimeZone, utcToZonedTime } from 'date-fns-tz';
+import type { DatePattern } from './dateFormat';
 import { formatDatePattern, parseLocalDate } from './dateFormat';
+import type { ZonedDatePattern } from './timezones';
 import {
   DEFAULT_TIMEZONE,
   dateFormatInTimezone,
@@ -40,33 +42,35 @@ for (let i = 0; i < 100; i += 1) {
 }
 dates.push(new Date('1969-12-31T23:59:59.500Z'), new Date(0));
 
-const localPatterns = [
-  'EEE MMM dd yyyy HH:mm:ss OOOO',
-  "d MMMM yyyy 'at' HH:mm",
-  'EEE',
-  'MMM',
-  'MMM dd HH:mm',
-  'MMM dd, yyyy HH:mm',
-  'MMM yyyy',
-  'MMMM y',
-  'MMM d. yyyy',
-  'MMM d, yyyy',
-  'MMM d',
-  'MMMM d, yyyy',
-  'eee, MMM d, h:mm a',
-];
-const zonedPatterns = [
-  'EEE, MMM d',
-  'iiiii',
-  'HH',
-  'HH:mm',
-  'yyyy-MM-dd',
-  'dd-MM-yyyy',
-  'MMM d',
-  'MMM d, yyyy · HH:mm',
-  'MMMM dd, yyyy',
-  "yyyy-MM-dd'T'HH:mm",
-];
+// Typed as a record so the typecheck fails when a DatePattern is missing.
+const patternSet: Record<DatePattern, true> = {
+  'EEE MMM dd yyyy HH:mm:ss OOOO': true,
+  "d MMMM yyyy 'at' HH:mm": true,
+  EEE: true,
+  MMM: true,
+  'MMM dd HH:mm': true,
+  'MMM dd, yyyy HH:mm': true,
+  'MMM yyyy': true,
+  'MMMM y': true,
+  'MMM d. yyyy': true,
+  'MMM d, yyyy': true,
+  'MMM d': true,
+  'MMMM d, yyyy': true,
+  'eee, MMM d, h:mm a': true,
+  'EEE, MMM d': true,
+  iiiii: true,
+  HH: true,
+  'HH:mm': true,
+  'yyyy-MM-dd': true,
+  'dd-MM-yyyy': true,
+  'MMM d, yyyy · HH:mm': true,
+  'MMMM dd, yyyy': true,
+  "yyyy-MM-dd'T'HH:mm": true,
+};
+const patterns = Object.keys(patternSet) as DatePattern[];
+const zonedPatterns = patterns.filter(
+  (pattern): pattern is ZonedDatePattern => !pattern.includes('OOOO'),
+);
 const zones = [
   DEFAULT_TIMEZONE,
   'America/Los_Angeles',
@@ -82,7 +86,7 @@ describe('date pattern helpers', () => {
   it('formatDatePattern matches format', () => {
     const mismatches: string[] = [];
     dates.forEach((date) => {
-      localPatterns.forEach((pattern) => {
+      patterns.forEach((pattern) => {
         const expected = format(date, pattern);
         const actual = formatDatePattern(date, pattern);
         if (expected !== actual) {

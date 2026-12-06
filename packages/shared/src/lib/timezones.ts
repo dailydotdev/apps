@@ -1,5 +1,6 @@
 import { getTimezoneOffset } from 'date-fns-tz';
 import { MILLISECONDS_IN_MINUTE, MINUTES_IN_HOUR } from './time';
+import type { DatePattern } from './dateFormat';
 import { formatDatePattern } from './dateFormat';
 
 interface TimeZoneItem {
@@ -683,9 +684,15 @@ export const toZonedTime = (date: Date, timeZone: string): Date => {
   );
 };
 
+// The zone offset token would print the device offset, not the zone's.
+export type ZonedDatePattern = Exclude<
+  DatePattern,
+  'EEE MMM dd yyyy HH:mm:ss OOOO'
+>;
+
 export const dateFormatInTimezone = (
   date: Date,
-  format: string,
+  format: ZonedDatePattern,
   timezone?: string,
 ): string => {
   return formatDatePattern(
