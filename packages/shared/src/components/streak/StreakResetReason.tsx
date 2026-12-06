@@ -1,7 +1,6 @@
 import type { ReactElement } from 'react';
 import React from 'react';
 import classNames from 'classnames';
-import { format, parse } from 'date-fns';
 import type { UserStreak } from '../../graphql/users';
 import { FeedbackCategory } from '../../graphql/feedback';
 import { useStreakResetReason } from '../../hooks/streaks/useStreakResetReason';
@@ -11,6 +10,7 @@ import { useLogContext } from '../../contexts/LogContext';
 import { LazyModal } from '../modals/common/types';
 import { LogEvent, TargetType } from '../../lib/log';
 import { getTimezoneNameWithOffset } from '../../lib/timezones';
+import { formatDatePattern, parseLocalDate } from '../../lib/dateFormat';
 import {
   Typography,
   TypographyColor,
@@ -20,9 +20,11 @@ import {
 // missedDate is a plain local date (YYYY-MM-DD), so format it as such instead
 // of turning it into an instant that could shift a day in the device zone.
 const formatMissedDate = (missedDate: string): string => {
-  const parsed = parse(missedDate, 'yyyy-MM-dd', new Date());
+  const parsed = parseLocalDate(missedDate);
 
-  return Number.isNaN(parsed.getTime()) ? missedDate : format(parsed, 'MMM d');
+  return Number.isNaN(parsed.getTime())
+    ? missedDate
+    : formatDatePattern(parsed, 'MMM d');
 };
 
 // The offset that applied on the missed day, not today's: the 7-day window can

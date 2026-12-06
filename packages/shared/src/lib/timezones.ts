@@ -1,6 +1,6 @@
 import { getTimezoneOffset } from 'date-fns-tz';
-import formatInTimeZone from 'date-fns-tz/formatInTimeZone';
 import { MILLISECONDS_IN_MINUTE, MINUTES_IN_HOUR } from './time';
+import { formatDatePattern } from './dateFormat';
 
 interface TimeZoneItem {
   value: string;
@@ -627,12 +627,71 @@ export const getHourTimezone = (timeZone: string): number => {
   );
 };
 
+const zonedPartsFormats = new Map<string, Intl.DateTimeFormat>();
+
+const getZonedPartsFormat = (timeZone: string): Intl.DateTimeFormat => {
+  let zonedPartsFormat = zonedPartsFormats.get(timeZone);
+
+  if (!zonedPartsFormat) {
+    zonedPartsFormat = new Intl.DateTimeFormat('en-US', {
+      hourCycle: 'h23',
+      timeZone,
+      year: 'numeric',
+      month: '2-digit',
+      day: '2-digit',
+      hour: '2-digit',
+      minute: '2-digit',
+      second: '2-digit',
+    });
+    zonedPartsFormats.set(timeZone, zonedPartsFormat);
+  }
+
+  return zonedPartsFormat;
+};
+
+// The wall-clock time of `date` in `timeZone`, as a device-zone Date carrying
+// those fields. Same construction as date-fns-tz `utcToZonedTime`.
+export const toZonedTime = (date: Date, timeZone: string): Date => {
+  const parts: Partial<Record<Intl.DateTimeFormatPartTypes, number>> = {};
+  getZonedPartsFormat(timeZone)
+    .formatToParts(date)
+    .forEach(({ type, value }) => {
+      parts[type] = parseInt(value, 10);
+    });
+
+  const time = date.getTime();
+  const milliseconds = ((time % 1000) + 1000) % 1000;
+  const zoned = new Date(
+    Date.UTC(
+      parts.year ?? NaN,
+      (parts.month ?? NaN) - 1,
+      parts.day,
+      (parts.hour ?? NaN) % 24,
+      parts.minute,
+      parts.second,
+    ) + milliseconds,
+  );
+
+  return new Date(
+    zoned.getUTCFullYear(),
+    zoned.getUTCMonth(),
+    zoned.getUTCDate(),
+    zoned.getUTCHours(),
+    zoned.getUTCMinutes(),
+    zoned.getUTCSeconds(),
+    zoned.getUTCMilliseconds(),
+  );
+};
+
 export const dateFormatInTimezone = (
   date: Date,
   format: string,
   timezone?: string,
 ): string => {
-  return formatInTimeZone(date, timezone || DEFAULT_TIMEZONE, format);
+  return formatDatePattern(
+    toZonedTime(date, timezone || DEFAULT_TIMEZONE),
+    format,
+  );
 };
 
 export const isSameDayInTimezone = (
