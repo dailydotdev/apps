@@ -53,9 +53,6 @@ type QuestHrefDestination = {
 
 export type QuestDestination = QuestPathDestination | QuestHrefDestination;
 
-export const QUEST_CLAIMED_STAMP_REVEAL_DELAY_MS = 220;
-export const QUEST_CLAIMED_STAMP_ANIMATION_MS = 340;
-
 const buildClaimedStampMaskHoles = (): ClaimedStampMaskHole[] => {
   const holes: ClaimedStampMaskHole[] = [];
 

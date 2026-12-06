@@ -1,0 +1,48 @@
+import path from 'path';
+import { parse } from 'graphql';
+
+// eslint-disable-next-line @typescript-eslint/no-var-requires
+const persistedDocuments = require('../../scripts/persistedDocuments');
+
+const { createExtractor, hashDocument } = persistedDocuments;
+
+const sharedRoot = path.resolve(__dirname, '../..');
+
+type Replacement = { binding: string; hash: string };
+
+// The build replaces these documents by hash, so the static evaluation has to
+// produce exactly the text the code builds at runtime, byte for byte.
+describe('persisted documents', () => {
+  const { documents, replacements } = createExtractor({
+    roots: [path.join(sharedRoot, 'src')],
+  }).extract();
+
+  const entries = [...replacements.entries()] as Array<[string, Replacement[]]>;
+
+  it('resolves the documents the feed and post pages send', () => {
+    const names = [...documents.values()].map(({ name }) => name);
+
+    expect(names).toEqual(
+      expect.arrayContaining(['Feed', 'AnonymousFeed', 'Post', 'Vote']),
+    );
+  });
+
+  it.each(
+    entries.map(([file, list]) => [path.relative(sharedRoot, file), list]),
+  )('matches the runtime text in %s', (file: string, list: Replacement[]) => {
+    // eslint-disable-next-line global-require, import/no-dynamic-require, @typescript-eslint/no-var-requires
+    const mod = require(path.join(sharedRoot, file));
+
+    list
+      .filter(({ binding }) => binding in mod)
+      .forEach(({ binding, hash }) => {
+        const value = mod[binding];
+
+        expect({ binding, hash: hashDocument(value) }).toEqual({
+          binding,
+          hash,
+        });
+        expect(() => parse(value)).not.toThrow();
+      });
+  });
+});

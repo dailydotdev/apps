@@ -1,6 +1,7 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useCallback } from 'react';
-import { addDays, addHours, format, nextMonday, set } from 'date-fns';
+import { addDays, addHours, nextMonday, set } from 'date-fns';
+import { formatDatePattern } from '../../lib/dateFormat';
 import type { SetBookmarkReminderProps } from '../../graphql/bookmarks';
 import { setBookmarkReminder } from '../../graphql/bookmarks';
 import { useToastNotification } from '../useToastNotification';
@@ -109,7 +110,7 @@ export const useBookmarkReminder = ({
 
       const reminderLabel =
         preference === ReminderPreference.Custom && remindAt
-          ? format(remindAt, 'eee, MMM d, h:mm a')
+          ? formatDatePattern(remindAt, 'eee, MMM d, h:mm a')
           : preference.toLowerCase();
 
       displayToast(`Reminder set for ${reminderLabel}`, {

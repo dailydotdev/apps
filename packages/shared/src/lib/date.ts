@@ -1,6 +1,5 @@
-import { utcToZonedTime } from 'date-fns-tz';
 import { isNullOrUndefined } from './func';
-import { DEFAULT_TIMEZONE } from './timezones';
+import { DEFAULT_TIMEZONE, toZonedTime } from './timezones';
 import { getTodayTz } from './dateFormat';
 import { pluralize } from './strings';
 
@@ -21,7 +20,7 @@ export const isWeekend = (
   startOfWeek: DayOfWeek = DEFAULT_WEEK_START,
   timezone?: string,
 ): boolean => {
-  const day = utcToZonedTime(date, timezone || DEFAULT_TIMEZONE).getDay();
+  const day = toZonedTime(date, timezone || DEFAULT_TIMEZONE).getDay();
   switch (startOfWeek) {
     case DayOfWeek.Sunday:
       return day === DayOfWeek.Friday || day === DayOfWeek.Saturday;

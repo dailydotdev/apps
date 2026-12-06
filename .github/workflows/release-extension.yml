@@ -113,6 +113,15 @@ jobs:
         if: steps.version.outputs.build == 'true'
         run: pnpm install --frozen-lockfile
 
+      # Before the build ships, so the API can resolve every document the
+      # extension sends by hash
+      - name: Register GraphQL documents
+        if: steps.version.outputs.build == 'true'
+        env:
+          PERSISTED_QUERIES_SECRET: ${{ secrets.PERSISTED_QUERIES_SECRET }}
+          PERSISTED_QUERIES_URL: https://api.daily.dev/persisted-queries
+        run: node packages/shared/scripts/registerPersistedDocuments.js
+
       - name: Build extension
         if: steps.version.outputs.build == 'true'
         run: pnpm --filter extension build

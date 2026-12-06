@@ -140,7 +140,7 @@ const nextConfig: NextConfig = {
         'process.env.ICON_SPRITE': iconSprite.svg,
       },
     },
-    webpack: (config, { isServer }) => {
+    webpack: (config, { isServer, dev }) => {
       // Grab the existing rule that handles SVG imports
       const fileLoaderRule = config.module.rules.find(
         (rule: NextSvgFileLoaderRule) => rule.test?.test?.('.svg'),
@@ -170,6 +170,20 @@ const nextConfig: NextConfig = {
           fullySpecified: false,
         },
       });
+
+      // Ships GraphQL documents as hashes instead of text. Off until the API
+      // resolves registered hashes: a reference it does not know has no text to
+      // fall back on (see `shared/src/graphql/persistedQueries.ts`).
+      if (!isServer && !dev && process.env.GQL_PERSISTED_DOCUMENTS === 'true') {
+        config.module.rules.push({
+          test: /\.tsx?$/,
+          enforce: 'pre',
+          exclude: /node_modules/,
+          use: [
+            require.resolve('@dailydotdev/shared/scripts/persistedDocumentsLoader'),
+          ],
+        });
+      }
 
       // we don't need cross-fetch in our bundle since we are using the native fetch
       // cross-fetch is here due to graphql-request dependency

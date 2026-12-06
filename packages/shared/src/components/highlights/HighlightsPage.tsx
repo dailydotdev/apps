@@ -238,6 +238,9 @@ export const HighlightsPage = (): ReactElement => {
                 label={label}
                 path={url}
                 ariaLabel={`Show ${label} highlights`}
+                // Each channel page carries its whole highlight list; fetching
+                // every tab in view cost several MB on each visit.
+                prefetch={false}
               />
             ))}
           </SquadDirectoryNavbar>
