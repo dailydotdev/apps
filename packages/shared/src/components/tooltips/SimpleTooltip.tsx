@@ -4,7 +4,7 @@ import dynamicParent, {
   DynamicParentPlaceholder,
 } from '../../lib/dynamicParent';
 import type { TooltipProps, BaseTooltipProps } from './BaseTooltip';
-import { getShouldLoadTooltip } from './BaseTooltip';
+import { getShouldLoadTooltip } from '../../lib/tooltip';
 
 type TippyInstance = Parameters<NonNullable<BaseTooltipProps['onTrigger']>>[0];
 
@@ -33,16 +33,18 @@ export function SimpleTooltip({
    */
   let shouldShow = true;
   const component = useMemo(() => {
-    const tooltipProps = {};
+    const tooltipProps: { 'aria-label'?: string } = {};
     if (ariaLabel) {
       tooltipProps['aria-label'] = ariaLabel;
     } else if (typeof content === 'string') {
       tooltipProps['aria-label'] = content;
     }
 
-    return React.cloneElement(children, {
+    const child = children as ReactElement<Record<string, unknown>>;
+
+    return React.cloneElement(child, {
       ...tooltipProps,
-      ...children.props,
+      ...child.props,
     });
     // @NOTE see https://dailydotdev.atlassian.net/l/cp/dK9h1zoM
     // eslint-disable-next-line react-hooks/exhaustive-deps

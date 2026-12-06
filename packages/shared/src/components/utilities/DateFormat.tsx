@@ -1,9 +1,12 @@
 import type { ReactElement } from 'react';
 import React from 'react';
 import classNames from 'classnames';
-import { format } from 'date-fns';
 import type { TimeFormatType } from '../../lib/dateFormat';
-import { formatDate, isValidDate } from '../../lib/dateFormat';
+import {
+  formatDate,
+  formatDatePattern,
+  isValidDate,
+} from '../../lib/dateFormat';
 
 interface DateFormatProps {
   date?: string | number | Date | null;
@@ -31,7 +34,7 @@ export const DateFormat = ({
 
   return (
     <time
-      title={format(convertedDate, 'EEE MMM dd yyyy HH:mm:ss OOOO')}
+      title={formatDatePattern(convertedDate, 'EEE MMM dd yyyy HH:mm:ss OOOO')}
       className={classNames(
         'inline-block h-4 align-middle leading-4',
         className,

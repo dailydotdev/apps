@@ -1,7 +1,6 @@
 import type { ReactElement } from 'react';
 import React from 'react';
 import classNames from 'classnames';
-import { format } from 'date-fns';
 import type { UserAchievement } from '../../../../graphql/user/achievements';
 import type { PublicProfile } from '../../../../lib/user';
 import {
@@ -19,7 +18,11 @@ import {
   ButtonSize,
   ButtonVariant,
 } from '../../../../components/buttons/Button';
-import { formatDate, TimeFormatType } from '../../../../lib/dateFormat';
+import {
+  formatDate,
+  formatDatePattern,
+  TimeFormatType,
+} from '../../../../lib/dateFormat';
 import { LazyImage } from '../../../../components/LazyImage';
 import { ProgressBar } from '../../../../components/fields/ProgressBar';
 import HoverCard from '../../../../components/cards/common/HoverCard';
@@ -141,7 +144,7 @@ export function AchievementCard({
                 ownerId={user.id}
                 renderCard={(ref) => (
                   <AchievementSnapshotCard
-                    completedAt={format(new Date(unlockedAt), 'MMM d, yyyy')}
+                    completedAt={formatDatePattern(unlockedAt, 'MMM d, yyyy')}
                     description={achievement.description}
                     image={achievement.image}
                     name={achievement.name}

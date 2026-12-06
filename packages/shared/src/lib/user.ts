@@ -1,5 +1,6 @@
 import { apiUrl, graphqlUrl } from './config';
 import type { ProfileV2 } from '../graphql/users';
+import { persistedFetch } from '../graphql/persistedQueries';
 import {
   PROFILE_V2_EXTRA_QUERY,
   USER_BY_ID_STATIC_FIELDS_QUERY,
@@ -291,7 +292,7 @@ export const classifyProfileRequest = (
 };
 
 const getProfileRequest = async (id: string): Promise<ProfileRequestResult> => {
-  const userRes = await fetch(graphqlUrl, {
+  const userRes = await persistedFetch(graphqlUrl, {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',
@@ -317,7 +318,7 @@ const getProfileRequest = async (id: string): Promise<ProfileRequestResult> => {
 const getProfileV2ExtraRequest = async (
   id: string,
 ): Promise<Omit<ProfileV2, 'user'>> => {
-  const userRes = await fetch(graphqlUrl, {
+  const userRes = await persistedFetch(graphqlUrl, {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',
