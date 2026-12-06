@@ -1,4 +1,4 @@
-import type { ReactElement } from 'react';
+import type { ReactElement, RefObject } from 'react';
 import React, { useEffect, useRef, useState } from 'react';
 import classNames from 'classnames';
 import type { PostHighlightFeed } from '../../graphql/highlights';
@@ -91,7 +91,7 @@ export const HighlightItem = ({
               source={snapshotSource(post)}
               title={post.title ?? highlight.headline}
               tldr={tldr}
-              tldrRef={tldrRef}
+              tldrRef={tldrRef as RefObject<HTMLElement>}
             />
           </div>
         </div>
