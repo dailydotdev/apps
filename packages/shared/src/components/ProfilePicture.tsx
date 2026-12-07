@@ -9,6 +9,7 @@ import { Image, ImageType } from './image/Image';
 import { useRequestProtocol } from '../hooks/useRequestProtocol';
 import { SocialProvider } from './auth/common';
 import { setQueryParams } from '../lib';
+import { getThumbnailImageUrl } from '../lib/image';
 
 export enum ProfileImageSize {
   Size16 = 'size16',
@@ -84,6 +85,18 @@ export function setOnError(
   onError = newOnError;
 }
 
+const resizableProfileImageSizes = [
+  ProfileImageSize.XLarge,
+  ProfileImageSize.Large,
+  ProfileImageSize.Medium,
+  ProfileImageSize.Small,
+  ProfileImageSize.XSmall,
+  ProfileImageSize.Size16,
+];
+
+export const isResizableProfileImageSize = (size: ProfileImageSize): boolean =>
+  resizableProfileImageSizes.includes(size);
+
 const resizeSrcReplaceRule: Record<string, (src: string) => string> = {
   [SocialProvider.Google]: (src) => src.replace(/s96-c$/, 's64-c'),
   [SocialProvider.GitHub]: (src) => setQueryParams(src, { s: '64' }),
@@ -104,7 +117,7 @@ const getSocialProviderFromSrc = (src: string): SocialProvider | null => {
 const getResizedSrc = (src: string) => {
   const provider = getSocialProviderFromSrc(src);
   if (!provider) {
-    return src;
+    return getThumbnailImageUrl(src);
   }
 
   const getReplacedSrc = resizeSrcReplaceRule[provider];
@@ -137,15 +150,7 @@ function ProfilePictureComponent(
 
     const { image: src } = user;
 
-    const isImageResizable =
-      src &&
-      [
-        ProfileImageSize.XLarge,
-        ProfileImageSize.Large,
-        ProfileImageSize.Medium,
-        ProfileImageSize.Small,
-        ProfileImageSize.XSmall,
-      ].includes(size);
+    const isImageResizable = src && isResizableProfileImageSize(size);
 
     return isImageResizable ? getResizedSrc(src) : src;
   }, [user, size]);

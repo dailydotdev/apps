@@ -1,4 +1,4 @@
-import { isImageUrl, isPlaceholderImage } from './image';
+import { getThumbnailImageUrl, isImageUrl, isPlaceholderImage } from './image';
 
 describe('isPlaceholderImage', () => {
   it('returns true for API placeholder images', () => {
@@ -83,5 +83,42 @@ describe('isImageUrl', () => {
     'https://media.daily.dev/raw/upload/v1/posts/document',
   ])('rejects non-image daily media URLs: %s', (url) => {
     expect(isImageUrl(url)).toBe(false);
+  });
+});
+
+describe('getThumbnailImageUrl', () => {
+  const thumbnail = (path: string) =>
+    `https://media.daily.dev/image/upload/c_fill,f_auto,q_auto,w_192/${path}`;
+
+  it('swaps a signed upload for the unsigned thumbnail derivative', () => {
+    expect(
+      getThumbnailImageUrl(
+        'https://media.daily.dev/image/upload/s---xy_OAwk--/f_auto,q_auto/v1703781380/avatars/avatar_1',
+      ),
+    ).toBe(thumbnail('v1703781380/avatars/avatar_1'));
+    expect(
+      getThumbnailImageUrl(
+        'https://media.daily.dev/image/upload/s--COeiQtov--/f_auto/v1704465510/squads/daily_updates',
+      ),
+    ).toBe(thumbnail('v1704465510/squads/daily_updates'));
+  });
+
+  it('swaps an unsigned upload', () => {
+    expect(
+      getThumbnailImageUrl(
+        'https://media.daily.dev/image/upload/f_auto,q_auto/v1/squads/abc',
+      ),
+    ).toBe(thumbnail('v1/squads/abc'));
+  });
+
+  it.each([
+    'https://media.daily.dev/image/upload/s--5Nzl20I3--/f_auto,pg_1/v1794208461/squads/abc',
+    'https://media.daily.dev/image/upload/t_logo,f_auto/v1/logos/hn',
+    'https://media.daily.dev/image/upload/s--zW--/f_auto/q_auto/advertiser_bar_icon.svg',
+    'https://media.daily.dev/image/upload/f_auto/public/squad_tour0',
+    'https://lh3.googleusercontent.com/a-/abc=s96-c',
+    '',
+  ])('keeps %p as is', (url) => {
+    expect(getThumbnailImageUrl(url)).toBe(url);
   });
 });
