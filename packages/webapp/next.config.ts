@@ -22,6 +22,23 @@ const iconSpritePath = '/app/assets/icons.svg';
 const iconSprite = writeIconSprite(`./public${iconSpritePath}`);
 const iconSpriteUrl = `${iconSpritePath}?v=${iconSprite.version}`;
 
+// Builds that registered their GraphQL documents with the API (the `build`
+// script, given the secret) ship them as hashes instead of text. The text goes
+// to a file the client only fetches if the API does not know a hash (see
+// `shared/src/graphql/persistedQueries.ts`).
+const persistedDocumentsPath = '/app/assets/persisted-documents.json';
+const shipsPersistedDocuments =
+  process.env.NODE_ENV === 'production' &&
+  !!process.env.PERSISTED_QUERIES_SECRET;
+const persistedDocumentsUrl = shipsPersistedDocuments
+  ? `${persistedDocumentsPath}?v=${
+      // eslint-disable-next-line @typescript-eslint/no-var-requires, global-require
+      require('@dailydotdev/shared/scripts/persistedDocuments').writeReferenceTexts(
+        `./public${persistedDocumentsPath}`,
+      ).version
+    }`
+  : undefined;
+
 const iconLoader = {
   loader: require.resolve('@dailydotdev/shared/iconSpriteLoader'),
   options: {
@@ -178,10 +195,7 @@ const nextConfig: NextConfig = {
         },
       });
 
-      // Ships GraphQL documents as hashes instead of text. Off until the API
-      // resolves registered hashes: a reference it does not know has no text to
-      // fall back on (see `shared/src/graphql/persistedQueries.ts`).
-      if (!isServer && !dev && process.env.GQL_PERSISTED_DOCUMENTS === 'true') {
+      if (!isServer && !dev && shipsPersistedDocuments) {
         config.module.rules.push({
           test: /\.tsx?$/,
           enforce: 'pre',
@@ -231,6 +245,9 @@ const nextConfig: NextConfig = {
     env: {
       CURRENT_VERSION: version,
       ICON_SPRITE_URL: iconSpriteUrl,
+      ...(persistedDocumentsUrl && {
+        PERSISTED_DOCUMENTS_URL: persistedDocumentsUrl,
+      }),
       // If both CHROME and EDGE IDs are present (e.g. in a shared CI environment),
       // Chrome silently takes precedence. Since the ID is baked into the build and
       // getBrowserExtensionInstallId cannot distinguish the user's browser, this is expected.

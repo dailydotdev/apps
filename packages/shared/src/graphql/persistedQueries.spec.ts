@@ -4,10 +4,7 @@ import nock from 'nock';
 import { Response as NodeResponse } from 'node-fetch';
 import { gqlClient } from './common';
 import { gqlBatchRequest, setGqlBatchingEnabled } from './batch';
-import {
-  resetGqlPersistedQueries,
-  setGqlPersistedQueriesEnabled,
-} from './persistedQueries';
+import { resetGqlPersistedQueries } from './persistedQueries';
 
 const QUERY_A = `query A {
   a
@@ -75,27 +72,15 @@ beforeEach(() => {
   nock.cleanAll();
   bodies = [];
   resetGqlPersistedQueries();
-  setGqlPersistedQueriesEnabled(false);
   setGqlBatchingEnabled(false);
 });
 
 afterEach(() => {
-  setGqlPersistedQueriesEnabled(false);
   setGqlBatchingEnabled(false);
 });
 
 describe('persisted queries', () => {
-  it('sends the full text while the flag is off', async () => {
-    nock(apiUrl)
-      .post('/graphql', recordBody)
-      .reply(200, { data: { a: 1 } });
-
-    await expect(gqlClient.request(QUERY_A)).resolves.toEqual({ a: 1 });
-    expect(bodies).toEqual([{ query: QUERY_A }]);
-  });
-
-  it('sends only the hash while the flag is on', async () => {
-    setGqlPersistedQueriesEnabled(true);
+  it('sends only the hash', async () => {
     nock(apiUrl)
       .post('/graphql', recordBody)
       .reply(200, { data: { a: 1 } });
@@ -105,7 +90,6 @@ describe('persisted queries', () => {
   });
 
   it('retries a mutation once with its text when the hash is unknown', async () => {
-    setGqlPersistedQueriesEnabled(true);
     nock(apiUrl)
       .post('/graphql', recordBody)
       .reply(200, notFound)
@@ -122,7 +106,6 @@ describe('persisted queries', () => {
   });
 
   it('falls back to text against an API without persisted queries', async () => {
-    setGqlPersistedQueriesEnabled(true);
     nock(apiUrl)
       .post('/graphql', recordBody)
       .reply(200, unknownQuery)
@@ -142,7 +125,6 @@ describe('persisted queries', () => {
   });
 
   it('keeps real errors from the API as they are', async () => {
-    setGqlPersistedQueriesEnabled(true);
     const forbidden = {
       data: null,
       errors: [{ message: 'Forbidden', extensions: { code: 'FORBIDDEN' } }],
@@ -156,7 +138,6 @@ describe('persisted queries', () => {
   });
 
   it('retries only the batch items the API did not know', async () => {
-    setGqlPersistedQueriesEnabled(true);
     setGqlBatchingEnabled(true);
     nock(apiUrl)
       .post('/graphql', recordBody)
@@ -181,7 +162,6 @@ describe('persisted queries', () => {
   });
 
   it('retries batch items the API answers with a bare error', async () => {
-    setGqlPersistedQueriesEnabled(true);
     setGqlBatchingEnabled(true);
     nock(apiUrl)
       .post('/graphql', recordBody)
@@ -199,7 +179,6 @@ describe('persisted queries', () => {
   });
 
   it('stops hashing for the session when the API does not support it', async () => {
-    setGqlPersistedQueriesEnabled(true);
     nock(apiUrl)
       .post('/graphql', recordBody)
       .reply(200, {
@@ -222,7 +201,6 @@ describe('persisted queries', () => {
   });
 
   it('stops hashing after repeated misses without a single hit', async () => {
-    setGqlPersistedQueriesEnabled(true);
     const queries = ['query C { c }', 'query D { d }', 'query E { e }'];
     const scope = nock(apiUrl);
     queries.forEach(() => {
@@ -245,7 +223,6 @@ describe('persisted queries', () => {
   });
 
   it('never hashes subscriptions', async () => {
-    setGqlPersistedQueriesEnabled(true);
     const subscription = 'subscription S { s }';
     nock(apiUrl)
       .post('/graphql', recordBody)
@@ -263,7 +240,7 @@ describe('persisted queries', () => {
       extensions: { persistedQuery: { version: 1, sha256Hash: id } },
     };
 
-    it('always sends a reference by hash, even with the flag off', async () => {
+    it('sends a reference by hash', async () => {
       nock(apiUrl)
         .post('/graphql', recordBody)
         .reply(200, { data: { a: 1 } });
@@ -281,6 +258,66 @@ describe('persisted queries', () => {
       expect(bodies).toHaveLength(1);
     });
 
+    describe('with the texts the build ships', () => {
+      const textsUrl = `${apiUrl}/persisted-documents.json`;
+
+      beforeEach(() => {
+        process.env.PERSISTED_DOCUMENTS_URL = textsUrl;
+      });
+
+      afterEach(() => {
+        delete process.env.PERSISTED_DOCUMENTS_URL;
+      });
+
+      it('retries an unknown reference with its text and keeps sending it', async () => {
+        nock(apiUrl)
+          .post('/graphql', recordBody)
+          .reply(200, notFound)
+          .get('/persisted-documents.json')
+          .reply(200, { [id]: QUERY_A })
+          .post('/graphql', recordBody)
+          .reply(200, { data: { a: 1 } })
+          .post('/graphql', recordBody)
+          .reply(200, { data: { a: 2 } });
+
+        await expect(gqlClient.request(reference)).resolves.toEqual({ a: 1 });
+        await expect(gqlClient.request(reference)).resolves.toEqual({ a: 2 });
+        expect(bodies).toEqual([byId, { query: QUERY_A }, { query: QUERY_A }]);
+      });
+
+      it('retries an unknown reference inside a batch', async () => {
+        setGqlBatchingEnabled(true);
+        nock(apiUrl)
+          .post('/graphql', recordBody)
+          .reply(200, [unknownBatchItem, { data: { b: 2 } }])
+          .get('/persisted-documents.json')
+          .reply(200, { [id]: QUERY_A })
+          .post('/graphql', recordBody)
+          .reply(200, [{ data: { a: 1 } }]);
+
+        const results = await Promise.all([
+          gqlBatchRequest(reference),
+          gqlBatchRequest(QUERY_B),
+        ]);
+
+        expect(results).toEqual([{ a: 1 }, { b: 2 }]);
+        expect(bodies[1]).toEqual([{ query: QUERY_A }]);
+      });
+
+      it('surfaces the error when the texts cannot be loaded', async () => {
+        nock(apiUrl)
+          .post('/graphql', recordBody)
+          .reply(200, notFound)
+          .get('/persisted-documents.json')
+          .reply(500);
+
+        await expect(gqlClient.request(reference)).rejects.toMatchObject({
+          response: { errors: notFound.errors },
+        });
+        expect(bodies).toHaveLength(1);
+      });
+    });
+
     it('sends references by hash inside a batch', async () => {
       setGqlBatchingEnabled(true);
       nock(apiUrl)
@@ -289,7 +326,9 @@ describe('persisted queries', () => {
 
       await Promise.all([gqlBatchRequest(reference), gqlBatchRequest(QUERY_B)]);
 
-      expect(bodies).toEqual([[byId, { query: QUERY_B, operationName: 'B' }]]);
+      expect(bodies).toEqual([
+        [byId, { operationName: 'B', ...persisted(QUERY_B) }],
+      ]);
     });
   });
 });
