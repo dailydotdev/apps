@@ -92,8 +92,7 @@ interface StreakGoalArcProps {
   className?: string;
 }
 
-// The streak goal's progress drawn over a rail ring; shared by the badge and
-// Patchy's face so both show it the same way.
+// The streak goal's progress drawn over a rail ring.
 export const StreakGoalArc = ({
   state,
   progress,

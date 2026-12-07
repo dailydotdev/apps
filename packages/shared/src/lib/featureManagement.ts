@@ -120,11 +120,6 @@ export const featureStreakImprovements = new Feature(
   false,
 );
 
-// Patchy, the streak companion: his face in the rail Streak tab reacts to what
-// you do, he offers small suggestions in a bubble, and his menu sits in the
-// Streak panel (laptop rail only)
-export const featurePatchyCompanion = new Feature('patchy_companion', false);
-
 export const briefCardFeedFeature = new Feature(
   'brief_card_feed',
   isDevelopment,
@@ -197,13 +192,6 @@ export const sharedPostPreviewFeature = new Feature(
 
 export const featureOnboardingPersonas = new Feature(
   'onboarding_personas',
-  false,
-);
-
-// Experiment: the reading reminder step becomes Feed Patchy, a commitment
-// gesture followed by the reminder, on mobile and desktop.
-export const featureOnboardingCommitment = new Feature(
-  'onboarding_commitment',
   false,
 );
 
