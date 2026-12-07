@@ -983,6 +983,30 @@ const toManifest = (documents) =>
       .map(({ hash, text }) => [hash, text]),
   );
 
+// The text behind every reference, as a file the client only fetches when the
+// API does not know one (see `src/graphql/persistedQueries.ts`).
+const writeReferenceTexts = (outputPath) => {
+  const { documents } = createExtractor().extract();
+  const content = JSON.stringify(
+    Object.fromEntries(
+      Object.entries(toManifest(documents)).map(([hash, text]) => [
+        toReferenceId(hash),
+        text,
+      ]),
+    ),
+  );
+  const current = fs.existsSync(outputPath)
+    ? fs.readFileSync(outputPath, 'utf8')
+    : null;
+
+  if (current !== content) {
+    fs.mkdirSync(path.dirname(outputPath), { recursive: true });
+    fs.writeFileSync(outputPath, content);
+  }
+
+  return { version: hashDocument(content).slice(0, 8) };
+};
+
 module.exports = {
   REFERENCE_PREFIX,
   REFERENCE_ID_LENGTH,
@@ -990,6 +1014,7 @@ module.exports = {
   createExtractor,
   hashDocument,
   toManifest,
+  writeReferenceTexts,
 };
 
 if (require.main === module) {

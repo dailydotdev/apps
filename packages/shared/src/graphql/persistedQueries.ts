@@ -3,9 +3,10 @@
 // resolves the hash from the documents the build registered; anything it does
 // not know is retried once with the full text, so it never costs more than
 // that extra round trip. Documents replaced at build time by
-// `scripts/persistedDocuments.js` arrive here as references and always go by
-// hash (a 16 character sha256 prefix the API resolves the same way), since
-// their text is no longer in the bundle.
+// `scripts/persistedDocuments.js` arrive here as references and go by hash (a
+// 16 character sha256 prefix the API resolves the same way), since their text
+// is no longer in the bundle. The build ships that text as a separate file,
+// fetched only when the API does not know a reference.
 
 // Kept in sync with `REFERENCE_PREFIX` in `scripts/persistedDocuments.js`.
 const REFERENCE_PREFIX = '#persisted:';
@@ -58,6 +59,7 @@ type PreparedItem = {
   body: GraphQLBody;
   original: GraphQLBody;
   hash?: string;
+  isReference?: boolean;
   canRetry: boolean;
 };
 
@@ -66,11 +68,51 @@ let hasHit = false;
 const missingHashes = new Set<string>();
 const hashes = new Map<string, Promise<string | undefined>>();
 
+let referenceTexts: Promise<Record<string, string>> | undefined;
+
 export const resetGqlPersistedQueries = (): void => {
   isSupported = true;
   hasHit = false;
   missingHashes.clear();
   hashes.clear();
+  referenceTexts = undefined;
+};
+
+// A failed download is not kept, so the next miss tries again.
+const loadReferenceTexts = (): Promise<Record<string, string>> => {
+  const url = process.env.PERSISTED_DOCUMENTS_URL;
+
+  if (!url) {
+    return Promise.resolve({});
+  }
+
+  if (!referenceTexts) {
+    referenceTexts = globalThis
+      .fetch(url)
+      .then((response) => {
+        if (!response.ok) {
+          throw new Error(`${response.status} from ${url}`);
+        }
+
+        return response.json();
+      })
+      .catch(() => {
+        referenceTexts = undefined;
+
+        return {};
+      });
+  }
+
+  return referenceTexts;
+};
+
+const withReferenceText = async (
+  body: GraphQLBody,
+  reference: string,
+): Promise<GraphQLBody | undefined> => {
+  const text = (await loadReferenceTexts())[reference];
+
+  return text ? { ...body, query: text } : undefined;
 };
 
 // Only pages hash: server rendering keeps sending the text.
@@ -135,10 +177,20 @@ const prepareItem = async (body: GraphQLBody): Promise<PreparedItem> => {
   const reference = parseReference(query);
 
   if (reference) {
+    const withText =
+      !isSupported || missingHashes.has(reference)
+        ? await withReferenceText(body, reference)
+        : undefined;
+
+    if (withText) {
+      return { body: withText, original: withText, canRetry: false };
+    }
+
     return {
       body: withHash(body, reference),
       original: body,
       hash: reference,
+      isReference: true,
       canRetry: false,
     };
   }
@@ -235,13 +287,10 @@ export const createPersistedFetch =
     }
 
     const isBatch = Array.isArray(parsed);
-    const items = await Promise.all(
-      (isBatch ? parsed : [parsed]).map((body: GraphQLBody) =>
-        prepareItem(body),
-      ),
-    );
+    const sources: GraphQLBody[] = isBatch ? parsed : [parsed];
+    const items = await Promise.all(sources.map(prepareItem));
 
-    if (!items.some(({ hash }) => hash)) {
+    if (items.every(({ body }, index) => body === sources[index])) {
       return getFetch()(input, init);
     }
 
@@ -280,6 +329,21 @@ export const createPersistedFetch =
     }
 
     misses.forEach(({ item, miss }) => recordMiss(item, miss));
+
+    await Promise.all(
+      misses
+        .filter(({ item }) => item.isReference)
+        .map(async ({ item }) => {
+          const withText = await withReferenceText(
+            item.original,
+            item.hash as string,
+          );
+
+          if (withText) {
+            Object.assign(item, { original: withText, canRetry: true });
+          }
+        }),
+    );
 
     const retries = misses.filter(({ item }) => item.canRetry);
 

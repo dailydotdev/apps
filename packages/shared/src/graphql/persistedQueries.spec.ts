@@ -258,6 +258,66 @@ describe('persisted queries', () => {
       expect(bodies).toHaveLength(1);
     });
 
+    describe('with the texts the build ships', () => {
+      const textsUrl = `${apiUrl}/persisted-documents.json`;
+
+      beforeEach(() => {
+        process.env.PERSISTED_DOCUMENTS_URL = textsUrl;
+      });
+
+      afterEach(() => {
+        delete process.env.PERSISTED_DOCUMENTS_URL;
+      });
+
+      it('retries an unknown reference with its text and keeps sending it', async () => {
+        nock(apiUrl)
+          .post('/graphql', recordBody)
+          .reply(200, notFound)
+          .get('/persisted-documents.json')
+          .reply(200, { [id]: QUERY_A })
+          .post('/graphql', recordBody)
+          .reply(200, { data: { a: 1 } })
+          .post('/graphql', recordBody)
+          .reply(200, { data: { a: 2 } });
+
+        await expect(gqlClient.request(reference)).resolves.toEqual({ a: 1 });
+        await expect(gqlClient.request(reference)).resolves.toEqual({ a: 2 });
+        expect(bodies).toEqual([byId, { query: QUERY_A }, { query: QUERY_A }]);
+      });
+
+      it('retries an unknown reference inside a batch', async () => {
+        setGqlBatchingEnabled(true);
+        nock(apiUrl)
+          .post('/graphql', recordBody)
+          .reply(200, [unknownBatchItem, { data: { b: 2 } }])
+          .get('/persisted-documents.json')
+          .reply(200, { [id]: QUERY_A })
+          .post('/graphql', recordBody)
+          .reply(200, [{ data: { a: 1 } }]);
+
+        const results = await Promise.all([
+          gqlBatchRequest(reference),
+          gqlBatchRequest(QUERY_B),
+        ]);
+
+        expect(results).toEqual([{ a: 1 }, { b: 2 }]);
+        expect(bodies[1]).toEqual([{ query: QUERY_A }]);
+      });
+
+      it('surfaces the error when the texts cannot be loaded', async () => {
+        nock(apiUrl)
+          .post('/graphql', recordBody)
+          .reply(200, notFound)
+          .get('/persisted-documents.json')
+          .reply(500);
+
+        await expect(gqlClient.request(reference)).rejects.toMatchObject({
+          response: { errors: notFound.errors },
+        });
+        expect(bodies).toHaveLength(1);
+      });
+    });
+
     it('sends references by hash inside a batch', async () => {
       setGqlBatchingEnabled(true);
       nock(apiUrl)
