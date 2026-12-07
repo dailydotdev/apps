@@ -43,6 +43,7 @@ export const FeaturedWideImageColumn = ({
       <Image
         aria-hidden
         alt=""
+        loading="lazy"
         src={image}
         type={ImageType.Post}
         className={classNames(
@@ -76,7 +77,7 @@ export const FeaturedWideImageColumn = ({
           hero ? 'rounded-12 object-cover' : 'object-contain',
           shouldDimImage && 'opacity-16',
         )}
-        {...(eagerLoadImage ? HIGH_PRIORITY_IMAGE_PROPS : {})}
+        {...(eagerLoadImage ? HIGH_PRIORITY_IMAGE_PROPS : { loading: 'lazy' })}
       />
     )}
   </div>

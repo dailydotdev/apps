@@ -38,6 +38,7 @@ export function SourceAvatar({
           : source.image
       }
       alt={`Avatar of ${source.handle}`}
+      loading="lazy"
       type={ImageType.Squad}
     />
   );
