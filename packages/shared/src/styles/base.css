@@ -606,44 +606,6 @@ img.lazyload:not([src]) {
   flex-shrink: 0;
 }
 
-.withNavBar {
-  margin-bottom: $navBarHeight;
-
-  @screen laptop {
-    margin-bottom: 0;
-  }
-}
-
-.fade-enter-active,
-.fade-exit-active {
-  transition: opacity 0.5s linear;
-  will-change: opacity;
-}
-
-.fade-enter {
-  opacity: 0;
-}
-
-.fade-enter-active,
-.fade-exit {
-  opacity: 1;
-}
-
-.fade-exit-active {
-  opacity: 0;
-}
-
-@keyframes rank-attention {
-  0% {
-    transform: scale(0.5);
-    opacity: 1;
-  }
-  100% {
-    transform: scale(1.5);
-    opacity: 0;
-  }
-}
-
 /* Scrollbar - hidden by default, visible on hover (like default macOS behavior) */
 ::-webkit-scrollbar {
   width: 0.5rem;
@@ -704,18 +666,6 @@ details {
   }
 }
 
-details.right-icon {
-  & summary .icon {
-    --tw-rotate: 90deg;
-  }
-
-  &[open] {
-    & summary .icon {
-      --tw-rotate: 180deg;
-    }
-  }
-}
-
 .squad-background-fade {
   background: radial-gradient(ellipse, #B14BD788 0%, #B14BD700 400px);
   background-size: 1200px 500px;
@@ -727,56 +677,8 @@ details.right-icon {
   background: radial-gradient(circle at 50% 100%, var(--theme-accent-cabbage-default) 0%, color-mix(in srgb, var(--theme-accent-onion-default), transparent 28%) 9.6%, color-mix(in srgb, var(--theme-accent-onion-default), transparent 100%) 100%), var(--theme-background-default);
 }
 
-@keyframes pulse {
-  0% {
-    width: 100%;
-    height: 100%;
-    opacity: 0;
-  }
-
-  5% {
-    top: -0.25rem;
-    left: -0.25rem;
-    width: calc(100% + 0.5rem);
-    height: calc(100% + 0.5rem);
-
-    opacity: 1;
-  }
-
-  100% {
-    top: -1rem;
-    left: -1.25rem;
-    width: calc(100% + 2.5rem);
-    height: calc(100% + 2rem);
-    opacity: 0;
-    border-radius: 44px;
-  }
-}
-
-.highlight-pulse {
-  position: relative;
-
-  &::before {
-    @apply border-accent-cabbage-default;
-    content: '';
-    z-index: -1;
-    position: absolute;
-    opacity: 0;
-    inset: 0;
-    border-width: 4px;
-    animation: pulse 1.25s infinite;
-    border-radius: 14px;
-  }
-}
-
 .drawer-padding {
   padding-bottom: max(env(safe-area-inset-bottom, 0.75rem), 0.75rem);
-}
-
-.footer-navbar {
-  min-height: $navBarHeight;
-  grid-column-gap: 0.5rem;
-  padding-bottom: max(env(safe-area-inset-bottom, 0.5rem), 0.5rem);
 }
 
 .hide-ms-reveal::-ms-reveal {
@@ -811,10 +713,6 @@ meter::-webkit-meter-bar {
   &-hourglass {
     background: radial-gradient(192.5% 100% at 50% 100%, var(--theme-accent-cabbage-default) 0%, var(--theme-accent-cabbage-baseline) 50%),
     radial-gradient(192.5% 100% at 50% 0%, var(--theme-accent-onion-default) 0%, var(--theme-accent-onion-baseline) 50%);
-  }
-
-  &-best-price {
-    background: linear-gradient(135deg, #D97EFE 0%, #887BF8 44.71%, #7BA7FF 100%);
   }
 }
 
@@ -1214,57 +1112,6 @@ meter::-webkit-meter-bar {
     );
     -webkit-backdrop-filter: blur(10px);
     backdrop-filter: blur(10px);
-  }
-}
-
-.modal-backdrop-rays {
-  isolation: isolate;
-}
-
-.modal-backdrop-rays::before {
-  content: '';
-  position: fixed;
-  inset: -50%;
-  z-index: 0;
-  pointer-events: none;
-  background: conic-gradient(
-    from 0deg at 50% 50%,
-    transparent 0deg,
-    color-mix(in srgb, var(--theme-accent-cabbage-default) 65%, transparent) 18deg,
-    transparent 40deg 80deg,
-    color-mix(in srgb, var(--theme-accent-onion-default) 55%, transparent) 100deg,
-    transparent 120deg 170deg,
-    color-mix(in srgb, var(--theme-accent-cabbage-default) 60%, transparent) 190deg,
-    transparent 215deg 270deg,
-    color-mix(in srgb, var(--theme-accent-onion-default) 55%, transparent) 290deg,
-    transparent 320deg 360deg
-  );
-  -webkit-mask-image: radial-gradient(
-    circle at 50% 50%,
-    transparent 18%,
-    black 35%,
-    black 70%,
-    transparent 100%
-  );
-  mask-image: radial-gradient(
-    circle at 50% 50%,
-    transparent 18%,
-    black 35%,
-    black 70%,
-    transparent 100%
-  );
-  animation: modal-backdrop-rays-spin 30s linear infinite;
-}
-
-@keyframes modal-backdrop-rays-spin {
-  to {
-    transform: rotate(360deg);
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .modal-backdrop-rays::before {
-    animation: none;
   }
 }
 

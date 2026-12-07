@@ -458,8 +458,16 @@ export default {
   },
   // eslint-disable-next-line global-require
   plugins: [typography, buttons, buttonsV2, safeArea, containerQueries, hover],
+  // No `*-opacity-*` utilities are used (alpha goes through the `/` modifier),
+  // so colors skip the `--tw-*-opacity` wrapper.
   corePlugins: {
     invert: false,
+    textOpacity: false,
+    backgroundOpacity: false,
+    borderOpacity: false,
+    divideOpacity: false,
+    placeholderOpacity: false,
+    ringOpacity: false,
   },
   // eslint-disable-next-line
 } satisfies Config;
