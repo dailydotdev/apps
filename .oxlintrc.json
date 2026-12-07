@@ -596,6 +596,26 @@
               "Link"
             ],
             "message": "Please import from src/common instead."
+          },
+          {
+            "name": "graphql-request",
+            "importNames": [
+              "GraphQLClient"
+            ],
+            "allowTypeImports": true,
+            "message": "GraphQL requests go through gqlClient or gqlBatchRequest, which send documents by hash. See shared/src/graphql/persistedQueries.ts."
+          }
+        ],
+        "patterns": [
+          {
+            "group": [
+              "**/lib/config",
+              "./config"
+            ],
+            "importNames": [
+              "graphqlUrl"
+            ],
+            "message": "GraphQL requests go through gqlClient or gqlBatchRequest, which send documents by hash. See shared/src/graphql/persistedQueries.ts."
           }
         ]
       }

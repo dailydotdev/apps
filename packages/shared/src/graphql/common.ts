@@ -1,8 +1,10 @@
+// eslint-disable-next-line no-restricted-imports
 import { GraphQLClient } from 'graphql-request';
 import type { QueryKey, UseInfiniteQueryOptions } from '@tanstack/react-query';
 import type { GraphQLError } from 'graphql-request/dist/types';
 import type { ZodError } from 'zod';
 import type { PublicProfile, UserShortProfile } from '../lib/user';
+// eslint-disable-next-line no-restricted-imports
 import { graphqlUrl } from '../lib/config';
 import { createPersistedFetch } from './persistedQueries';
 import type { UserTransactionStatus } from './njord';

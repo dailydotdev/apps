@@ -4,7 +4,8 @@
 // The documents are plain template literals composed from fragments, enums and
 // small helper functions, so this walks the TypeScript AST and evaluates the
 // subset of expressions they use. Anything it cannot evaluate is left alone and
-// keeps shipping (and sending) its full text.
+// keeps shipping (and sending) its full text; `unresolved` and `skipped` list
+// those, and `src/graphql/persistedDocuments.spec.ts` keeps both empty.
 const crypto = require('crypto');
 const fs = require('fs');
 const path = require('path');
@@ -52,7 +53,13 @@ const REFERENCE_ID_LENGTH = 16;
 
 const toReferenceId = (hash) => hash.slice(0, REFERENCE_ID_LENGTH);
 
+// Subscriptions go over the websocket, which only takes text.
+const SUBSCRIPTION = 'subscription';
+
 class Unresolvable extends Error {}
+
+const getLine = (mod, node) =>
+  mod.sourceFile.getLineAndCharacterOfPosition(node.getStart()).line + 1;
 
 const fail = (reason) => {
   throw new Unresolvable(reason);
@@ -123,6 +130,22 @@ const getOperations = (text) => {
     return [];
   }
 };
+
+const OPERATION_START = /^\s*(query|mutation|subscription)\b\s*(\w+\s*)?[({]/;
+
+const isLiteralNode = (node) =>
+  ts.isStringLiteral(node) ||
+  ts.isNoSubstitutionTemplateLiteral(node) ||
+  ts.isTemplateExpression(node);
+
+// The literal's own text, without what it interpolates.
+const getStaticText = (node) =>
+  ts.isTemplateExpression(node)
+    ? node.templateSpans.reduce(
+        (text, span) => `${text}${span.literal.text}`,
+        node.head.text,
+      )
+    : node.text;
 
 const createExtractor = ({ roots = DEFAULT_ROOTS } = {}) => {
   const modules = new Map();
@@ -828,6 +851,14 @@ const createExtractor = ({ roots = DEFAULT_ROOTS } = {}) => {
     const documents = new Map();
     const candidates = [];
     const unresolved = [];
+    const skipped = [];
+    const seen = new Map();
+    const markSeen = (file, node) => {
+      seen.set(file, [
+        ...(seen.get(file) ?? []),
+        { start: node.getStart(), end: node.getEnd() },
+      ]);
+    };
     const replacements = new Map();
     const addReplacement = (file, replacement) => {
       replacements.set(file, [...(replacements.get(file) ?? []), replacement]);
@@ -852,6 +883,8 @@ const createExtractor = ({ roots = DEFAULT_ROOTS } = {}) => {
         if (!/\b(query|mutation|subscription)\s+\w+/.test(node.getText())) {
           return;
         }
+
+        markSeen(file, node);
 
         let text;
 
@@ -884,6 +917,7 @@ const createExtractor = ({ roots = DEFAULT_ROOTS } = {}) => {
         candidates.push({
           file,
           name,
+          line: getLine(mod, node),
           start: node.getStart(),
           end: node.getEnd(),
           original: node.getText(),
@@ -902,13 +936,20 @@ const createExtractor = ({ roots = DEFAULT_ROOTS } = {}) => {
       const isEmbedded = candidates.some(
         (other) => other !== candidate && other.text.includes(text),
       );
-      const isPersistable =
-        operations.length === 1 &&
-        operation.operation !== 'subscription' &&
-        !!operation.name &&
-        !isEmbedded;
+      const reason =
+        (operations.length > 1 && 'several operations') ||
+        (operation.operation === 'subscription' && SUBSCRIPTION) ||
+        (!operation.name && 'anonymous operation') ||
+        (isEmbedded && 'embedded in another document');
 
-      if (!isPersistable) {
+      if (reason) {
+        skipped.push({
+          file: path.relative(REPO_ROOT, candidate.file),
+          line: candidate.line,
+          name: candidate.name,
+          reason,
+        });
+
         return;
       }
 
@@ -954,7 +995,52 @@ const createExtractor = ({ roots = DEFAULT_ROOTS } = {}) => {
         .forEach((tag) => addReplacement(mod.file, tag));
     });
 
-    return { documents, replacements, unresolved };
+    // Operations written anywhere else (inside a function, inline in a call,
+    // without a name) are invisible to the replacement above.
+    files.forEach((file) => {
+      const mod = loadModule(file);
+
+      if (!/\b(query|mutation|subscription)\b/.test(mod.source)) {
+        return;
+      }
+
+      const ranges = seen.get(file) ?? [];
+      const visit = (node) => {
+        if (
+          ranges.some(
+            ({ start, end }) =>
+              node.getStart() >= start && node.getEnd() <= end,
+          )
+        ) {
+          return;
+        }
+
+        if (isLiteralNode(node)) {
+          const text = getStaticText(node);
+          const [operation] = getOperations(text);
+
+          if (operation || OPERATION_START.test(text)) {
+            skipped.push({
+              file: path.relative(REPO_ROOT, file),
+              line: getLine(mod, node),
+              name: operation?.name?.value ?? '',
+              reason:
+                operation?.operation === 'subscription'
+                  ? SUBSCRIPTION
+                  : 'not a top-level const',
+            });
+          }
+
+          return;
+        }
+
+        ts.forEachChild(node, visit);
+      };
+
+      visit(mod.sourceFile);
+    });
+
+    return { documents, replacements, unresolved, skipped };
   };
 
   return { extract };
@@ -1008,6 +1094,7 @@ const writeReferenceTexts = (outputPath) => {
 };
 
 module.exports = {
+  SUBSCRIPTION,
   REFERENCE_PREFIX,
   REFERENCE_ID_LENGTH,
   applyReplacements,
@@ -1019,7 +1106,7 @@ module.exports = {
 
 if (require.main === module) {
   const outIndex = process.argv.indexOf('--out');
-  const { documents, unresolved } = createExtractor().extract();
+  const { documents, unresolved, skipped } = createExtractor().extract();
   const manifest = JSON.stringify(toManifest(documents), null, 2);
 
   if (outIndex > -1) {
@@ -1029,12 +1116,15 @@ if (require.main === module) {
   }
 
   process.stderr.write(
-    `${documents.size} persisted documents, ${unresolved.length} unresolved\n`,
+    `${documents.size} persisted documents, ${unresolved.length} unresolved, ${skipped.length} skipped\n`,
   );
 
   if (process.argv.includes('--verbose')) {
     unresolved.forEach(({ file, name, reason }) => {
       process.stderr.write(`  ${file} ${name}: ${reason}\n`);
+    });
+    skipped.forEach(({ file, line, name, reason }) => {
+      process.stderr.write(`  ${file}:${line} ${name}: ${reason}\n`);
     });
   }
 }
