@@ -4,9 +4,10 @@
 // The API only stores documents that validate against its schema and never
 // deletes one, so clients of older builds keep working.
 //
-// Without PERSISTED_QUERIES_SECRET it does nothing, unless the build swaps the
-// text for references (GQL_PERSISTED_DOCUMENTS=true): then a document the API
-// does not know would break the client, so a failure here fails the build.
+// Without PERSISTED_QUERIES_SECRET it does nothing and the build keeps the
+// text. With it the webapp build swaps the text for references, and a document
+// the API does not know would break the client, so a failure here fails the
+// build.
 const { createExtractor, toManifest } = require('./persistedDocuments');
 
 const CHUNK_SIZE = 1000;
@@ -53,38 +54,27 @@ const register = async ({ url, secret, documents }) => {
 };
 
 const main = async () => {
-  const required = process.env.GQL_PERSISTED_DOCUMENTS === 'true';
   const secret = process.env.PERSISTED_QUERIES_SECRET;
   const url = getUrl();
 
-  if (!secret || !url) {
-    if (required) {
-      throw new Error(
-        'GQL_PERSISTED_DOCUMENTS needs PERSISTED_QUERIES_SECRET and an API URL to register the documents',
-      );
-    }
-
-    console.log('Persisted documents: no secret or API URL, skipping');
+  if (!secret) {
+    console.log('Persisted documents: no secret, skipping');
 
     return;
+  }
+
+  if (!url) {
+    throw new Error(
+      'PERSISTED_QUERIES_SECRET needs an API URL to register the documents',
+    );
   }
 
   const documents = toManifest(createExtractor().extract().documents);
   const total = Object.keys(documents).length;
 
-  try {
-    const registered = await register({ url, secret, documents });
+  const registered = await register({ url, secret, documents });
 
-    console.log(
-      `Persisted documents: ${registered} new of ${total} registered`,
-    );
-  } catch (err) {
-    if (required) {
-      throw err;
-    }
-
-    console.warn(`Persisted documents: registration failed, ${err.message}`);
-  }
+  console.log(`Persisted documents: ${registered} new of ${total} registered`);
 };
 
 main().catch((err) => {

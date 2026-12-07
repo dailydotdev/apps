@@ -178,10 +178,11 @@ const nextConfig: NextConfig = {
         },
       });
 
-      // Ships GraphQL documents as hashes instead of text. Off until the API
-      // resolves registered hashes: a reference it does not know has no text to
-      // fall back on (see `shared/src/graphql/persistedQueries.ts`).
-      if (!isServer && !dev && process.env.GQL_PERSISTED_DOCUMENTS === 'true') {
+      // Ships GraphQL documents as hashes instead of text, in builds that
+      // registered them with the API first (the `build` script, given the
+      // secret): a reference the API does not know has no text to fall back on
+      // (see `shared/src/graphql/persistedQueries.ts`).
+      if (!isServer && !dev && process.env.PERSISTED_QUERIES_SECRET) {
         config.module.rules.push({
           test: /\.tsx?$/,
           enforce: 'pre',

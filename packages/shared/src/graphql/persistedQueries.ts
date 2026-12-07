@@ -21,7 +21,8 @@ const NOT_SUPPORTED_CODES = [
   'MER_ERR_GQL_PERSISTED_QUERY_NOT_SUPPORTED',
 ];
 // Mercurius' own messages, sent when the API has no code for them, including
-// "Unknown query" for a body with no query when persisted queries are off.
+// "Unknown query" for a body with no query from an API without persisted
+// queries.
 const NOT_FOUND_MESSAGES = ['PersistedQueryNotFound', 'Unknown query'];
 const NOT_SUPPORTED_MESSAGES = ['PersistedQueryNotSupported'];
 const MISS_MARKERS = [
@@ -34,7 +35,6 @@ const MISS_MARKERS = [
 // Misses with no hit at all mean the API cannot resolve hashes, so the session
 // goes back to sending text instead of paying a round trip per document.
 const MAX_MISSES_WITHOUT_HIT = 3;
-const STORAGE_KEY = 'dailydev:gqlPersistedQueries';
 
 type GraphQLBody = {
   query?: string;
@@ -61,15 +61,10 @@ type PreparedItem = {
   canRetry: boolean;
 };
 
-let persistedQueriesEnabled = false;
 let isSupported = true;
 let hasHit = false;
 const missingHashes = new Set<string>();
 const hashes = new Map<string, Promise<string | undefined>>();
-
-export const setGqlPersistedQueriesEnabled = (enabled: boolean): void => {
-  persistedQueriesEnabled = enabled;
-};
 
 export const resetGqlPersistedQueries = (): void => {
   isSupported = true;
@@ -78,31 +73,8 @@ export const resetGqlPersistedQueries = (): void => {
   hashes.clear();
 };
 
-// Same escape hatch as batching, for trying the path before the flag is on.
-const getStorageOverride = (): boolean | undefined => {
-  if (process.env.NODE_ENV === 'production') {
-    return undefined;
-  }
-
-  try {
-    const value = globalThis.localStorage?.getItem(STORAGE_KEY);
-
-    if (value === '1') {
-      return true;
-    }
-
-    if (value === '0') {
-      return false;
-    }
-  } catch {
-    // storage can throw in private mode
-  }
-
-  return undefined;
-};
-
-const isEnabled = (): boolean =>
-  getStorageOverride() ?? persistedQueriesEnabled;
+// Only pages hash: server rendering keeps sending the text.
+const canHash = (): boolean => typeof window !== 'undefined' && isSupported;
 
 const parseReference = (query: string): string | undefined => {
   if (!query.startsWith(REFERENCE_PREFIX)) {
@@ -171,7 +143,7 @@ const prepareItem = async (body: GraphQLBody): Promise<PreparedItem> => {
     };
   }
 
-  if (!isEnabled() || !isSupported || /^\s*subscription\b/.test(query)) {
+  if (!canHash() || /^\s*subscription\b/.test(query)) {
     return { body, original: body, canRetry: false };
   }
 
@@ -229,10 +201,6 @@ const parseBody = (body: BodyInit | null | undefined): unknown => {
     return undefined;
   }
 
-  if (!isEnabled() && !body.includes(REFERENCE_PREFIX)) {
-    return undefined;
-  }
-
   try {
     return JSON.parse(body);
   } catch {
@@ -255,8 +223,8 @@ const safeParse = (text: string): unknown => {
   }
 };
 
-// Wraps a `fetch` for GraphQL POSTs. With the flag off and no build-time
-// references in the body it hands the call straight to `getFetch()`, untouched.
+// Wraps a `fetch` for GraphQL POSTs. A body with nothing to send by hash goes
+// straight to `getFetch()`, untouched.
 export const createPersistedFetch =
   (getFetch: () => typeof fetch): typeof fetch =>
   async (input, init) => {

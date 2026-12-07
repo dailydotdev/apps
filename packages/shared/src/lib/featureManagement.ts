@@ -390,14 +390,6 @@ export const featureAdEntityParams = new Feature('ad_entity_params', false);
 // the control: the API only accepts batched bodies once its own change ships.
 export const featureGqlBatching = new Feature('gql_batching', false);
 
-// Sends operations by hash (`graphql/persistedQueries.ts`). Off is the control:
-// full query text, as every client sent before. A hash the API does not know
-// is retried with the text.
-export const featureGqlPersistedQueries = new Feature(
-  'gql_persisted_queries',
-  false,
-);
-
 // The widgets a reader who never customized gets in the feed, each on a
 // `slot` (the index of the feed card it takes). None by default: the feed
 // reads as it always did until the reader places a widget. Rotated from
