@@ -54,10 +54,10 @@ export const buttonThemeStyles = ({
   Record<string, StyleMap>,
   Record<string, NestedRule>,
 ] => {
-  const values: Record<string, StyleMap> = {};
   const groups: Array<{
     signature: string;
     classes: string[];
+    values: StyleMap[];
     dark: string[];
     light: string[];
   }> = [];
@@ -68,7 +68,7 @@ export const buttonThemeStyles = ({
     if (!dark.length && !light.length) {
       return;
     }
-    values[`.${className}`] = Object.fromEntries([
+    const classValues: StyleMap = Object.fromEntries([
       ...dark.map(([key, value]) => [`${sourcePrefix}-d-${key}`, value]),
       ...light.map(([key, value]) => [`${sourcePrefix}-l-${key}`, value]),
     ]);
@@ -80,13 +80,43 @@ export const buttonThemeStyles = ({
     const last = groups[groups.length - 1];
     if (last?.signature === signature) {
       last.classes.push(className);
+      last.values.push(classValues);
       return;
     }
     groups.push({
       signature,
       classes: [className],
+      values: [classValues],
       dark: darkKeys,
       light: lightKeys,
+    });
+  });
+
+  const groupSelector = (names: string[]): string =>
+    names.length === 1
+      ? `.${names[0]}`
+      : `:is(${names.map((name) => `.${name}`).join(', ')})`;
+
+  // A value every class of a group shares is declared once for the group,
+  // ahead of the classes' own values, so the cascade resolves as before.
+  const values: Record<string, StyleMap> = {};
+  groups.forEach((group) => {
+    const [first, ...rest] = group.values;
+    const shared = Object.keys(first).filter((prop) =>
+      rest.every((classValues) => classValues[prop] === first[prop]),
+    );
+    if (rest.length && shared.length) {
+      values[groupSelector(group.classes)] = Object.fromEntries(
+        shared.map((prop) => [prop, first[prop]]),
+      );
+    }
+    group.classes.forEach((className, index) => {
+      const own = Object.entries(group.values[index]).filter(
+        ([prop]) => !rest.length || !shared.includes(prop),
+      );
+      if (own.length) {
+        values[`.${className}`] = Object.fromEntries(own);
+      }
     });
   });
 
@@ -100,10 +130,7 @@ export const buttonThemeStyles = ({
 
   const themes: Record<string, NestedRule> = {};
   groups.forEach((group) => {
-    const selector =
-      group.classes.length === 1
-        ? `.${group.classes[0]}`
-        : `:is(${group.classes.map((name) => `.${name}`).join(', ')})`;
+    const selector = groupSelector(group.classes);
     const dark = themeMap(group.dark, 'd');
     const light = themeMap(group.light, 'l');
     themes[selector] = {

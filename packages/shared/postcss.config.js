@@ -20,7 +20,7 @@ module.exports = {
       ? require('tailwindcss/nesting')(require('postcss-nesting'))
       : 'tailwindcss/nesting',
     'tailwindcss',
-    'postcss-focus-visible',
+    require.resolve('./postcssFocusVisible'),
     'postcss-custom-media',
     'postcss-mixins',
     'postcss-100vh-fix',
