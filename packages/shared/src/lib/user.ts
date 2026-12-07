@@ -1,3 +1,4 @@
+// eslint-disable-next-line no-restricted-imports
 import { apiUrl, graphqlUrl } from './config';
 import type { ProfileV2 } from '../graphql/users';
 import { persistedFetch } from '../graphql/persistedQueries';

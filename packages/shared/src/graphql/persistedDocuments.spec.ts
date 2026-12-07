@@ -4,7 +4,7 @@ import { parse } from 'graphql';
 // eslint-disable-next-line @typescript-eslint/no-var-requires
 const persistedDocuments = require('../../scripts/persistedDocuments');
 
-const { createExtractor, hashDocument } = persistedDocuments;
+const { createExtractor, hashDocument, SUBSCRIPTION } = persistedDocuments;
 
 const sharedRoot = path.resolve(__dirname, '../..');
 
@@ -44,5 +44,20 @@ describe('persisted documents', () => {
         });
         expect(() => parse(value)).not.toThrow();
       });
+  });
+});
+
+// A document the build cannot replace keeps shipping its full text, in every
+// bundle, and the API has to parse it on each request.
+describe('GraphQL documents of every package', () => {
+  const { unresolved, skipped } = createExtractor().extract();
+
+  it('are top-level consts with one named operation each', () => {
+    expect(unresolved).toEqual([]);
+    expect(
+      skipped.filter(
+        ({ reason }: { reason: string }) => reason !== SUBSCRIPTION,
+      ),
+    ).toEqual([]);
   });
 });

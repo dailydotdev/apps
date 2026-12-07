@@ -1,5 +1,6 @@
 import { ClientError } from 'graphql-request';
 import type { GraphQLError } from 'graphql-request/dist/types';
+// eslint-disable-next-line no-restricted-imports
 import { graphqlUrl } from '../lib/config';
 import { gqlClient } from './common';
 import { isPersistedReference, persistedFetch } from './persistedQueries';

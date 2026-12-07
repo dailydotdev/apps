@@ -1,8 +1,10 @@
 import type { Runtime, Tabs } from 'webextension-polyfill';
 import browser from 'webextension-polyfill';
 import { getBootData } from '@dailydotdev/shared/src/lib/boot';
+// eslint-disable-next-line no-restricted-imports
 import { graphqlUrl } from '@dailydotdev/shared/src/lib/config';
 import { parseOrDefault } from '@dailydotdev/shared/src/lib/func';
+// eslint-disable-next-line no-restricted-imports
 import { GraphQLClient } from 'graphql-request';
 import { UPDATE_USER_SETTINGS_MUTATION } from '@dailydotdev/shared/src/graphql/settings';
 import { getLocalBootData } from '@dailydotdev/shared/src/contexts/BootProvider';
