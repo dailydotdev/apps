@@ -52,7 +52,7 @@ if (require.main === module) {
 
   if (leaks.length) {
     console.error(
-      `Persisted bundle check: ${leaks.length} documents still ship their text`,
+      `Persisted bundle check: documents still shipping their text: ${leaks.length}`,
     );
     leaks.forEach(({ file, operation }) => {
       console.error(`  ${operation} in ${file}`);
