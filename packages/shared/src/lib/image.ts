@@ -296,6 +296,16 @@ export const smallPostImage = (url: string): string => {
   return url.replace('/f_auto,q_auto/', '/c_fill,f_auto,q_auto,w_192/');
 };
 
+// media.daily.dev only serves allowlisted transformations (strict mode), and
+// this is the one smaller than the upload that works on any asset unsigned.
+// 192px wide covers a 48px avatar at 4x. `pg_1` URLs are left alone: dropping
+// it would animate the first-frame stills of GIF uploads.
+const DAILY_MEDIA_THUMBNAIL_PATTERN =
+  /^(https:\/\/media\.daily\.dev\/image\/upload\/)(?:s--[\w-]+--\/)?(?:f_auto|f_auto,q_auto)\/(v\d+\/.+)$/;
+
+export const getThumbnailImageUrl = (url: string): string =>
+  url.replace(DAILY_MEDIA_THUMBNAIL_PATTERN, '$1c_fill,f_auto,q_auto,w_192/$2');
+
 export const plusFeaturesImage =
   'https://media.daily.dev/image/upload/s--c4as3Quw--/f_auto/v1738509922/public/daily.dev%20Plus%20-%20Default';
 

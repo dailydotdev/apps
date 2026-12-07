@@ -25,6 +25,7 @@ export const AdImage = ({
     >
       <ImageComponent
         alt="Ad image"
+        loading="lazy"
         src={ad.image}
         className={classNames(
           'z-1 w-full',
@@ -36,6 +37,7 @@ export const AdImage = ({
       {showBlurredImage && (
         <ImageComponent
           alt="Ad image background"
+          loading="lazy"
           src={ad.image}
           className="-z-1 w-full blur-20"
           fallbackSrc={cloudinaryPostImageCoverPlaceholder}

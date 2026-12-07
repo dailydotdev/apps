@@ -44,6 +44,7 @@ export function SharedCardCover({
     onShare,
     className: coverClassName,
   });
+  const coverImageProps: ImageProps = { loading: 'lazy', ...imageProps };
   const imageClasses = classNames(
     imageProps?.className,
     shouldDimImage && 'opacity-16',
@@ -56,7 +57,7 @@ export function SharedCardCover({
         CardImageComponent={CardImageComponent}
         overlay={overlay}
         imageProps={{
-          ...imageProps,
+          ...coverImageProps,
           className: imageClasses,
         }}
       />
@@ -67,7 +68,7 @@ export function SharedCardCover({
     overlay,
     image: (
       <CardImage
-        {...imageProps}
+        {...coverImageProps}
         type={ImageType.Post}
         className={imageClasses}
       />
