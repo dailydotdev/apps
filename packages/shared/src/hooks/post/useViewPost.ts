@@ -14,7 +14,6 @@ import {
 import { includesThisRead } from '../../lib/userStreak';
 import { useStreakEarnBackProgress } from '../streaks/useStreakEarnBackProgress';
 import { useStreakGoalCelebration } from '../streaks/useStreakGoalCelebration';
-import { emitPatchyEvent } from '../../features/patchy/patchyEvents';
 
 // The API credits the view in a worker after the mutation resolves, so the
 // first refetch can miss it. Give the worker this long before asking again.
@@ -144,11 +143,7 @@ export const useViewPost = (): UseMutateAsyncFunction<
       // a restored streak is not a new day, so it does not celebrate the
       // goal. Only a count the API confirmed: a guess could hit or miss it
       if (!isStreakEarnedBack) {
-        const current = countedStreak?.current;
-        celebrateStreakGoal(current);
-        if (current) {
-          emitPatchyEvent({ type: 'streak_day' });
-        }
+        celebrateStreakGoal(countedStreak?.current);
       }
 
       return null;
