@@ -2,7 +2,7 @@ import plugin from 'tailwindcss/plugin';
 import colors from './colors';
 import type { VariationStates } from './buttonTheme';
 import { buttonThemeStyles } from './buttonTheme';
-import { ButtonColor } from '../src/styles/buttonColors';
+import { buttonVariantColors } from '../src/styles/buttonColors';
 
 type Shade = '10' | '20' | '30' | '40' | '50' | '60' | '70' | '80' | '90';
 
@@ -464,26 +464,20 @@ const variations: Record<string, VariationFn> = {
   }),
 };
 
-// Variants that accept a `color` prop. Tag / tagBlocked / quiz are excluded —
-// `tag` / `tagBlocked` derive from `tertiaryFloat`'s emission, and `quiz`
-// ships its visuals from `buttons.css` (@apply rules) rather than tokens.
-const colorableVariants = [
-  'primary',
-  'secondary',
-  'tertiary',
-  'tertiaryFloat',
-  'subtle',
-  'option',
-];
-
-const buttonColors: ReadonlyArray<string> = Object.values(ButtonColor);
+// Only the variants and colors `buttonVariantColors` lists get a colored
+// class. Tag / tagBlocked / quiz never take one: `tag` / `tagBlocked` derive
+// from `tertiaryFloat`'s emission, and `quiz` ships its visuals from
+// `buttons.css` (@apply rules) rather than tokens.
+const variantColors: Partial<Record<string, ReadonlyArray<string>>> =
+  buttonVariantColors;
 
 const variationClasses = (
   variation: string,
 ): Array<[string, VariationStates]> => {
   const fn = variations[variation];
   const base: Array<[string, VariationStates]> = [[`btn-${variation}`, fn()]];
-  if (!colorableVariants.includes(variation)) {
+  const buttonColors = variantColors[variation];
+  if (!buttonColors) {
     return base;
   }
   return [

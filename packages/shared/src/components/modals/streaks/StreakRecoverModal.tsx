@@ -13,7 +13,7 @@ import {
   TypographyTag,
   TypographyType,
 } from '../../typography/Typography';
-import type { ButtonProps } from '../../buttons/Button';
+import type { ButtonPropsWithoutColor } from '../../buttons/Button';
 import { Button, ButtonSize, ButtonVariant } from '../../buttons/Button';
 import type { UseStreakRecoverReturn } from '../../../hooks/streaks/useStreakRecover';
 import { useStreakRecover } from '../../../hooks/streaks/useStreakRecover';
@@ -143,7 +143,7 @@ const StreakRecoveryCopy = ({
 const StreakRecoverButton = ({
   recover,
   ...props
-}: { recover: UserStreakRecoverData } & ButtonProps<'button'>) => {
+}: { recover: UserStreakRecoverData } & ButtonPropsWithoutColor<'button'>) => {
   const { user } = useAuthContext();
   const balance = user?.balance.amount ?? 0;
 

@@ -147,6 +147,10 @@ const nextConfig: NextConfig = {
     // and matches ~0.2% of page paths by accident (e.g. some /messages/<id>),
     // reloading the whole app on those links. Nothing links to the handler.
     clientRouterFilter: false,
+    // Next's default merges the CSS modules of a page's chunks into shared
+    // files, so the same rules ship in several of a page's stylesheets. With
+    // merging off, each chunk keeps its own CSS and pages load less of it.
+    cssChunking: false,
     turbopackFileSystemCacheForDev: false,
     useTypeScriptCli: false, // to not clash with our strict ts setup
   },

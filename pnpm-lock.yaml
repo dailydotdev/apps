@@ -146,9 +146,6 @@ importers:
       fetch-event-stream:
         specifier: ^0.1.6
         version: 0.1.6
-      focus-visible:
-        specifier: ^5.2.1
-        version: 5.2.1
       graphql:
         specifier: ^16.13.2
         version: 16.13.2
@@ -270,9 +267,6 @@ importers:
       postcss-custom-media:
         specifier: ^11.0.3
         version: 11.0.5(postcss@8.5.30)
-      postcss-focus-visible:
-        specifier: ^10.0.0
-        version: 10.0.1(postcss@8.5.30)
       postcss-import:
         specifier: ^16.1.1
         version: 16.1.1(postcss@8.5.30)
@@ -584,9 +578,6 @@ importers:
       postcss-custom-media:
         specifier: ^11.0.3
         version: 11.0.5(postcss@8.5.30)
-      postcss-focus-visible:
-        specifier: ^10.0.0
-        version: 10.0.1(postcss@8.5.30)
       postcss-import:
         specifier: ^16.1.1
         version: 16.1.1(postcss@8.5.30)
@@ -708,9 +699,6 @@ importers:
       postcss-custom-media:
         specifier: ^11.0.3
         version: 11.0.5(postcss@8.5.30)
-      postcss-focus-visible:
-        specifier: ^10.0.1
-        version: 10.0.1(postcss@8.5.30)
       postcss-import:
         specifier: ^16.1.1
         version: 16.1.1(postcss@8.5.30)
@@ -792,9 +780,6 @@ importers:
       fetch-event-stream:
         specifier: ^0.1.6
         version: 0.1.6
-      focus-visible:
-        specifier: ^5.2.1
-        version: 5.2.1
       framer-motion:
         specifier: ^12.38.0
         version: 12.38.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
@@ -919,9 +904,6 @@ importers:
       postcss-custom-media:
         specifier: ^11.0.3
         version: 11.0.5(postcss@8.5.30)
-      postcss-focus-visible:
-        specifier: ^10.0.1
-        version: 10.0.1(postcss@8.5.30)
       postcss-import:
         specifier: ^16.1.1
         version: 16.1.1(postcss@8.5.30)
@@ -6405,9 +6387,6 @@ packages:
   flatted@3.4.2:
     resolution: {integrity: sha512-PjDse7RzhcPkIJwy5t7KPWQSZ9cAbzQXcafsetQoD7sOJRQlGikNbx7yZp2OotDnJyrDcbyRq3Ttb18iYOqkxA==}
 
-  focus-visible@5.2.1:
-    resolution: {integrity: sha512-8Bx950VD1bWTQJEH/AM6SpEk+SU55aVnp4Ujhuuxy3eMEBCRwBnTBnVXr9YAPvZL3/CNjCa8u4IWfNmEO53whA==}
-
   follow-redirects@1.16.1:
     resolution: {integrity: sha512-FNvFGzoMLWmE6Yj9spb/zjd7yiNCHiAW9/Tg9CXrQ8wuu32HtlJOwWO11OJafl5FfY3DxTdQ0vj42zU1kvv5jg==}
     engines: {node: '>=4.0'}
@@ -8440,12 +8419,6 @@ packages:
 
   postcss-custom-media@11.0.5:
     resolution: {integrity: sha512-SQHhayVNgDvSAdX9NQ/ygcDQGEY+aSF4b/96z7QUX6mqL5yl/JgG/DywcF6fW9XbnCRE+aVYk+9/nqGuzOPWeQ==}
-    engines: {node: '>=18'}
-    peerDependencies:
-      postcss: ^8.5.23
-
-  postcss-focus-visible@10.0.1:
-    resolution: {integrity: sha512-U58wyjS/I1GZgjRok33aE8juW9qQgQUNwTSdxQGuShHzwuYdcklnvK/+qOWX1Q9kr7ysbraQ6ht6r+udansalA==}
     engines: {node: '>=18'}
     peerDependencies:
       postcss: ^8.5.23
@@ -16131,8 +16104,6 @@ snapshots:
 
   flatted@3.4.2: {}
 
-  focus-visible@5.2.1: {}
-
   follow-redirects@1.16.1: {}
 
   for-each@0.3.3:
@@ -18569,11 +18540,6 @@ snapshots:
       '@csstools/css-tokenizer': 3.0.3
       '@csstools/media-query-list-parser': 4.0.2(@csstools/css-parser-algorithms@3.0.4(@csstools/css-tokenizer@3.0.3))(@csstools/css-tokenizer@3.0.3)
       postcss: 8.5.30
-
-  postcss-focus-visible@10.0.1(postcss@8.5.30):
-    dependencies:
-      postcss: 8.5.30
-      postcss-selector-parser: 7.1.6
 
   postcss-import@15.1.0(postcss@8.5.23):
     dependencies:

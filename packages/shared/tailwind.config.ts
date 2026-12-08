@@ -23,6 +23,7 @@ import blur from './tailwind/colors/blur';
 import shadow from './tailwind/colors/shadow';
 import overlay from './tailwind/overlay';
 import { phone, phoneLandscape, tablet } from './src/styles/media';
+import { buttonVariantColors } from './src/styles/buttonColors';
 
 const rawMedia = (media: string) => ({ raw: media.replace('@media ', '') });
 
@@ -30,10 +31,14 @@ export default {
   content: [],
   // Channel highlight colors are stored as full classes in the DB, so Tailwind
   // can't see them as literals — safelist the accent text utilities.
-  // `ButtonV2` builds its colored variant classes from template strings.
+  // `Button` and `ButtonV2` build their colored variant classes from template
+  // strings.
   safelist: [
     { pattern: /^text-accent-.+-default$/ },
     { pattern: /^btn-v2-[a-zA-Z]+-[a-zA-Z]+$/ },
+    ...Object.entries(buttonVariantColors).flatMap(([variant, buttonColors]) =>
+      buttonColors.map((color) => `btn-${variant}-${color}`),
+    ),
   ],
   theme: {
     colors: {

@@ -74,304 +74,171 @@ body {
 }
 
 @define-mixin dark-mode {
-  /* Background colors */
-  --theme-background-default: theme('colors.raw.pepper.90');
-  --theme-background-subtle: theme('colors.raw.pepper.70');
-  --theme-background-popover: theme('colors.raw.pepper.70');
-  --theme-background-post-post: theme('colors.raw.pepper.70');
-
-  /* Accent colors */
-  /* Burger */
-  --theme-accent-burger-subtlest: theme('colors.raw.burger.10');
-  --theme-accent-burger-subtler: theme('colors.raw.burger.20');
-  --theme-accent-burger-subtle: theme('colors.raw.burger.30');
-  --theme-accent-burger-default: theme('colors.raw.burger.40');
-  /* Blue Cheese */
-  --theme-accent-blueCheese-subtlest: theme('colors.raw.blueCheese.10');
-  --theme-accent-blueCheese-subtler: theme('colors.raw.blueCheese.20');
-  --theme-accent-blueCheese-subtle: theme('colors.raw.blueCheese.30');
-  --theme-accent-blueCheese-default: theme('colors.raw.blueCheese.40');
-  /* Avocado */
-  --theme-accent-avocado-subtlest: theme('colors.raw.avocado.10');
-  --theme-accent-avocado-subtler: theme('colors.raw.avocado.20');
-  --theme-accent-avocado-subtle: theme('colors.raw.avocado.30');
-  --theme-accent-avocado-default: theme('colors.raw.avocado.40');
-  /* Cheese */
-  --theme-accent-cheese-subtlest: theme('colors.raw.cheese.10');
-  --theme-accent-cheese-subtler: theme('colors.raw.cheese.20');
-  --theme-accent-cheese-subtle: theme('colors.raw.cheese.30');
-  --theme-accent-cheese-default: theme('colors.raw.cheese.40');
-  /* Salt */
-  --theme-accent-salt-baseline: theme('colors.raw.salt.0');
-  --theme-accent-salt-subtlest: theme('colors.raw.salt.20');
-  --theme-accent-salt-subtler: theme('colors.raw.salt.50');
-  --theme-accent-salt-subtle: theme('colors.raw.salt.70');
-  --theme-accent-salt-default: theme('colors.raw.salt.90');
-  --theme-accent-salt-bolder: theme('colors.raw.pepper.10');
-  /* Onion */
+  --dark-off: initial;
+  --light-off: ;
   --theme-accent-onion-baseline: theme('colors.raw.onion.0');
-  --theme-accent-onion-subtlest: theme('colors.raw.onion.10');
-  --theme-accent-onion-subtler: theme('colors.raw.onion.20');
-  --theme-accent-onion-subtle: theme('colors.raw.onion.30');
-  --theme-accent-onion-default: theme('colors.raw.onion.40');
-  /* Water */
-  --theme-accent-water-subtlest: theme('colors.raw.water.10');
-  --theme-accent-water-subtler: theme('colors.raw.water.20');
-  --theme-accent-water-subtle: theme('colors.raw.water.30');
-  --theme-accent-water-default: theme('colors.raw.water.40');
-  /* Pepper */
-  --theme-accent-pepper-baseline: theme('colors.raw.pepper.90');
-  --theme-accent-pepper-subtlest: theme('colors.raw.pepper.80');
-  --theme-accent-pepper-subtler: theme('colors.raw.pepper.50');
-  --theme-accent-pepper-subtle: theme('colors.raw.pepper.30');
-  --theme-accent-pepper-default: theme('colors.raw.pepper.10');
-  --theme-accent-pepper-bolder: theme('colors.raw.salt.90');
-  /* Lettuce */
-  --theme-accent-lettuce-subtlest: theme('colors.raw.lettuce.10');
-  --theme-accent-lettuce-subtler: theme('colors.raw.lettuce.20');
-  --theme-accent-lettuce-subtle: theme('colors.raw.lettuce.30');
-  --theme-accent-lettuce-default: theme('colors.raw.lettuce.40');
-  /* Bun */
-  --theme-accent-bun-subtlest: theme('colors.raw.bun.10');
-  --theme-accent-bun-subtler: theme('colors.raw.bun.20');
-  --theme-accent-bun-subtle: theme('colors.raw.bun.30');
-  --theme-accent-bun-default: theme('colors.raw.bun.40');
-  /* Ketchup */
-  --theme-accent-ketchup-subtlest: theme('colors.raw.ketchup.10');
-  --theme-accent-ketchup-subtler: theme('colors.raw.ketchup.20');
-  --theme-accent-ketchup-subtle: theme('colors.raw.ketchup.30');
-  --theme-accent-ketchup-default: theme('colors.raw.ketchup.40');
-  /* Cabbage */
   --theme-accent-cabbage-baseline: theme('colors.raw.cabbage.0');
-  --theme-accent-cabbage-subtlest: theme('colors.raw.cabbage.10');
-  --theme-accent-cabbage-subtler: theme('colors.raw.cabbage.20');
-  --theme-accent-cabbage-subtle: theme('colors.raw.cabbage.30');
-  --theme-accent-cabbage-default: theme('colors.raw.cabbage.40');
-  /* Bacon */
-  --theme-accent-bacon-subtlest: theme('colors.raw.bacon.10');
-  --theme-accent-bacon-subtler: theme('colors.raw.bacon.20');
-  --theme-accent-bacon-subtle: theme('colors.raw.bacon.30');
-  --theme-accent-bacon-default: theme('colors.raw.bacon.40');
-
-  /* Surface */
-  --theme-surface-primary: theme('colors.raw.salt.0');
-  --theme-surface-secondary: theme('colors.raw.salt.90');
-  --theme-surface-invert: theme('colors.raw.pepper.90');
-  --theme-surface-focus: theme('colors.raw.blueCheese.40');
-
-  /* Overlay */
-  /* Dark */
-  --theme-overlay-dark-dark1: color-mix(in srgb, theme('colors.raw.pepper.90'), transparent 68%);
-  --theme-overlay-dark-dark2: color-mix(in srgb, theme('colors.raw.pepper.90'), transparent 60%);
-  --theme-overlay-dark-dark3: color-mix(in srgb, theme('colors.raw.pepper.90'), transparent 36%);
-
-  /* Shadow */
-  --theme-shadow-shadow1: color-mix(in srgb, theme('colors.raw.pepper.90'), transparent 68%);
-  --theme-shadow-shadow2: color-mix(in srgb, theme('colors.raw.pepper.90'), transparent 60%);
-  --theme-shadow-shadow3: color-mix(in srgb, theme('colors.raw.pepper.90'), transparent 36%);
-
-  /* Blur */
-  --theme-blur-blur-highlight: color-mix(in srgb, theme('colors.raw.pepper.70'), transparent 12%);
-  --theme-blur-blur-baseline: color-mix(in srgb, theme('colors.raw.pepper.90'), transparent 12%);
-  --theme-blur-blur-bg: color-mix(in srgb, theme('colors.raw.pepper.90'), transparent 36%);
-  --theme-blur-blur-glass: color-mix(in srgb, theme('colors.raw.salt.90'), transparent 92%);
-
-  /**
-    * Current old colors, these should all be changed to one of the above matching ones.
-   */
-  --theme-active: theme('colors.raw.salt.90')33;
-
   --theme-shadow2: theme('boxShadow.2-black');
   --theme-shadow3: theme('boxShadow.3-black');
-
-  --theme-post-disabled: theme('colors.raw.pepper.70')66;
-  --theme-overlay-quaternary: theme('colors.overlay.quaternary.white');
-
-  --theme-rank-1-color: theme('colors.raw.salt.90');
-  --theme-rank-1-color-top: theme('colors.raw.salt.90');
-  --theme-rank-1-color-bottom: theme('colors.raw.pepper.10');
-
-  --theme-rank-2-color: theme('colors.raw.burger.40');
-  --theme-rank-2-color-top: theme('colors.raw.burger.40');
-  --theme-rank-2-color-bottom: theme('colors.raw.bun.40');
-
-  --theme-rank-3-color: theme('colors.raw.salt.10');
-  --theme-rank-3-color-top: theme('colors.raw.salt.10');
-  --theme-rank-3-color-bottom: theme('colors.raw.salt.90');
-
-  --theme-rank-4-color: theme('colors.raw.cheese.40');
-  --theme-rank-4-color-top: theme('colors.raw.cheese.40');
-  --theme-rank-4-color-bottom: theme('colors.raw.bun.40');
-
-  --theme-rank-5-color: theme('colors.raw.blueCheese.40');
-  --theme-rank-5-color-top: theme('colors.raw.water.40');
-  --theme-rank-5-color-bottom: theme('colors.raw.blueCheese.40');
-
-  --theme-rank-6-color: theme('colors.raw.cabbage.40');
-  --theme-rank-6-color-top: theme('colors.raw.cabbage.40');
-  --theme-rank-6-color-bottom: theme('colors.raw.onion.40');
-
-  --theme-rank-7-color: theme('colors.raw.bacon.40');
-  --theme-rank-7-color-top: theme('colors.raw.bacon.40');
-  --theme-rank-7-color-bottom: theme('colors.raw.ketchup.40');
-
-  --theme-highlight-comment: theme('colors.raw.salt.10');
-  --theme-highlight-red: theme('colors.raw.ketchup.20');
-  --theme-highlight-orange: theme('colors.raw.bun.20');
-  --theme-highlight-yellow: theme('colors.raw.cheese.20');
-  --theme-highlight-green: theme('colors.raw.avocado.20');
-  --theme-highlight-aqua: theme('colors.raw.blueCheese.20');
-  --theme-highlight-blue: theme('colors.raw.water.20');
-  --theme-highlight-purple: theme('colors.raw.onion.20');
-  --theme-highlight-label: theme('colors.raw.salt.50');
 }
 
 @define-mixin light-mode {
+  --dark-off: ;
+  --light-off: initial;
+}
+
+/* Every themed element declares each token once with both values. The theme
+   mixins pick one by setting the other theme's switch to an empty value. */
+html,
+html .invert,
+#daily-companion-wrapper,
+#daily-companion-wrapper .invert {
   /* Background colors */
-  --theme-background-default: theme('colors.raw.salt.0');
-  --theme-background-subtle: theme('colors.raw.salt.10');
-  --theme-background-popover: theme('colors.raw.salt.0');
-  --theme-background-post-post: theme('colors.raw.salt.10');
+  --theme-background-default: var(--dark-off, theme('colors.raw.pepper.90')) var(--light-off, theme('colors.raw.salt.0'));
+  --theme-background-subtle: var(--dark-off, theme('colors.raw.pepper.70')) var(--light-off, theme('colors.raw.salt.10'));
+  --theme-background-popover: var(--dark-off, theme('colors.raw.pepper.70')) var(--light-off, theme('colors.raw.salt.0'));
+  --theme-background-post-post: var(--dark-off, theme('colors.raw.pepper.70')) var(--light-off, theme('colors.raw.salt.10'));
 
   /* Accent colors */
   /* Burger */
-  --theme-accent-burger-subtlest: theme('colors.raw.burger.90');
-  --theme-accent-burger-subtler: theme('colors.raw.burger.80');
-  --theme-accent-burger-subtle: theme('colors.raw.burger.70');
-  --theme-accent-burger-default: theme('colors.raw.burger.60');
+  --theme-accent-burger-subtlest: var(--dark-off, theme('colors.raw.burger.10')) var(--light-off, theme('colors.raw.burger.90'));
+  --theme-accent-burger-subtler: var(--dark-off, theme('colors.raw.burger.20')) var(--light-off, theme('colors.raw.burger.80'));
+  --theme-accent-burger-subtle: var(--dark-off, theme('colors.raw.burger.30')) var(--light-off, theme('colors.raw.burger.70'));
+  --theme-accent-burger-default: var(--dark-off, theme('colors.raw.burger.40')) var(--light-off, theme('colors.raw.burger.60'));
   /* Blue Cheese */
-  --theme-accent-blueCheese-subtlest: theme('colors.raw.blueCheese.90');
-  --theme-accent-blueCheese-subtler: theme('colors.raw.blueCheese.80');
-  --theme-accent-blueCheese-subtle: theme('colors.raw.blueCheese.70');
-  --theme-accent-blueCheese-default: theme('colors.raw.blueCheese.60');
+  --theme-accent-blueCheese-subtlest: var(--dark-off, theme('colors.raw.blueCheese.10')) var(--light-off, theme('colors.raw.blueCheese.90'));
+  --theme-accent-blueCheese-subtler: var(--dark-off, theme('colors.raw.blueCheese.20')) var(--light-off, theme('colors.raw.blueCheese.80'));
+  --theme-accent-blueCheese-subtle: var(--dark-off, theme('colors.raw.blueCheese.30')) var(--light-off, theme('colors.raw.blueCheese.70'));
+  --theme-accent-blueCheese-default: var(--dark-off, theme('colors.raw.blueCheese.40')) var(--light-off, theme('colors.raw.blueCheese.60'));
   /* Avocado */
-  --theme-accent-avocado-subtlest: theme('colors.raw.avocado.90');
-  --theme-accent-avocado-subtler: theme('colors.raw.avocado.80');
-  --theme-accent-avocado-subtle: theme('colors.raw.avocado.70');
-  --theme-accent-avocado-default: theme('colors.raw.avocado.60');
+  --theme-accent-avocado-subtlest: var(--dark-off, theme('colors.raw.avocado.10')) var(--light-off, theme('colors.raw.avocado.90'));
+  --theme-accent-avocado-subtler: var(--dark-off, theme('colors.raw.avocado.20')) var(--light-off, theme('colors.raw.avocado.80'));
+  --theme-accent-avocado-subtle: var(--dark-off, theme('colors.raw.avocado.30')) var(--light-off, theme('colors.raw.avocado.70'));
+  --theme-accent-avocado-default: var(--dark-off, theme('colors.raw.avocado.40')) var(--light-off, theme('colors.raw.avocado.60'));
   /* Cheese */
-  --theme-accent-cheese-subtlest: theme('colors.raw.cheese.90');
-  --theme-accent-cheese-subtler: theme('colors.raw.cheese.80');
-  --theme-accent-cheese-subtle: theme('colors.raw.cheese.70');
-  --theme-accent-cheese-default: theme('colors.raw.cheese.60');
+  --theme-accent-cheese-subtlest: var(--dark-off, theme('colors.raw.cheese.10')) var(--light-off, theme('colors.raw.cheese.90'));
+  --theme-accent-cheese-subtler: var(--dark-off, theme('colors.raw.cheese.20')) var(--light-off, theme('colors.raw.cheese.80'));
+  --theme-accent-cheese-subtle: var(--dark-off, theme('colors.raw.cheese.30')) var(--light-off, theme('colors.raw.cheese.70'));
+  --theme-accent-cheese-default: var(--dark-off, theme('colors.raw.cheese.40')) var(--light-off, theme('colors.raw.cheese.60'));
   /* Salt */
-  --theme-accent-salt-baseline: theme('colors.raw.pepper.90');
-  --theme-accent-salt-subtlest: theme('colors.raw.pepper.80');
-  --theme-accent-salt-subtler: theme('colors.raw.pepper.50');
-  --theme-accent-salt-subtle: theme('colors.raw.pepper.30');
-  --theme-accent-salt-default: theme('colors.raw.pepper.10');
-  --theme-accent-salt-bolder: theme('colors.raw.salt.90');
+  --theme-accent-salt-baseline: var(--dark-off, theme('colors.raw.salt.0')) var(--light-off, theme('colors.raw.pepper.90'));
+  --theme-accent-salt-subtlest: var(--dark-off, theme('colors.raw.salt.20')) var(--light-off, theme('colors.raw.pepper.80'));
+  --theme-accent-salt-subtler: var(--dark-off, theme('colors.raw.salt.50')) var(--light-off, theme('colors.raw.pepper.50'));
+  --theme-accent-salt-subtle: var(--dark-off, theme('colors.raw.salt.70')) var(--light-off, theme('colors.raw.pepper.30'));
+  --theme-accent-salt-default: var(--dark-off, theme('colors.raw.salt.90')) var(--light-off, theme('colors.raw.pepper.10'));
+  --theme-accent-salt-bolder: var(--dark-off, theme('colors.raw.pepper.10')) var(--light-off, theme('colors.raw.salt.90'));
   /* Onion */
-  --theme-accent-onion-subtlest: theme('colors.raw.onion.90');
-  --theme-accent-onion-subtler: theme('colors.raw.onion.80');
-  --theme-accent-onion-subtle: theme('colors.raw.onion.70');
-  --theme-accent-onion-default: theme('colors.raw.onion.60');
+  --theme-accent-onion-subtlest: var(--dark-off, theme('colors.raw.onion.10')) var(--light-off, theme('colors.raw.onion.90'));
+  --theme-accent-onion-subtler: var(--dark-off, theme('colors.raw.onion.20')) var(--light-off, theme('colors.raw.onion.80'));
+  --theme-accent-onion-subtle: var(--dark-off, theme('colors.raw.onion.30')) var(--light-off, theme('colors.raw.onion.70'));
+  --theme-accent-onion-default: var(--dark-off, theme('colors.raw.onion.40')) var(--light-off, theme('colors.raw.onion.60'));
   /* Water */
-  --theme-accent-water-subtlest: theme('colors.raw.water.90');
-  --theme-accent-water-subtler: theme('colors.raw.water.80');
-  --theme-accent-water-subtle: theme('colors.raw.water.70');
-  --theme-accent-water-default: theme('colors.raw.water.60');
+  --theme-accent-water-subtlest: var(--dark-off, theme('colors.raw.water.10')) var(--light-off, theme('colors.raw.water.90'));
+  --theme-accent-water-subtler: var(--dark-off, theme('colors.raw.water.20')) var(--light-off, theme('colors.raw.water.80'));
+  --theme-accent-water-subtle: var(--dark-off, theme('colors.raw.water.30')) var(--light-off, theme('colors.raw.water.70'));
+  --theme-accent-water-default: var(--dark-off, theme('colors.raw.water.40')) var(--light-off, theme('colors.raw.water.60'));
   /* Pepper */
-  --theme-accent-pepper-baseline: theme('colors.raw.salt.0');
-  --theme-accent-pepper-subtlest: theme('colors.raw.salt.20');
-  --theme-accent-pepper-subtler: theme('colors.raw.salt.50');
-  --theme-accent-pepper-subtle: theme('colors.raw.salt.70');
-  --theme-accent-pepper-default: theme('colors.raw.salt.90');
-  --theme-accent-pepper-bolder: theme('colors.raw.pepper.10');
+  --theme-accent-pepper-baseline: var(--dark-off, theme('colors.raw.pepper.90')) var(--light-off, theme('colors.raw.salt.0'));
+  --theme-accent-pepper-subtlest: var(--dark-off, theme('colors.raw.pepper.80')) var(--light-off, theme('colors.raw.salt.20'));
+  --theme-accent-pepper-subtler: var(--dark-off, theme('colors.raw.pepper.50')) var(--light-off, theme('colors.raw.salt.50'));
+  --theme-accent-pepper-subtle: var(--dark-off, theme('colors.raw.pepper.30')) var(--light-off, theme('colors.raw.salt.70'));
+  --theme-accent-pepper-default: var(--dark-off, theme('colors.raw.pepper.10')) var(--light-off, theme('colors.raw.salt.90'));
+  --theme-accent-pepper-bolder: var(--dark-off, theme('colors.raw.salt.90')) var(--light-off, theme('colors.raw.pepper.10'));
   /* Lettuce */
-  --theme-accent-lettuce-subtlest: theme('colors.raw.lettuce.90');
-  --theme-accent-lettuce-subtler: theme('colors.raw.lettuce.80');
-  --theme-accent-lettuce-subtle: theme('colors.raw.lettuce.70');
-  --theme-accent-lettuce-default: theme('colors.raw.lettuce.60');
+  --theme-accent-lettuce-subtlest: var(--dark-off, theme('colors.raw.lettuce.10')) var(--light-off, theme('colors.raw.lettuce.90'));
+  --theme-accent-lettuce-subtler: var(--dark-off, theme('colors.raw.lettuce.20')) var(--light-off, theme('colors.raw.lettuce.80'));
+  --theme-accent-lettuce-subtle: var(--dark-off, theme('colors.raw.lettuce.30')) var(--light-off, theme('colors.raw.lettuce.70'));
+  --theme-accent-lettuce-default: var(--dark-off, theme('colors.raw.lettuce.40')) var(--light-off, theme('colors.raw.lettuce.60'));
   /* Bun */
-  --theme-accent-bun-subtlest: theme('colors.raw.bun.90');
-  --theme-accent-bun-subtler: theme('colors.raw.bun.80');
-  --theme-accent-bun-subtle: theme('colors.raw.bun.70');
-  --theme-accent-bun-default: theme('colors.raw.bun.60');
+  --theme-accent-bun-subtlest: var(--dark-off, theme('colors.raw.bun.10')) var(--light-off, theme('colors.raw.bun.90'));
+  --theme-accent-bun-subtler: var(--dark-off, theme('colors.raw.bun.20')) var(--light-off, theme('colors.raw.bun.80'));
+  --theme-accent-bun-subtle: var(--dark-off, theme('colors.raw.bun.30')) var(--light-off, theme('colors.raw.bun.70'));
+  --theme-accent-bun-default: var(--dark-off, theme('colors.raw.bun.40')) var(--light-off, theme('colors.raw.bun.60'));
   /* Ketchup */
-  --theme-accent-ketchup-subtlest: theme('colors.raw.ketchup.90');
-  --theme-accent-ketchup-subtler: theme('colors.raw.ketchup.80');
-  --theme-accent-ketchup-subtle: theme('colors.raw.ketchup.70');
-  --theme-accent-ketchup-default: theme('colors.raw.ketchup.60');
+  --theme-accent-ketchup-subtlest: var(--dark-off, theme('colors.raw.ketchup.10')) var(--light-off, theme('colors.raw.ketchup.90'));
+  --theme-accent-ketchup-subtler: var(--dark-off, theme('colors.raw.ketchup.20')) var(--light-off, theme('colors.raw.ketchup.80'));
+  --theme-accent-ketchup-subtle: var(--dark-off, theme('colors.raw.ketchup.30')) var(--light-off, theme('colors.raw.ketchup.70'));
+  --theme-accent-ketchup-default: var(--dark-off, theme('colors.raw.ketchup.40')) var(--light-off, theme('colors.raw.ketchup.60'));
   /* Cabbage */
-  --theme-accent-cabbage-subtlest: theme('colors.raw.cabbage.90');
-  --theme-accent-cabbage-subtler: theme('colors.raw.cabbage.80');
-  --theme-accent-cabbage-subtle: theme('colors.raw.cabbage.70');
-  --theme-accent-cabbage-default: theme('colors.raw.cabbage.60');
+  --theme-accent-cabbage-subtlest: var(--dark-off, theme('colors.raw.cabbage.10')) var(--light-off, theme('colors.raw.cabbage.90'));
+  --theme-accent-cabbage-subtler: var(--dark-off, theme('colors.raw.cabbage.20')) var(--light-off, theme('colors.raw.cabbage.80'));
+  --theme-accent-cabbage-subtle: var(--dark-off, theme('colors.raw.cabbage.30')) var(--light-off, theme('colors.raw.cabbage.70'));
+  --theme-accent-cabbage-default: var(--dark-off, theme('colors.raw.cabbage.40')) var(--light-off, theme('colors.raw.cabbage.60'));
   /* Bacon */
-  --theme-accent-bacon-subtlest: theme('colors.raw.bacon.90');
-  --theme-accent-bacon-subtler: theme('colors.raw.bacon.80');
-  --theme-accent-bacon-subtle: theme('colors.raw.bacon.70');
-  --theme-accent-bacon-default: theme('colors.raw.bacon.60');
+  --theme-accent-bacon-subtlest: var(--dark-off, theme('colors.raw.bacon.10')) var(--light-off, theme('colors.raw.bacon.90'));
+  --theme-accent-bacon-subtler: var(--dark-off, theme('colors.raw.bacon.20')) var(--light-off, theme('colors.raw.bacon.80'));
+  --theme-accent-bacon-subtle: var(--dark-off, theme('colors.raw.bacon.30')) var(--light-off, theme('colors.raw.bacon.70'));
+  --theme-accent-bacon-default: var(--dark-off, theme('colors.raw.bacon.40')) var(--light-off, theme('colors.raw.bacon.60'));
 
   /* Surface */
-  --theme-surface-primary: theme('colors.raw.pepper.90');
-  --theme-surface-secondary: theme('colors.raw.pepper.10');
-  --theme-surface-invert: theme('colors.raw.salt.0');
-  --theme-surface-focus: theme('colors.raw.blueCheese.60');
+  --theme-surface-primary: var(--dark-off, theme('colors.raw.salt.0')) var(--light-off, theme('colors.raw.pepper.90'));
+  --theme-surface-secondary: var(--dark-off, theme('colors.raw.salt.90')) var(--light-off, theme('colors.raw.pepper.10'));
+  --theme-surface-invert: var(--dark-off, theme('colors.raw.pepper.90')) var(--light-off, theme('colors.raw.salt.0'));
+  --theme-surface-focus: var(--dark-off, theme('colors.raw.blueCheese.40')) var(--light-off, theme('colors.raw.blueCheese.60'));
 
   /* Overlay */
   /* Dark */
-  --theme-overlay-dark-dark1: color-mix(in srgb, theme('colors.raw.pepper.10'), transparent 68%);
-  --theme-overlay-dark-dark2: color-mix(in srgb, theme('colors.raw.pepper.10'), transparent 60%);
-  --theme-overlay-dark-dark3: color-mix(in srgb, theme('colors.raw.pepper.10'), transparent 36%);
+  --theme-overlay-dark-dark1: var(--dark-off, color-mix(in srgb, theme('colors.raw.pepper.90'), transparent 68%)) var(--light-off, color-mix(in srgb, theme('colors.raw.pepper.10'), transparent 68%));
+  --theme-overlay-dark-dark2: var(--dark-off, color-mix(in srgb, theme('colors.raw.pepper.90'), transparent 60%)) var(--light-off, color-mix(in srgb, theme('colors.raw.pepper.10'), transparent 60%));
+  --theme-overlay-dark-dark3: var(--dark-off, color-mix(in srgb, theme('colors.raw.pepper.90'), transparent 36%)) var(--light-off, color-mix(in srgb, theme('colors.raw.pepper.10'), transparent 36%));
 
   /* Shadow */
-  --theme-shadow-shadow1: color-mix(in srgb, theme('colors.raw.salt.90'), transparent 68%);
-  --theme-shadow-shadow2: color-mix(in srgb, theme('colors.raw.salt.90'), transparent 60%);
-  --theme-shadow-shadow3: color-mix(in srgb, theme('colors.raw.salt.90'), transparent 36%);
+  --theme-shadow-shadow1: var(--dark-off, color-mix(in srgb, theme('colors.raw.pepper.90'), transparent 68%)) var(--light-off, color-mix(in srgb, theme('colors.raw.salt.90'), transparent 68%));
+  --theme-shadow-shadow2: var(--dark-off, color-mix(in srgb, theme('colors.raw.pepper.90'), transparent 60%)) var(--light-off, color-mix(in srgb, theme('colors.raw.salt.90'), transparent 60%));
+  --theme-shadow-shadow3: var(--dark-off, color-mix(in srgb, theme('colors.raw.pepper.90'), transparent 36%)) var(--light-off, color-mix(in srgb, theme('colors.raw.salt.90'), transparent 36%));
 
   /* Blur */
-  --theme-blur-blur-highlight: color-mix(in srgb, theme('colors.raw.salt.0'), transparent 12%);
-  --theme-blur-blur-baseline: color-mix(in srgb, theme('colors.raw.salt.0'), transparent 12%);
-  --theme-blur-blur-bg: color-mix(in srgb, theme('colors.raw.salt.0'), transparent 36%);
-  --theme-blur-blur-glass: color-mix(in srgb, theme('colors.raw.salt.0'), transparent 36%);
+  --theme-blur-blur-highlight: var(--dark-off, color-mix(in srgb, theme('colors.raw.pepper.70'), transparent 12%)) var(--light-off, color-mix(in srgb, theme('colors.raw.salt.0'), transparent 12%));
+  --theme-blur-blur-baseline: var(--dark-off, color-mix(in srgb, theme('colors.raw.pepper.90'), transparent 12%)) var(--light-off, color-mix(in srgb, theme('colors.raw.salt.0'), transparent 12%));
+  --theme-blur-blur-bg: var(--dark-off, color-mix(in srgb, theme('colors.raw.pepper.90'), transparent 36%)) var(--light-off, color-mix(in srgb, theme('colors.raw.salt.0'), transparent 36%));
+  --theme-blur-blur-glass: var(--dark-off, color-mix(in srgb, theme('colors.raw.salt.90'), transparent 92%)) var(--light-off, color-mix(in srgb, theme('colors.raw.salt.0'), transparent 36%));
 
   /**
     * Current old colors, these should all be changed to one of the above matching ones.
    */
-  --theme-active: theme('colors.raw.pepper.10')33;
-  --theme-post-disabled: #ffffff66;
+  --theme-active: var(--dark-off, theme('colors.raw.salt.90')33) var(--light-off, theme('colors.raw.pepper.10')33);
 
-  --theme-overlay-quaternary: theme('colors.overlay.quaternary.pepper');
 
-  --theme-rank-1-color: theme('colors.raw.pepper.10');
-  --theme-rank-1-color-top: theme('colors.raw.pepper.10');
-  --theme-rank-1-color-bottom: theme('colors.raw.pepper.90');
+  --theme-post-disabled: var(--dark-off, theme('colors.raw.pepper.70')66) var(--light-off, #ffffff66);
+  --theme-overlay-quaternary: var(--dark-off, theme('colors.overlay.quaternary.white')) var(--light-off, theme('colors.overlay.quaternary.pepper'));
 
-  --theme-rank-2-color: theme('colors.raw.burger.60');
-  --theme-rank-2-color-top: theme('colors.raw.burger.60');
-  --theme-rank-2-color-bottom: theme('colors.raw.bun.60');
+  --theme-rank-1-color: var(--dark-off, theme('colors.raw.salt.90')) var(--light-off, theme('colors.raw.pepper.10'));
+  --theme-rank-1-color-top: var(--dark-off, theme('colors.raw.salt.90')) var(--light-off, theme('colors.raw.pepper.10'));
+  --theme-rank-1-color-bottom: var(--dark-off, theme('colors.raw.pepper.10')) var(--light-off, theme('colors.raw.pepper.90'));
 
-  --theme-rank-3-color: theme('colors.raw.salt.90');
-  --theme-rank-3-color-top: theme('colors.raw.salt.90');
-  --theme-rank-3-color-bottom: theme('colors.raw.pepper.10');
+  --theme-rank-2-color: var(--dark-off, theme('colors.raw.burger.40')) var(--light-off, theme('colors.raw.burger.60'));
+  --theme-rank-2-color-top: var(--dark-off, theme('colors.raw.burger.40')) var(--light-off, theme('colors.raw.burger.60'));
+  --theme-rank-2-color-bottom: var(--dark-off, theme('colors.raw.bun.40')) var(--light-off, theme('colors.raw.bun.60'));
 
-  --theme-rank-4-color: theme('colors.raw.cheese.60');
-  --theme-rank-4-color-top: theme('colors.raw.cheese.60');
-  --theme-rank-4-color-bottom: theme('colors.raw.bun.60');
+  --theme-rank-3-color: var(--dark-off, theme('colors.raw.salt.10')) var(--light-off, theme('colors.raw.salt.90'));
+  --theme-rank-3-color-top: var(--dark-off, theme('colors.raw.salt.10')) var(--light-off, theme('colors.raw.salt.90'));
+  --theme-rank-3-color-bottom: var(--dark-off, theme('colors.raw.salt.90')) var(--light-off, theme('colors.raw.pepper.10'));
 
-  --theme-rank-5-color: theme('colors.raw.blueCheese.60');
-  --theme-rank-5-color-top: theme('colors.raw.water.60');
-  --theme-rank-5-color-bottom: theme('colors.raw.blueCheese.60');
+  --theme-rank-4-color: var(--dark-off, theme('colors.raw.cheese.40')) var(--light-off, theme('colors.raw.cheese.60'));
+  --theme-rank-4-color-top: var(--dark-off, theme('colors.raw.cheese.40')) var(--light-off, theme('colors.raw.cheese.60'));
+  --theme-rank-4-color-bottom: var(--dark-off, theme('colors.raw.bun.40')) var(--light-off, theme('colors.raw.bun.60'));
 
-  --theme-rank-6-color: theme('colors.raw.cabbage.60');
-  --theme-rank-6-color-top: theme('colors.raw.cabbage.60');
-  --theme-rank-6-color-bottom: theme('colors.raw.onion.60');
+  --theme-rank-5-color: var(--dark-off, theme('colors.raw.blueCheese.40')) var(--light-off, theme('colors.raw.blueCheese.60'));
+  --theme-rank-5-color-top: var(--dark-off, theme('colors.raw.water.40')) var(--light-off, theme('colors.raw.water.60'));
+  --theme-rank-5-color-bottom: var(--dark-off, theme('colors.raw.blueCheese.40')) var(--light-off, theme('colors.raw.blueCheese.60'));
 
-  --theme-rank-7-color: theme('colors.raw.bacon.60');
-  --theme-rank-7-color-top: theme('colors.raw.bacon.60');
-  --theme-rank-7-color-bottom: theme('colors.raw.ketchup.60');
+  --theme-rank-6-color: var(--dark-off, theme('colors.raw.cabbage.40')) var(--light-off, theme('colors.raw.cabbage.60'));
+  --theme-rank-6-color-top: var(--dark-off, theme('colors.raw.cabbage.40')) var(--light-off, theme('colors.raw.cabbage.60'));
+  --theme-rank-6-color-bottom: var(--dark-off, theme('colors.raw.onion.40')) var(--light-off, theme('colors.raw.onion.60'));
 
-  --theme-highlight-comment: theme('colors.raw.pepper.10');
-  --theme-highlight-red: theme('colors.raw.ketchup.80');
-  --theme-highlight-orange: theme('colors.raw.bun.80');
-  --theme-highlight-yellow: theme('colors.raw.cheese.80');
-  --theme-highlight-green: theme('colors.raw.avocado.80');
-  --theme-highlight-aqua: theme('colors.raw.blueCheese.80');
-  --theme-highlight-blue: theme('colors.raw.water.80');
-  --theme-highlight-purple: theme('colors.raw.onion.80');
-  --theme-highlight-label: theme('colors.raw.pepper.50');
+  --theme-rank-7-color: var(--dark-off, theme('colors.raw.bacon.40')) var(--light-off, theme('colors.raw.bacon.60'));
+  --theme-rank-7-color-top: var(--dark-off, theme('colors.raw.bacon.40')) var(--light-off, theme('colors.raw.bacon.60'));
+  --theme-rank-7-color-bottom: var(--dark-off, theme('colors.raw.ketchup.40')) var(--light-off, theme('colors.raw.ketchup.60'));
+
+  --theme-highlight-comment: var(--dark-off, theme('colors.raw.salt.10')) var(--light-off, theme('colors.raw.pepper.10'));
+  --theme-highlight-red: var(--dark-off, theme('colors.raw.ketchup.20')) var(--light-off, theme('colors.raw.ketchup.80'));
+  --theme-highlight-orange: var(--dark-off, theme('colors.raw.bun.20')) var(--light-off, theme('colors.raw.bun.80'));
+  --theme-highlight-yellow: var(--dark-off, theme('colors.raw.cheese.20')) var(--light-off, theme('colors.raw.cheese.80'));
+  --theme-highlight-green: var(--dark-off, theme('colors.raw.avocado.20')) var(--light-off, theme('colors.raw.avocado.80'));
+  --theme-highlight-aqua: var(--dark-off, theme('colors.raw.blueCheese.20')) var(--light-off, theme('colors.raw.blueCheese.80'));
+  --theme-highlight-blue: var(--dark-off, theme('colors.raw.water.20')) var(--light-off, theme('colors.raw.water.80'));
+  --theme-highlight-purple: var(--dark-off, theme('colors.raw.onion.20')) var(--light-off, theme('colors.raw.onion.80'));
+  --theme-highlight-label: var(--dark-off, theme('colors.raw.salt.50')) var(--light-off, theme('colors.raw.pepper.50'));
 }
 
 /* Tokens with the same value in both themes, declared once for every themed

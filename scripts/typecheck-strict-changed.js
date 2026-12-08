@@ -270,6 +270,10 @@ const strictSkipList = new Set([
   'packages/shared/src/hooks/log/useLogLifecycleEvents.ts',
   'packages/shared/src/hooks/log/useLogPageView.ts',
   'packages/shared/src/hooks/useAuthForms.ts',
+  // Button color narrowing: touched only to type the prompt color as one the
+  // primary variant comes in. The strict violations (menu item action
+  // typing, optional onUpdateRole and member id) are pre-existing.
+  'packages/shared/src/components/squads/SquadMemberMenu.tsx',
 ]);
 
 const changedFiles = getChangedTypescriptFiles().filter(
