@@ -9,6 +9,7 @@ import {
   cloudinaryOrganizationImageFallback,
   cloudinaryPostImageCoverPlaceholder,
   cloudinarySquadsImageFallback,
+  getResponsiveImageSrcSet,
 } from '../../lib/image';
 import { fallbackImages } from '../../lib/config';
 
@@ -44,6 +45,8 @@ const ImageComponent = (
   {
     fallbackSrc,
     src,
+    srcSet,
+    sizes,
     alt,
     fetchPriority = 'auto',
     type = ImageType.Post,
@@ -64,13 +67,20 @@ const ImageComponent = (
     }
   };
 
+  const finalSrc = src ?? finalFallbackSrc;
+  // Passing `sizes` opts a media.daily.dev image into its smaller widths.
+  const finalSrcSet =
+    srcSet ?? (sizes ? getResponsiveImageSrcSet(finalSrc) : undefined);
+
   return (
     <img
       {...props}
+      srcSet={finalSrcSet}
+      sizes={sizes}
       fetchPriority={fetchPriority}
       ref={ref}
       alt={alt}
-      src={src ?? finalFallbackSrc}
+      src={finalSrc}
       onError={onError}
     />
   );

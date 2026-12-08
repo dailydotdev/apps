@@ -9,6 +9,7 @@ import VideoImage from '../../image/VideoImage';
 import type { UseCardCoverProps } from '../../../hooks/feed/useCardCover';
 import { useCardCover } from '../../../hooks/feed/useCardCover';
 import { CardImage } from './Card';
+import { gridCoverImageSizes } from '../../../lib/image';
 
 interface RenderProps {
   overlay: ReactNode;
@@ -44,7 +45,11 @@ export function SharedCardCover({
     onShare,
     className: coverClassName,
   });
-  const coverImageProps: ImageProps = { loading: 'lazy', ...imageProps };
+  const coverImageProps: ImageProps = {
+    loading: 'lazy',
+    sizes: gridCoverImageSizes,
+    ...imageProps,
+  };
   const imageClasses = classNames(
     imageProps?.className,
     shouldDimImage && 'opacity-16',

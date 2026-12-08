@@ -6,6 +6,7 @@ import { PlayIcon } from '../../icons';
 import { IconSize } from '../../Icon';
 import type { FeaturedWideColSpan, FeaturedWideHero } from './featuredWide';
 import { featuredWideImageColClass } from './featuredWide';
+import { gridCoverImageSizes } from '../../../lib/image';
 
 export type FeaturedWideImageColumnProps = {
   image?: string;
@@ -45,6 +46,7 @@ export const FeaturedWideImageColumn = ({
         alt=""
         loading="lazy"
         src={image}
+        sizes={gridCoverImageSizes}
         type={ImageType.Post}
         className={classNames(
           'absolute inset-0 size-full scale-110 object-cover blur-xl',
@@ -71,6 +73,7 @@ export const FeaturedWideImageColumn = ({
       <Image
         alt={alt}
         src={image}
+        sizes={gridCoverImageSizes}
         type={ImageType.Post}
         className={classNames(
           'relative size-full',
