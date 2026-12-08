@@ -4,7 +4,10 @@ import nock from 'nock';
 import { Response as NodeResponse } from 'node-fetch';
 import { gqlClient } from './common';
 import { gqlBatchRequest, setGqlBatchingEnabled } from './batch';
-import { resetGqlPersistedQueries } from './persistedQueries';
+import {
+  createPersistedFetch,
+  resetGqlPersistedQueries,
+} from './persistedQueries';
 
 const QUERY_A = `query A {
   a
@@ -315,6 +318,61 @@ describe('persisted queries', () => {
           response: { errors: notFound.errors },
         });
         expect(bodies).toHaveLength(1);
+      });
+    });
+
+    describe('in a request with a file', () => {
+      const textsUrl = `${apiUrl}/persisted-documents.json`;
+      const send = jest.fn().mockResolvedValue(undefined);
+      const persistedFetch = createPersistedFetch(() => send);
+      const upload = (query: string) => {
+        const body = new FormData();
+        body.append('operations', JSON.stringify({ query, variables: {} }));
+        body.append('map', '{"0":["variables.file"]}');
+        body.append('0', new Blob(['file']));
+
+        return persistedFetch(`${apiUrl}/graphql`, { method: 'POST', body });
+      };
+      const sentOperations = () =>
+        JSON.parse(send.mock.calls[0][1].body.get('operations'));
+
+      beforeEach(() => {
+        send.mockClear();
+        process.env.PERSISTED_DOCUMENTS_URL = textsUrl;
+      });
+
+      afterEach(() => {
+        delete process.env.PERSISTED_DOCUMENTS_URL;
+      });
+
+      it('sends the text of a reference', async () => {
+        nock(apiUrl)
+          .get('/persisted-documents.json')
+          .reply(200, { [id]: QUERY_A });
+
+        await upload(reference);
+
+        expect(sentOperations()).toEqual({ query: QUERY_A, variables: {} });
+        expect([...send.mock.calls[0][1].body.keys()]).toEqual([
+          'operations',
+          'map',
+          '0',
+        ]);
+      });
+
+      it('leaves a document that kept its text alone', async () => {
+        await upload(MUTATION);
+
+        expect(sentOperations()).toEqual({ query: MUTATION, variables: {} });
+      });
+
+      it('fails instead of sending a reference the API would not run', async () => {
+        nock(apiUrl).get('/persisted-documents.json').reply(500);
+
+        await expect(upload(reference)).rejects.toThrow(
+          'Could not load the GraphQL document of an upload',
+        );
+        expect(send).not.toHaveBeenCalled();
       });
     });
 

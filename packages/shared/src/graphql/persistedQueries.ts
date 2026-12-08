@@ -275,11 +275,58 @@ const safeParse = (text: string): unknown => {
   }
 };
 
+// A request with a file goes as multipart form data, which is never sent by
+// hash, so a reference in it gets its text back before it leaves.
+const withFormTexts = async (form: FormData): Promise<void> => {
+  const operations = form.get('operations');
+  const parsed =
+    typeof operations === 'string' ? safeParse(operations) : undefined;
+
+  if (!parsed || typeof parsed !== 'object') {
+    return;
+  }
+
+  const sources: GraphQLBody[] = Array.isArray(parsed) ? parsed : [parsed];
+  const bodies = await Promise.all(
+    sources.map(async (source) => {
+      const reference =
+        typeof source?.query === 'string'
+          ? parseReference(source.query)
+          : undefined;
+
+      if (!reference) {
+        return source;
+      }
+
+      const withText = await withReferenceText(source, reference);
+
+      if (!withText) {
+        throw new Error('Could not load the GraphQL document of an upload');
+      }
+
+      return withText;
+    }),
+  );
+
+  if (bodies.some((body, index) => body !== sources[index])) {
+    form.set(
+      'operations',
+      JSON.stringify(Array.isArray(parsed) ? bodies : bodies[0]),
+    );
+  }
+};
+
 // Wraps a `fetch` for GraphQL POSTs. A body with nothing to send by hash goes
 // straight to `getFetch()`, untouched.
 export const createPersistedFetch =
   (getFetch: () => typeof fetch): typeof fetch =>
   async (input, init) => {
+    if (typeof FormData !== 'undefined' && init?.body instanceof FormData) {
+      await withFormTexts(init.body);
+
+      return getFetch()(input, init);
+    }
+
     const parsed = parseBody(init?.body);
 
     if (!parsed || typeof parsed !== 'object') {
