@@ -1,22 +1,34 @@
-/* eslint-disable import/no-extraneous-dependencies, @typescript-eslint/no-var-requires */
-const focusVisible = require('postcss-focus-visible');
+/* eslint-disable @typescript-eslint/no-var-requires */
 
-// The polyfill fallbacks target the global `focus-visible` and
-// `js-focus-visible` classes, which CSS modules would hash into names the
-// polyfill never sets, so module files skip them.
+// Global `:focus-visible` rules used to come with polyfill copies scoped
+// under `.js-focus-visible`, one class more specific, and rules elsewhere
+// were written against that. Scoping the native rules under `:root` keeps
+// them as specific. CSS modules never had the copies, so they're skipped.
 const isModule = (result) =>
   /\.module\.css$/.test(
     result.opts.from || result.root.source?.input.file || '',
   );
 
-module.exports = (options) => {
-  const plugin = focusVisible(options);
-  return {
-    postcssPlugin: 'postcss-focus-visible-globals',
-    prepare(result) {
-      return isModule(result) ? {} : plugin.prepare(result);
-    },
-  };
-};
+module.exports = () => ({
+  postcssPlugin: 'postcss-focus-visible-specificity',
+  prepare(result) {
+    if (isModule(result)) {
+      return {};
+    }
+    return {
+      Rule(rule) {
+        if (!rule.selector.includes(':focus-visible')) {
+          return;
+        }
+        // eslint-disable-next-line no-param-reassign
+        rule.selectors = rule.selectors.map((selector) =>
+          selector.includes(':focus-visible') && !selector.startsWith(':root ')
+            ? `:root ${selector}`
+            : selector,
+        );
+      },
+    };
+  },
+});
 
 module.exports.postcss = true;

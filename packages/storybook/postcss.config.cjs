@@ -12,7 +12,6 @@ module.exports = ({ env }) => ({
       },
     }),
     require('tailwindcss/nesting')(),
-    require('postcss-focus-visible')(),
     require('postcss-custom-media')(),
     require('postcss-mixins')(),
     require('postcss-100vh-fix')(),

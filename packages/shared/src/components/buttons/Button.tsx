@@ -23,9 +23,10 @@ import {
   HorizontalPadding,
   IconSidePadding,
   SizeToGap,
-  VariantColorToClassName,
+  getVariantColorClassName,
   VariantToClassName,
 } from './common';
+import type { ButtonVariantColor } from './common';
 import classed from '../../lib/classed';
 
 export type IconType = React.ReactElement<IconProps>;
@@ -52,7 +53,7 @@ interface CommonButtonProps {
 }
 
 type ColorButtonProps =
-  | { color: ButtonColor; variant: ButtonVariant }
+  | ButtonVariantColor
   | { color?: never; variant?: ButtonVariant };
 
 type IconButtonProps =
@@ -76,6 +77,15 @@ export type ButtonProps<T extends AllowedTags> = BaseButtonProps &
   ComponentProps<T> & {
     ref?: Ref<ButtonElementType<T>>;
   };
+
+// For wrappers that set the variant themselves: a color from the caller could
+// land on a variant that doesn't come in it.
+export type ButtonPropsWithoutColor<T extends AllowedTags> =
+  ButtonProps<T> extends infer Props
+    ? Props extends unknown
+      ? Omit<Props, 'color'>
+      : never
+    : never;
 
 const variantFontWeight = (
   variant: ButtonVariant | undefined,
@@ -185,8 +195,9 @@ function ButtonComponent<TagName extends AllowedTags>(
         ),
         !iconOnly && icon && hasChildren && SizeToGap[size],
         iconPosition === ButtonIconPosition.Top && 'flex-col !gap-0.5 !px-2',
-        variant && !color && VariantToClassName[variant],
-        variant && color && VariantColorToClassName[variant]?.[color],
+        variant &&
+          ((color && getVariantColorClassName(variant, color)) ||
+            VariantToClassName[variant]),
         className,
       )}
       onMouseEnter={(e: ReactMouseEvent<AllowedElements>) => {

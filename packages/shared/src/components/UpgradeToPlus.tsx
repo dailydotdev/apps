@@ -20,8 +20,6 @@ type Props = {
   iconOnly?: boolean;
   target: TargetId;
   size?: ButtonSize;
-  variant?: ButtonVariant;
-  color?: ButtonColor;
   // Replaces the default call to action; also names an icon-only button.
   label?: string;
   iconClassName?: string;
@@ -29,11 +27,9 @@ type Props = {
 
 export const UpgradeToPlus = ({
   className,
-  color,
   size,
   iconOnly = false,
   target,
-  variant,
   label,
   iconClassName,
   ...attrs
@@ -47,7 +43,6 @@ export const UpgradeToPlus = ({
   const ctaCopy = { full: plusCta, short: plusCtaShort };
   const content = label ?? (isFullCTAText ? ctaCopy.full : ctaCopy.short);
   const showSaleLabel = isSaleActive && !iconOnly;
-  const defaultColor = ButtonColor.Bacon;
 
   const onClick = useCallback(
     (e: React.MouseEvent) => {
@@ -76,11 +71,10 @@ export const UpgradeToPlus = ({
         className={classNames(!iconOnly && 'flex-1', className)}
         icon={<DevPlusIcon className={iconClassName} />}
         size={size}
-        color={defaultColor}
+        color={ButtonColor.Bacon}
         variant={ButtonVariant.Primary}
         onClick={onClick}
         aria-label={iconOnly ? label : undefined}
-        {...(variant && { variant, color })}
         {...attrs}
       >
         {showSaleLabel ? (

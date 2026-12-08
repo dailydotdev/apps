@@ -67,7 +67,6 @@
     "postcss": "^8.5.30",
     "postcss-100vh-fix": "^1.0.2",
     "postcss-custom-media": "^11.0.3",
-    "postcss-focus-visible": "^10.0.0",
     "postcss-import": "^16.1.1",
     "postcss-mixins": "^9.0.4",
     "postcss-nesting": "^13.0.0",

@@ -73,9 +73,9 @@ export function BookmarkButton({
           }}
         >
           <QuaternaryButton
+            {...buttonPropsWithoutOnClick}
             color={ButtonColor.Bun}
             variant={ButtonVariant.Tertiary}
-            {...buttonPropsWithoutOnClick}
             type="button"
             iconPosition={ButtonIconPosition.Left}
             pressed={post.bookmarked}
@@ -97,9 +97,9 @@ export function BookmarkButton({
       side={tooltipSide}
     >
       <QuaternaryButton
+        {...buttonProps}
         color={ButtonColor.Bun}
         variant={ButtonVariant.Tertiary}
-        {...buttonProps}
         type="button"
         pressed={post.bookmarked}
         iconPosition={buttonIconPosition}
