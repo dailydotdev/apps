@@ -19,6 +19,19 @@ describe('persisted documents', () => {
 
   const entries = [...replacements.entries()] as Array<[string, Replacement[]]>;
 
+  // Multipart requests skip hashing, so a reference there runs nothing.
+  it('keeps the text of documents that upload files', () => {
+    const uploads = [...documents.values()].filter(({ text }) =>
+      /\$\w+\s*:\s*\[?\s*Upload\b/.test(text),
+    );
+    const replaced = new Set(
+      entries.flatMap(([, list]) => list.map(({ hash }) => hash)),
+    );
+
+    expect(uploads.map(({ name }) => name)).toContain('UploadContentImage');
+    expect(uploads.filter(({ hash }) => replaced.has(hash))).toEqual([]);
+  });
+
   it('resolves the documents the feed and post pages send', () => {
     const names = [...documents.values()].map(({ name }) => name);
 
