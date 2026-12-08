@@ -8,7 +8,10 @@ import {
 } from '../../../components/buttons/Button';
 import { useLogContext } from '../../../contexts/LogContext';
 import useLogEventOnce from '../../../hooks/log/useLogEventOnce';
-import { cloudinaryCharmNoComments } from '../../../lib/image';
+import {
+  cloudinaryCharmNoComments,
+  getResizedImageUrl,
+} from '../../../lib/image';
 import { LogEvent, TargetId, TargetType } from '../../../lib/log';
 import { getAppDownloadUrl } from '../appStoreLinks';
 import { mobileAppFooterHeight } from '../mobileAppFooter';
@@ -57,7 +60,7 @@ export function MobileAppFooter({ title }: MobileAppFooterProps): ReactElement {
             <div className="animate-charm-rise absolute inset-0">
               <div className="animate-charm-press absolute inset-0">
                 <img
-                  src={cloudinaryCharmNoComments}
+                  src={getResizedImageUrl(cloudinaryCharmNoComments, 320)}
                   alt=""
                   className="absolute -top-2.5 left-0 size-[6.625rem] max-w-none"
                 />

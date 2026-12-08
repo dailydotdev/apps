@@ -42,6 +42,7 @@ import { useAdLabel } from '../../../features/monetization/useAdLabel';
 import { anchorSponsoredRel } from '../../../lib/strings';
 import classed from '../../../lib/classed';
 import { Image } from '../../image/Image';
+import { gridCoverImageSizes } from '../../../lib/image';
 
 // Next to posts showing their TLDR, the creative takes their shorter cover.
 const TldrCardImage = classed(CardImage, gridCardTldrCoverClassName);
@@ -147,6 +148,7 @@ export const AdGrid = forwardRef<HTMLElement, AdGridProps>(function AdGrid(
             <AdImage
               className="mx-1 mb-1 min-h-20 flex-1"
               ad={ad}
+              sizes={gridCoverImageSizes}
               ImageComponent={CompactCardImage}
             />
           )}
@@ -155,6 +157,7 @@ export const AdGrid = forwardRef<HTMLElement, AdGridProps>(function AdGrid(
             <AdImage
               className="mx-1 mb-0 h-40 min-h-20 shrink"
               ad={ad}
+              sizes={gridCoverImageSizes}
               ImageComponent={CompactCardImage}
             />
           )}
@@ -162,6 +165,7 @@ export const AdGrid = forwardRef<HTMLElement, AdGridProps>(function AdGrid(
             <AdImage
               className="mx-1 mb-0"
               ad={ad}
+              sizes={gridCoverImageSizes}
               ImageComponent={isTldrArm ? TldrCardImage : CardImage}
             />
           )}
