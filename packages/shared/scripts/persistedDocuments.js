@@ -63,9 +63,16 @@ const getNamedType = (type) =>
 // untouched instead of by hash, so these documents keep their text in the
 // bundle. They are still registered: without a file they go as JSON, by the
 // hash of that text.
+const UPLOAD_TYPES = new Set([
+  'Upload',
+  // Input types of the API with a file inside.
+  'ParseOpportunityInput',
+  'ReimportOpportunityInput',
+]);
+
 const uploadsFiles = (operation) =>
-  (operation.variableDefinitions ?? []).some(
-    ({ type }) => getNamedType(type) === 'Upload',
+  (operation.variableDefinitions ?? []).some(({ type }) =>
+    UPLOAD_TYPES.has(getNamedType(type)),
   );
 
 class Unresolvable extends Error {}

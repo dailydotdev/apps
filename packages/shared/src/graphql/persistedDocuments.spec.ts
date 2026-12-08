@@ -22,13 +22,17 @@ describe('persisted documents', () => {
   // Multipart requests skip hashing, so a reference there runs nothing.
   it('keeps the text of documents that upload files', () => {
     const uploads = [...documents.values()].filter(({ text }) =>
-      /\$\w+\s*:\s*\[?\s*Upload\b/.test(text),
+      /\$\w+\s*:\s*\[?\s*(Upload|(Parse|Reimport)OpportunityInput)\b/.test(
+        text,
+      ),
     );
     const replaced = new Set(
       entries.flatMap(([, list]) => list.map(({ hash }) => hash)),
     );
 
-    expect(uploads.map(({ name }) => name)).toContain('UploadContentImage');
+    expect(uploads.map(({ name }) => name)).toEqual(
+      expect.arrayContaining(['UploadContentImage', 'ParseOpportunity']),
+    );
     expect(uploads.filter(({ hash }) => replaced.has(hash))).toEqual([]);
   });
 
