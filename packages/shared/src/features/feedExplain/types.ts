@@ -162,6 +162,19 @@ export interface RankedExplain {
   };
   /** The random nudge the score took, on feeds that try posts ranked just below. */
   explore?: number;
+  /**
+   * On a feed the click predictor orders (v124): the card's score, out of
+   * 1000, in the order the feed showed the shortlist. The factors above got
+   * the card onto the shortlist; this put it in its place. `rank` is its
+   * place among the shortlist, absent when it wasn't on it. `exposure` is
+   * set on the card shown so a new post gets a look, from `tail` such posts.
+   */
+  qhat?: {
+    fit: number;
+    rank?: number;
+    exposure?: boolean;
+    tail?: number;
+  };
 }
 
 /**

@@ -470,6 +470,14 @@ export interface ScoreBreakdownParts {
   /** The factors that left it as it was. */
   unchanged: ScoreFactor[];
   score: number;
+  /**
+   * On a feed the click predictor orders: the factors only got the card
+   * onto the shortlist, and `score` is the predictor's, out of 1000.
+   */
+  shortlisted?: {
+    /** Set on the card shown so a new post gets a look. */
+    exposure: boolean;
+  };
 }
 
 // At two decimals, as the breakdown shows it.
@@ -480,11 +488,17 @@ const hasEffect = ({ multiplier }: ScoreFactor): boolean =>
  * Each multiplier of the card's score, which multiply into its pick score.
  * The score has no fixed scale, only an order: the feed shows the highest
  * first, and most cards end up below 1.
+ *
+ * On a feed the click predictor orders (`qhat`), the multipliers only got
+ * the card onto the shortlist: the score is the predictor's, the variety
+ * rows are left out since they no longer move a card, and the parts say so
+ * with `shortlisted`.
  */
 export const getScoreBreakdown = (
   explain: RankedExplain,
 ): ScoreBreakdownParts => {
-  const { score, base, match, follow, age, seen, slot, explore } = explain;
+  const { score, base, match, follow, age, seen, explore, qhat } = explain;
+  const slot = qhat ? undefined : explain.slot;
   const cautious = base.optimism && base.cautious;
   const multipliers: ScoreFactor[] = [
     {
@@ -595,7 +609,8 @@ export const getScoreBreakdown = (
       ...moved.filter(({ multiplier }) => multiplier < 1),
     ],
     unchanged: known.filter((factor) => !hasEffect(factor)),
-    score: finalScore,
+    score: qhat ? qhat.fit : finalScore,
+    ...(qhat ? { shortlisted: { exposure: !!qhat.exposure } } : {}),
   };
 };
 
