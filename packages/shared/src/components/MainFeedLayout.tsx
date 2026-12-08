@@ -79,7 +79,6 @@ import {
   discussedFeedVersion,
   feature,
   featureFeedChips,
-  featureFeedSurvey,
   featureFeedHero,
   FeedChipsVariant,
   followingFeedVersion,
@@ -456,10 +455,6 @@ export default function MainFeedLayout({
     feature: feature.feedVersion,
     shouldEvaluate: feedName === SharedFeedPage.MyFeed,
   });
-  const { value: isFeedSurveyEnabled } = useConditionalFeature({
-    feature: featureFeedSurvey,
-    shouldEvaluate: !!user && feedName === SharedFeedPage.MyFeed,
-  });
   const { value: followingFeedV } = useConditionalFeature({
     feature: followingFeedVersion,
     shouldEvaluate: feedName === OtherFeedPage.Following,
@@ -642,6 +637,10 @@ export default function MainFeedLayout({
       dynamicFeedConfig?.queryIfLogged || feedConfig.queryIfLogged || null,
     );
     const shouldRequestFeedV2Highlights = query === FEED_V2_QUERY;
+    // The feed survey card is for signed-in users on My Feed; the API decides
+    // when a user is due it
+    const shouldRequestFeedSurvey =
+      !!user && feedName === SharedFeedPage.MyFeed;
 
     return {
       requestKey: feedConfig.requestKey,
@@ -651,7 +650,7 @@ export default function MainFeedLayout({
         ...dynamicFeedConfig?.variables,
         ...(shouldRequestFeedV2Highlights
           ? {
-              supportedTypes: isFeedSurveyEnabled
+              supportedTypes: shouldRequestFeedSurvey
                 ? [...feedV2SupportedTypes, feedV2SurveyType]
                 : feedV2SupportedTypes,
               highlightsLimit: FEED_V2_HIGHLIGHTS_LIMIT,
@@ -677,7 +676,6 @@ export default function MainFeedLayout({
     customFeedV,
     isTokenValid,
     feedVersion,
-    isFeedSurveyEnabled,
   ]);
 
   const [selectedAlgo, setSelectedAlgo, loadedAlgo] = usePersistentContext(
