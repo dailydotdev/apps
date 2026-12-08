@@ -22,9 +22,9 @@ const listChunks = (dir, files = []) => {
 };
 
 const findLeaks = ({ documents, chunksDir }) => {
-  const names = [...documents.values()].map(
-    ({ type, name }) => `${type}\\s+${name}`,
-  );
+  const names = [...documents.values()]
+    .filter(({ keepsText }) => !keepsText)
+    .map(({ type, name }) => `${type}\\s+${name}`);
   const pattern = new RegExp(`\\b(?:${names.join('|')})\\s*[({]`, 'g');
 
   return listChunks(chunksDir).flatMap((file) =>

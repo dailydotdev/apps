@@ -56,6 +56,18 @@ const toReferenceId = (hash) => hash.slice(0, REFERENCE_ID_LENGTH);
 // Subscriptions go over the websocket, which only takes text.
 const SUBSCRIPTION = 'subscription';
 
+const getNamedType = (type) =>
+  type.kind === 'NamedType' ? type.name.value : getNamedType(type.type);
+
+// A request with a file goes as multipart form data, which the client sends
+// untouched instead of by hash, so these documents keep their text in the
+// bundle. They are still registered: without a file they go as JSON, by the
+// hash of that text.
+const uploadsFiles = (operation) =>
+  (operation.variableDefinitions ?? []).some(
+    ({ type }) => getNamedType(type) === 'Upload',
+  );
+
 class Unresolvable extends Error {}
 
 const getLine = (mod, node) =>
@@ -961,6 +973,12 @@ const createExtractor = ({ roots = DEFAULT_ROOTS } = {}) => {
         text,
       };
 
+      if (uploadsFiles(operation)) {
+        documents.set(hash, { ...document, keepsText: true });
+
+        return;
+      }
+
       const referenceId = toReferenceId(hash);
       const collision = referenceIds.get(referenceId);
 
@@ -1073,9 +1091,12 @@ const toManifest = (documents) =>
 // API does not know one (see `src/graphql/persistedQueries.ts`).
 const writeReferenceTexts = (outputPath) => {
   const { documents } = createExtractor().extract();
+  const references = new Map(
+    [...documents].filter(([, { keepsText }]) => !keepsText),
+  );
   const content = JSON.stringify(
     Object.fromEntries(
-      Object.entries(toManifest(documents)).map(([hash, text]) => [
+      Object.entries(toManifest(references)).map(([hash, text]) => [
         toReferenceId(hash),
         text,
       ]),
