@@ -1,5 +1,7 @@
 import React from 'react';
-import { render, screen } from '@testing-library/react';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { render, screen, waitFor } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { AchievementTrackerButton } from './AchievementTrackerButton';
 import type { UserAchievement } from '../../graphql/user/achievements';
 import { AchievementType } from '../../graphql/user/achievements';
@@ -7,7 +9,8 @@ import { AchievementType } from '../../graphql/user/achievements';
 const mockUseAuthContext = jest.fn();
 const mockUseSettingsContext = jest.fn();
 const mockUseConditionalFeature = jest.fn();
-const mockUseProfileAchievements = jest.fn();
+const mockUseAchievementTracker = jest.fn();
+const mockGetUserAchievements = jest.fn();
 const mockUseTrackedAchievement = jest.fn();
 const mockUseViewSize = jest.fn();
 const mockUseLazyModal = jest.fn();
@@ -24,17 +27,28 @@ jest.mock('../../hooks/useConditionalFeature', () => ({
   useConditionalFeature: () => mockUseConditionalFeature(),
 }));
 
-jest.mock('../../hooks/profile/useProfileAchievements', () => ({
-  useProfileAchievements: () => mockUseProfileAchievements(),
-}));
-
 jest.mock('../../hooks/profile/useTrackedAchievement', () => ({
   useTrackedAchievement: () => mockUseTrackedAchievement(),
 }));
 
 jest.mock('../../hooks/profile/useAchievementTracker', () => ({
-  useAchievementTracker: () => ({ isSettled: true }),
+  useAchievementTracker: () => mockUseAchievementTracker(),
 }));
+
+jest.mock('../../graphql/user/achievements', () =>
+  Object.defineProperties(
+    {},
+    {
+      ...Object.getOwnPropertyDescriptors(
+        jest.requireActual('../../graphql/user/achievements'),
+      ),
+      getUserAchievements: {
+        value: (...args: unknown[]) => mockGetUserAchievements(...args),
+        enumerable: true,
+      },
+    },
+  ),
+);
 
 jest.mock('../../hooks', () => ({
   useViewSize: (...args: unknown[]) => mockUseViewSize(...args),
@@ -119,13 +133,10 @@ const defaultTrackedAchievementHook = {
   isUntrackPending: false,
 };
 
-const defaultProfileAchievementsHook = {
-  achievements: [mockTrackedAchievement],
+const defaultAchievementTrackerHook = {
   unlockedCount: 0,
   totalCount: 1,
-  totalAchievementXp: 0,
   isPending: false,
-  isError: false,
 };
 
 beforeEach(() => {
@@ -133,7 +144,8 @@ beforeEach(() => {
   mockUseAuthContext.mockReturnValue({ user: { id: 'u1' } });
   mockUseSettingsContext.mockReturnValue({ optOutAchievements: false });
   mockUseConditionalFeature.mockReturnValue({ value: true, isLoading: false });
-  mockUseProfileAchievements.mockReturnValue(defaultProfileAchievementsHook);
+  mockUseAchievementTracker.mockReturnValue(defaultAchievementTrackerHook);
+  mockGetUserAchievements.mockResolvedValue([mockTrackedAchievement]);
   mockUseTrackedAchievement.mockReturnValue(defaultTrackedAchievementHook);
   mockUseViewSize.mockReturnValue(false);
   mockUseLazyModal.mockReturnValue({
@@ -143,7 +155,11 @@ beforeEach(() => {
 });
 
 const renderComponent = (quiet?: boolean) =>
-  render(<AchievementTrackerButton quiet={quiet} />);
+  render(
+    <QueryClientProvider client={new QueryClient()}>
+      <AchievementTrackerButton quiet={quiet} />
+    </QueryClientProvider>,
+  );
 
 it('returns null when user is not logged in', () => {
   mockUseAuthContext.mockReturnValue({ user: null });
@@ -163,15 +179,44 @@ it('returns null when the feature flag is disabled', () => {
   expect(container).toBeEmptyDOMElement();
 });
 
-it('renders skeleton placeholder while achievements list is loading', () => {
-  mockUseProfileAchievements.mockReturnValue({
-    ...defaultProfileAchievementsHook,
+it('renders skeleton placeholder while achievement stats are loading', () => {
+  mockUseAchievementTracker.mockReturnValue({
+    ...defaultAchievementTrackerHook,
     isPending: true,
   });
   renderComponent();
   const skeleton = screen.getByTestId('achievement-tracker-skeleton');
   expect(skeleton).toHaveClass('animate-pulse', 'h-10', 'w-10');
   expect(screen.queryByRole('button')).not.toBeInTheDocument();
+});
+
+it('returns null when every achievement is unlocked', () => {
+  mockUseAchievementTracker.mockReturnValue({
+    ...defaultAchievementTrackerHook,
+    unlockedCount: 1,
+  });
+  const { container } = renderComponent();
+  expect(container).toBeEmptyDOMElement();
+});
+
+it('loads the full achievement list only when opening the picker', async () => {
+  const openModal = jest.fn();
+  mockUseLazyModal.mockReturnValue({ openModal, closeModal: jest.fn() });
+  renderComponent();
+  expect(mockGetUserAchievements).not.toHaveBeenCalled();
+
+  await userEvent.click(screen.getByRole('button'));
+
+  await waitFor(() =>
+    expect(openModal).toHaveBeenCalledWith(
+      expect.objectContaining({
+        props: expect.objectContaining({
+          achievements: [mockTrackedAchievement],
+        }),
+      }),
+    ),
+  );
+  expect(mockGetUserAchievements).toHaveBeenCalledWith('u1');
 });
 
 it('renders skeleton placeholder while tracked achievement query is pending', () => {

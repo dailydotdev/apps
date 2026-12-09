@@ -143,9 +143,10 @@ export const TRACKED_ACHIEVEMENT_QUERY = gql`
 `;
 
 export const ACHIEVEMENT_TRACKER_QUERY = gql`
-  query AchievementTracker($userId: ID!) {
-    userAchievements(userId: $userId) {
-      ...UserAchievementFragment
+  query AchievementTracker {
+    userAchievementStats {
+      totalAchievements
+      unlockedCount
     }
     trackedAchievement {
       ...UserAchievementFragment
@@ -265,17 +266,19 @@ export const getUserAchievements = async (
   return result.userAchievements;
 };
 
+export interface UserAchievementStats {
+  totalAchievements: number;
+  unlockedCount: number;
+}
+
 export type AchievementTrackerData = {
-  userAchievements: UserAchievement[];
+  userAchievementStats: UserAchievementStats;
   trackedAchievement: UserAchievement | null;
 };
 
-export const getAchievementTracker = async (
-  userId: string,
-): Promise<AchievementTrackerData> =>
-  gqlBatchRequest<AchievementTrackerData>(ACHIEVEMENT_TRACKER_QUERY, {
-    userId,
-  });
+export const getAchievementTracker =
+  async (): Promise<AchievementTrackerData> =>
+    gqlBatchRequest<AchievementTrackerData>(ACHIEVEMENT_TRACKER_QUERY);
 
 export const getTrackedAchievement =
   async (): Promise<UserAchievement | null> => {
