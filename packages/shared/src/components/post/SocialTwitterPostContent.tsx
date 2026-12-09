@@ -24,6 +24,10 @@ import Markdown from '../Markdown';
 import { PostClickbaitShield } from './common/PostClickbaitShield';
 import { EmbeddedTweetPreview } from '../cards/socialTwitter/EmbeddedTweetPreview';
 import {
+  EmbeddedArticlePreview,
+  isSharedXArticle,
+} from '../cards/socialTwitter/EmbeddedArticlePreview';
+import {
   getSocialTextDirectionProps,
   getSocialTwitterMetadataLabel,
 } from '../cards/socialTwitter/socialTwitterHelpers';
@@ -106,6 +110,8 @@ export function SocialTwitterPostContentRaw({
   const isArticleWithBody = !!articleBodyHtml;
   const shouldRenderPrimaryTweetPreview =
     isSocialTwitterPost(post) && !isThread && !isArticleWithBody;
+  const hasSharedArticle = isSharedXArticle(post);
+  const isSharedArticleRepost = hasSharedArticle && post.subType === 'repost';
   const shouldHideRepostHeadlineAndTags =
     post.subType === 'repost' &&
     !post.contentHtml?.trim() &&
@@ -236,7 +242,10 @@ export function SocialTwitterPostContentRaw({
               />
             </div>
           )}
-          {shouldRenderPrimaryTweetPreview && (
+          {shouldRenderPrimaryTweetPreview && isSharedArticleRepost && (
+            <EmbeddedArticlePreview post={post} className="mb-5" />
+          )}
+          {shouldRenderPrimaryTweetPreview && !isSharedArticleRepost && (
             <EmbeddedTweetPreview
               post={post}
               className="mb-5 w-full"
@@ -244,7 +253,11 @@ export function SocialTwitterPostContentRaw({
               bodyClassName="typo-markdown"
               showImage
               interactiveImage
-            />
+            >
+              {hasSharedArticle && (
+                <EmbeddedArticlePreview post={post} className="mt-3" />
+              )}
+            </EmbeddedTweetPreview>
           )}
           {showCommunitySentiment && (
             <CommunitySentiment
