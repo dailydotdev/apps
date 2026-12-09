@@ -123,6 +123,15 @@ describe('getResizedImageUrl', () => {
     ).toBe(resized('c_limit,f_auto,q_auto,w_480', 'v1/posts/abc'));
   });
 
+  it('swaps an upload stored without a version or folder', () => {
+    expect(
+      getResizedImageUrl(
+        'https://media.daily.dev/image/upload/s--zW--/f_auto/q_auto/advertiser_bar_icon.svg',
+        320,
+      ),
+    ).toBe(resized('c_limit,f_auto,q_auto,w_320', 'advertiser_bar_icon.svg'));
+  });
+
   it('keeps the first-frame still of a GIF upload', () => {
     expect(
       getResizedImageUrl(
@@ -134,7 +143,6 @@ describe('getResizedImageUrl', () => {
 
   it.each([
     'https://media.daily.dev/image/upload/t_logo,f_auto/v1/logos/hn',
-    'https://media.daily.dev/image/upload/s--zW--/f_auto/q_auto/advertiser_bar_icon.svg',
     'https://media.daily.dev/image/upload/f_auto/public/squad_tour0',
     'https://lh3.googleusercontent.com/a-/abc=s96-c',
     '',

@@ -1,6 +1,8 @@
 import type { Ad } from '../../../graphql/posts';
 import type { AdSlotLifecycle } from '../adSlotLifecycle';
 import { parseHttpUrl } from '../../../lib/links';
+import type { DailyMediaImageWidth } from '../../../lib/image';
+import { getResizedImageUrl } from '../../../lib/image';
 import { REFERENCE_RATIO } from './sponsorLogoSizing';
 
 export enum SponsorTier {
@@ -165,14 +167,26 @@ export const resolveSponsor = (
   tier: creative.tier,
 });
 
+/**
+ * Logos arrive at whatever size the advertiser uploaded and draw 16-18px
+ * tall. A wall mark is at most `WALL_MAX_WIDTH` (96px) wide, so 320px covers
+ * it past 3x; the gold mark has no width cap and gets the 640px one.
+ */
+export const WALL_LOGO_WIDTH: DailyMediaImageWidth = 320;
+export const GOLD_LOGO_WIDTH: DailyMediaImageWidth = 640;
+
 export const getSponsorLogo = (
   sponsor: ResolvedSponsor,
   isLightTheme: boolean,
+  width: DailyMediaImageWidth,
 ): string =>
-  (isLightTheme ? sponsor.logoLight : sponsor.logoDark) ||
-  sponsor.logoLight ||
-  sponsor.logoDark ||
-  sponsor.logo;
+  getResizedImageUrl(
+    (isLightTheme ? sponsor.logoLight : sponsor.logoDark) ||
+      sponsor.logoLight ||
+      sponsor.logoDark ||
+      sponsor.logo,
+    width,
+  );
 
 export const getSponsorAd = (sponsor: ResolvedSponsor): Ad => ({
   source: sponsor.company,

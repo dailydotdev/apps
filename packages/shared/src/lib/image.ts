@@ -302,7 +302,7 @@ export const smallPostImage = (url: string): string => {
 // allowlisting its resolved `f_webp` strings in the Cloudinary transformation
 // log first. `pg_1` is kept so GIF uploads stay first-frame stills.
 const DAILY_MEDIA_RESIZABLE_PATTERN =
-  /^(https:\/\/media\.daily\.dev\/image\/upload\/)(?:s--[\w-]+--\/)?f_auto(,pg_1)?(?:,q_auto)?\/(v\d+\/.+)$/;
+  /^(https:\/\/media\.daily\.dev\/image\/upload\/)(?:s--[\w-]+--\/)?f_auto(,pg_1)?(?:[,/]q_auto)?\/(v\d+\/.+|[^/]+)$/;
 
 const dailyMediaCropByWidth = {
   96: 'c_fill',
