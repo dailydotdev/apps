@@ -15,19 +15,30 @@ import type {
   EmojiCategoryId,
   EmojiOption,
 } from '../../lib/emojis';
+import type * as EmojiLib from '../../lib/emojis';
+import { retryImport } from '../../lib/lazyComponent';
 import {
-  emojiCategories,
-  findEmojiOption,
-  getRecentEmojis,
-  saveRecentEmoji,
-  searchEmojis,
-} from '../../lib/emojis';
+  cancelIdleCallback,
+  requestIdleCallback,
+} from '../../lib/idleCallback';
 
 const DROPDOWN_GAP = 4;
 const VIEWPORT_MARGIN = 12;
 const MIN_DROPDOWN_WIDTH = 280;
 const MIN_DROPDOWN_HEIGHT = 160;
 const FALLBACK_DROPDOWN_HEIGHT = 360;
+
+let emojiLib: Promise<typeof EmojiLib> | undefined;
+const loadEmojiLib = (): Promise<typeof EmojiLib> => {
+  emojiLib ??= retryImport(
+    () => import(/* webpackChunkName: "emojiData" */ '../../lib/emojis'),
+  ).catch((error) => {
+    emojiLib = undefined;
+    throw error;
+  });
+
+  return emojiLib;
+};
 
 const recentEmojiCategoryMeta = {
   id: 'recent',
@@ -57,7 +68,8 @@ export const EmojiPicker = ({
 }: EmojiPickerProps): ReactElement => {
   const [isOpen, setIsOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
-  const [recentEmojis, setRecentEmojis] = useState(getRecentEmojis);
+  const [emojis, setEmojis] = useState<typeof EmojiLib>();
+  const [recentEmojis, setRecentEmojis] = useState<string[]>([]);
   const [dropdownPosition, setDropdownPosition] = useState({
     top: 0,
     left: 0,
@@ -72,6 +84,21 @@ export const EmojiPicker = ({
   const categorySectionRefs = useRef<
     Partial<Record<EmojiCategoryId, HTMLDivElement>>
   >({});
+
+  const loadEmojis = useCallback(() => {
+    loadEmojiLib()
+      .then((lib) => {
+        setEmojis(lib);
+        setRecentEmojis(lib.getRecentEmojis());
+      })
+      .catch(() => undefined);
+  }, []);
+
+  useEffect(() => {
+    const handle = requestIdleCallback(loadEmojis, { timeout: 2000 });
+
+    return () => cancelIdleCallback(handle);
+  }, [loadEmojis]);
 
   const updateDropdownPosition = useCallback(() => {
     if (triggerRef.current) {
@@ -166,11 +193,13 @@ export const EmojiPicker = ({
   const handleSelect = useCallback(
     (emoji: string) => {
       onChange(emoji);
-      setRecentEmojis(saveRecentEmoji(emoji));
+      if (emojis) {
+        setRecentEmojis(emojis.saveRecentEmoji(emoji));
+      }
       setIsOpen(false);
       setSearchQuery('');
     },
-    [onChange],
+    [emojis, onChange],
   );
 
   const clearValue = useCallback(() => {
@@ -180,22 +209,31 @@ export const EmojiPicker = ({
   }, [onChange]);
 
   const toggleOpen = useCallback(() => {
+    loadEmojis();
     setIsOpen((open) => !open);
-  }, []);
+  }, [loadEmojis]);
 
   const searchResults = useMemo(() => {
-    return searchEmojis(searchQuery);
-  }, [searchQuery]);
+    return emojis?.searchEmojis(searchQuery) ?? [];
+  }, [emojis, searchQuery]);
 
   const emojisToShow = searchQuery.trim() ? searchResults : [];
   const recentEmojiOptions = useMemo(() => {
+    if (!emojis) {
+      return [];
+    }
+
     return recentEmojis
-      .map(findEmojiOption)
+      .map(emojis.findEmojiOption)
       .filter((item): item is EmojiOption => !!item);
-  }, [recentEmojis]);
+  }, [emojis, recentEmojis]);
   const categoriesToShow = useMemo<EmojiCategory[]>(() => {
+    if (!emojis) {
+      return [];
+    }
+
     if (recentEmojiOptions.length === 0) {
-      return emojiCategories;
+      return emojis.emojiCategories;
     }
 
     return [
@@ -203,9 +241,9 @@ export const EmojiPicker = ({
         ...recentEmojiCategoryMeta,
         emojis: recentEmojiOptions,
       },
-      ...emojiCategories,
+      ...emojis.emojiCategories,
     ];
-  }, [recentEmojiOptions]);
+  }, [emojis, recentEmojiOptions]);
   const showCategories = !searchQuery.trim();
 
   const scrollToCategory = useCallback((categoryId: EmojiCategoryId) => {
@@ -377,7 +415,7 @@ export const EmojiPicker = ({
                   </div>
                 )}
 
-                {!showCategories && emojisToShow.length === 0 && (
+                {!!emojis && !showCategories && emojisToShow.length === 0 && (
                   <Typography
                     type={TypographyType.Callout}
                     className="py-4 text-center text-text-tertiary"
