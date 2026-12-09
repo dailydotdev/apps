@@ -1,5 +1,6 @@
 import type { ReactElement } from 'react';
 import React from 'react';
+import { useQueryClient } from '@tanstack/react-query';
 import classNames from 'classnames';
 import type { IconType } from '../buttons/Button';
 import { Button, ButtonSize, ButtonVariant } from '../buttons/Button';
@@ -9,7 +10,7 @@ import { AttentionDot } from '../AttentionDot';
 import { useAuthContext } from '../../contexts/AuthContext';
 import { useSettingsContext } from '../../contexts/SettingsContext';
 import { useConditionalFeature } from '../../hooks/useConditionalFeature';
-import { useProfileAchievements } from '../../hooks/profile/useProfileAchievements';
+import { profileAchievementsQueryOptions } from '../../hooks/profile/useProfileAchievements';
 import { useTrackedAchievement } from '../../hooks/profile/useTrackedAchievement';
 import { useAchievementTracker } from '../../hooks/profile/useAchievementTracker';
 import { getTargetCount } from '../../graphql/user/achievements';
@@ -81,6 +82,7 @@ interface AchievementTrackerButtonProps {
 export function AchievementTrackerButton({
   quiet = false,
 }: AchievementTrackerButtonProps = {}): ReactElement | null {
+  const queryClient = useQueryClient();
   const { openModal, closeModal } = useLazyModal();
   const { user } = useAuthContext();
   const { optOutAchievements } = useSettingsContext();
@@ -93,15 +95,13 @@ export function AchievementTrackerButton({
     shouldEvaluate: !!user,
   });
   const isExperimentEnabled = isAchievementTrackingWidgetEnabled === true;
-  const { isSettled } = useAchievementTracker(
-    isExperimentEnabled && !isAchievementTrackingWidgetLoading,
-  );
   const {
-    achievements,
     unlockedCount,
     totalCount,
     isPending: isAchievementsPending,
-  } = useProfileAchievements(user, isExperimentEnabled && isSettled);
+  } = useAchievementTracker(
+    isExperimentEnabled && !isAchievementTrackingWidgetLoading,
+  );
 
   const shouldRender = shouldShowAchievementTracker({
     isExperimentEnabled,
@@ -110,9 +110,8 @@ export function AchievementTrackerButton({
   });
   const shouldQueryTrackedAchievement =
     !!user &&
-    isSettled &&
     !isAchievementTrackingWidgetLoading &&
-    (!isExperimentEnabled || !isAchievementsPending) &&
+    !isAchievementsPending &&
     shouldRender;
   const {
     trackedAchievement,
@@ -167,11 +166,18 @@ export function AchievementTrackerButton({
     closeModal();
   };
 
-  const handleClick = () => {
+  const prefetchAchievements = () =>
+    queryClient.prefetchQuery(profileAchievementsQueryOptions(user));
+
+  const handleClick = async () => {
+    const achievements = await queryClient
+      .fetchQuery(profileAchievementsQueryOptions(user))
+      .catch(() => []);
+
     openModal({
       type: LazyModal.AchievementPicker,
       props: {
-        achievements: achievements ?? [],
+        achievements,
         trackedAchievementId: trackedAchievement?.achievement.id,
         onTrack: handleTrack,
         onUntrack: handleUntrack,
@@ -252,6 +258,8 @@ export function AchievementTrackerButton({
           )) as unknown as IconType
         }
         onClick={handleClick}
+        onPointerEnter={prefetchAchievements}
+        onFocus={prefetchAchievements}
         disabled={isTrackerUpdating}
         aria-label={
           isTrackingAchievement ? trackedLabel : 'Track an achievement'

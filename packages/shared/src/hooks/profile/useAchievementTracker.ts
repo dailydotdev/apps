@@ -5,7 +5,9 @@ import { disabledRefetch } from '../../lib/func';
 import { useAuthContext } from '../../contexts/AuthContext';
 
 interface UseAchievementTracker {
-  isSettled: boolean;
+  isPending: boolean;
+  unlockedCount: number;
+  totalCount: number;
 }
 
 export const useAchievementTracker = (
@@ -15,21 +17,17 @@ export const useAchievementTracker = (
   const { user } = useAuthContext();
   const enabled = !!user?.id && shouldQuery;
 
-  const { isFetched } = useQuery({
+  const { data, isPending } = useQuery({
     queryKey: generateQueryKey(RequestKey.AchievementTracker, user),
     queryFn: async () => {
-      const data = await getAchievementTracker(user!.id);
+      const result = await getAchievementTracker();
 
-      queryClient.setQueryData(
-        generateQueryKey(RequestKey.UserAchievements, user, 'profile'),
-        data.userAchievements,
-      );
       queryClient.setQueryData(
         generateQueryKey(RequestKey.TrackedAchievement, user, 'profile'),
-        data.trackedAchievement,
+        result.trackedAchievement,
       );
 
-      return data;
+      return result;
     },
     staleTime: StaleTime.Default,
     retry: false,
@@ -37,5 +35,9 @@ export const useAchievementTracker = (
     ...disabledRefetch,
   });
 
-  return { isSettled: !enabled || isFetched };
+  return {
+    isPending: enabled && isPending,
+    unlockedCount: data?.userAchievementStats?.unlockedCount ?? 0,
+    totalCount: data?.userAchievementStats?.totalAchievements ?? 0,
+  };
 };
