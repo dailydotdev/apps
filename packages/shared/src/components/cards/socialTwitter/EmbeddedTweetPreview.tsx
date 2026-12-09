@@ -1,4 +1,4 @@
-import type { ReactElement } from 'react';
+import type { ReactElement, ReactNode } from 'react';
 import React from 'react';
 import classNames from 'classnames';
 import type { Post } from '../../../graphql/posts';
@@ -26,6 +26,7 @@ interface EmbeddedTweetPreviewProps {
   fillAvailableHeight?: boolean;
   showImage?: boolean;
   interactiveImage?: boolean;
+  children?: ReactNode;
 }
 
 export function EmbeddedTweetPreview({
@@ -37,6 +38,7 @@ export function EmbeddedTweetPreview({
   fillAvailableHeight = false,
   showImage = false,
   interactiveImage = false,
+  children,
 }: EmbeddedTweetPreviewProps): ReactElement {
   const resolvedBodyClassName = bodyClassName ?? 'typo-callout';
 
@@ -154,6 +156,7 @@ export function EmbeddedTweetPreview({
             fallbackSrc={cloudinaryPostImageCoverPlaceholder}
           />
         ))}
+      {children}
     </div>
   );
 }
