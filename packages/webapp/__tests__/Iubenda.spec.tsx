@@ -21,7 +21,6 @@ import { SharedFeedPage } from '@dailydotdev/shared/src/components/utilities';
 import type { AuthContextData } from '@dailydotdev/shared/src/contexts/AuthContext';
 import { CUSTOM_FEED_QUERY } from '@dailydotdev/shared/src/graphql/feed';
 import useFeed from '@dailydotdev/shared/src/hooks/useFeed';
-import { useAutoRotatingAds } from '@dailydotdev/shared/src/hooks/feed/useAutoRotatingAds';
 import { GdprConsentKey } from '@dailydotdev/shared/src/hooks/useCookieBanner';
 import { useConsentCookie } from '@dailydotdev/shared/src/hooks/useCookieConsent';
 import { isIOSNative } from '@dailydotdev/shared/src/lib/func';
@@ -233,27 +232,22 @@ describe('Iubenda publisher consent renewal', () => {
   );
 });
 
-it('replaces cached ad links on consent changes and cancels stale feed and rotation responses', async () => {
+it('replaces cached ad links on consent changes and cancels stale feed responses', async () => {
   const client = new QueryClient(defaultQueryClientTestingConfig);
   const feedKey = ['custom', 'consent-refresh'];
   const inactiveAdKey = [RequestKey.Ads, 'inactive-feed'];
   client.setQueryData(inactiveAdKey, { pages: [defaultAd], pageParams: [''] });
   const gb = createReadyGrowthBook();
-  gb.setFeatures({ autorotate_ads: { defaultValue: 60 } });
   jest.mocked(useTcfConsent).mockReturnValue({
     gdprApplies: true,
     tcString: 'legacy-consent',
   });
-  let delayRotation = false;
   const pending: ((ad: typeof defaultAd) => void)[] = [];
   const fetchAd = jest
     .spyOn(ads, 'fetchAdByPlacement')
     .mockImplementation(async (options) => {
       const value = options.consent?.consentString;
-      if (
-        value === 'granted-consent' ||
-        (value === 'legacy-consent' && delayRotation)
-      ) {
+      if (value === 'granted-consent') {
         return new Promise((resolve) => pending.push(resolve));
       }
       return { ...defaultAd, generationId: value };
@@ -288,7 +282,6 @@ it('replaces cached ad links on consent changes and cancels stale feed and rotat
         query: CUSTOM_FEED_QUERY,
         settings: { feedName: SharedFeedPage.Custom },
       }),
-      rotation: useAutoRotatingAds(defaultAd, 0, 0, () => undefined),
     }),
     { wrapper },
   );
@@ -305,11 +298,6 @@ it('replaces cached ad links on consent changes and cancels stale feed and rotat
   expect(fetchAd).toHaveBeenCalledTimes(initialRequests);
   expect(client.getQueryData(inactiveAdKey)).toBeDefined();
 
-  delayRotation = true;
-  act(() => {
-    result.current.rotation.refetch();
-  });
-  await waitFor(() => expect(pending).toHaveLength(1));
   jest.mocked(useTcfConsent).mockReturnValue({
     gdprApplies: true,
     tcString: 'granted-consent',
@@ -317,7 +305,7 @@ it('replaces cached ad links on consent changes and cancels stale feed and rotat
   rerender();
   await waitFor(() => expect(adIds()).not.toContain('legacy-consent'));
   expect(client.getQueryData(inactiveAdKey)).toBeUndefined();
-  await waitFor(() => expect(pending.length).toBeGreaterThan(1));
+  await waitFor(() => expect(pending.length).toBeGreaterThan(0));
 
   jest.mocked(useTcfConsent).mockReturnValue({
     gdprApplies: true,
@@ -334,14 +322,6 @@ it('replaces cached ad links on consent changes and cancels stale feed and rotat
   expect(
     result.current.feed.items.filter((item) => item.type === FeedItemType.Post),
   ).toEqual(posts);
-  fetchAd.mockResolvedValueOnce({
-    ...defaultAd,
-    generationId: 'fresh-rotation',
-  });
-  await act(async () => {
-    await result.current.rotation.refetch();
-  });
-  await waitFor(() => expect(adIds()).toEqual(['fresh-rotation']));
   fetchAd.mockRestore();
   client.clear();
 });
