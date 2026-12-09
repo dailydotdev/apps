@@ -8,7 +8,6 @@ import {
   waitFor,
 } from '@testing-library/react';
 import { QueryClient, useQuery } from '@tanstack/react-query';
-import { GrowthBook } from '@growthbook/growthbook-react';
 import nock from 'nock';
 import { subDays } from 'date-fns';
 import { TestBootProvider } from '../../../__tests__/helpers/boot';
@@ -57,7 +56,6 @@ const networkError = new TypeError('Failed to fetch');
 const renderViewPost = ({
   client,
   requestMethod,
-  celebrationFlag = false,
   streakGoal = null,
   isCompanion = false,
   initialStreak = streak,
@@ -67,7 +65,6 @@ const renderViewPost = ({
 }: {
   client: QueryClient;
   requestMethod: jest.Mock;
-  celebrationFlag?: boolean;
   streakGoal?: StreakGoal | null;
   isCompanion?: boolean;
   initialStreak?: UserStreak;
@@ -76,17 +73,10 @@ const renderViewPost = ({
   settings?: ComponentProps<typeof TestBootProvider>['settings'];
 }) => {
   client.setQueryData(REQUEST_PROTOCOL_KEY, { requestMethod, isCompanion });
-  const gb = new GrowthBook({
-    features: {
-      streak_improvements: { defaultValue: celebrationFlag || !!streakGoal },
-    },
-  });
-  const getFeatureValue = jest.spyOn(gb, 'getFeatureValue');
   const wrapper = ({ children }: { children: ReactNode }) => (
     <TestBootProvider
       client={client}
       auth={{ user }}
-      gb={gb}
       settings={{ optOutReadingStreak: false, streakGoal, ...settings }}
       alerts={alerts}
       log={log}
@@ -110,7 +100,7 @@ const renderViewPost = ({
     { wrapper },
   );
 
-  return { ...view, getFeatureValue };
+  return view;
 };
 
 describe('useViewPost', () => {
@@ -397,7 +387,6 @@ describe('useViewPost', () => {
       const { result } = renderViewPost({
         client,
         requestMethod: requestMethod(),
-        celebrationFlag: true,
         initialStreak: dayFive,
         log: { logEvent },
       });
@@ -424,7 +413,6 @@ describe('useViewPost', () => {
       const { result } = renderViewPost({
         client,
         requestMethod: requestMethod(),
-        celebrationFlag: true,
         streakGoal: 7,
         initialStreak: dayFive,
         log: { logEvent },
@@ -492,7 +480,6 @@ describe('useViewPost', () => {
       const { result } = renderViewPost({
         client,
         requestMethod: requestMethod(),
-        celebrationFlag: true,
         streakGoal: 7,
         initialStreak: daySixYesterday,
       });
@@ -583,45 +570,7 @@ describe('useViewPost', () => {
       });
     });
 
-    it('should not evaluate the flag for users who opted out of streaks', async () => {
-      mockGraphQL({
-        request: { query: USER_STREAK_QUERY },
-        result: { data: { userStreak: daySix } },
-      });
-      const { result, getFeatureValue } = renderViewPost({
-        client,
-        requestMethod: requestMethod(),
-        celebrationFlag: true,
-        initialStreak: dayFive,
-        settings: { optOutReadingStreak: true },
-      });
-
-      await act(async () => {
-        await result.current('p1');
-      });
-
-      expect(getToast()).toBeFalsy();
-      expect(
-        getFeatureValue.mock.calls.some(([id]) => id === 'streak_improvements'),
-      ).toBe(false);
-    });
-
-    it('should not evaluate the flag while settings are loading', async () => {
-      const { getFeatureValue } = renderViewPost({
-        client,
-        requestMethod: requestMethod(),
-        celebrationFlag: true,
-        settings: { loadedSettings: false },
-      });
-
-      await act(() => Promise.resolve());
-      expect(
-        getFeatureValue.mock.calls.some(([id]) => id === 'streak_improvements'),
-      ).toBe(false);
-    });
-
-    it('should not toast when the flag is off', async () => {
-      const logEvent = jest.fn();
+    it('should not toast for users who opted out of streaks', async () => {
       mockGraphQL({
         request: { query: USER_STREAK_QUERY },
         result: { data: { userStreak: daySix } },
@@ -630,21 +579,15 @@ describe('useViewPost', () => {
         client,
         requestMethod: requestMethod(),
         initialStreak: dayFive,
-        settings: { streakGoal: 6 },
-        log: { logEvent },
+        streakGoal: 6,
+        settings: { optOutReadingStreak: true },
       });
 
       await act(async () => {
         await result.current('p1');
       });
 
-      await waitFor(() =>
-        expect(client.getQueryData<UserStreak>(streakKey)).toMatchObject({
-          current: 6,
-        }),
-      );
       expect(getToast()).toBeFalsy();
-      expect(logEvent).not.toHaveBeenCalled();
     });
   });
 });

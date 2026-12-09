@@ -285,9 +285,8 @@ export const StreakRecoverModal = (
     (!recover.canRecover && !isEarnedBack) ||
     recover.isLoading ||
     // Without the streak the soft-break predicate can't be read yet, so the
-    // control heading would render and then swap to the variant.
-    isStreakLoading ||
-    softBreak.isLoading
+    // regular heading would render and then swap to the soft break.
+    isStreakLoading
   ) {
     return null;
   }
