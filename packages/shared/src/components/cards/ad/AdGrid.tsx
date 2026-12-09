@@ -22,7 +22,7 @@ import type { AdCardProps } from './common/common';
 import type { Ad } from '../../../graphql/posts';
 import { RemoveAd } from './common/RemoveAd';
 import { usePlusSubscription } from '../../../hooks/usePlusSubscription';
-import type { InViewRef } from '../../../hooks/feed/useAutoRotatingAds';
+import type { InViewRef } from '../../../hooks/feed/useFeedAdRefresh';
 import { useFeedAdRefresh } from '../../../hooks/feed/useFeedAdRefresh';
 import { Button } from '../../buttons/Button';
 import { ButtonSize, ButtonVariant } from '../../buttons/common';

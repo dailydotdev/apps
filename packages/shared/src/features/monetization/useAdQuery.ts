@@ -8,11 +8,6 @@ import { useAuthContext } from '../../contexts/AuthContext';
 import { useAdRequestConsent } from './useAdRequestConsent';
 import { useAdPageViewId } from './useAdPageViewId';
 import { useAdEntityRef } from './useAdEntityRef';
-import { useConditionalFeature } from '../../hooks/useConditionalFeature';
-import {
-  AdRefreshEngineVersion,
-  featureAdRefreshEngine,
-} from '../../lib/featureManagement';
 import { getAdRefreshPlatform } from './refresh/adRefresh';
 import { useAdSlotFetch } from './useAdSlotFetch';
 import type { AdSlotFetchTransition } from './adSlotLifecycle';
@@ -36,10 +31,10 @@ interface UseAdQueryOptions {
    */
   refreshOnPageView?: boolean;
   /**
-   * For a slot that refreshes its creative the way the feed's ads do. On the
-   * v2 refresh engine (`ad_refresh_engine_config`), the first request then
-   * says so, as the feed's own ad requests do, and Skadi answers with the
-   * creative's refresh policy. Without it the slot has nothing to refresh by.
+   * For a slot that refreshes its creative the way the feed's ads do. The
+   * first request then says so, as the feed's own ad requests do, and Skadi
+   * answers with the creative's refresh policy. Without it the slot has
+   * nothing to refresh by.
    */
   isRefreshable?: boolean;
 }
@@ -60,13 +55,6 @@ export const useAdQuery = ({
   const { resolveAd } = useAdLifecycle(enabled);
   const onFetchTransition = useAdSlotFetch(consent, onTransition);
   const { isAuthReady, isLoggedIn, isAndroidApp } = useAuthContext();
-  const { value: refreshEngine, isLoading: isRefreshEngineLoading } =
-    useConditionalFeature({
-      feature: featureAdRefreshEngine,
-      shouldEvaluate: enabled && isRefreshable,
-    });
-  const isRefreshEngine =
-    isRefreshable && refreshEngine === AdRefreshEngineVersion.V2;
   const registered = isAuthReady ? isLoggedIn : undefined;
   const pageViewId = useAdPageViewId();
   const { entityRef, isPending: isEntityPending } = useAdEntityRef(enabled);
@@ -79,7 +67,7 @@ export const useAdQuery = ({
         registered,
         pageViewId,
       }),
-      ...(isRefreshEngine && {
+      ...(isRefreshable && {
         refresh: { platform: getAdRefreshPlatform(isAndroidApp), count: 0 },
       }),
     }),
@@ -89,7 +77,7 @@ export const useAdQuery = ({
       consent,
       registered,
       pageViewId,
-      isRefreshEngine,
+      isRefreshable,
       isAndroidApp,
     ],
   );
@@ -116,13 +104,7 @@ export const useAdQuery = ({
           })
         : null,
     select: resolveAd,
-    // A refreshable slot waits for the engine flag, so its first request
-    // already asks for the refresh policy when the engine is on.
-    enabled:
-      enabled &&
-      !!consent &&
-      !isEntityPending &&
-      !(isRefreshable && isRefreshEngineLoading),
+    enabled: enabled && !!consent && !isEntityPending,
     staleTime,
     ...(gcTime !== undefined && { gcTime }),
     // an explicit undefined would replace the client's default retry rule

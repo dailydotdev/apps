@@ -1,14 +1,10 @@
 import { useCallback, useContext } from 'react';
 import type { InfiniteData } from '@tanstack/react-query';
 import { useQueryClient } from '@tanstack/react-query';
+import type { InViewHookResponse } from 'react-intersection-observer';
 import { useLogContext } from '../../contexts/LogContext';
 import { useAuthContext } from '../../contexts/AuthContext';
 import { ActiveFeedContext } from '../../contexts/ActiveFeedContext';
-import { useFeature } from '../../components/GrowthBookProvider';
-import {
-  AdRefreshEngineVersion,
-  featureAdRefreshEngine,
-} from '../../lib/featureManagement';
 import type { Ad } from '../../graphql/posts';
 import { AdActions, AdPlacement } from '../../lib/ads';
 import { adLogEvent } from '../../lib/feed';
@@ -31,8 +27,8 @@ import {
   useAdRefresh,
 } from '../../features/monetization/refresh/useAdRefresh';
 import { generateAdLogEventKey } from './useLogImpression';
-import type { InViewRef } from './useAutoRotatingAds';
-import { useAutoRotatingAds } from './useAutoRotatingAds';
+
+export type InViewRef = InViewHookResponse['ref'];
 
 export const useFeedAdRefresh = (
   ad: Ad,
@@ -42,22 +38,10 @@ export const useFeedAdRefresh = (
   disabled = false,
   target?: AdRotationTarget,
 ): { ref: InViewRef; onAdClick: () => void } => {
-  const isRefreshEngine =
-    useFeature(featureAdRefreshEngine) === AdRefreshEngineVersion.V2;
-  const legacy = useAutoRotatingAds(
-    ad,
-    index,
-    feedIndex,
-    ref,
-    disabled || isRefreshEngine,
-    target,
-  );
   const { logEvent, logEventEnd } = useLogContext();
   const { queryKey: feedQueryKey } = useContext(ActiveFeedContext);
   const queryClient = useQueryClient();
-  const { fetchAd, isAdConsentReady } = useFetchAd(
-    isRefreshEngine && !disabled,
-  );
+  const { fetchAd, isAdConsentReady } = useFetchAd(!disabled);
   const { isAndroidApp } = useAuthContext();
   const slot = target?.slot ?? AdRefreshSlot.FeedCard;
 
@@ -164,7 +148,7 @@ export const useFeedAdRefresh = (
   const { ref: engineRef, onAdClick } = useAdRefresh({
     id: ad.generationId,
     refresh: ad.refresh,
-    disabled: disabled || !isRefreshEngine || !isAdConsentReady,
+    disabled: disabled || !isAdConsentReady,
     onRefresh,
     onStop,
   });
@@ -177,5 +161,5 @@ export const useFeedAdRefresh = (
     [engineRef, ref],
   );
 
-  return { ref: isRefreshEngine ? engineRefs : legacy.ref, onAdClick };
+  return { ref: engineRefs, onAdClick };
 };

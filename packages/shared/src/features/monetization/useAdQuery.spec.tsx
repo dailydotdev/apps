@@ -7,10 +7,7 @@ import { useAdQuery } from './useAdQuery';
 import { useAdPageViewId } from './useAdPageViewId';
 import { useAdRequestConsent } from './useAdRequestConsent';
 import { useConditionalFeature } from '../../hooks/useConditionalFeature';
-import {
-  AdRefreshEngineVersion,
-  featureAdEntityParams,
-} from '../../lib/featureManagement';
+import { featureAdEntityParams } from '../../lib/featureManagement';
 import { useFeaturesReadyContext } from '../../components/GrowthBookProvider';
 import { ActivePostContextProvider } from '../../contexts/ActivePostContext';
 import type { Post } from '../../graphql/posts';
@@ -44,7 +41,7 @@ beforeEach(() => {
     getFeatureValue: jest.fn(),
   });
   jest.mocked(useConditionalFeature).mockReturnValue({
-    value: AdRefreshEngineVersion.V1,
+    value: false,
     isLoading: false,
   });
 });
@@ -108,11 +105,7 @@ describe('a refreshable slot', () => {
       { wrapper },
     );
 
-  it('asks Skadi for the refresh policy on the v2 engine', async () => {
-    jest.mocked(useConditionalFeature).mockReturnValue({
-      value: AdRefreshEngineVersion.V2,
-      isLoading: false,
-    });
+  it('asks Skadi for the refresh policy', async () => {
     renderRefreshable();
 
     await waitFor(() =>
@@ -123,26 +116,15 @@ describe('a refreshable slot', () => {
       ),
     );
   });
+});
 
-  it('asks for no refresh policy on v1, where autorotate_ads rotates it', async () => {
-    renderRefreshable();
+it('asks for no refresh policy for a slot that does not refresh', async () => {
+  renderAdQuery();
 
-    await waitFor(() => expect(ads.fetchAdByPlacement).toHaveBeenCalled());
-    expect(ads.fetchAdByPlacement).toHaveBeenCalledWith(
-      expect.not.objectContaining({ refresh: expect.anything() }),
-    );
-  });
-
-  it('waits for the engine flag before its first request', async () => {
-    jest.mocked(useConditionalFeature).mockReturnValue({
-      value: AdRefreshEngineVersion.V1,
-      isLoading: true,
-    });
-    renderRefreshable();
-
-    await flush();
-    expect(ads.fetchAdByPlacement).not.toHaveBeenCalled();
-  });
+  await waitFor(() => expect(ads.fetchAdByPlacement).toHaveBeenCalled());
+  expect(ads.fetchAdByPlacement).toHaveBeenCalledWith(
+    expect.not.objectContaining({ refresh: expect.anything() }),
+  );
 });
 
 it('holds a slot on a post page until the features settle, then sends the post once', async () => {
@@ -152,7 +134,7 @@ it('holds a slot on a post page until the features settle, then sends the post o
     .mockImplementation(({ feature }) =>
       feature.id === featureAdEntityParams.id
         ? { value: true, isLoading: false }
-        : { value: AdRefreshEngineVersion.V1, isLoading: false },
+        : { value: false, isLoading: false },
     );
   jest.mocked(useFeaturesReadyContext).mockReturnValue({
     ready: false,
