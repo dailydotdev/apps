@@ -86,3 +86,25 @@ it.each([
     );
   },
 );
+
+describe('SocialTwitterPostContent article', () => {
+  it('renders the article body under the title', () => {
+    renderContent({
+      ...tweetPost,
+      subType: 'article',
+      contentHtml: '<p>Article body</p>',
+    });
+
+    expect(screen.getByTestId('post-modal-title')).toHaveTextContent(
+      'A tweet about testing',
+    );
+    expect(screen.getByText('Article body')).toBeVisible();
+  });
+
+  it('keeps the tweet card when the article has no body', () => {
+    renderContent({ ...tweetPost, subType: 'article', contentHtml: '' });
+
+    expect(screen.queryByTestId('post-modal-title')).not.toBeInTheDocument();
+    expect(screen.getByText('A tweet about testing')).toBeVisible();
+  });
+});

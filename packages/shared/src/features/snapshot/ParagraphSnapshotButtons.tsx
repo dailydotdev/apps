@@ -48,7 +48,7 @@ export function ParagraphSnapshotButtons({
   origin = Origin.PostParagraph,
   ariaLabel,
 }: {
-  containerRef: RefObject<HTMLElement>;
+  containerRef: RefObject<HTMLElement | null>;
   post: Post;
   /** Which blocks of the body get a control. */
   selector?: string;
