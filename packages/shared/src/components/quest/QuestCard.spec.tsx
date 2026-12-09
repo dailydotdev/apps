@@ -41,10 +41,12 @@ const renderCard = (quest: UserQuest) =>
   );
 
 describe('QuestCard swap', () => {
-  it('offers Swap when the quest has a swap price', () => {
+  it('offers Swap with its price when the quest has a swap price', () => {
     renderCard(makeQuest({ refreshCost: 10 }));
 
-    expect(screen.getByRole('button', { name: 'Swap' })).toBeInTheDocument();
+    expect(
+      screen.getByRole('button', { name: 'Swap quest for 10 Cores' }),
+    ).toBeInTheDocument();
   });
 
   it.each([
@@ -54,7 +56,7 @@ describe('QuestCard swap', () => {
     renderCard(makeQuest({ refreshCost }));
 
     expect(
-      screen.queryByRole('button', { name: 'Swap' }),
+      screen.queryByRole('button', { name: /swap/i }),
     ).not.toBeInTheDocument();
   });
 });

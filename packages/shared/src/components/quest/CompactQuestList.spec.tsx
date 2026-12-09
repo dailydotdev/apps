@@ -1,11 +1,9 @@
 import React from 'react';
 import { render, screen } from '@testing-library/react';
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { CompactQuestRow } from './CompactQuestList';
 import type { UserQuest } from '../../graphql/quests';
 import { QuestRewardType, QuestStatus, QuestType } from '../../graphql/quests';
 import { plusUrl, webappUrl } from '../../lib/constants';
-import { QuestBonusHighlight } from './QuestBonusRewardBadge';
 
 const makeQuest = (
   overrides: Omit<Partial<UserQuest>, 'quest'> & {
@@ -132,10 +130,12 @@ describe('CompactQuestRow swap', () => {
       </ul>,
     );
 
-  it('offers Swap when the quest has a swap price', () => {
+  it('offers Swap with its price when the quest has a swap price', () => {
     renderRow(makeQuest({ refreshCost: 10 }));
 
-    expect(screen.getByRole('button', { name: 'Swap' })).toBeInTheDocument();
+    expect(
+      screen.getByRole('button', { name: 'Swap quest for 10 Cores' }),
+    ).toBeInTheDocument();
   });
 
   it.each([
@@ -145,7 +145,7 @@ describe('CompactQuestRow swap', () => {
     renderRow(makeQuest({ refreshCost }));
 
     expect(
-      screen.queryByRole('button', { name: 'Swap' }),
+      screen.queryByRole('button', { name: /swap/i }),
     ).not.toBeInTheDocument();
   });
 });
@@ -166,10 +166,9 @@ describe('CompactQuestRow chain step', () => {
   });
 });
 
-describe('CompactQuestRow bonus highlight', () => {
-  const onRefresh = jest.fn();
+describe('CompactQuestRow bonus quest', () => {
+  const goldTint = 'shadow-[inset_2px_0_0_var(--theme-accent-cheese-default)]';
   const bonusQuest = makeQuest({
-    refreshCost: 10,
     rewards: [
       { type: QuestRewardType.Xp, amount: 100 },
       { type: QuestRewardType.Cores, amount: 20 },
@@ -180,75 +179,28 @@ describe('CompactQuestRow bonus highlight', () => {
       [QuestRewardType.Cores]: 2,
     },
   });
-  const renderRow = (highlight: QuestBonusHighlight) =>
+  const renderRow = (quest: UserQuest) =>
     render(
-      // The v2 Swap tooltip reads the query client, as in the app.
-      <QueryClientProvider client={new QueryClient()}>
-        <ul>
-          <CompactQuestRow
-            quest={bonusQuest}
-            isClaiming={false}
-            onClaim={jest.fn()}
-            onRefresh={onRefresh}
-            highlight={highlight}
-          />
-        </ul>
-      </QueryClientProvider>,
+      <ul>
+        <CompactQuestRow quest={quest} isClaiming={false} onClaim={jest.fn()} />
+      </ul>,
     );
 
-  it('keeps the current 2x badge and Swap in control', () => {
-    renderRow(QuestBonusHighlight.Control);
+  it('shows the 2x badge on a gold-tinted row', () => {
+    renderRow(bonusQuest);
 
     expect(screen.getByText('2x')).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Swap' })).toBeInTheDocument();
+    expect(screen.getByRole('listitem')).toHaveClass(goldTint);
   });
 
-  it.each([QuestBonusHighlight.V1, QuestBonusHighlight.V3])(
-    'shows Swap with its price in %s',
-    (highlight) => {
-      renderRow(highlight);
+  it('keeps the 2x badge but drops the gold tint once claimed', () => {
+    renderRow({
+      ...bonusQuest,
+      status: QuestStatus.Claimed,
+      claimedAt: new Date(),
+    });
 
-      expect(
-        screen.getByRole('button', { name: 'Swap quest for 10 Cores' }),
-      ).toBeInTheDocument();
-    },
-  );
-
-  it('shows the base and doubled reward in v2', () => {
-    renderRow(QuestBonusHighlight.V2);
-
-    expect(screen.getByText('50')).toHaveClass('line-through');
-    expect(
-      screen.getByRole('button', { name: 'Swap quest for 10 Cores' }),
-    ).toBeInTheDocument();
-  });
-
-  it('drops the v3 spotlight once the bonus quest is claimed', () => {
-    const { rerender } = renderRow(QuestBonusHighlight.V3);
-
-    expect(screen.getByRole('listitem')).toHaveClass('quest-bonus-spotlight');
-
-    rerender(
-      <QueryClientProvider client={new QueryClient()}>
-        <ul>
-          <CompactQuestRow
-            quest={{
-              ...bonusQuest,
-              status: QuestStatus.Claimed,
-              claimedAt: new Date(),
-            }}
-            isClaiming={false}
-            onClaim={jest.fn()}
-            onRefresh={onRefresh}
-            highlight={QuestBonusHighlight.V3}
-          />
-        </ul>
-      </QueryClientProvider>,
-    );
-
-    expect(screen.getByRole('listitem')).not.toHaveClass(
-      'quest-bonus-spotlight',
-    );
-    expect(screen.getByText(/2x bonus/i)).toBeInTheDocument();
+    expect(screen.getByText('2x')).toBeInTheDocument();
+    expect(screen.getByRole('listitem')).not.toHaveClass(goldTint);
   });
 });
