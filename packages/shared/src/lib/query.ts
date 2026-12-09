@@ -7,7 +7,7 @@ import type {
 import { MutationCache } from '@tanstack/react-query';
 import type { ClientError } from 'graphql-request';
 
-import { GARMR_ERROR } from '../graphql/common';
+import { ApiError, GARMR_ERROR } from '../graphql/common';
 import type { PageInfo, Connection } from '../graphql/common';
 import type { EmptyObjectLiteral } from './func';
 import type { LoggedUser } from './user';
@@ -398,8 +398,11 @@ export const defaultQueryClientConfig: QueryClientConfig = {
     queries: {
       retry: (failureCount, error) => {
         const clientError = error as ClientError;
+        const code = clientError?.response?.errors?.[0]?.extensions?.code;
         if (
-          clientError?.response?.errors?.[0]?.extensions?.code === GARMR_ERROR
+          code === GARMR_ERROR ||
+          code === ApiError.NotFound ||
+          code === ApiError.Forbidden
         ) {
           return false;
         }
