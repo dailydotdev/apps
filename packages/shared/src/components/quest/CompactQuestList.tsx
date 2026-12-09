@@ -8,14 +8,7 @@ import {
   ButtonVariant,
 } from '../buttons/Button';
 import ProgressCircle from '../ProgressCircle';
-import {
-  ArrowIcon,
-  CoreIcon,
-  LockIcon,
-  RefreshIcon,
-  ReputationIcon,
-  VIcon,
-} from '../icons';
+import { ArrowIcon, CoreIcon, LockIcon, ReputationIcon, VIcon } from '../icons';
 import { IconSize } from '../Icon';
 import Link from '../utilities/Link';
 import { plusUrl, webappUrl } from '../../lib/constants';
@@ -32,13 +25,10 @@ import {
   isQuestClaimed,
 } from '../../graphql/quests';
 import {
-  QuestBonusAmount,
-  QuestBonusHighlight,
   QuestBonusRewardBadge,
   QuestSwapButton,
   getQuestBonusContainerClassName,
   getQuestBonusMultiplier,
-  useQuestBonusHighlight,
 } from './QuestBonusRewardBadge';
 import { useQuestDashboard } from '../../hooks/useQuestDashboard';
 import { useClaimQuestReward } from '../../hooks/useClaimQuestReward';
@@ -62,15 +52,13 @@ const rewardColorByType: Record<QuestRewardType, string> = {
 const QuestRewardValue = ({
   reward,
   multiplier = 1,
-  highlight = QuestBonusHighlight.Control,
 }: {
   reward: QuestReward;
   multiplier?: number;
-  highlight?: QuestBonusHighlight;
 }): ReactElement => {
   const suffix = reward.type === QuestRewardType.Xp ? ' XP' : '';
-  const isBoosted = multiplier > 1;
-  const isGold = isBoosted && highlight === QuestBonusHighlight.V1;
+  // A boosted (2x) reward shows in gold.
+  const isGold = multiplier > 1;
 
   return (
     <span
@@ -86,18 +74,10 @@ const QuestRewardValue = ({
       {reward.type === QuestRewardType.Reputation && (
         <ReputationIcon className="size-4" />
       )}
-      {isBoosted && highlight === QuestBonusHighlight.V2 ? (
-        <QuestBonusAmount
-          amount={reward.amount}
-          multiplier={multiplier}
-          suffix={suffix}
-        />
-      ) : (
-        <span>
-          {reward.amount}
-          {suffix}
-        </span>
-      )}
+      <span>
+        {reward.amount}
+        {suffix}
+      </span>
     </span>
   );
 };
@@ -108,8 +88,6 @@ interface CompactQuestRowProps {
   onClaim: (quest: UserQuest) => void;
   onUnlock?: () => void;
   onRefresh?: (quest: UserQuest) => void;
-  /** Pins the bonus highlight (Storybook); the flag decides otherwise. */
-  highlight?: QuestBonusHighlight;
 }
 
 // Exported for the Storybook state matrix: the row is presentational (the data
@@ -120,33 +98,16 @@ export const CompactQuestRow = ({
   onClaim,
   onUnlock,
   onRefresh,
-  highlight: pinnedHighlight,
 }: CompactQuestRowProps): ReactElement => {
   const canRefresh = typeof quest.refreshCost === 'number' && !!onRefresh;
   const multiplier = getQuestBonusMultiplier(quest);
   const hasBonus = multiplier > 1;
-  const flagHighlight = useQuestBonusHighlight(
-    !pinnedHighlight && (hasBonus || canRefresh),
-  );
-  const highlight = pinnedHighlight ?? flagHighlight;
-  const isControl = highlight === QuestBonusHighlight.Control;
-  // v1 and v3 move the badge out of the title row (v1: beside the rewards,
-  // v3: a label above the title) so an always-visible Swap fits beside the
-  // title in the narrow sidebar.
-  const isSwapInTitle =
-    highlight === QuestBonusHighlight.V1 ||
-    highlight === QuestBonusHighlight.V2 ||
-    highlight === QuestBonusHighlight.V3;
-  const isBadgeInTitle =
-    highlight === QuestBonusHighlight.Control ||
-    highlight === QuestBonusHighlight.V2;
   const target = Math.max(quest.quest.targetCount, 1);
   const value = Math.min(Math.max(quest.progress, 0), target);
   const percentage = Math.min(100, Math.round((value / target) * 100));
   const isClaimed = isQuestClaimed(quest);
   const canClaim = quest.claimable && !!quest.userQuestId && !isClaimed;
   const chainLabel = getQuestChainLabel(quest);
-  const isBadgeAboveTitle = hasBonus && highlight === QuestBonusHighlight.V3;
   const isLockedComplete =
     quest.locked && !isClaimed && quest.status === QuestStatus.Completed;
   // Route each quest to the surface where it can actually be completed (same
@@ -175,25 +136,20 @@ export const CompactQuestRow = ({
       className={classNames(
         'group/quest relative flex flex-col gap-1 rounded-10 px-2 py-2.5 transition-colors hover:bg-surface-hover',
         // Like QuestCard: a claimed quest keeps its 2x badge but loses the
-        // container treatment (v1 tint, v3 spotlight).
-        getQuestBonusContainerClassName(highlight, hasBonus && !isClaimed),
+        // gold tint.
+        getQuestBonusContainerClassName(hasBonus && !isClaimed),
       )}
     >
-      {(chainLabel || isBadgeAboveTitle) && (
+      {chainLabel && (
         <div className="flex items-center gap-2">
-          {chainLabel && (
-            <Typography
-              type={TypographyType.Caption2}
-              color={TypographyColor.Tertiary}
-              bold
-              className="uppercase tracking-[0.12em]"
-            >
-              {chainLabel}
-            </Typography>
-          )}
-          {isBadgeAboveTitle && (
-            <QuestBonusRewardBadge quest={quest} highlight={highlight} />
-          )}
+          <Typography
+            type={TypographyType.Caption2}
+            color={TypographyColor.Tertiary}
+            bold
+            className="uppercase tracking-[0.12em]"
+          >
+            {chainLabel}
+          </Typography>
         </div>
       )}
       {/* Title row: title takes the full width with the open-details chevron in
@@ -219,13 +175,9 @@ export const CompactQuestRow = ({
           </a>
         </Link>
         <div className="flex shrink-0 items-center gap-1">
-          {isBadgeInTitle && (
-            <QuestBonusRewardBadge quest={quest} highlight={highlight} />
-          )}
-          {canRefresh && isSwapInTitle && (
+          {canRefresh && (
             <QuestSwapButton
               quest={quest}
-              highlight={highlight}
               onRefresh={onRefresh}
               className="-my-1"
             />
@@ -235,7 +187,7 @@ export const CompactQuestRow = ({
             size={IconSize.XSmall}
             className={classNames(
               'shrink-0 rotate-90 text-text-quaternary opacity-0 transition-opacity group-hover/quest:opacity-100',
-              canRefresh && isSwapInTitle && 'hidden',
+              canRefresh && 'hidden',
             )}
           />
         </div>
@@ -253,42 +205,16 @@ export const CompactQuestRow = ({
       {/* Bottom strip: XP/Cores rewards on the left; status aligned to the right
           on the same row — claim/claimed, or the step count + small radial. */}
       <div className="mt-0.5 flex items-center justify-between gap-2">
-        <span
-          className={classNames(
-            'flex min-w-0 shrink flex-wrap items-center gap-2',
-            canRefresh &&
-              isControl &&
-              'group-focus-within/quest:hidden group-hover/quest:hidden',
-          )}
-        >
-          {hasBonus && highlight === QuestBonusHighlight.V1 && (
-            <QuestBonusRewardBadge
-              quest={quest}
-              highlight={highlight}
-              compact
-            />
-          )}
+        <span className="flex min-w-0 shrink flex-wrap items-center gap-2">
+          {hasBonus && <QuestBonusRewardBadge quest={quest} compact />}
           {quest.rewards.map((reward) => (
             <QuestRewardValue
               key={reward.type}
               reward={reward}
               multiplier={quest.rewardMultipliers?.[reward.type] ?? 1}
-              highlight={highlight}
             />
           ))}
         </span>
-        {canRefresh && isControl && (
-          <Button
-            type="button"
-            size={ButtonSize.XSmall}
-            variant={ButtonVariant.Tertiary}
-            icon={<RefreshIcon />}
-            onClick={() => onRefresh?.(quest)}
-            className="relative z-1 -my-1 !hidden group-focus-within/quest:!flex group-hover/quest:!flex"
-          >
-            Swap
-          </Button>
-        )}
         <div className="flex shrink-0 items-center gap-1.5">
           {canClaim && (
             <Button

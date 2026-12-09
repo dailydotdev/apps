@@ -412,15 +412,6 @@ export const featureAgentOnboardingEntry = new Feature(
   false,
 );
 
-// How loudly a 2x bonus-reward quest and its Swap button stand out in the
-// sidebar quest list and the quest dropdown (desktop popover and mobile
-// drawer). `control` is the current look; each `vN` is one treatment, so new
-// ones can be added without touching the flag.
-export const featureQuestBonusHighlight = new Feature(
-  'quest_bonus_highlight',
-  'control',
-);
-
 // Rollout: the first reputation moment, a modal (a drawer on phones) on the
 // next page load after a member's first reputation gain. Replaces Customer.io
 // campaign 16. Evaluated only for members the API flagged.
