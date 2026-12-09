@@ -23,7 +23,7 @@
     "classnames": "^2.5.1",
     "date-fns": "^2.25.0",
     "date-fns-tz": "1.2.2",
-    "dompurify": "^3.4.16",
+    "dompurify": "^3.5.0",
     "fetch-event-stream": "^0.1.6",
     "graphql": "^16.13.2",
     "graphql-request": "^3.6.1",

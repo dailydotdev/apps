@@ -11,7 +11,7 @@
     "@dailydotdev/shared": "workspace:*",
     "@tanstack/react-query": "^5.82.0",
     "date-fns": "^2.30.0",
-    "dompurify": "^3.4.16",
+    "dompurify": "^3.5.0",
     "extension": "workspace:*",
     "jotai": "^2.20.0",
     "next": "15.5.27",
