@@ -12,7 +12,8 @@
       "name": "import-js",
       "specifier": "eslint-plugin-import"
     },
-    "./oxlint-plugins/eslint-compat.mjs"
+    "./oxlint-plugins/eslint-compat.mjs",
+    "./oxlint-plugins/page-weight.mjs"
   ],
   "categories": {
     "correctness": "off"
@@ -617,6 +618,15 @@
             ],
             "message": "GraphQL requests go through gqlClient or gqlBatchRequest, which send documents by hash. See shared/src/graphql/persistedQueries.ts."
           }
+        ]
+      }
+    ],
+    "page-weight/no-static-heavy-import": [
+      "error",
+      {
+        "modules": [
+          "emojibase-data",
+          "lib/emojis"
         ]
       }
     ],

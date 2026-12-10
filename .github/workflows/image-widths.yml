@@ -1,0 +1,28 @@
+name: Image widths
+
+# media.daily.dev only serves allowlisted transformations, so a width added to
+# lib/image.ts that Cloudinary does not allow breaks images in production.
+# The check fetches real images, so it runs only when the image code changes.
+on:
+  pull_request:
+    paths:
+      - packages/shared/src/lib/image.ts
+      - packages/shared/scripts/checkImageWidths.mjs
+      - .github/workflows/image-widths.yml
+
+permissions:
+  contents: read
+
+jobs:
+  image-widths:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+
+      - name: Fetch every width the code builds
+        run: node --no-warnings packages/shared/scripts/checkImageWidths.mjs

@@ -118,10 +118,22 @@ const prReport = (staticFile, loadsFile) => {
   });
   lines.push('');
 
+  // The runtime chunks (_app, main, webpack) get a new hash on every
+  // deployment, so a file only counts as new when nothing of the same name
+  // and uncompressed size was loaded before.
+  const sameFile = (file, raw) =>
+    `${file.replace(/-[0-9a-f]{16,}\.js$/, '')}:${raw}`;
   const added = loads.head.flatMap((after, index) => {
-    const before = new Set(Object.keys(loads.baseline[index].scripts));
+    const before = new Set(
+      Object.entries(loads.baseline[index].scripts).flatMap(
+        ([file, { raw }]) => [file, sameFile(file, raw)],
+      ),
+    );
     return Object.entries(after.scripts)
-      .filter(([file]) => !before.has(file))
+      .filter(
+        ([file, { raw }]) =>
+          !before.has(file) && !before.has(sameFile(file, raw)),
+      )
       .map(([file, size]) => ({ file, page: pathOf(after.url), ...size }));
   });
   const largest = [...new Map(added.map((item) => [item.file, item])).values()]
