@@ -13,7 +13,7 @@ const openProfileSettings = async (page: Page): Promise<void> => {
 
   // The links section stays disabled until the profile query settles, so the
   // list is only trustworthy once the input is enabled.
-  await expect(page.locator('#socialLinkUrl')).toBeEnabled({
+  await expect(page.locator('[id^="socialLinkUrl"]')).toBeEnabled({
     timeout: 20000,
   });
 };
@@ -61,7 +61,7 @@ test('persists a pasted GitHub link when saving without clicking Add', async ({
 
   try {
     await openProfileSettings(page);
-    await page.locator('#socialLinkUrl').fill(typedUrl);
+    await page.locator('[id^="socialLinkUrl"]').fill(typedUrl);
     await page.getByRole('button', { name: 'Save' }).click();
 
     await page.waitForURL(

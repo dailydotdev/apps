@@ -50,10 +50,18 @@ const toggleAndVerify = async (
   pressed: boolean,
 ): Promise<void> => {
   const button = page.locator(selector);
+  // Operations go out by hash, so the mutation is told apart by its response.
+  const saved = page.waitForResponse(
+    async (response) =>
+      response.url().includes('/graphql') &&
+      response.request().method() === 'POST' &&
+      /"(addBookmarks|removeBookmark)"/.test(
+        await response.text().catch(() => ''),
+      ),
+  );
   await button.click();
   await expect(button).toHaveAttribute('aria-pressed', `${pressed}`);
-  // Let the mutation land before reloading.
-  await page.waitForLoadState('networkidle');
+  expect((await saved).status()).toBe(200);
   await page.reload();
   await expect(page.locator(selector)).toHaveAttribute(
     'aria-pressed',
@@ -93,10 +101,14 @@ test('uploads an image from the comment composer', async ({ page }) => {
   const input = page.locator('input[name="content_upload"]').first();
   await expect(input).toBeAttached({ timeout: 20000 });
 
+  // Playwright exposes no body for a multipart request with a file, and the
+  // upload is the only GraphQL request sent as multipart.
   const uploaded = page.waitForResponse(
-    (response) =>
+    async (response) =>
       response.url().includes('/graphql') &&
-      !!response.request().postData()?.includes('UploadContentImage'),
+      ((await response.request().headerValue('content-type')) ?? '').startsWith(
+        'multipart/form-data',
+      ),
   );
   await input.setInputFiles({
     name: 'e2e-smoke.png',
