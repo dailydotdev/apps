@@ -54,6 +54,8 @@ const recordDeploy = async (
       }),
     );
   }
+  // Keep the logged-out record even when logging in fails.
+  write('deploy.json', loads);
 
   if (process.env.USER_NAME && process.env.PASSWORD) {
     const context = await browser.newContext({ baseURL: target });
@@ -72,9 +74,8 @@ const recordDeploy = async (
         loggedIn: true,
       });
     }
+    write('deploy.json', loads);
   }
-
-  write('deploy.json', loads);
 };
 
 test('page weight', async ({ browser, baseURL }) => {
