@@ -4,41 +4,19 @@ name: Page weight
 # preview with production, comments the diff and fails above the limit in
 # packages/playwright/weight/report.mjs. There is no build here: the job waits
 # for the preview Vercel already builds for the commit.
+# It runs on every pull request so it can be a required check: a pull request
+# that changes nothing the webapp reads skips the measuring job, which counts
+# as passing. Approval is the page-weight-approved label, which
+# page-weight-approval.yml turns into a rerun of the failed job.
 on:
   pull_request:
-    types: [opened, synchronize, reopened, labeled]
-    # The webapp's inputs (scripts/webapp-inputs.sh, which Vercel's ignore
-    # step also uses), plus this check itself.
-    paths:
-      - '**'
-      - '!packages/storybook/**'
-      - '!packages/playwright/**'
-      - '!packages/eslint-rules/**'
-      - '!packages/extension/src/**'
-      - '!packages/extension/__tests__/**'
-      - '!.circleci/**'
-      - '!.github/**'
-      - '!.claude/**'
-      - '!.cursor/**'
-      - '!.vscode/**'
-      - '!docs/**'
-      - '!plans/**'
-      - '!oxlint-plugins/**'
-      - '!.oxlintrc.json'
-      - '!.oxfmtrc.json'
-      - '!vercel.json'
-      - '!**/*.md'
-      - '!**/*.stories.tsx'
-      - '!**/*.mdx'
-      - 'packages/playwright/weight/**'
-      - 'packages/playwright/tests/weight/**'
-      - 'packages/playwright/tests/page-weight.spec.ts'
-      - '.github/workflows/page-weight.yml'
+    types: [opened, synchronize, reopened]
 
 permissions:
   contents: read
   deployments: read
   statuses: read
+  issues: read
   pull-requests: write
 
 env:
@@ -46,17 +24,12 @@ env:
   APPROVAL_LABEL: page-weight-approved
 
 jobs:
-  page-weight:
-    # A label rerun is only for the approval label.
-    if: github.event.action != 'labeled' || github.event.label.name == 'page-weight-approved'
-    concurrency:
-      group: page-weight-${{ github.event.pull_request.number }}
-      cancel-in-progress: true
+  changes:
     runs-on: ubuntu-latest
-    timeout-minutes: 45
-    container:
-      image: mcr.microsoft.com/playwright:v1.58.2-noble
-      options: --user 1001
+    timeout-minutes: 5
+    outputs:
+      webapp: ${{ steps.changes.outputs.webapp }}
+      base: ${{ steps.changes.outputs.base }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -73,16 +46,36 @@ jobs:
           base=$(git merge-base HEAD origin/main)
           # shellcheck disable=SC2086
           if git diff --quiet "$base" HEAD -- $WEBAPP_INPUTS; then
-            echo "Only the check itself changed; Vercel builds no preview to measure."
+            echo "Nothing the webapp reads changed; Vercel builds no preview to measure."
             echo "webapp=false" >> "$GITHUB_OUTPUT"
           else
             echo "webapp=true" >> "$GITHUB_OUTPUT"
           fi
           echo "base=$base" >> "$GITHUB_OUTPUT"
 
+  page-weight:
+    needs: changes
+    if: needs.changes.outputs.webapp == 'true'
+    concurrency:
+      group: page-weight-${{ github.event.pull_request.number }}
+      cancel-in-progress: true
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    container:
+      image: mcr.microsoft.com/playwright:v1.58.2-noble
+      options: --user 1001
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          fetch-depth: 0
+          filter: blob:none
+
+      - name: Trust the checkout
+        run: git config --global --add safe.directory "$GITHUB_WORKSPACE"
+
       - name: Wait for the Vercel preview
         id: preview
-        if: steps.changes.outputs.webapp == 'true'
         uses: actions/github-script@v7.0.1
         with:
           script: |
@@ -151,7 +144,7 @@ jobs:
         if: steps.preview.outputs.url
         shell: bash
         env:
-          BASE: ${{ steps.changes.outputs.base }}
+          BASE: ${{ needs.changes.outputs.base }}
           PRODUCTION_SHA: ${{ steps.target.outputs.production_sha }}
         run: |
           . scripts/webapp-inputs.sh
@@ -213,6 +206,8 @@ jobs:
 
       - name: Load pages on both
         if: steps.preview.outputs.url
+        # Only the manifest diff fails the check.
+        continue-on-error: true
         env:
           BASE_URL: ${{ steps.target.outputs.domain }}
           WEIGHT_BASELINE_URL: ${{ env.PRODUCTION_URL }}
@@ -261,12 +256,18 @@ jobs:
 
       - name: Enforce the limit
         if: steps.report.outputs.status == '2'
-        env:
-          APPROVED: ${{ contains(github.event.pull_request.labels.*.name, 'page-weight-approved') }}
-        run: |
-          if [ "$APPROVED" = "true" ]; then
-            echo "Over the limit, approved with the $APPROVAL_LABEL label."
-          else
-            echo "::error::A route's JS grew over the limit. See the page weight comment; if the growth is intended, add the $APPROVAL_LABEL label."
-            exit 1
-          fi
+        uses: actions/github-script@v7.0.1
+        with:
+          # Read now rather than from the event, which a rerun replays as it was.
+          script: |
+            const { data: labels } = await github.rest.issues.listLabelsOnIssue({
+              ...context.repo,
+              issue_number: context.payload.pull_request.number,
+            });
+            if (labels.some(({ name }) => name === process.env.APPROVAL_LABEL)) {
+              core.info(`Over the limit, approved with the ${process.env.APPROVAL_LABEL} label.`);
+              return;
+            }
+            core.setFailed(
+              `A route's JS grew over the limit. See the page weight comment; if the growth is intended, add the ${process.env.APPROVAL_LABEL} label.`,
+            );

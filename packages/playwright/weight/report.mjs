@@ -5,7 +5,12 @@
 //   node weight/report.mjs deploy <deploy.json> <out.md>
 //
 // In pr mode the exit code is 2 when a limit is exceeded.
-import { appendFileSync, readFileSync, writeFileSync } from 'node:fs';
+import {
+  appendFileSync,
+  existsSync,
+  readFileSync,
+  writeFileSync,
+} from 'node:fs';
 
 // Two builds of the same commit differ by 0 bytes uncompressed and at most
 // 0.4 KB on the wire per route (CDN compression), so the per-route JS from
@@ -54,7 +59,11 @@ const oversizedTable = (images, title) => {
 
 const prReport = (staticFile, loadsFile) => {
   const { baseline, head, gated, note } = readJson(staticFile);
-  const loads = readJson(loadsFile);
+  // Page loads only inform, so a run whose loads failed still reports the
+  // manifest diff.
+  const loads = existsSync(loadsFile)
+    ? readJson(loadsFile)
+    : { baseline: [], head: [] };
   const failures = [];
   const lines = ['<!-- page-weight -->', '### Page weight', ''];
   if (note) {
@@ -105,17 +114,23 @@ const prReport = (staticFile, loadsFile) => {
   lines.push(
     '**Logged-out page loads at 1440x900**, lazy chunks and prefetched routes included. Not enforced: Next.js runs the chunks of the routes linked from what is in view, so the same deployment can differ between loads by the routes its feed links to.',
     '',
-    '| Page | First-party JS | Δ JS wire | Δ JS raw | Δ CSS | Δ images | Δ API data | Δ requests | Δ third party |',
-    '| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |',
   );
-  loads.head.forEach((after, index) => {
-    const before = loads.baseline[index];
-    const diff = (kind) =>
-      after.firstParty[kind].wire - before.firstParty[kind].wire;
+  if (loads.head.length === 0) {
+    lines.push('The page loads did not finish; the job log has the error.');
+  } else {
     lines.push(
-      `| \`${pathOf(after.url)}\` | ${kb(after.firstParty.js.wire)} | ${delta(diff('js'))} | ${delta(after.firstParty.js.raw - before.firstParty.js.raw)} | ${delta(diff('css'))} | ${delta(diff('image'))} | ${delta(diff('api'))} | ${after.requests - before.requests} | ${delta(sum(after.thirdParty).wire - sum(before.thirdParty).wire)} |`,
+      '| Page | First-party JS | Δ JS wire | Δ JS raw | Δ CSS | Δ images | Δ API data | Δ requests | Δ third party |',
+      '| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |',
     );
-  });
+    loads.head.forEach((after, index) => {
+      const before = loads.baseline[index];
+      const diff = (kind) =>
+        after.firstParty[kind].wire - before.firstParty[kind].wire;
+      lines.push(
+        `| \`${pathOf(after.url)}\` | ${kb(after.firstParty.js.wire)} | ${delta(diff('js'))} | ${delta(after.firstParty.js.raw - before.firstParty.js.raw)} | ${delta(diff('css'))} | ${delta(diff('image'))} | ${delta(diff('api'))} | ${after.requests - before.requests} | ${delta(sum(after.thirdParty).wire - sum(before.thirdParty).wire)} |`,
+      );
+    });
+  }
   lines.push('');
 
   // The runtime chunks (_app, main, webpack) get a new hash on every
