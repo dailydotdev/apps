@@ -311,6 +311,7 @@ const dailyMediaCropByWidth = {
   320: 'c_limit',
   480: 'c_limit',
   640: 'c_limit',
+  720: 'c_limit',
 } as const;
 
 export type DailyMediaImageWidth = keyof typeof dailyMediaCropByWidth;
@@ -327,7 +328,7 @@ export const getResizedImageUrl = (
 
 // Post covers are stored 800px wide, which is what the API's URL serves.
 const coverSourceWidth = 800;
-const coverSrcSetWidths: DailyMediaImageWidth[] = [320, 480, 640];
+const coverSrcSetWidths: DailyMediaImageWidth[] = [320, 480, 640, 720];
 
 // The API stores YouTube's letterboxed 640x480 thumbnail; its 16:9 320px one
 // is enough for a 1x card.
