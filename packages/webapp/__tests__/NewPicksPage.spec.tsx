@@ -2,7 +2,7 @@ import React from 'react';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { QueryClient } from '@tanstack/react-query';
 import nock from 'nock';
-import { del, set } from 'idb-keyval';
+import { del, get, set } from 'idb-keyval';
 import type { NextRouter } from 'next/router';
 import { useRouter } from 'next/router';
 import {
@@ -128,6 +128,28 @@ it('should redirect a reader the home card has not enrolled', async () => {
   renderPage(true);
   await waitFor(() => expect(replace).toHaveBeenCalledWith('/'));
   expect(screen.queryByText('Weekly picks')).not.toBeInTheDocument();
+});
+
+it('should open for a reader the Friday nudge enrolled and enroll the device', async () => {
+  await del(PersistentContextKeys.WeeklyPicksEnrolled);
+  mockRouterQuery({ origin: 'notification' });
+  mockData(null, [suggestion(1)]);
+  renderPage(true);
+
+  expect(await screen.findByText('Weekly picks')).toBeInTheDocument();
+  expect(replace).not.toHaveBeenCalled();
+  await waitFor(async () =>
+    expect(await get(PersistentContextKeys.WeeklyPicksEnrolled)).toEqual([
+      loggedUser.id,
+    ]),
+  );
+});
+
+it('should redirect a reader from the nudge who is in control', async () => {
+  await del(PersistentContextKeys.WeeklyPicksEnrolled);
+  mockRouterQuery({ origin: 'notification' });
+  renderPage(false);
+  await waitFor(() => expect(replace).toHaveBeenCalledWith('/'));
 });
 
 it('should send a logged-out visitor to auth, not the feed, when the flag is off', async () => {
