@@ -65,6 +65,7 @@ jobs:
       env:
         USER_NAME: ${{ secrets.USER_NAME }}
         PASSWORD: ${{ secrets.PASSWORD }}
+        SIGN_IN_PROOF_SECRET: ${{ secrets.E2E_SIGN_IN_PROOF_SECRET }}
         BASE_URL: ${{ inputs.base_url || 'https://app.daily.dev' }}
       run: pnpm test:e2e
 
@@ -93,7 +94,7 @@ jobs:
 
     - name: Report Status
       if: always() && github.run_attempt == 1 && github.event_name != 'workflow_dispatch'
-      uses: ravsamhq/notify-slack-action@v1
+      uses: ravsamhq/notify-slack-action@v2
       with:
         status: ${{ job.status }}
         notify_when: 'failure'
