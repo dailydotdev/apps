@@ -230,7 +230,7 @@ const CredentialRow = ({ label, value }: CredentialRowProps): ReactElement => {
         <Typography
           type={TypographyType.Footnote}
           color={TypographyColor.Tertiary}
-          className="shrink-0 tablet:w-28"
+          className="shrink-0 tablet:w-32"
         >
           {label}
         </Typography>
@@ -300,8 +300,8 @@ const OAuthCredentialsModal = ({
   const endpoints: CredentialRowProps[] = [
     { label: 'Authorize URL', value: oauthEndpoints.authorize },
     { label: 'Token URL', value: oauthEndpoints.token },
-    { label: 'REST API', value: oauthEndpoints.publicApiResource },
-    { label: 'MCP', value: oauthEndpoints.mcpResource },
+    { label: 'REST API resource', value: oauthEndpoints.publicApiResource },
+    { label: 'MCP resource', value: oauthEndpoints.mcpResource },
     { label: 'Scopes', value: OAUTH_SCOPES.join(' ') },
   ];
   const copyAll = () =>
