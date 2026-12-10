@@ -267,7 +267,7 @@ const OAuthCredentialsModal = ({
       <ModalBody className="flex flex-col gap-4">
         <div className="flex items-center gap-2 rounded-12 bg-status-warning p-3">
           <LockIcon size={IconSize.Small} className="shrink-0" />
-          <Typography type={TypographyType.Callout}>
+          <Typography type={TypographyType.Callout} className="min-w-0 flex-1">
             Copy the secret now. You can rotate it to get a new one.
           </Typography>
         </div>
