@@ -33,20 +33,18 @@ export const acceptCookieBanner = async (page: Page): Promise<void> => {
 };
 
 export const login = async (page: Page): Promise<void> => {
-  await page.goto('/');
+  // Logged-out visitors to / get the landing page, whose "Log in" is a link to
+  // this page, so go straight to it. Signed-in visitors leave it for the feed.
+  await page.goto('/onboarding?action=login');
   await acceptCookieBanner(page);
 
-  const loginButton = page.getByRole('button', { name: 'Log in' });
+  const emailButton = page.getByRole('button', { name: 'Continue with email' });
 
-  if (!(await loginButton.isVisible({ timeout: 5000 }).catch(() => false))) {
+  if (!(await emailButton.isVisible({ timeout: 10000 }).catch(() => false))) {
     return;
   }
 
-  await loginButton.click();
-  await page
-    .getByRole('dialog')
-    .getByRole('button', { name: 'Continue with email' })
-    .click();
+  await emailButton.click();
 
   // Scope the submit to the auth form, the page header keeps its own "Log in".
   const loginForm = page.locator('form').filter({
