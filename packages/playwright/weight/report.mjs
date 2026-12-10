@@ -2,9 +2,15 @@
 // or a job summary.
 //
 //   node weight/report.mjs pr <static.json> <loads.json> <out.md>
+//   node weight/report.mjs deploy <deploy.json> <out.md>
 //
-// The exit code is 2 when a limit is exceeded.
-import { existsSync, readFileSync, writeFileSync } from 'node:fs';
+// In pr mode the exit code is 2 when a limit is exceeded.
+import {
+  appendFileSync,
+  existsSync,
+  readFileSync,
+  writeFileSync,
+} from 'node:fs';
 
 // Two builds of the same commit differ by 0 bytes uncompressed and at most
 // 0.4 KB on the wire per route (CDN compression), so the per-route JS from
@@ -205,13 +211,79 @@ const prReport = (staticFile, loadsFile) => {
   return { markdown: lines.join('\n'), failed: gated && failures.length > 0 };
 };
 
+const deployReport = (deployFile) => {
+  const loads = readJson(deployFile);
+  const lines = [
+    '### Page weight',
+    '',
+    '| Page | Viewport | Requests | JS files | JS wire / raw | CSS wire / raw | Images wire | API data wire / raw | Third party wire |',
+    '| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |',
+  ];
+  const warnings = [];
+  loads.forEach((load) => {
+    const { js, css, image, api } = load.firstParty;
+    const page = `${pathOf(load.url)}${load.loggedIn ? ' (logged in)' : ''}`;
+    lines.push(
+      `| \`${page}\` | ${load.viewport} | ${load.requests} | ${js.count} | ${kb(js.wire)} / ${kb(js.raw)} | ${kb(css.wire)} / ${kb(css.raw)} | ${kb(image.wire)} | ${kb(api.wire)} / ${kb(api.raw)} | ${kb(sum(load.thirdParty).wire)} |`,
+    );
+    const repeated = repeatedOperations(load);
+    if (repeated.length > 0) {
+      warnings.push(`${page} at ${load.viewport}: ${repeated.join(', ')}`);
+    }
+  });
+  lines.push('', '<details><summary>GraphQL operations per load</summary>', '');
+  loads.forEach((load) => {
+    lines.push(
+      `- \`${pathOf(load.url)}\`${load.loggedIn ? ' (logged in)' : ''} ${load.viewport}: ${Object.entries(
+        load.operations,
+      )
+        .sort(([, a], [, b]) => b - a)
+        .map(([name, count]) => `${name} ×${count}`)
+        .join(', ')}`,
+    );
+  });
+  lines.push('', '</details>', '');
+  const oversized = loads.flatMap((load) =>
+    (load.oversizedImages ?? []).map((image) => ({
+      ...image,
+      page: `${pathOf(load.url)} ${load.viewport}`,
+    })),
+  );
+  if (oversized.length > 0) {
+    lines.push(
+      oversizedTable(
+        oversized,
+        'Images downloaded at more than twice the width drawn',
+      ),
+    );
+  }
+  if (warnings.length > 0) {
+    lines.push(
+      `**GraphQL operations sent more than ${MAX_OPERATION_REPEATS} times in one load:**`,
+      ...warnings.map((warning) => `- ${warning}`),
+      '',
+    );
+  }
+  return { markdown: lines.join('\n'), warnings };
+};
+
 const [mode, ...args] = process.argv.slice(2);
 if (mode === 'pr') {
   const [staticFile, loadsFile, out] = args;
   const { markdown, failed } = prReport(staticFile, loadsFile);
   writeFileSync(out, markdown);
   process.exitCode = failed ? 2 : 0;
+} else if (mode === 'deploy') {
+  const [deployFile, out] = args;
+  const { markdown, warnings } = deployReport(deployFile);
+  writeFileSync(out, markdown);
+  if (process.env.GITHUB_STEP_SUMMARY) {
+    appendFileSync(process.env.GITHUB_STEP_SUMMARY, markdown);
+  }
+  warnings.forEach((warning) =>
+    console.log(`::warning title=Repeated GraphQL operation::${warning}`),
+  );
 } else {
-  console.error('Usage: report.mjs pr <static.json> <loads.json> <out.md>');
+  console.error('Usage: report.mjs pr|deploy ...');
   process.exitCode = 1;
 }

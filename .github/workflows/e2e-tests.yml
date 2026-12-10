@@ -65,8 +65,24 @@ jobs:
       env:
         USER_NAME: ${{ secrets.USER_NAME }}
         PASSWORD: ${{ secrets.PASSWORD }}
+        SIGN_IN_PROOF_SECRET: ${{ secrets.E2E_SIGN_IN_PROOF_SECRET }}
         BASE_URL: ${{ inputs.base_url || 'https://app.daily.dev' }}
       run: pnpm test:e2e
+
+    # The weight project records page weight after every deploy: in the job
+    # summary to read, and as an artifact to compare runs.
+    - name: Summarize page weight
+      if: always() && hashFiles('packages/playwright/weight-results/deploy.json') != ''
+      working-directory: packages/playwright
+      run: node weight/report.mjs deploy weight-results/deploy.json weight-results/summary.md
+
+    - name: Upload page weight
+      if: always() && hashFiles('packages/playwright/weight-results/deploy.json') != ''
+      uses: actions/upload-artifact@v4
+      with:
+        name: page-weight
+        path: packages/playwright/weight-results/
+        retention-days: 90
 
     - name: Upload Playwright Report
       uses: actions/upload-artifact@v4
@@ -78,7 +94,7 @@ jobs:
 
     - name: Report Status
       if: always() && github.run_attempt == 1 && github.event_name != 'workflow_dispatch'
-      uses: ravsamhq/notify-slack-action@v1
+      uses: ravsamhq/notify-slack-action@v2
       with:
         status: ${{ job.status }}
         notify_when: 'failure'
