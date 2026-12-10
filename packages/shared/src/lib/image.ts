@@ -305,7 +305,7 @@ export const smallPostImage = (url: string): string => {
 const DAILY_MEDIA_RESIZABLE_PATTERN =
   /^(https:\/\/media\.daily\.dev\/image\/upload\/)(?:s--[\w-]+--\/)?(?:f_auto(,pg_1)?(?:[,/]q_auto)?\/)?(v\d+\/.+|[^/]+)$/;
 
-const dailyMediaCropByWidth = {
+export const dailyMediaCropByWidth = {
   96: 'c_fill',
   192: 'c_fill',
   320: 'c_limit',
