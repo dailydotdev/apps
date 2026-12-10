@@ -50,15 +50,18 @@ export const QuestBonusRewardBadge = ({
   );
 };
 
-// Swap is always visible, with its price.
+// Swap shows its price. The compact variant (sidebar rows) drops the label
+// and keeps just the swap glyph and the Cores cost.
 export const QuestSwapButton = ({
   quest,
   onRefresh,
   className,
+  compact = false,
 }: {
   quest: UserQuest;
   onRefresh?: (quest: UserQuest) => void;
   className?: string;
+  compact?: boolean;
 }): ReactElement => {
   const cost = quest.refreshCost ?? 0;
 
@@ -69,11 +72,17 @@ export const QuestSwapButton = ({
       variant={ButtonVariant.Float}
       icon={<RefreshIcon />}
       aria-label={`Swap quest for ${cost} Cores`}
+      title={compact ? `Swap quest for ${cost} Cores` : undefined}
       onClick={() => onRefresh?.(quest)}
       className={classNames('relative z-1 !flex-none', className)}
     >
-      Swap
-      <CoreIcon className="ml-1 !size-3.5 text-accent-cheese-default" />
+      {!compact && 'Swap'}
+      <CoreIcon
+        className={classNames(
+          '!size-3.5 text-accent-cheese-default',
+          !compact && 'ml-1',
+        )}
+      />
       {cost}
     </Button>
   );

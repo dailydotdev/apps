@@ -168,29 +168,20 @@ export const CompactQuestRow = ({
               type={TypographyType.Footnote}
               color={TypographyColor.Primary}
               bold
-              className="break-words"
+              className="line-clamp-2 break-words"
             >
               {quest.quest.name}
             </Typography>
           </a>
         </Link>
-        <div className="flex shrink-0 items-center gap-1">
-          {canRefresh && (
-            <QuestSwapButton
-              quest={quest}
-              onRefresh={onRefresh}
-              className="-my-1"
-            />
+        <ArrowIcon
+          aria-hidden
+          size={IconSize.XSmall}
+          className={classNames(
+            'mt-0.5 shrink-0 rotate-90 text-text-quaternary opacity-0 transition-opacity group-hover/quest:opacity-100',
+            canRefresh && 'hidden',
           )}
-          <ArrowIcon
-            aria-hidden
-            size={IconSize.XSmall}
-            className={classNames(
-              'shrink-0 rotate-90 text-text-quaternary opacity-0 transition-opacity group-hover/quest:opacity-100',
-              canRefresh && 'hidden',
-            )}
-          />
-        </div>
+        />
       </div>
       {quest.quest.description && (
         <Typography
@@ -259,15 +250,36 @@ export const CompactQuestRow = ({
                   className="text-text-tertiary"
                 />
               )}
-              {/* Step count on the LEFT of the radial. */}
-              <Typography
-                type={TypographyType.Caption1}
-                color={TypographyColor.Quaternary}
-                className="tabular-nums"
-              >
-                {value}/{target}
-              </Typography>
-              <ProgressCircle progress={percentage} size={20} stroke={3} />
+              {/* With a pointer, progress and Swap share one grid cell: the
+                  step count + radial at rest, Swap on hover / keyboard focus.
+                  Touch has no hover, so Swap sits beside the progress there. */}
+              <div className="flex items-center gap-1.5 [@media(hover:hover)]:grid [@media(hover:hover)]:justify-items-end">
+                <div
+                  className={classNames(
+                    'flex items-center gap-1.5 transition-opacity [@media(hover:hover)]:[grid-area:1/1]',
+                    canRefresh &&
+                      '[@media(hover:hover)]:group-focus-within/quest:opacity-0 [@media(hover:hover)]:group-hover/quest:opacity-0',
+                  )}
+                >
+                  {/* Step count on the LEFT of the radial. */}
+                  <Typography
+                    type={TypographyType.Caption1}
+                    color={TypographyColor.Quaternary}
+                    className="tabular-nums"
+                  >
+                    {value}/{target}
+                  </Typography>
+                  <ProgressCircle progress={percentage} size={20} stroke={3} />
+                </div>
+                {canRefresh && (
+                  <QuestSwapButton
+                    quest={quest}
+                    onRefresh={onRefresh}
+                    compact
+                    className="-my-1 transition-opacity [@media(hover:hover)]:opacity-0 [@media(hover:hover)]:[grid-area:1/1] [@media(hover:hover)]:group-focus-within/quest:opacity-100 [@media(hover:hover)]:group-hover/quest:opacity-100"
+                  />
+                )}
+              </div>
             </>
           )}
         </div>
