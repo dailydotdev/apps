@@ -173,6 +173,7 @@ describe('getResponsiveImageSrcSet', () => {
         'https://media.daily.dev/image/upload/c_limit,f_auto,q_auto,w_320/v1/posts/abc 320w',
         'https://media.daily.dev/image/upload/c_limit,f_auto,q_auto,w_480/v1/posts/abc 480w',
         'https://media.daily.dev/image/upload/c_limit,f_auto,q_auto,w_640/v1/posts/abc 640w',
+        'https://media.daily.dev/image/upload/c_limit,f_auto,q_auto,w_720/v1/posts/abc 720w',
         'https://media.daily.dev/image/upload/f_auto,q_auto/v1/posts/abc 800w',
       ].join(', '),
     );
