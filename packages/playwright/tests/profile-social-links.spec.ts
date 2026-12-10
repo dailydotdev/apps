@@ -3,11 +3,13 @@ import { login } from './helpers';
 
 /**
  * This is the only spec in the package that writes to the shared CI account,
- * and it runs against live production. Cleanup is best effort: if Save itself
- * fails the link was never stored, and if it stored but the redirect did not
- * happen the row is still removed below. A hard failure mid-cleanup leaves one
- * `dailydev-e2e-*` link behind for a maintainer to delete.
+ * and it runs against live production. Cleanup removes every `dailydev-e2e-*`
+ * link on the account, so a run that failed before cleaning up is tidied by
+ * the next one. Production builds drop `data-testid`, so everything here is
+ * found by role, label, id or text.
  */
+const E2E_LINK = /^https:\/\/github\.com\/dailydev-e2e-\d+$/;
+
 const openProfileSettings = async (page: Page): Promise<void> => {
   await page.goto('/settings/profile');
 
@@ -18,16 +20,26 @@ const openProfileSettings = async (page: Page): Promise<void> => {
   });
 };
 
-const removeSocialLink = async (page: Page, url: string): Promise<void> => {
+const removeE2eLinks = async (page: Page): Promise<void> => {
   await openProfileSettings(page);
 
-  const linkRow = page.getByTestId('social-link-row').filter({ hasText: url });
-
-  if ((await linkRow.count()) === 0) {
+  const links = page.getByText(E2E_LINK);
+  const count = await links.count();
+  if (count === 0) {
     return;
   }
 
-  await linkRow.getByRole('button', { name: 'Remove link' }).click();
+  // A row holds its URL and its own remove button; the deepest element with
+  // both is the row, and it comes last in document order.
+  const lastRow = page
+    .locator('div', { has: links })
+    .filter({ has: page.getByRole('button', { name: 'Remove link' }) })
+    .last();
+  for (let removed = 0; removed < count; removed += 1) {
+    await lastRow.getByRole('button', { name: 'Remove link' }).click();
+  }
+  await expect(links).toHaveCount(0);
+
   await page.getByRole('button', { name: 'Save' }).click();
   await page.waitForURL(
     (currentUrl) => !currentUrl.pathname.startsWith('/settings/profile'),
@@ -53,9 +65,7 @@ test('persists a pasted GitHub link when saving without clicking Add', async ({
   const handle = `dailydev-e2e-${Date.now()}`;
   const typedUrl = `github.com/${handle}`;
   const savedUrl = `https://github.com/${handle}`;
-  const savedLink = page.locator(
-    `[data-testid="social-link-github"][href="${savedUrl}"]`,
-  );
+  const savedLink = page.locator(`a[aria-label="GitHub"][href="${savedUrl}"]`);
 
   await login(page);
 
@@ -73,6 +83,6 @@ test('persists a pasted GitHub link when saving without clicking Add', async ({
     await page.reload();
     await expect(savedLink).toBeVisible();
   } finally {
-    await removeSocialLink(page, savedUrl);
+    await removeE2eLinks(page);
   }
 });
