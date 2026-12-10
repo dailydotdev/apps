@@ -22,9 +22,8 @@ skip() {
 case "$1" in
   webapp)
     [ "$VERCEL_GIT_COMMIT_REF" = "cf" ] && skip "the cf branch never deploys"
-    # Everything except what the webapp build never reads. The extension's
-    # package.json stays in: next.config.ts takes the version from it.
-    inputs=". :!packages/storybook :!packages/playwright :!packages/eslint-rules :!packages/extension/src :!packages/extension/__tests__ :!.circleci :!.github :!.claude :!.cursor :!.vscode :!docs :!plans :!oxlint-plugins :!.oxlintrc.json :!.oxfmtrc.json :!vercel.json :!*.md :!*.stories.tsx :!*.mdx"
+    . scripts/webapp-inputs.sh
+    inputs="$WEBAPP_INPUTS"
     touches="$inputs"
     ;;
   storybook)
