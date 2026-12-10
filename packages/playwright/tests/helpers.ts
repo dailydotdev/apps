@@ -38,7 +38,8 @@ const expectSignedIn = (page: Page): Promise<void> =>
     page
       .getByRole('link', { name: /profile/i })
       .or(page.getByRole('button', { name: 'Profile settings' }))
-      .or(page.getByRole('tab', { name: 'You' })),
+      .or(page.getByRole('tab', { name: 'You' }))
+      .first(),
   ).toBeVisible({ timeout: 20000 });
 
 // daily-api's sign-in proof (src/common/signInProof.ts): accounts listed in its
