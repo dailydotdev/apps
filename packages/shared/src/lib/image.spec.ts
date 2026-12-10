@@ -132,6 +132,17 @@ describe('getResizedImageUrl', () => {
     ).toBe(resized('c_limit,f_auto,q_auto,w_320', 'advertiser_bar_icon.svg'));
   });
 
+  it('resizes an upload stored without a transformation', () => {
+    expect(
+      getResizedImageUrl(
+        'https://media.daily.dev/image/upload/v1682322243/avatars/avatar_1.jpg',
+        96,
+      ),
+    ).toBe(
+      resized('c_fill,f_auto,q_auto,w_96', 'v1682322243/avatars/avatar_1.jpg'),
+    );
+  });
+
   it('keeps the first-frame still of a GIF upload', () => {
     expect(
       getResizedImageUrl(

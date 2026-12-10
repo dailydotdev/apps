@@ -300,9 +300,10 @@ export const smallPostImage = (url: string): string => {
 // are allowlisted for every asset, so they need no signature: the one on API
 // URLs only covers the transformation it was made for. Adding a width means
 // allowlisting its resolved `f_webp` strings in the Cloudinary transformation
-// log first. `pg_1` is kept so GIF uploads stay first-frame stills.
+// log first. `pg_1` is kept so GIF uploads stay first-frame stills. Some
+// avatars are stored as bare uploads with no transformation at all.
 const DAILY_MEDIA_RESIZABLE_PATTERN =
-  /^(https:\/\/media\.daily\.dev\/image\/upload\/)(?:s--[\w-]+--\/)?f_auto(,pg_1)?(?:[,/]q_auto)?\/(v\d+\/.+|[^/]+)$/;
+  /^(https:\/\/media\.daily\.dev\/image\/upload\/)(?:s--[\w-]+--\/)?(?:f_auto(,pg_1)?(?:[,/]q_auto)?\/)?(v\d+\/.+|[^/]+)$/;
 
 const dailyMediaCropByWidth = {
   96: 'c_fill',
