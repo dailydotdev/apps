@@ -465,6 +465,7 @@ export enum LogEvent {
   ClickStartupsSetupStep = 'click startups setup step',
   UpdateSquadIntel = 'update squad intel',
   PageScroll = 'page scroll',
+  PageWeight = 'page weight',
   SelectSubscriptionType = 'select subscription type',
   SetOrgSize = 'set org size',
   // End Plus subscription

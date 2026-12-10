@@ -3,6 +3,7 @@ import { onCLS, onFCP, onFID, onINP, onLCP, onTTFB } from 'web-vitals';
 import type { Metric } from 'web-vitals';
 import { useLogContext } from '../contexts/LogContext';
 import { getPageWeight } from '../lib/pageWeight';
+import { LogEvent } from '../lib/log';
 
 const RESOURCE_BUFFER_SIZE = 1000;
 // Time after the load event for lazy images and deferred queries to finish
@@ -63,7 +64,7 @@ export function useWebVitals(): void {
             'resource',
           ) as PerformanceResourceTiming[];
           logEvent({
-            event_name: 'page weight',
+            event_name: LogEvent.PageWeight,
             extra: JSON.stringify(
               getPageWeight(navigation, resources, RESOURCE_BUFFER_SIZE),
             ),
