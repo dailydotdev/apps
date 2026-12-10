@@ -2,19 +2,44 @@ name: Image widths
 
 # media.daily.dev only serves allowlisted transformations, so a width added to
 # lib/image.ts that Cloudinary does not allow breaks images in production.
-# The check fetches real images, so it runs only when the image code changes.
+# The check fetches real images, so it does that only when the image code
+# changes. It runs on every pull request so it can be a required check: the
+# skipped job counts as passing.
 on:
   pull_request:
-    paths:
-      - packages/shared/src/lib/image.ts
-      - packages/shared/scripts/checkImageWidths.mjs
-      - .github/workflows/image-widths.yml
 
 permissions:
   contents: read
 
 jobs:
+  changes:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      image: ${{ steps.changes.outputs.image }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          fetch-depth: 0
+          filter: blob:none
+
+      - name: Check what the pull request changes
+        id: changes
+        run: |
+          base=$(git merge-base HEAD origin/main)
+          if git diff --quiet "$base" HEAD -- \
+            packages/shared/src/lib/image.ts \
+            packages/shared/scripts/checkImageWidths.mjs \
+            .github/workflows/image-widths.yml; then
+            echo "image=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "image=true" >> "$GITHUB_OUTPUT"
+          fi
+
   image-widths:
+    needs: changes
+    if: needs.changes.outputs.image == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
