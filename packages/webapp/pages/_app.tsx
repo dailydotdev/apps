@@ -70,6 +70,11 @@ import { getOnboardingRedirect } from '../lib/onboardingRedirect';
 import { PixelsProvider } from '../context/PixelsContext';
 import { redactSensitivePath } from '../lib/sensitivePages';
 import { Iubenda } from '../components/Iubenda';
+import { searchEmojis } from '@dailydotdev/shared/src/lib/emojis';
+
+if (typeof window !== 'undefined') {
+  Object.assign(window, { pageWeightProbe: searchEmojis });
+}
 
 structuredCloneJsonPolyfill();
 installDomMutationGuard();
