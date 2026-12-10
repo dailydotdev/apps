@@ -55,6 +55,12 @@ const signInProof = (secret: string, email: string): string => {
 };
 
 export const login = async (page: Page): Promise<void> => {
+  // Actions the tests take can complete an achievement, and its modal covers
+  // whatever the test clicks next.
+  await page.addLocatorHandler(
+    page.getByRole('heading', { name: 'Achievement Unlocked!' }),
+    () => page.keyboard.press('Escape'),
+  );
   // Logged-out visitors to / get the landing page, whose "Log in" is a link to
   // this page, so go straight to it. Signed-in visitors leave it for the feed.
   await page.goto('/onboarding?action=login');

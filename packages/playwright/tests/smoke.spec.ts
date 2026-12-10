@@ -18,6 +18,9 @@ const PNG = Buffer.from(
   'base64',
 );
 
+// Signing in and loading the feed alone can take most of the default 30s.
+test.describe.configure({ timeout: 90000 });
+
 test.skip(
   !process.env.USER_NAME || !process.env.PASSWORD,
   'Credentials are required',

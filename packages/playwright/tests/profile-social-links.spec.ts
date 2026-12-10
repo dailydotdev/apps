@@ -13,7 +13,7 @@ const openProfileSettings = async (page: Page): Promise<void> => {
 
   // The links section stays disabled until the profile query settles, so the
   // list is only trustworthy once the input is enabled.
-  await expect(page.getByRole('textbox', { name: 'Add link' })).toBeEnabled({
+  await expect(page.locator('#socialLinkUrl')).toBeEnabled({
     timeout: 20000,
   });
 };
@@ -34,6 +34,9 @@ const removeSocialLink = async (page: Page, url: string): Promise<void> => {
     { timeout: 20000 },
   );
 };
+
+// Signing in, saving and cleaning up can outlast the default 30s.
+test.describe.configure({ timeout: 90000 });
 
 test.skip(
   !process.env.USER_NAME || !process.env.PASSWORD,
@@ -58,7 +61,7 @@ test('persists a pasted GitHub link when saving without clicking Add', async ({
 
   try {
     await openProfileSettings(page);
-    await page.getByRole('textbox', { name: 'Add link' }).fill(typedUrl);
+    await page.locator('#socialLinkUrl').fill(typedUrl);
     await page.getByRole('button', { name: 'Save' }).click();
 
     await page.waitForURL(
