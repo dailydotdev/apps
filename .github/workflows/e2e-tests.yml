@@ -68,6 +68,21 @@ jobs:
         BASE_URL: ${{ inputs.base_url || 'https://app.daily.dev' }}
       run: pnpm test:e2e
 
+    # The weight project records page weight after every deploy: in the job
+    # summary to read, and as an artifact to compare runs.
+    - name: Summarize page weight
+      if: always() && hashFiles('packages/playwright/weight-results/deploy.json') != ''
+      working-directory: packages/playwright
+      run: node weight/report.mjs deploy weight-results/deploy.json weight-results/summary.md
+
+    - name: Upload page weight
+      if: always() && hashFiles('packages/playwright/weight-results/deploy.json') != ''
+      uses: actions/upload-artifact@v4
+      with:
+        name: page-weight
+        path: packages/playwright/weight-results/
+        retention-days: 90
+
     - name: Upload Playwright Report
       uses: actions/upload-artifact@v4
       if: always()
