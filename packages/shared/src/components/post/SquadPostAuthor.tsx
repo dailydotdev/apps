@@ -103,30 +103,41 @@ function SquadPostAuthor({
   }
 
   const showFollow = !!authorId && isMobile && showFollowButton;
+  const badges = (
+    <div className="flex shrink-0 items-center gap-1">
+      <ReputationUserBadge user={author} />
+      {!!author.companies?.length && <VerifiedCompanyUserBadge user={author} />}
+      {!isUserSource && role && (
+        <UserBadge role={role}>{getRoleName(role)}</UserBadge>
+      )}
+    </div>
+  );
 
   return (
     <span
       className={classNames('flex flex-row items-center', className?.container)}
     >
-      <LfgAvatarBadge
-        kind={author.lfgKind}
-        name={author.name}
-        rounded={roundClasses[size]}
-      >
-        <ProfileImageLink
-          picture={{
-            size,
-            nativeLazyLoading: true,
-            eager: true,
-            fetchPriority: 'high',
-          }}
-          user={author}
-        />
-      </LfgAvatarBadge>
+      <span className="flex shrink-0">
+        <LfgAvatarBadge
+          kind={author.lfgKind}
+          name={author.name}
+          rounded={roundClasses[size]}
+        >
+          <ProfileImageLink
+            picture={{
+              size,
+              nativeLazyLoading: true,
+              eager: true,
+              fetchPriority: 'high',
+            }}
+            user={author}
+          />
+        </LfgAvatarBadge>
+      </span>
       <a
         href={author.permalink}
         className={classNames(
-          'ml-4 flex shrink flex-col overflow-hidden',
+          'ml-4 flex min-w-0 flex-1 flex-col overflow-hidden',
           className?.details,
         )}
       >
@@ -137,7 +148,7 @@ function SquadPostAuthor({
           )}
         >
           <TruncateText
-            className={classNames('font-bold', className?.name)}
+            className={classNames('min-w-0 font-bold', className?.name)}
             title={author.name}
           >
             {author.name}
@@ -149,27 +160,37 @@ function SquadPostAuthor({
               clickable={false}
             />
           )}
-          <TruncateText title={`@${author.username}`} translate="no">
-            @{author.username}
-          </TruncateText>
-          {!!date && <Separator className="!mx-0" />}
-          {!!date && <DateFormat date={date} type={TimeFormatType.Post} />}
+          {!isMobile && (
+            <TruncateText title={`@${author.username}`} translate="no">
+              @{author.username}
+            </TruncateText>
+          )}
+          {!isMobile && !!date && <Separator className="!mx-0" />}
+          {!isMobile && !!date && (
+            <DateFormat date={date} type={TimeFormatType.Post} />
+          )}
         </div>
-        <div className="flex w-full">
-          <div className="flex gap-1">
-            <ReputationUserBadge user={author} />
-            {!!author.companies?.length && (
-              <VerifiedCompanyUserBadge user={author} />
+        {isMobile && (
+          <div className="flex min-w-0 items-center gap-1 text-text-tertiary typo-footnote">
+            <TruncateText title={`@${author.username}`} translate="no">
+              @{author.username}
+            </TruncateText>
+            {!!date && <Separator className="!mx-0" />}
+            {!!date && (
+              <DateFormat
+                className="shrink-0"
+                date={date}
+                type={TimeFormatType.Post}
+              />
             )}
-            {!isUserSource && role && (
-              <UserBadge role={role}>{getRoleName(role)}</UserBadge>
-            )}
+            {badges}
           </div>
-        </div>
+        )}
+        {!isMobile && <div className="flex w-full">{badges}</div>}
       </a>
       {showFollow && (
         <FollowButton
-          className="my-auto pl-4"
+          className="my-auto shrink-0 pl-3"
           entityId={author.id}
           showSubscribe={false}
           type={ContentPreferenceType.User}
