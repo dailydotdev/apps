@@ -411,7 +411,11 @@ export const createPersistedFetch =
       !Array.isArray(retryResults) ||
       retryResults.length !== retries.length
     ) {
-      return send(items.map(({ original }) => original));
+      return send(
+        items.map((item) =>
+          item.isReference && !item.canRetry ? item.body : item.original,
+        ),
+      );
     }
 
     const merged = [...results];
