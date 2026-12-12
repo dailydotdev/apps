@@ -58,10 +58,12 @@ contains a collection of smaller projects or libraries that are used across the 
 
 So you want to contribute to daily.dev app suite and make an impact, we are glad to hear it. :heart_eyes:
 
-Before you proceed we have a few guidelines for contribution that will make everything much easier.
+Before you proceed, please review our project documentation and community guidelines:
 
-We would appreciate if you dedicate the time and read them carefully:
-[CONTRIBUTING.md](https://github.com/dailydotdev/.github/blob/master/CONTRIBUTING.md)
+- [DEVELOPER.md](DEVELOPER.md) — Local setup guide, folder structure, environment variables, build/test/lint commands, and debugging tips.
+- [CONTRIBUTING.md](CONTRIBUTING.md) — Fork and clone instructions, branch naming conventions, commit message style, and pull request process.
+- [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md) — Community standards and enforcement guidelines (Contributor Covenant v2.1).
+- [GitHub Releases](https://github.com/dailydotdev/apps/releases) — Release notes and extension version history.
 
 ## Bootstrap Project
 
