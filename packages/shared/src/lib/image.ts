@@ -548,6 +548,9 @@ export const cloudinaryHijackingCoverArt =
 export const cloudinaryPatchyWaiting =
   'https://media.daily.dev/image/upload/s--U0ZcltHH--/f_auto/v1791728711/public/patchy-waiting';
 
+export const cloudinaryPatchyReading =
+  'https://media.daily.dev/image/upload/s--m9wQ4Mhl--/f_auto,q_auto/v1795936451/public/patchy-reading';
+
 export const cloudinaryPatchyFed =
   'https://media.daily.dev/image/upload/s--d_F_spil--/f_auto/v1791728711/public/patchy-bone';
 
