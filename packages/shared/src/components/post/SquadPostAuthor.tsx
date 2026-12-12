@@ -103,6 +103,15 @@ function SquadPostAuthor({
   }
 
   const showFollow = !!authorId && isMobile && showFollowButton;
+  const badges = (
+    <div className="flex shrink-0 items-center gap-1">
+      <ReputationUserBadge user={author} />
+      {!!author.companies?.length && <VerifiedCompanyUserBadge user={author} />}
+      {!isUserSource && role && (
+        <UserBadge role={role}>{getRoleName(role)}</UserBadge>
+      )}
+    </div>
+  );
 
   return (
     <span
@@ -174,19 +183,10 @@ function SquadPostAuthor({
                 type={TimeFormatType.Post}
               />
             )}
+            {badges}
           </div>
         )}
-        <div className="flex w-full">
-          <div className="flex gap-1">
-            <ReputationUserBadge user={author} />
-            {!!author.companies?.length && (
-              <VerifiedCompanyUserBadge user={author} />
-            )}
-            {!isUserSource && role && (
-              <UserBadge role={role}>{getRoleName(role)}</UserBadge>
-            )}
-          </div>
-        </div>
+        {!isMobile && <div className="flex w-full">{badges}</div>}
       </a>
       {showFollow && (
         <FollowButton
