@@ -13,6 +13,7 @@ import { FeedbackCategory } from '@dailydotdev/shared/src/graphql/feedback';
 import IntegrationsPage from '../pages/settings/customization/integrations';
 
 const mockOpenModal = jest.fn();
+const logEvent = jest.fn();
 
 jest.mock('@dailydotdev/shared/src/hooks/useLazyModal', () => ({
   ...jest.requireActual('@dailydotdev/shared/src/hooks/useLazyModal'),
@@ -24,12 +25,11 @@ const raycastUrl = 'https://www.raycast.com/nimrod_kramer/daily-dev';
 beforeEach(() => {
   jest.restoreAllMocks();
   mockOpenModal.mockReset();
+  logEvent.mockReset();
   jest.spyOn(integrationsQuery, 'useIntegrationsQuery').mockReturnValue({
     data: [],
   } as unknown as integrationsQuery.UseIntegrationsQuery);
 });
-
-const logEvent = jest.fn();
 
 const renderPage = (listings?: Record<string, string>) => {
   const gb = createReadyGrowthBook();
@@ -72,6 +72,17 @@ it('links to a listing once its URL is set', () => {
     target_id: 'raycast',
     extra: JSON.stringify({ origin: Origin.Settings }),
   });
+});
+
+it('waits for the connected integrations before listing the others', () => {
+  jest.spyOn(integrationsQuery, 'useIntegrationsQuery').mockReturnValue({
+    data: undefined,
+    isPending: true,
+  } as unknown as integrationsQuery.UseIntegrationsQuery);
+  renderPage();
+
+  expect(screen.queryByText('Zapier')).not.toBeInTheDocument();
+  expect(screen.queryByText('Missing an integration?')).not.toBeInTheDocument();
 });
 
 it('opens the feedback modal as a feature request to ask for a missing integration', () => {

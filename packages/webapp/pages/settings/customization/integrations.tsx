@@ -70,7 +70,7 @@ const AccountIntegrationsPage = (): ReactElement => {
   const { logEvent } = useLogContext();
   const { openModal } = useLazyModal();
 
-  const { data } = useIntegrationsQuery();
+  const { data, isPending } = useIntegrationsQuery();
   const { value: listingUrls } = useConditionalFeature({
     feature: featureIntegrationListings,
   });
@@ -136,35 +136,39 @@ const AccountIntegrationsPage = (): ReactElement => {
             text="Get real-time updates directly in your chosen Slack channel"
           />
         )}
-        {listedIntegrations.map(({ id, Icon, title, text, buttonText }) => {
-          const url = listingUrls?.[id];
+        {!isPending && (
+          <>
+            {listedIntegrations.map(({ id, Icon, title, text, buttonText }) => {
+              const url = listingUrls?.[id];
 
-          return (
+              return (
+                <NewUserIntegration
+                  key={id}
+                  icon={<Icon size={IconSize.Large} />}
+                  href={url || undefined}
+                  disabled={!url}
+                  onConnect={() =>
+                    logEvent({
+                      event_name: LogEvent.StartAddingIntegration,
+                      target_id: id,
+                      extra: JSON.stringify({ origin: Origin.Settings }),
+                    })
+                  }
+                  preText={title}
+                  text={text}
+                  buttonText={url ? buttonText : 'Coming soon'}
+                />
+              );
+            })}
             <NewUserIntegration
-              key={id}
-              icon={<Icon size={IconSize.Large} />}
-              href={url || undefined}
-              disabled={!url}
-              onConnect={() =>
-                logEvent({
-                  event_name: LogEvent.StartAddingIntegration,
-                  target_id: id,
-                  extra: JSON.stringify({ origin: Origin.Settings }),
-                })
-              }
-              preText={title}
-              text={text}
-              buttonText={url ? buttonText : 'Coming soon'}
+              icon={<FeedbackIcon size={IconSize.Large} />}
+              onConnect={onRequestIntegration}
+              preText="Missing an integration?"
+              text="Tell us which tool you want daily.dev to work with"
+              buttonText="Request"
             />
-          );
-        })}
-        <NewUserIntegration
-          icon={<FeedbackIcon size={IconSize.Large} />}
-          onConnect={onRequestIntegration}
-          preText="Missing an integration?"
-          text="Tell us which tool you want daily.dev to work with"
-          buttonText="Request"
-        />
+          </>
+        )}
       </div>
     </AccountPageContainer>
   );
