@@ -307,6 +307,28 @@ describe('persisted queries', () => {
         expect(bodies[1]).toEqual([{ query: QUERY_A }]);
       });
 
+      it('resends a known reference by hash when the batch retry fails', async () => {
+        setGqlBatchingEnabled(true);
+        const idB = sha256(QUERY_B).slice(0, 16);
+        nock(apiUrl)
+          .post('/graphql', recordBody)
+          .reply(200, [{ data: { a: 1 } }, notFound])
+          .get('/persisted-documents.json')
+          .reply(200, { [idB]: QUERY_B })
+          .post('/graphql', recordBody)
+          .reply(502)
+          .post('/graphql', recordBody)
+          .reply(200, [{ data: { a: 1 } }, { data: { b: 2 } }]);
+
+        const results = await Promise.all([
+          gqlBatchRequest(reference),
+          gqlBatchRequest(`#persisted:${idB}`),
+        ]);
+
+        expect(results).toEqual([{ a: 1 }, { b: 2 }]);
+        expect(bodies[2]).toEqual([byId, { query: QUERY_B }]);
+      });
+
       it('surfaces the error when the texts cannot be loaded', async () => {
         nock(apiUrl)
           .post('/graphql', recordBody)
