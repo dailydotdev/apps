@@ -3,6 +3,7 @@ import React from 'react';
 import type { IconProps } from '../Icon';
 import { Button } from '../buttons/Button';
 import { ButtonVariant, ButtonSize } from '../buttons/common';
+import { anchorDefaultRel } from '../../lib/strings';
 import {
   Typography,
   TypographyType,
@@ -11,7 +12,9 @@ import {
 
 export type NewUserIntegrationProps = {
   icon: ReactElement<IconProps>;
-  onConnect: () => void;
+  onConnect?: () => void;
+  href?: string;
+  disabled?: boolean;
   preText: string;
   text: string;
   buttonText?: string;
@@ -20,6 +23,8 @@ export type NewUserIntegrationProps = {
 export const NewUserIntegration = ({
   icon,
   onConnect,
+  href,
+  disabled,
   preText,
   text,
   buttonText = 'Connect',
@@ -43,13 +48,27 @@ export const NewUserIntegration = ({
         </Typography>
       </div>
       <div className="ml-auto flex items-center gap-2">
-        <Button
-          variant={ButtonVariant.Secondary}
-          size={ButtonSize.Small}
-          onClick={onConnect}
-        >
-          {buttonText}
-        </Button>
+        {href ? (
+          <Button
+            tag="a"
+            href={href}
+            target="_blank"
+            rel={anchorDefaultRel}
+            variant={ButtonVariant.Secondary}
+            size={ButtonSize.Small}
+          >
+            {buttonText}
+          </Button>
+        ) : (
+          <Button
+            variant={ButtonVariant.Secondary}
+            size={ButtonSize.Small}
+            onClick={onConnect}
+            disabled={disabled}
+          >
+            {buttonText}
+          </Button>
+        )}
       </div>
     </div>
   );

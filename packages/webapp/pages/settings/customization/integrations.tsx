@@ -1,4 +1,4 @@
-import type { ReactElement } from 'react';
+import type { ComponentType, ReactElement } from 'react';
 import React, { useCallback, useState } from 'react';
 import type { NextSeoProps } from 'next-seo';
 import { useRouter } from 'next/router';
@@ -7,7 +7,10 @@ import { useIntegrationsQuery } from '@dailydotdev/shared/src/hooks/integrations
 
 import { IconSize } from '@dailydotdev/shared/src/components/Icon';
 
+import type { IconProps } from '@dailydotdev/shared/src/components/Icon';
 import { PlusIcon, SlackIcon } from '@dailydotdev/shared/src/components/icons';
+import { ZapierIcon } from '@dailydotdev/shared/src/components/icons/Zapier';
+import { RaycastIcon } from '@dailydotdev/shared/src/components/icons/Raycast';
 import type { UserIntegration } from '@dailydotdev/shared/src/graphql/integrations';
 import { UserIntegrationType } from '@dailydotdev/shared/src/graphql/integrations';
 import { useSlack } from '@dailydotdev/shared/src/hooks/integrations/slack/useSlack';
@@ -15,6 +18,8 @@ import { UserIntegrationItem } from '@dailydotdev/shared/src/components/integrat
 import { NewUserIntegration } from '@dailydotdev/shared/src/components/integrations/NewUserIntegration';
 import { useLogContext } from '@dailydotdev/shared/src/contexts/LogContext';
 import { LogEvent, Origin } from '@dailydotdev/shared/src/lib/log';
+import { useConditionalFeature } from '@dailydotdev/shared/src/hooks/useConditionalFeature';
+import { featureIntegrationListings } from '@dailydotdev/shared/src/lib/featureManagement';
 import { getSettingsLayout } from '../../../components/layouts/SettingsLayout';
 import { AccountPageContainer } from '../../../components/layouts/SettingsLayout/AccountPageContainer';
 import { defaultSeo, noindexSeoProps } from '../../../next-seo';
@@ -26,6 +31,29 @@ const seo: NextSeoProps = {
   ...noindexSeoProps,
 };
 
+const listedIntegrations: Array<{
+  id: keyof typeof featureIntegrationListings.defaultValue;
+  Icon: ComponentType<IconProps>;
+  title: string;
+  text: string;
+  buttonText: string;
+}> = [
+  {
+    id: 'zapier',
+    Icon: ZapierIcon,
+    title: 'Zapier',
+    text: 'Automate workflows with your feed, bookmarks and notifications',
+    buttonText: 'Connect',
+  },
+  {
+    id: 'raycast',
+    Icon: RaycastIcon,
+    title: 'Raycast',
+    text: 'Read your feed, search posts and open bookmarks from Raycast',
+    buttonText: 'Install',
+  },
+];
+
 const AccountIntegrationsPage = (): ReactElement => {
   const [state, setState] = useState<{
     openIntegration?: UserIntegration;
@@ -35,6 +63,9 @@ const AccountIntegrationsPage = (): ReactElement => {
   const { logEvent } = useLogContext();
 
   const { data } = useIntegrationsQuery();
+  const { value: listingUrls } = useConditionalFeature({
+    feature: featureIntegrationListings,
+  });
 
   const hasNoIntegrations = data && !data.length;
 
@@ -88,6 +119,21 @@ const AccountIntegrationsPage = (): ReactElement => {
             text="Get real-time updates directly in your chosen Slack channel"
           />
         )}
+        {listedIntegrations.map(({ id, Icon, title, text, buttonText }) => {
+          const url = listingUrls?.[id];
+
+          return (
+            <NewUserIntegration
+              key={id}
+              icon={<Icon size={IconSize.Large} />}
+              href={url || undefined}
+              disabled={!url}
+              preText={title}
+              text={text}
+              buttonText={url ? buttonText : 'Coming soon'}
+            />
+          );
+        })}
       </div>
     </AccountPageContainer>
   );
