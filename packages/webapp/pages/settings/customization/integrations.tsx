@@ -9,6 +9,7 @@ import { IconSize } from '@dailydotdev/shared/src/components/Icon';
 
 import type { IconProps } from '@dailydotdev/shared/src/components/Icon';
 import {
+  FeedbackIcon,
   PlusIcon,
   RaycastIcon,
   SlackIcon,
@@ -23,6 +24,9 @@ import { useLogContext } from '@dailydotdev/shared/src/contexts/LogContext';
 import { LogEvent, Origin } from '@dailydotdev/shared/src/lib/log';
 import { useConditionalFeature } from '@dailydotdev/shared/src/hooks/useConditionalFeature';
 import { featureIntegrationListings } from '@dailydotdev/shared/src/lib/featureManagement';
+import { useLazyModal } from '@dailydotdev/shared/src/hooks/useLazyModal';
+import { LazyModal } from '@dailydotdev/shared/src/components/modals/common/types';
+import { FeedbackCategory } from '@dailydotdev/shared/src/graphql/feedback';
 import { getSettingsLayout } from '../../../components/layouts/SettingsLayout';
 import { AccountPageContainer } from '../../../components/layouts/SettingsLayout/AccountPageContainer';
 import { defaultSeo, noindexSeoProps } from '../../../next-seo';
@@ -64,6 +68,7 @@ const AccountIntegrationsPage = (): ReactElement => {
   const router = useRouter();
   const slack = useSlack();
   const { logEvent } = useLogContext();
+  const { openModal } = useLazyModal();
 
   const { data } = useIntegrationsQuery();
   const { value: listingUrls } = useConditionalFeature({
@@ -85,6 +90,15 @@ const AccountIntegrationsPage = (): ReactElement => {
       redirectPath: router.pathname,
     });
   }, [slack, logEvent, router.pathname]);
+
+  const onRequestIntegration = () =>
+    openModal({
+      type: LazyModal.Feedback,
+      props: {
+        initialCategory: FeedbackCategory.FeatureRequest,
+        initialDescription: 'Integration request: ',
+      },
+    });
 
   return (
     <AccountPageContainer title="Integrations">
@@ -144,6 +158,13 @@ const AccountIntegrationsPage = (): ReactElement => {
             />
           );
         })}
+        <NewUserIntegration
+          icon={<FeedbackIcon size={IconSize.Large} />}
+          onConnect={onRequestIntegration}
+          preText="Missing an integration?"
+          text="Tell us which tool you want daily.dev to work with"
+          buttonText="Request"
+        />
       </div>
     </AccountPageContainer>
   );

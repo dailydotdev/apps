@@ -8,12 +8,22 @@ import {
 import loggedUser from '@dailydotdev/shared/__tests__/fixture/loggedUser';
 import * as integrationsQuery from '@dailydotdev/shared/src/hooks/integrations/useIntegrationsQuery';
 import { LogEvent, Origin } from '@dailydotdev/shared/src/lib/log';
+import { LazyModal } from '@dailydotdev/shared/src/components/modals/common/types';
+import { FeedbackCategory } from '@dailydotdev/shared/src/graphql/feedback';
 import IntegrationsPage from '../pages/settings/customization/integrations';
+
+const mockOpenModal = jest.fn();
+
+jest.mock('@dailydotdev/shared/src/hooks/useLazyModal', () => ({
+  ...jest.requireActual('@dailydotdev/shared/src/hooks/useLazyModal'),
+  useLazyModal: () => ({ openModal: mockOpenModal, closeModal: jest.fn() }),
+}));
 
 const raycastUrl = 'https://www.raycast.com/nimrod_kramer/daily-dev';
 
 beforeEach(() => {
   jest.restoreAllMocks();
+  mockOpenModal.mockReset();
   jest.spyOn(integrationsQuery, 'useIntegrationsQuery').mockReturnValue({
     data: [],
   } as unknown as integrationsQuery.UseIntegrationsQuery);
@@ -61,5 +71,19 @@ it('links to a listing once its URL is set', () => {
     event_name: LogEvent.StartAddingIntegration,
     target_id: 'raycast',
     extra: JSON.stringify({ origin: Origin.Settings }),
+  });
+});
+
+it('opens the feedback modal as a feature request to ask for a missing integration', () => {
+  renderPage();
+
+  fireEvent.click(screen.getByRole('button', { name: 'Request' }));
+
+  expect(mockOpenModal).toHaveBeenCalledWith({
+    type: LazyModal.Feedback,
+    props: {
+      initialCategory: FeedbackCategory.FeatureRequest,
+      initialDescription: 'Integration request: ',
+    },
   });
 });
