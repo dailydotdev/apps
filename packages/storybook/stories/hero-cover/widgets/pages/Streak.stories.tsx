@@ -25,7 +25,7 @@ const groups: {
       {
         scene: 'none',
         title: 'No streak yet',
-        note: 'Production: “Read a post to start your reading streak.” The flame waits, greyed.',
+        note: 'Production: “Read a post to start your reading streak.” The flame waits, grayed.',
       },
       { scene: 'dayOne', title: 'Day one' },
     ],

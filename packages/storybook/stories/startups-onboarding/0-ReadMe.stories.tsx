@@ -114,10 +114,10 @@ export const ReadMe: StoryObj = {
               Field counts, the order summary, webhooks and accessibility have
               real sources. Most checkout research is e-commerce.
             </Card>
-            <Card title="Judgement where it doesn't">
-              Nobody has published data on split vs centred, or on one progress
+            <Card title="Judgment where it doesn't">
+              Nobody has published data on split vs centered, or on one progress
               style against another, and our panel wall has never been tested.
-              Those picks are design judgement and are marked as such.
+              Those picks are design judgment and are marked as such.
             </Card>
           </Grid>
         </Section>

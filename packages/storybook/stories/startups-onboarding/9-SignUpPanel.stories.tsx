@@ -62,7 +62,7 @@ export const Awards: Story = {
 };
 
 export const Brand: Story = {
-  name: '5. Brand colour and one line',
+  name: '5. Brand color and one line',
   render: () => <AccountScreen panel={<BrandPanel />} />,
 };
 
@@ -84,7 +84,7 @@ const others: [string, string][] = [
     'Product or lifestyle art',
     'Retool and Cal.com. Cal.com runs a strip of photos above a centred form.',
   ],
-  ['Nothing', 'Framer, Plain and Mintlify: a centred form on a plain page.'],
+  ['Nothing', 'Framer, Plain and Mintlify: a centered form on a plain page.'],
   [
     'Stats or awards',
     "None of the sign-up pages I checked use this, though it's common on landing pages. That makes it distinctive but unproven.",
@@ -97,7 +97,7 @@ export const Overview: Story = {
     <Page
       eyebrow="The first step's right side"
       title="What fills the box while someone signs up"
-      intro="Once they move on, the box changes to the company page, then the real payment form. Sign-up is the only step where the box has nothing to preview, so it's free for art or proof. I found no test comparing these patterns, so the picks are judgement."
+      intro="Once they move on, the box changes to the company page, then the real payment form. Sign-up is the only step where the box has nothing to preview, so it's free for art or proof. I found no test comparing these patterns, so the picks are judgment."
     >
       <Section
         title="What others do"

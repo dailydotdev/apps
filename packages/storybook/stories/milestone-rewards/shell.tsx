@@ -90,7 +90,7 @@ const motionCss = `
 .mr-flame-sm { width: clamp(4.25rem, 19cqw, 6rem); height: clamp(4.25rem, 19cqw, 6rem); }
 .mr-count { font-size: clamp(2.75rem, 8cqw, 4.5rem); line-height: 1.05; }
 .mr-gift-card { width: clamp(13rem, 42cqw, 18rem); }
-/* Number and label share one size and one colour, so the line reads as a
+/* Number and label share one size and one color, so the line reads as a
    single object next to the flame instead of two mismatched pieces. */
 .mr-streak-line { font-size: clamp(1.5rem, 6.5cqw, 2.25rem); line-height: 1.1; }
 .mr-only-narrow { display: none; }
@@ -109,7 +109,7 @@ const motionCss = `
     border-right-width: 0;
     border-bottom-width: 1px;
   }
-  /* Only the celebration panel centres when it goes full width. A list does
+  /* Only the celebration panel centers when it goes full width. A list does
      not: its rows still read left to right against their icons. */
   .mr-side-center { text-align: center; }
   /* Gifts first on a narrow screen, the ladder underneath as context. */

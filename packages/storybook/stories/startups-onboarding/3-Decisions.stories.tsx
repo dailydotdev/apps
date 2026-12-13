@@ -162,7 +162,7 @@ export const ProgressOptions: StoryObj = {
 };
 
 export const CenteredDirection: StoryObj = {
-  name: 'Layout, centred version',
+  name: 'Layout, centered version',
   render: () => <CompanyScreen initialName="Acme" isCentered />,
 };
 
@@ -172,7 +172,7 @@ export const Layout: StoryObj = {
     <Page
       eyebrow="Decision 3"
       title="The layout of the screen"
-      intro="There's no published outcome data on split vs centred, so this is design judgement. The pick takes the two equal columns of the panel sign-up wall (apps #6376) and fills the box with the stage from the landing page's carousel and the /startups/ agent demo: the double-border bezel, a dark gradient and two blurred glows that drift, with one colour pair per step."
+      intro="There's no published outcome data on split vs centered, so this is design judgment. The pick takes the two equal columns of the panel sign-up wall (apps #6376) and fills the box with the stage from the landing page's carousel and the /startups/ agent demo: the double-border bezel, a dark gradient and two blurred glows that drift, with one color pair per step."
     >
       <Section title="What we know about this layout">
         <Card
@@ -194,12 +194,12 @@ export const Layout: StoryObj = {
         />
       </Section>
       <Section
-        title="B. Centred, single column"
+        title="B. Centered, single column"
         note="The most common pattern (Linear, Vercel, Resend). Cheapest, and a fine fallback, but it looks like everyone else's."
       >
         <Frame
           storyId={storyId('3-design-decisions', 'centered-direction')}
-          title="Centred layout"
+          title="Centered layout"
         />
       </Section>
       <Section

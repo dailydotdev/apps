@@ -1007,7 +1007,7 @@ export const WidgetRail = ({
       autoScroll.current = { speed: 0, since: 0 };
       move(drag.id, drag.startIndex);
       setDrag(null);
-      setAnnouncement('Move cancelled.');
+      setAnnouncement('Move canceled.');
     };
     const onKey = (event: KeyboardEvent) => {
       if (event.key === 'Escape') {
@@ -1197,7 +1197,7 @@ export const WidgetRail = ({
         move(lifted.id, lifted.startIndex);
         focusAfter.current = lifted.id;
         setLifted(null);
-        setAnnouncement('Move cancelled.');
+        setAnnouncement('Move canceled.');
       } else if (isGalleryOpen) {
         setIsGalleryOpen(false);
       } else {

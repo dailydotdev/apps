@@ -15,7 +15,7 @@ const variants: { variant: PromoVariant; title: string; note: string }[] = [
   {
     variant: 'tile',
     title: 'A · Bar',
-    note: 'A dedicated bar per product: icon, eyebrow, title and meta, with the action spelled out as a button underneath. Flat surface, the product colour only in the icon and eyebrow.',
+    note: 'A dedicated bar per product: icon, eyebrow, title and meta, with the action spelled out as a button underneath. Flat surface, the product color only in the icon and eyebrow.',
   },
   {
     variant: 'art',
