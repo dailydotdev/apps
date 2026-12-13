@@ -130,7 +130,7 @@ export const AdAsComment = ({
         <div
           {...slotProps}
           className={classNames(
-            'relative flex flex-col gap-3 rounded-16 border border-border-subtlest-tertiary p-4 hover:bg-surface-hover focus:outline tablet:flex-row tablet:gap-4',
+            'relative flex items-center gap-3 rounded-16 border border-border-subtlest-tertiary p-3 hover:bg-surface-hover focus:outline tablet:gap-4 tablet:p-4',
             !isCompact && 'mt-6',
           )}
         >
@@ -140,35 +140,38 @@ export const AdAsComment = ({
               src={thumbnail}
               alt={headline}
               loading="lazy"
-              className="aspect-video w-full rounded-12 object-cover tablet:order-last tablet:w-56 tablet:shrink-0 tablet:self-start"
+              className="order-last aspect-video w-24 shrink-0 rounded-8 object-cover tablet:w-40 tablet:rounded-12"
             />
           )}
-          <div className="flex min-w-0 flex-1 flex-col gap-2">
-            <div className="flex items-center">
+          <div className="flex min-w-0 flex-1 flex-col gap-1.5">
+            <div className="flex min-w-0 items-center gap-2">
               <ProfilePicture
                 nativeLazyLoading
-                className="!inline-block"
-                size={ProfileImageSize.Large}
+                className="!inline-block shrink-0"
+                size={ProfileImageSize.Small}
+                rounded="full"
                 user={{ id: providerId, username: source, image: avatar }}
                 fallbackSrc={cloudinaryPostImageCoverPlaceholder}
                 style={{ backgroundColor: ad?.backgroundColor }}
               />
-              <div className="ml-3 min-w-0">
-                <TruncateText className="commentAuthor flex w-fit font-bold text-text-primary typo-callout">
-                  {advertiserName}
-                </TruncateText>
-                <TruncateText className="text-text-quaternary typo-footnote">
-                  {promotedText}
-                </TruncateText>
-              </div>
+              <TruncateText className="commentAuthor min-w-0 font-bold text-text-primary typo-footnote">
+                {advertiserName}
+              </TruncateText>
+              <span className="shrink-0 text-text-quaternary typo-footnote">
+                · {promotedText}
+              </span>
             </div>
             {headline && (
-              <p className="font-bold text-text-primary typo-title3">
+              <p className="line-clamp-3 font-bold text-text-primary typo-callout tablet:line-clamp-2 tablet:typo-body">
                 {headline}
               </p>
             )}
-            {body && <p className="text-text-tertiary typo-callout">{body}</p>}
-            <div className="mt-auto flex items-center gap-1 pt-1 text-text-quaternary typo-caption2">
+            {body && (
+              <p className="hidden text-text-tertiary typo-footnote tablet:line-clamp-1">
+                {body}
+              </p>
+            )}
+            <div className="flex items-center gap-1 text-text-quaternary typo-caption2">
               <AdvertiseLink
                 targetId={TargetId.AdComment}
                 className="relative z-1 w-fit whitespace-nowrap typo-caption2 hover:underline"
