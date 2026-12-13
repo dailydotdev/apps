@@ -131,6 +131,13 @@ const AccountIntegrationsPage = (): ReactElement => {
               icon={<Icon size={IconSize.Large} />}
               href={url || undefined}
               disabled={!url}
+              onConnect={() =>
+                logEvent({
+                  event_name: LogEvent.StartAddingIntegration,
+                  target_id: id,
+                  extra: JSON.stringify({ origin: Origin.Settings }),
+                })
+              }
               preText={title}
               text={text}
               buttonText={url ? buttonText : 'Coming soon'}

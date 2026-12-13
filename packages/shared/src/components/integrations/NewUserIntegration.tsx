@@ -54,6 +54,7 @@ export const NewUserIntegration = ({
             href={href}
             target="_blank"
             rel={anchorDefaultRel}
+            onClick={onConnect}
             variant={ButtonVariant.Secondary}
             size={ButtonSize.Small}
           >

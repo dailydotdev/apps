@@ -1,12 +1,13 @@
 import React from 'react';
 import { QueryClient } from '@tanstack/react-query';
-import { render, screen } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
 import {
   createReadyGrowthBook,
   TestBootProvider,
 } from '@dailydotdev/shared/__tests__/helpers/boot';
 import loggedUser from '@dailydotdev/shared/__tests__/fixture/loggedUser';
 import * as integrationsQuery from '@dailydotdev/shared/src/hooks/integrations/useIntegrationsQuery';
+import { LogEvent, Origin } from '@dailydotdev/shared/src/lib/log';
 import IntegrationsPage from '../pages/settings/customization/integrations';
 
 const raycastUrl = 'https://www.raycast.com/nimrod_kramer/daily-dev';
@@ -17,6 +18,8 @@ beforeEach(() => {
     data: [],
   } as unknown as integrationsQuery.UseIntegrationsQuery);
 });
+
+const logEvent = jest.fn();
 
 const renderPage = (listings?: Record<string, string>) => {
   const gb = createReadyGrowthBook();
@@ -29,6 +32,7 @@ const renderPage = (listings?: Record<string, string>) => {
       client={new QueryClient()}
       auth={{ user: loggedUser, isAuthReady: true }}
       gb={gb}
+      log={{ logEvent }}
     >
       <IntegrationsPage />
     </TestBootProvider>,
@@ -48,9 +52,14 @@ it('shows Zapier and Raycast as coming soon until their listings are set', () =>
 it('links to a listing once its URL is set', () => {
   renderPage({ zapier: '', raycast: raycastUrl });
 
-  expect(screen.getByRole('link', { name: 'Install' })).toHaveAttribute(
-    'href',
-    raycastUrl,
-  );
+  const link = screen.getByRole('link', { name: 'Install' });
+  expect(link).toHaveAttribute('href', raycastUrl);
   expect(screen.getByRole('button', { name: 'Coming soon' })).toBeDisabled();
+
+  fireEvent.click(link);
+  expect(logEvent).toHaveBeenCalledWith({
+    event_name: LogEvent.StartAddingIntegration,
+    target_id: 'raycast',
+    extra: JSON.stringify({ origin: Origin.Settings }),
+  });
 });
