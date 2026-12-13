@@ -34,7 +34,7 @@ If yes please remove the comment HTML comment tags and follow the instructions b
 Don't forget to send a message to the [#experiments](https://dailydotdev.slack.com/archives/C02JAUF8HJL/p1715175315620999) channel, following the template in slack, and adding a link to the message here.
 
 > [!IMPORTANT]
-> Please do not merge the PR until the experiment enrolment is approved.
+> Please do not merge the PR until the experiment enrollment is approved.
 
 -->
 
