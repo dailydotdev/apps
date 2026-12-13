@@ -118,10 +118,8 @@ export const AdAsComment = ({
       ? getAdFaviconImageLink({ ad, adImprovementsV3: true, size: 40 })
       : ad.image;
 
-  // The headline is the tagline when there is one, otherwise the description.
   const headline = tagLine || description;
   const body = tagLine ? description : undefined;
-  // Show the creative's banner as a thumbnail, unless it is already the avatar.
   const thumbnail = ad.image && ad.image !== avatar ? ad.image : undefined;
 
   return (
@@ -138,7 +136,7 @@ export const AdAsComment = ({
           {thumbnail && (
             <Image
               src={thumbnail}
-              alt={headline}
+              alt=""
               loading="lazy"
               className="order-last aspect-video w-24 shrink-0 rounded-8 object-cover tablet:w-40 tablet:rounded-12"
             />
@@ -149,7 +147,6 @@ export const AdAsComment = ({
                 nativeLazyLoading
                 className="!inline-block shrink-0"
                 size={ProfileImageSize.Small}
-                rounded="full"
                 user={{ id: providerId, username: source, image: avatar }}
                 fallbackSrc={cloudinaryPostImageCoverPlaceholder}
                 style={{ backgroundColor: ad?.backgroundColor }}
@@ -174,15 +171,15 @@ export const AdAsComment = ({
             <div className="flex items-center gap-1 text-text-quaternary typo-caption2">
               <AdvertiseLink
                 targetId={TargetId.AdComment}
-                className="relative z-1 w-fit whitespace-nowrap typo-caption2 hover:underline"
+                className="relative z-1 -my-1 w-fit whitespace-nowrap py-1 typo-caption2 hover:underline"
               />
               {!isPlus && (
                 <>
                   <span aria-hidden>·</span>
-                  <Link passHref href={plusUrl}>
+                  <Link href={plusUrl}>
                     <a
                       href={plusUrl}
-                      className="relative z-1 whitespace-nowrap hover:underline"
+                      className="relative z-1 -my-1 whitespace-nowrap py-1 hover:underline"
                       onClick={() =>
                         logSubscriptionEvent({
                           event_name: LogEvent.UpgradeSubscription,
