@@ -49,6 +49,11 @@ export const featureJobsUI = new Feature('jobs_ui', false);
 // the `app_store_review` marketing CTA.
 export const featureAppStoreReview = new Feature('app_store_review', false);
 
+export const featureIntegrationListings = new Feature('integration_listings', {
+  zapier: '',
+  raycast: '',
+});
+
 export const featureAdSlotLifecycle = new Feature('ad_slot_lifecycle', false);
 
 export const featureFeedAdTemplate = new Feature('feed_ad_template', {
