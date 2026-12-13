@@ -27,6 +27,7 @@ import { useScrambler } from '../../hooks/useScrambler';
 import { TargetId } from '../../lib/log';
 import { AdvertiseLink } from '../cards/ad/common/AdvertiseLink';
 import { getAdFaviconImageLink } from '../cards/ad/common/getAdFaviconImageLink';
+import { Image } from '../image/Image';
 
 interface AdAsCommentProps {
   postId: string;
@@ -80,9 +81,7 @@ export const AdAsComment = ({
     [onAdAction],
   );
 
-  const promotedText = useScrambler(
-    !ad ? undefined : `Promoted by ${ad.source}`,
-  );
+  const promotedText = useScrambler(!ad ? undefined : 'Promoted');
 
   useEffect(() => {
     if (!ad || ad?.impressionStatus === ImpressionStatus.LOGGED) {
@@ -120,55 +119,74 @@ export const AdAsComment = ({
       ? getAdFaviconImageLink({ ad, adImprovementsV3: true, size: 40 })
       : ad.image;
 
+  // The headline is the tagline when there is one, otherwise the description.
+  const headline = tagLine || description;
+  const body = tagLine ? description : undefined;
+  // Show the creative's banner as a thumbnail, unless it is already the avatar.
+  const thumbnail = ad.image && ad.image !== avatar ? ad.image : undefined;
+
   return (
     <AdSlot ad={ad}>
       {(slotProps) => (
         <div
           {...slotProps}
           className={classNames(
-            'relative flex flex-wrap content-start rounded-16 border border-border-subtlest-tertiary p-4 hover:bg-surface-hover focus:outline',
+            'relative flex flex-col gap-3 rounded-16 border border-border-subtlest-tertiary p-4 hover:bg-surface-hover focus:outline',
             !isCompact && 'mt-6',
           )}
         >
           <AdLink ad={ad} onLinkClick={() => onAdAction(AdActions.Click)} />
-          <ProfilePicture
-            nativeLazyLoading
-            className="!inline-block"
-            size={ProfileImageSize.Large}
-            user={{ id: providerId, username: source, image: avatar }}
-            fallbackSrc={cloudinaryPostImageCoverPlaceholder}
-            style={{ backgroundColor: ad?.backgroundColor }}
-          />
-          <div className="ml-3">
-            <TruncateText className="commentAuthor flex w-fit font-bold text-text-primary typo-callout">
-              {advertiserName}
-            </TruncateText>
-            <TruncateText className="text-text-quaternary typo-callout">
-              {promotedText}
-            </TruncateText>
+          <div className="flex items-center">
+            <ProfilePicture
+              nativeLazyLoading
+              className="!inline-block"
+              size={ProfileImageSize.Large}
+              user={{ id: providerId, username: source, image: avatar }}
+              fallbackSrc={cloudinaryPostImageCoverPlaceholder}
+              style={{ backgroundColor: ad?.backgroundColor }}
+            />
+            <div className="ml-3 min-w-0">
+              <TruncateText className="commentAuthor flex w-fit font-bold text-text-primary typo-callout">
+                {advertiserName}
+              </TruncateText>
+              <TruncateText className="text-text-quaternary typo-footnote">
+                {promotedText}
+              </TruncateText>
+            </div>
+            {!isPlus && (
+              <div className="z-1 ml-auto flex gap-1">
+                <RemoveAd
+                  iconOnly
+                  variant={ButtonVariant.Tertiary}
+                  icon={<MiniCloseIcon />}
+                />
+              </div>
+            )}
           </div>
-          {!isPlus && (
-            <div className="z-1 ml-auto flex gap-1">
-              <RemoveAd
-                iconOnly
-                variant={ButtonVariant.Tertiary}
-                icon={<MiniCloseIcon />}
+          <div className="flex flex-col gap-3 tablet:flex-row tablet:gap-4">
+            {thumbnail && (
+              <Image
+                src={thumbnail}
+                alt={headline}
+                loading="lazy"
+                className="aspect-video w-full rounded-12 object-cover tablet:order-last tablet:w-56 tablet:shrink-0 tablet:self-start"
+              />
+            )}
+            <div className="flex min-w-0 flex-1 flex-col gap-2">
+              {headline && (
+                <p className="font-bold text-text-primary typo-title3">
+                  {headline}
+                </p>
+              )}
+              {body && (
+                <p className="text-text-tertiary typo-callout">{body}</p>
+              )}
+              <AdvertiseLink
+                targetId={TargetId.AdComment}
+                className="mt-auto w-fit whitespace-nowrap pt-1 typo-caption2"
               />
             </div>
-          )}
-          <p className="mt-3 w-full text-text-primary typo-body">
-            {tagLine && (
-              <>
-                <b>{tagLine}</b>
-                <br />
-              </>
-            )}
-            {description}
-          </p>
-          <AdvertiseLink
-            targetId={TargetId.AdComment}
-            className="mt-2 w-fit whitespace-nowrap typo-caption2"
-          />
+          </div>
           <AdPixel ad={ad} />
           <AdViewability ad={ad} onViewable={onViewable} />
         </div>
