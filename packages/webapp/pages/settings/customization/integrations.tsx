@@ -8,9 +8,12 @@ import { useIntegrationsQuery } from '@dailydotdev/shared/src/hooks/integrations
 import { IconSize } from '@dailydotdev/shared/src/components/Icon';
 
 import type { IconProps } from '@dailydotdev/shared/src/components/Icon';
-import { PlusIcon, SlackIcon } from '@dailydotdev/shared/src/components/icons';
-import { ZapierIcon } from '@dailydotdev/shared/src/components/icons/Zapier';
-import { RaycastIcon } from '@dailydotdev/shared/src/components/icons/Raycast';
+import {
+  PlusIcon,
+  RaycastIcon,
+  SlackIcon,
+  ZapierIcon,
+} from '@dailydotdev/shared/src/components/icons';
 import type { UserIntegration } from '@dailydotdev/shared/src/graphql/integrations';
 import { UserIntegrationType } from '@dailydotdev/shared/src/graphql/integrations';
 import { useSlack } from '@dailydotdev/shared/src/hooks/integrations/slack/useSlack';
