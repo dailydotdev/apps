@@ -540,7 +540,7 @@ const ResponsivePage = (): ReactElement => (
   >
     <Section
       title="Laptop XL · 1920"
-      lead="The frame caps at 72rem (max-w-6xl) and centres, as the squads pages do; the rest is page background."
+      lead="The frame caps at 72rem (max-w-6xl) and centers, as the squads pages do; the rest is page background."
     >
       <App size="laptopXL" />
     </Section>

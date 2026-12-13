@@ -134,7 +134,7 @@ export const Ending = story('G10. Plan ending', {
   members: team,
   status: PlanStatus.Ending,
 });
-export const Cancelled = story('G11. Cancelled, cashback frozen', {
+export const Cancelled = story('G11. Canceled, cashback frozen', {
   status: PlanStatus.Cancelled,
 });
 export const FormerTeammate = story('G12. Seat held by a former teammate', {

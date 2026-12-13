@@ -33,7 +33,7 @@ third column so you can read OLD → NEW → reference at a glance.
 | --- | --- | --- |
 | Primary | **ChatGPT** | Cushy radius, semibold label, dark fill — same energy. |
 | Secondary | **Linear** | Outlined neutral, crisp 6 px radius, subtle border lift on hover. |
-| Tertiary | **Notion** | Quietest possible default, paper-coloured text, ~6 % overlay on hover. |
+| Tertiary | **Notion** | Quietest possible default, paper-colored text, ~6 % overlay on hover. |
 | Float | **Claude** | Sandy fill on a light surface, cushy 12 px radius. |
 | Subtle | **Linear** | Outlined "tag" feel — same job. |
 | Option | **ChatGPT** | List-row picker; secondary text default, primary on hover. |
@@ -141,7 +141,7 @@ convention).
 - **Margin.** Caller-managed. The component owns spacing **inside** the
   button; the layout (parent's `gap-*` / `space-*`) owns spacing
   **outside**. Don't add `mr-*` to a button to space it from its
-  neighbour — fix the parent.
+  neighbor — fix the parent.
 - **Font weight.** Carried by **variant**, not size. Primary stays
   semibold across all sizes; the rest stay medium. Mixing weights with
   sizes would multiply the visual vocabulary unnecessarily.
@@ -273,7 +273,7 @@ Two coordinated changes:
 ## Contrast & visibility — text vs fill (Primary scalar background)
 
 > **Headline change vs v1 and the first v2 pass:** Primary now picks
-> *both* its label colour **and its shade ladder** per color, per
+> *both* its label color **and its shade ladder** per color, per
 > theme. The default ladder also moved by one full slot to land hover
 > visibility in the industry band, while every override still clears
 > WCAG AA at every state. As of the soft-label refinement above, the
@@ -409,7 +409,7 @@ target. The four "held" cells are the AA-bound ones discussed above.
 
 ### Implementation
 
-`buttons-v2.ts` ships two maps — `primaryLabel` (text colour) and
+`buttons-v2.ts` ships two maps — `primaryLabel` (text color) and
 `primaryLadder` (shade triple) — and the plugin emits an explicit
 `--button-v2-default-background` / `--button-v2-default-color` per
 `btn-v2-primary-{color}` class. No theme-flipping cascade to debug.
@@ -421,12 +421,12 @@ including the deeper hover, without re-introducing the contrast bug.
 ### Ghost variants — colored hover / active text
 
 Tertiary / Float / Subtle / Option (and Secondary's hover & active)
-render the brand colour at full opacity against the **page background**.
+render the brand color at full opacity against the **page background**.
 That's a second contrast contract — separate from Primary's contract
 against its own fill — and the universal `palette[color][40]` (dark) /
-`palette[color][60]` (light) ladder fails on seven colours:
+`palette[color][60]` (light) ladder fails on seven colors:
 
-| Colour | LIGHT (text on white) | DARK (text on pepper.90) |
+| Color | LIGHT (text on white) | DARK (text on pepper.90) |
 | --- | --- | --- |
 | blueCheese | **2.22** ✗ | 11.17 ✓ |
 | avocado | **2.10** ✗ | 11.42 ✓ |
@@ -447,21 +447,21 @@ strict — saturated greens / yellows have a hard contrast ceiling
 against white that no shade in the ramp can clear.
 
 It worked for SC 1.4.3 but produced a **cross-theme asymmetry**:
-dark-theme ghost hover always tinted to brand colour,
-light-theme ghost hover sometimes flipped to neutral grey. Side
+dark-theme ghost hover always tinted to brand color,
+light-theme ghost hover sometimes flipped to neutral gray. Side
 by side, that reads as "this looks unfinished" — exactly the
 "buttons feel disabled" signal we set out to remove.
 
 #### v2 final: brand-tint everywhere, ride the deepest shade
 
 Final v2 brand-tints hover / active in **both** themes for **every**
-colour. Where the brightest greens / yellows can't clear AA-large on
+color. Where the brightest greens / yellows can't clear AA-large on
 white at any shade, the ladder still walks to the deepest pair the
 palette offers (shade 80 → 90), and the design relies on the **bg
 tint** (`${shade}1F` = 12 % alpha) plus motion-on-hover to carry
 the brand cue:
 
-| Colour | LIGHT hover → active | hover-vs-white | active-vs-white |
+| Color | LIGHT hover → active | hover-vs-white | active-vs-white |
 | --- | --- | --- | --- |
 | blueCheese | shade 80 → 90 | 2.80 | **3.18** ≥ AAlg |
 | bun | shade 80 → 90 | **3.65** ≥ AAlg | **4.00** ≥ AAlg |
@@ -471,7 +471,7 @@ the brand cue:
 | cheese | shade 80 → 90 | 1.64 | 1.75 |
 | ketchup / cabbage / water / burger / onion | shade 60 → 70 | ≥ 5 : 1 | ≥ 5 : 1 |
 
-| Colour | DARK hover → active | hover-vs-pepper.90 | active-vs-pepper.90 |
+| Color | DARK hover → active | hover-vs-pepper.90 | active-vs-pepper.90 |
 | --- | --- | --- | --- |
 | burger | shade 30 → 20 | **4.86** AA | **5.53** AA |
 | onion | shade 20 → 10 | **4.64** AA | **5.46** AA |
@@ -479,14 +479,14 @@ the brand cue:
 
 #### Why ship sub-AA hover text on `avocado` / `lettuce` / `cheese`?
 
-These three colours genuinely cannot reach AA-large (≥ 3 : 1) on
+These three colors genuinely cannot reach AA-large (≥ 3 : 1) on
 white at any palette shade — that's a property of saturated
 brights, not a tuning gap. Three reasons we ship the brand tint
 anyway:
 
 1. **The bg tint carries the brand cue.** A 12 % avocado overlay
-   on the button bg already reads as green to a colour-vision
-   user; the label being green or grey doesn't change "is this
+   on the button bg already reads as green to a color-vision
+   user; the label being green or gray doesn't change "is this
    the green button?" The v1 first-cut fix was solving a problem
    that the bg already addresses.
 2. **Hover is transient.** WCAG SC 1.4.3 protects readability of
@@ -498,7 +498,7 @@ anyway:
    button hover is ~ 3.0 : 1, Notion's yellow is ~ 2.0 : 1,
    Vercel's success green chip hover is ~ 2.5 : 1. None of the
    modern dev-tool stacks fall back to neutral text on bright
-   colours — they all accept the trade-off so brand identity
+   colors — they all accept the trade-off so brand identity
    survives interaction.
 
 If the deeper AA-strict shade ever lands in the palette (e.g. an
@@ -513,7 +513,7 @@ to lean on and need ≥ 3 : 1 by SC 2.4.13 — the keyboard user
 has to *see* them. `focusRing{Light,Dark}` is therefore
 deliberately decoupled from `ghostText{Light,Dark}`:
 
-| Colour | LIGHT focus ring | DARK focus ring |
+| Color | LIGHT focus ring | DARK focus ring |
 | --- | --- | --- |
 | `avocado` / `lettuce` / `cheese` | **`accent-blueCheese-default`** (universal fallback) | shade 40 |
 | `blueCheese` | shade 90 (3.18) | shade 40 |
@@ -525,7 +525,7 @@ deliberately decoupled from `ghostText{Light,Dark}`:
 The universal `accent-blueCheese-default` fallback for
 `avocado` / `lettuce` / `cheese` follows the
 Linear / Tailwind UI / Vercel pattern — many systems use a
-single ring colour regardless of brand colour for exactly this
+single ring color regardless of brand color for exactly this
 reason.
 
 ### Light vs dark parity check
@@ -544,8 +544,8 @@ matrix:
 | Tertiary `blueCheese` active label | shade 90 (3.18) AAlg ✓ | shade 30 (12.24) AA ✓ | clean |
 | Tertiary `burger` hover label | shade 60 (6.45) AA ✓ | shade 30 (4.86) AA ✓ | dark fixed via shade shift |
 | Tertiary `onion` hover label | shade 60 (7.88) AA ✓ | shade 20 (4.64) AA ✓ | dark fixed via shade shift |
-| Secondary border hover (any colour) | inherits ghost ladder above | inherits ghost ladder above | brand-tinted in both themes |
-| Focus ring (any colour) | ≥ 3 : 1 on white | ≥ 3 : 1 on pepper.90 | SC 2.4.13 universal |
+| Secondary border hover (any color) | inherits ghost ladder above | inherits ghost ladder above | brand-tinted in both themes |
+| Focus ring (any color) | ≥ 3 : 1 on white | ≥ 3 : 1 on pepper.90 | SC 2.4.13 universal |
 
 ---
 
@@ -579,7 +579,7 @@ for. The two production regressions that drove the revert:
   (24 → 16 px) and read as decorative chips rather than tap targets.
 
 Callers that genuinely need a smaller icon can override per-instance:
-`icon={<X size={IconSize.Size16} />}` — `useGetIconWithSizeV2` honours
+`icon={<X size={IconSize.Size16} />}` — `useGetIconWithSizeV2` honors
 explicit sizes. `CardAction` (engagement bar) bypasses this map entirely
 via its own per-density override (see CardAction section below).
 
@@ -732,11 +732,11 @@ edge.
 | `-moz-osx-font-smoothing: grayscale` | Firefox / macOS twin of the above. | Same set |
 | `font-variant-numeric: tabular-nums` | Holds button width stable when a digit ticks (`Loading 9/10` → `Loading 10/10`, `Like 999` → `Like 1.0K`). Default proportional digits make `1` narrower than `0`, so the button visibly jumps. | Linear, Vercel, Stripe, Notion |
 | `touch-action: manipulation` | Opts out of mobile's legacy 300 ms click delay and the double-tap-to-zoom gesture. On a chat / feed surface that 300 ms feels broken. | Twitter, Notion, Linear, ChatGPT |
-| `-webkit-tap-highlight-color: transparent` | Removes the grey iOS flash on tap. Our `:active` state owns the press feedback; the OS flash was just visual noise on top of it. | Universal |
+| `-webkit-tap-highlight-color: transparent` | Removes the gray iOS flash on tap. Our `:active` state owns the press feedback; the OS flash was just visual noise on top of it. | Universal |
 | `appearance: none` + `-webkit-appearance: none` | Strips Safari / iOS's native `<button>` bevel. Classic "looks subtly disabled on iPhone" bug source. | Universal |
 | `user-select: none` | Click-and-drag on a button shouldn't text-select its label. Common with mis-aimed double-clicks. | Universal |
 | `background-clip: padding-box` | Stops translucent fills (we use `${color}33` for color-tinted hover states) bleeding into the corner antialiasing under transparent borders. | Vercel, Linear |
-| `isolation: isolate` | Gives each button its own stacking context so absolutely-positioned children (loader, badge, notification dot) can't render OVER a neighbouring button's focus ring. | Linear, Material 3 |
+| `isolation: isolate` | Gives each button its own stacking context so absolutely-positioned children (loader, badge, notification dot) can't render OVER a neighboring button's focus ring. | Linear, Material 3 |
 
 ### Windows High Contrast Mode
 
@@ -746,7 +746,7 @@ ghost variants (Subtle / Float / Tertiary) to invisible because their
 border-only outline gets repainted as `Canvas` on a `Canvas` surface.
 
 We pin a 1 px `CanvasText` border on every variant inside HCM, drop our
-authored focus ring in favour of `outline: 2px solid Highlight`, and use
+authored focus ring in favor of `outline: 2px solid Highlight`, and use
 `GrayText` for disabled. This tracks Material 3, GitHub Primer, and
 Microsoft Fluent's HCM specs.
 
@@ -773,7 +773,7 @@ Microsoft Fluent's HCM specs.
 
 > **What this is:** the per-state behavior contract for every button,
 > mapped to what each reference system ships. Everything is documented
-> so we know which behaviours are intentional and which are gaps.
+> so we know which behaviors are intentional and which are gaps.
 
 ### State-by-state reference comparison
 
@@ -803,13 +803,13 @@ Microsoft Fluent's HCM specs.
   luminance shift on most colors, in the same band as Linear, Vercel
   and Material 3. An outer 2-layer neutral shadow lifts the button
   ~ 2 dp on top; for ghost variants the label takes on the brand
-  colour (where it reaches AA); the cursor flips to `pointer`. Four
-  AA-bound colours (bacon/cabbage/water dark, ketchup/burger active)
+  color (where it reaches AA); the cursor flips to `pointer`. Four
+  AA-bound colors (bacon/cabbage/water dark, ketchup/burger active)
   fall back to a single-shade jump — see Contrast section.
 - **Hover → Active.** The outer lift collapses *and* an inset 2-layer
   shadow appears — the button visually presses into the surface. Bg
   steps **one more** shade (cabbage `80 → 90` light, `20 → 10` dark)
-  so the press cue stacks: deeper colour + inset shadow. No motion,
+  so the press cue stacks: deeper color + inset shadow. No motion,
   no scaling — only shadow. This is the most-improved transition vs.
   v1 (which dropped the lift and added nothing, leaving press feeling
   weaker than hover).
@@ -840,7 +840,7 @@ Microsoft Fluent's HCM specs.
   silently disabling.
 - **Loading.** `aria-busy="true"`, children hidden via `visibility:
   hidden` (so width doesn't jump), spinner positioned absolutely in
-  the centre. The spinner colour inherits `--button-v2-color` so it
+  the center. The spinner color inherits `--button-v2-color` so it
   always matches the variant's label.
 
 ### What's intentional that some references do differently
@@ -924,7 +924,7 @@ Five reasons a dedicated component earns its weight:
 | WCAG 2.5.5 AAA | 44 px | n/a | 44 px | AAA only |
 | WCAG 2.5.8 AA | 24 px | n/a | 24 px | newer SC, low bar |
 
-40 px clears WCAG 2.5.8 AA, sits at the centre of the reference
+40 px clears WCAG 2.5.8 AA, sits at the center of the reference
 platform band, and aligns with our `Medium` button size — no need
 for a card-action-only size token.
 
@@ -964,7 +964,7 @@ for that instance:
 
 ```tsx
 <CardAction
-  icon={<DailyIcon size={IconSize.Medium} />}  // honoured as-is
+  icon={<DailyIcon size={IconSize.Medium} />}  // honored as-is
   label="Daily"
   density="compact"
 />
@@ -1100,7 +1100,7 @@ including the production MIN at 272 px.
 
 ### Pressed states — one-glance map
 
-| Action | Idle icon | Pressed icon | Pressed bg | Counter behaviour |
+| Action | Idle icon | Pressed icon | Pressed bg | Counter behavior |
 | --- | --- | --- | --- | --- |
 | Upvote | `UpvoteIcon` outline | `UpvoteIcon secondary` (filled) | avocado tint | counter increments inline (the `InteractionCounter` ticks) |
 | Downvote | `DownvoteIcon` outline | `DownvoteIcon secondary` (filled) | ketchup tint | no counter |
@@ -1174,7 +1174,7 @@ Three explicit rules:
 
 1. **Active = inset press feedback** (not "no shadow", as v1 / first-pass v2 had). Six of seven reference systems ship some form of inset shadow on press; we were the outlier. The inset two-layer recipe gives the same "pressed into the surface" cue you get on Linear / Vercel / Apple HIG / GitHub Primer / ChatGPT / Material 3 — without using `transform: scale` (vestibular motion, fights mobile inertial scroll).
 2. **No `transform` on press.** All press feedback is shadow-driven so the click target stays put.
-3. **No brand-coloured halos.** Every modern reference rejects them — they read as glow rather than depth, and they fight the button fill.
+3. **No brand-colored halos.** Every modern reference rejects them — they read as glow rather than depth, and they fight the button fill.
 
 ### Tokens
 
@@ -1227,7 +1227,7 @@ Both modes give the same perceptual depth (~2 dp on hover, ~1 dp inset on press)
 | **GitHub Primer** | 1 px inset hairline | outer | **inset shadow + brightness** |
 | **Our v2** | **none** | **outer 1 + 2 px @ 8/6 % light, 50/30 % dark** | **inset 1 + 2-3 px @ 8/6 % light, 30/20 % dark** |
 
-We're now in the centre of the modern band on every state.
+We're now in the center of the modern band on every state.
 
 ### Future polish — default-state inset hairline (not shipping)
 
@@ -1238,7 +1238,7 @@ Primary on white can look soft at the edges without it).
 
 We considered this and chose to skip for now because:
 
-- Most of our brand colours (burger, ketchup, water, onion, blueCheese)
+- Most of our brand colors (burger, ketchup, water, onion, blueCheese)
   are saturated enough that the edge already reads against either bg.
 - Adding it interacts with our `:focus-visible` shadow (currently
   `box-shadow` only) — would need a guard so the hairline doesn't
@@ -1266,16 +1266,16 @@ Three problems:
 - **It glows, doesn't lift.** A blue-cheese halo under a blue-cheese
   button looks like ambient light, not Z-axis depth. The brain reads
   it as a hover *effect*, not as the button rising.
-- **It fights the fill.** A 64 %-opacity coloured shadow is almost as
+- **It fights the fill.** A 64 %-opacity colored shadow is almost as
   saturated as the button itself, so the eye sees two competing
   shapes rather than one rising chip.
 - **It doesn't translate to light mode.** Brand tints at high opacity
-  on white look muddy and dirty (the colour mixes into the page bg
+  on white look muddy and dirty (the color mixes into the page bg
   rather than reading as shadow).
 
 If we ever want a "celebratory" branded glow (e.g. on a streak button
 hitting milestone N), that's a separate, opt-in token (`btn-glow-*`)
-— not the default hover behaviour for every Primary CTA.
+— not the default hover behavior for every Primary CTA.
 
 ---
 
@@ -1315,7 +1315,7 @@ hitting milestone N), that's a separate, opt-in token (`btn-glow-*`)
 - ❌ Don't apply `font-bold` to override variant typography. Hierarchy
   is carried by fill, not weight.
 - ❌ Don't add a `transform: scale` on press. We pulled it out for a reason.
-- ❌ Don't override the per-color label colour with a custom `text-*`
+- ❌ Don't override the per-color label color with a custom `text-*`
   utility. The contrast is computed; if a brand fill needs a different
   label, fix the entry in `primaryLabel`.
 - ❌ Don't hard-code a Primary background as `bg-{color}-{shade}` in

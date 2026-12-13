@@ -92,7 +92,7 @@ const ReadMe = () => (
       ]}
     />
     <P>
-      Already live, for context: brand colour, header button, the verified seal
+      Already live, for context: brand color, header button, the verified seal
       and Featured (PR 1, apps#6795 and daily-api#4358). Jobs left the parked
       set and shipped behind <Code>features.jobs</Code>.
     </P>

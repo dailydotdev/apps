@@ -177,7 +177,7 @@ export const Overview: Story = {
             says it&apos;s ending.
           </Notice>
           <Notice title="Your cashback is waiting" action="See plans">
-            For a cancelled plan. The balance stays frozen until you
+            For a canceled plan. The balance stays frozen until you
             resubscribe. Today the wallet disappears from the page.
           </Notice>
           <Notice
