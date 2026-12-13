@@ -13,9 +13,9 @@ const raycastUrl = 'https://www.raycast.com/nimrod_kramer/daily-dev';
 
 beforeEach(() => {
   jest.restoreAllMocks();
-  jest
-    .spyOn(integrationsQuery, 'useIntegrationsQuery')
-    .mockReturnValue({ data: [] } as integrationsQuery.UseIntegrationsQuery);
+  jest.spyOn(integrationsQuery, 'useIntegrationsQuery').mockReturnValue({
+    data: [],
+  } as unknown as integrationsQuery.UseIntegrationsQuery);
 });
 
 const renderPage = (listings?: Record<string, string>) => {
