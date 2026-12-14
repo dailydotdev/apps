@@ -44,7 +44,7 @@
     "idb-keyval": "^5.1.5",
     "jotai": "^2.20.0",
     "lottie-react": "^2.4.1",
-    "next": "16.3.8",
+    "next": "16.4.6",
     "next-seo": "^5.4.0",
     "react": "19.3.1",
     "react-dom": "19.3.1",
@@ -57,7 +57,7 @@
     "zod": "4.1.8"
   },
   "devDependencies": {
-    "@next/bundle-analyzer": "16.3.8",
+    "@next/bundle-analyzer": "16.4.6",
     "@svgr/webpack": "^5.5.0",
     "@testing-library/jest-dom": "^5.17.0",
     "@testing-library/react": "^16.3.2",
