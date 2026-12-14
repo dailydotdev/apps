@@ -200,6 +200,30 @@ export const fromCDN = (path: string): string => {
   return `${cdnPrefix}${path}`;
 };
 
+// A path normalized to `//host` (e.g. from `/.//host`) leaves the origin.
+const isProtocolRelative = (path: string): boolean => path.startsWith('//');
+
+// For redirect targets read from the query string: anything that would leave
+// the current origin falls back.
+export const getSameOriginPath = (
+  target: string | null | undefined,
+  fallback = '/',
+): string => {
+  if (!target) {
+    return fallback;
+  }
+
+  try {
+    const origin = globalThis?.location?.origin ?? 'http://localhost';
+    const url = new URL(target, origin);
+    const path = `${url.pathname}${url.search}${url.hash}`;
+
+    return url.origin === origin && !isProtocolRelative(path) ? path : fallback;
+  } catch {
+    return fallback;
+  }
+};
+
 export const getRedirectNextPath = (params: URLSearchParams): string => {
   const next = params.get('next');
 
@@ -212,7 +236,9 @@ export const getRedirectNextPath = (params: URLSearchParams): string => {
       nextUrl.searchParams.delete('next');
 
       // we ignore url origin since we don't allow cross-origin redirects
-      nextPath = getPathnameWithQuery(nextUrl.pathname, nextUrl.searchParams);
+      if (!isProtocolRelative(nextUrl.pathname)) {
+        nextPath = getPathnameWithQuery(nextUrl.pathname, nextUrl.searchParams);
+      }
     } catch (error) {
       // eslint-disable-next-line no-console
       console.error(error);
