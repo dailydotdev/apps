@@ -2,6 +2,8 @@ import { withSerwist } from '@serwist/turbopack';
 // eslint-disable-next-line import/no-extraneous-dependencies
 import withBundleAnalyzerInit from '@next/bundle-analyzer';
 import { readFileSync } from 'fs';
+import { resolve } from 'path';
+import { writeIconSprite } from '@dailydotdev/shared/iconSprite';
 import type { NextConfig } from 'next';
 import type { Redirect, Rewrite } from 'next/dist/lib/load-custom-routes';
 import { getMarkdownRewrites } from './lib/markdownRoutes';
@@ -14,16 +16,43 @@ const withBundleAnalyzer = withBundleAnalyzerInit({
   enabled: process.env.ANALYZE === 'true',
 });
 
-const svgrOptions = {
-  icon: true,
-  svgo: true,
-  replaceAttrValues: {
-    '#fff': 'currentcolor',
-    '#FFF': 'currentcolor',
-    '#FFFFFF': 'currentcolor',
-  },
-  svgProps: {
-    className: 'icon',
+// Served from the app origin, not the CDN asset prefix: `<use href>` only
+// loads same-origin sprites. Generated on every build, so it isn't committed.
+const iconSpritePath = '/app/assets/icons.svg';
+const iconSprite = writeIconSprite(`./public${iconSpritePath}`);
+const iconSpriteUrl = `${iconSpritePath}?v=${iconSprite.version}`;
+
+// Builds that registered their GraphQL documents with the API (the `build`
+// script, given the secret) ship them as hashes instead of text. The text goes
+// to a file the client only fetches if the API does not know a hash (see
+// `shared/src/graphql/persistedQueries.ts`).
+const persistedDocumentsPath = '/app/assets/persisted-documents.json';
+const shipsPersistedDocuments =
+  process.env.NODE_ENV === 'production' &&
+  !!process.env.PERSISTED_QUERIES_SECRET;
+const persistedDocumentsUrl = shipsPersistedDocuments
+  ? `${persistedDocumentsPath}?v=${
+      // eslint-disable-next-line @typescript-eslint/no-var-requires, global-require
+      require('@dailydotdev/shared/scripts/persistedDocuments').writeReferenceTexts(
+        `./public${persistedDocumentsPath}`,
+      ).version
+    }`
+  : undefined;
+
+const iconLoader = {
+  loader: require.resolve('@dailydotdev/shared/iconSpriteLoader'),
+  options: {
+    icon: true,
+    svgo: true,
+    replaceAttrValues: {
+      '#fff': 'currentcolor',
+      '#FFF': 'currentcolor',
+      '#FFFFFF': 'currentcolor',
+    },
+    svgProps: {
+      className: 'icon',
+    },
+    spriteUrl: iconSpriteUrl,
   },
 };
 
@@ -106,12 +135,7 @@ const nextConfig: NextConfig = {
   turbopack: {
     rules: {
       '*.svg': {
-        loaders: [
-          {
-            loader: '@svgr/webpack',
-            options: svgrOptions,
-          },
-        ],
+        loaders: [iconLoader],
         as: '*.js',
       },
     },
@@ -123,14 +147,22 @@ const nextConfig: NextConfig = {
     // and matches ~0.2% of page paths by accident (e.g. some /messages/<id>),
     // reloading the whole app on those links. Nothing links to the handler.
     clientRouterFilter: false,
+    // Next's default merges the CSS modules of a page's chunks into shared
+    // files, so the same rules ship in several of a page's stylesheets. With
+    // merging off, each chunk keeps its own CSS and pages load less of it.
+    cssChunking: false,
     turbopackFileSystemCacheForDev: false,
     useTypeScriptCli: false, // to not clash with our strict ts setup
   },
   ...withBundleAnalyzer({
     compiler: {
       reactRemoveProperties: { properties: ['^data-testid$'] },
+      // `_document` inlines the symbols of the icons a page server renders.
+      defineServer: {
+        'process.env.ICON_SPRITE': iconSprite.svg,
+      },
     },
-    webpack: (config, { isServer }) => {
+    webpack: (config, { isServer, dev }) => {
       // Grab the existing rule that handles SVG imports
       const fileLoaderRule = config.module.rules.find(
         (rule: NextSvgFileLoaderRule) => rule.test?.test?.('.svg'),
@@ -148,23 +180,35 @@ const nextConfig: NextConfig = {
           resourceQuery: {
             not: [...fileLoaderRule.resourceQuery.not, /url/],
           }, // exclude if *.svg?url
-          use: [
-            {
-              loader: '@svgr/webpack',
-              options: svgrOptions,
-            },
-          ],
+          use: [iconLoader],
         },
       );
 
       // Modify the file loader rule to ignore *.svg, since we have it handled now.
       fileLoaderRule.exclude = /\.svg$/i;
       config.module.rules.push({
+        test: /\.tsx?$/,
+        exclude: /node_modules/,
+        enforce: 'pre',
+        use: [{ loader: resolve('./inlineLogEnumsLoader.js') }],
+      });
+      config.module.rules.push({
         test: /\.m?js/,
         resolve: {
           fullySpecified: false,
         },
       });
+
+      if (!isServer && !dev && shipsPersistedDocuments) {
+        config.module.rules.push({
+          test: /\.tsx?$/,
+          enforce: 'pre',
+          exclude: /node_modules/,
+          use: [
+            require.resolve('@dailydotdev/shared/scripts/persistedDocumentsLoader'),
+          ],
+        });
+      }
 
       // we don't need cross-fetch in our bundle since we are using the native fetch
       // cross-fetch is here due to graphql-request dependency
@@ -204,6 +248,10 @@ const nextConfig: NextConfig = {
     },
     env: {
       CURRENT_VERSION: version,
+      ICON_SPRITE_URL: iconSpriteUrl,
+      ...(persistedDocumentsUrl && {
+        PERSISTED_DOCUMENTS_URL: persistedDocumentsUrl,
+      }),
       // If both CHROME and EDGE IDs are present (e.g. in a shared CI environment),
       // Chrome silently takes precedence. Since the ID is baked into the build and
       // getBrowserExtensionInstallId cannot distinguish the user's browser, this is expected.
@@ -301,6 +349,13 @@ const nextConfig: NextConfig = {
         {
           source: '/daily',
           destination: '/',
+          permanent: false,
+        },
+        // The paid web funnel is gone; old ad and campaign links land on
+        // signup. Next carries the query string over.
+        {
+          source: '/helloworld/:path*',
+          destination: '/onboarding',
           permanent: false,
         },
         {
@@ -520,6 +575,18 @@ const nextConfig: NextConfig = {
 
       return [
         {
+          // Versioned by the `v` query, which changes with the sprite. The
+          // ChatGPT widget fetches it from OpenAI's origin.
+          source: iconSpritePath,
+          headers: [
+            {
+              key: 'Cache-Control',
+              value: 'public, max-age=31536000, immutable',
+            },
+            { key: 'Access-Control-Allow-Origin', value: '*' },
+          ],
+        },
+        {
           source: '/:path*',
           headers: [
             ...securityHeaders,
@@ -555,10 +622,14 @@ const nextConfig: NextConfig = {
           headers: noindexHeaders,
         },
         {
+          source: '/embed/chatgpt/:path*',
+          headers: noindexHeaders,
+        },
+        {
           // Static page (headers can't come from the page itself); framing is
           // limited to our own origin and our extensions. This CSP takes
           // precedence over the global X-Frame-Options in modern browsers.
-          source: '/embed/:page(mf|exco)',
+          source: '/embed/mf',
           headers: [
             {
               key: 'Content-Security-Policy',

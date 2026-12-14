@@ -7,6 +7,7 @@ import { RAIL_ICON_SIZE } from './common';
 import { pageIconForPath } from './pageIcons';
 import { sourceImageQueryOptions } from '../../graphql/sources';
 import { useAuthContext } from '../../contexts/AuthContext';
+import { getResizedImageUrl } from '../../lib/image';
 
 const segments = (path: string): string[] =>
   path.split('?')[0].split('#')[0].split('/').filter(Boolean);
@@ -53,7 +54,7 @@ export const SidebarEntityIcon = ({
   if (image) {
     return (
       <Image
-        src={image}
+        src={getResizedImageUrl(image, 96)}
         type={ImageType.Squad}
         alt=""
         aria-hidden
@@ -73,7 +74,7 @@ export const SidebarEntityIcon = ({
   if (isSquad) {
     return source?.image ? (
       <Image
-        src={source.image}
+        src={getResizedImageUrl(source.image, 96)}
         type={ImageType.Squad}
         alt=""
         aria-hidden

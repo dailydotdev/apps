@@ -23,6 +23,7 @@ import { applyZodErrorsToForm } from '../../../lib/form';
 import { useExitConfirmation } from '../../../hooks/useExitConfirmation';
 import { usePrompt } from '../../../hooks/usePrompt';
 import { opportunityEditDiscardPrompt } from './common';
+import type { ContentSection } from '../../../features/opportunity/types';
 
 export type OpportunityEditContentModalProps = {
   id: string;
@@ -64,7 +65,7 @@ export const OpportunityEditContentModal = ({
       opportunityEditContentSchema.extend({
         content: opportunityEditContentSchema.shape.content.pick({
           [contentName]: true,
-        }),
+        } as Partial<Record<ContentSection, true>>),
       }),
     ),
     defaultValues: async () => {
@@ -135,7 +136,7 @@ export const OpportunityEditContentModal = ({
     rest.onRequestClose?.(event);
   };
 
-  const markdownRef = useRef<MarkdownRef>();
+  const markdownRef = useRef<MarkdownRef>(null);
 
   if (!opportunity) {
     return <Loader />;
@@ -223,7 +224,7 @@ export const OpportunityEditContentModal = ({
             variant={ButtonVariant.Subtle}
             size={ButtonSize.Small}
             onClick={() => {
-              markdownRef.current.setInput('');
+              markdownRef.current?.setInput('');
               setValue(`content.${contentName}.content`, '');
 
               onSubmit();

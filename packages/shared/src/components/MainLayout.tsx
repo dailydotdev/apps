@@ -18,11 +18,11 @@ import SettingsContext from '../contexts/SettingsContext';
 import Toast from './notifications/Toast';
 import type { MainLayoutHeaderProps } from './layout/MainLayoutHeader';
 import MainLayoutHeader from './layout/MainLayoutHeader';
-import { InAppNotificationElement } from './notifications/InAppNotification';
+import { LazyInAppNotification } from './notifications/LazyInAppNotification';
 import { QuestUpdatesListener } from './quest/QuestUpdatesListener';
 import { useNotificationContext } from '../contexts/NotificationsContext';
-import { LogEvent, NotificationTarget, TargetType } from '../lib/log';
-import { PromptElement } from './modals/Prompt';
+import { LogEvent, NotificationTarget } from '../lib/log';
+import { LazyPromptElement } from './modals/LazyPromptElement';
 import { useNotificationParams } from '../hooks/useNotificationParams';
 import { useAuthContext } from '../contexts/AuthContext';
 import { SharedFeedPage } from './utilities';
@@ -41,8 +41,6 @@ import { FirstCoresPopup } from './cores/FirstCoresPopup';
 import { StreakFreeFreezesUpsellPopup } from './streak/StreakFreeFreezesUpsellPopup';
 import { useFeedName } from '../hooks/feed/useFeedName';
 import { AuthTriggers } from '../lib/auth';
-import PlusMobileEntryBanner from './marketing/banners/PlusMobileEntryBanner';
-import usePlusEntry from '../hooks/usePlusEntry';
 import { SearchProvider } from '../contexts/search/SearchContext';
 import { SpotlightProvider } from './spotlight/SpotlightContext';
 import { SpotlightHost } from './spotlight/SpotlightHost';
@@ -137,7 +135,6 @@ function MainLayoutComponent({
   const { isCustomFeed } = useFeedName({
     feedName: currentFeedName,
   });
-  const { plusEntryAnnouncementBar } = usePlusEntry();
   const { isNotificationsReady, unreadCount } = useNotificationContext();
   const isLaptopLayout = useLaptopLayout();
   const { rest: shellBlockRest } = useShellBlockPlan();
@@ -336,9 +333,9 @@ function MainLayoutComponent({
       {canGoBack && <GoBackHeaderMobile />}
       {customBanner}
       {isBannerAvailable && <PromotionalBanner />}
-      <InAppNotificationElement />
+      <LazyInAppNotification />
       <QuestUpdatesListener />
-      <PromptElement />
+      <LazyPromptElement />
       <RootPortal>
         <Toast autoDismissNotifications={autoDismissNotifications} />
       </RootPortal>
@@ -348,14 +345,6 @@ function MainLayoutComponent({
       <StreakMilestonePopup />
       <FirstCoresPopup />
       <StreakFreeFreezesUpsellPopup />
-      {plusEntryAnnouncementBar && (
-        <PlusMobileEntryBanner
-          className="relative"
-          {...plusEntryAnnouncementBar}
-          targetType={TargetType.PlusEntryAnnouncementBar}
-        />
-      )}
-
       {!sidebarOwnsHeader && (
         <MainLayoutHeader
           hasBanner={isBannerAvailable}

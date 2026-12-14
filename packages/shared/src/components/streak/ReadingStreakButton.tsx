@@ -1,7 +1,6 @@
 import type { ReactElement } from 'react';
-import React, { useCallback, useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import classnames from 'classnames';
-import { ReadingStreakPopup } from './popup/ReadingStreakPopup';
 import type { ButtonIconPosition } from '../buttons/Button';
 import { Button, ButtonSize, ButtonVariant } from '../buttons/Button';
 import { ReadingStreakIcon, WarningIcon } from '../icons';
@@ -23,6 +22,14 @@ import { useStreakTimezoneOk } from '../../hooks/streaks/useStreakTimezoneOk';
 import { useLaptopLayout } from '../../hooks/layout/useLaptopLayout';
 import { StreakQuestsSection } from '../sidebar/sections/StreakQuestsSection';
 import { StreakSoftBreakSurface } from './StreakSoftBreakHero';
+import { lazyComponent, preloadOnIdle } from '../../lib/lazyComponent';
+
+// Opens on click, so it loads once the browser is idle, or on hover.
+const ReadingStreakPopup = lazyComponent(() =>
+  import(
+    /* webpackChunkName: "readingStreakPopup" */ './popup/ReadingStreakPopup'
+  ).then((mod) => mod.ReadingStreakPopup),
+);
 
 interface ReadingStreakButtonProps {
   streak: UserStreak;
@@ -116,6 +123,14 @@ export function ReadingStreakButton({
   }, [shouldShowStreaks, logEvent]);
 
   const closeStreaks = useCallback(() => setShouldShowStreaks(false), []);
+  const hasStreak = !!streak;
+  const showsPopup = hasStreak && !isPhone;
+
+  useEffect(() => {
+    if (showsPopup) {
+      preloadOnIdle(ReadingStreakPopup);
+    }
+  }, [showsPopup]);
 
   const Tooltip = shouldShowStreaks ? CustomStreaksTooltip : SimpleTooltip;
 
@@ -181,6 +196,7 @@ export function ReadingStreakButton({
               : ButtonVariant.Float
           }
           onClick={handleToggle}
+          onPointerEnter={showsPopup ? ReadingStreakPopup.preload : undefined}
           className={classnames(
             isLaptopLayout ? 'gap-0.5' : 'gap-1',
             className,

@@ -31,13 +31,11 @@ export interface PostHighlightFeed {
     commentsPermalink: string;
     title?: string;
     summary?: string;
-    contentHtml?: string;
     domain?: string;
     source?: HighlightFeedSource & Pick<Source, 'id'>;
     sharedPost?: {
       title?: string;
       summary?: string;
-      contentHtml?: string;
       domain?: string;
       source?: HighlightFeedSource;
     };
@@ -129,7 +127,6 @@ export const POST_HIGHLIGHT_FEED_FRAGMENT = gql`
       commentsPermalink
       title
       summary
-      contentHtml
       domain
       source {
         id
@@ -139,7 +136,6 @@ export const POST_HIGHLIGHT_FEED_FRAGMENT = gql`
       sharedPost {
         title
         summary
-        contentHtml
         domain
         source {
           name

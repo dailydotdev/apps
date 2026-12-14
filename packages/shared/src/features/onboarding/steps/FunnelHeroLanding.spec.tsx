@@ -3,19 +3,11 @@ import { act, render, screen } from '@testing-library/react';
 import { FunnelHeroLanding } from './FunnelHeroLanding';
 import type { FunnelStepHeroLanding } from '../types/funnel';
 import { FunnelStepType } from '../types/funnel';
-import { useConditionalFeature } from '../../../hooks/useConditionalFeature';
 import { useAuthContext } from '../../../contexts/AuthContext';
 import { useOnboardingActions } from '../../../hooks/auth';
 import { useIsOnboardingFunnel } from '../shared/FunnelStepDots';
 import { AuthDisplay } from '../../../components/auth/common';
 
-// Evaluating the flag is what fires the allocation POST, so `shouldEvaluate`
-// is the assertion target throughout.
-
-jest.mock('../../../hooks/useConditionalFeature');
-jest.mock('../../agentOnboarding/components/AgentOnboardingEntry', () => ({
-  AgentOnboardingEntry: () => null,
-}));
 jest.mock('../../../contexts/AuthContext');
 jest.mock('../../../hooks/auth');
 jest.mock('../shared/FunnelStepDots');
@@ -97,7 +89,6 @@ jest.mock('../../../components/auth/AuthOptions', () => {
   return { __esModule: true, default: MockAuthOptions };
 });
 
-const mockUseConditionalFeature = jest.mocked(useConditionalFeature);
 const mockUseAuthContext = jest.mocked(useAuthContext);
 const mockUseOnboardingActions = jest.mocked(useOnboardingActions);
 const mockUseIsOnboardingFunnel = jest.mocked(useIsOnboardingFunnel);
@@ -136,14 +127,6 @@ const setOnboardingActions = ({
   });
 };
 
-const setFlag = ({ value = false, isLoading = false } = {}) => {
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  mockUseConditionalFeature.mockReturnValue({ value, isLoading } as any);
-};
-
-const shouldEvaluate = (): boolean =>
-  mockUseConditionalFeature.mock.calls.at(-1)?.[0]?.shouldEvaluate ?? false;
-
 const renderStep = (background = 'cards') =>
   render(
     <FunnelHeroLanding
@@ -162,19 +145,17 @@ describe('FunnelHeroLanding', () => {
     jest.clearAllMocks();
     setAuth();
     setOnboardingActions();
-    setFlag();
     mockUseIsOnboardingFunnel.mockReturnValue(true);
   });
 
-  describe('experiment enrollment', () => {
-    it('evaluates the flag for an anonymous visitor who sees the wall', () => {
+  describe('wall', () => {
+    it('shows the wall to an anonymous visitor', () => {
       renderStep();
 
-      expect(shouldEvaluate()).toBe(true);
       expect(screen.getByTestId('signup-hero')).toBeInTheDocument();
     });
 
-    it('evaluates for signed-in visitors too — no special-casing', () => {
+    it('shows the wall to a signed-in visitor who has not confirmed', () => {
       setAuth({
         isLoggedIn: true,
         user: { id: 'u2', infoConfirmed: false, providers: ['github'] },
@@ -182,7 +163,6 @@ describe('FunnelHeroLanding', () => {
 
       renderStep();
 
-      expect(shouldEvaluate()).toBe(true);
       expect(screen.getByTestId('signup-hero')).toBeInTheDocument();
     });
 
@@ -194,97 +174,17 @@ describe('FunnelHeroLanding', () => {
       expect(screen.queryByTestId('signup-hero')).not.toBeInTheDocument();
     });
 
-    it('does not evaluate before auth is ready', () => {
+    it('waits for auth before showing the wall', () => {
       setAuth({ isAuthReady: false });
 
       renderStep();
 
-      expect(shouldEvaluate()).toBe(false);
-    });
-
-    it('does not evaluate on the paid funnel', () => {
-      mockUseIsOnboardingFunnel.mockReturnValue(false);
-
-      renderStep();
-
-      expect(shouldEvaluate()).toBe(false);
-    });
-  });
-
-  describe('flag hold', () => {
-    beforeEach(() => {
-      jest.useFakeTimers();
-    });
-
-    afterEach(() => {
-      jest.useRealTimers();
-    });
-
-    it('holds the wall while the flag is resolving, then falls back to the served one', () => {
-      setFlag({ isLoading: true });
-
-      renderStep('cards');
-
       expect(screen.queryByTestId('signup-hero')).not.toBeInTheDocument();
-
-      act(() => {
-        jest.advanceTimersByTime(250);
-      });
-
-      expect(screen.getByTestId('signup-hero')).toHaveAttribute(
-        'data-background',
-        'cards',
-      );
-    });
-
-    it('holds signed-in visits the same way, then falls back', () => {
-      setAuth({
-        isLoggedIn: true,
-        user: { id: 'u3', infoConfirmed: false, providers: ['github'] },
-      });
-      setFlag({ isLoading: true });
-
-      renderStep('cards');
-
-      expect(screen.queryByTestId('signup-hero')).not.toBeInTheDocument();
-
-      act(() => {
-        jest.advanceTimersByTime(250);
-      });
-
-      expect(screen.getByTestId('signup-hero')).toHaveAttribute(
-        'data-background',
-        'cards',
-      );
-    });
-
-    it('never holds a visit that is not being enrolled', () => {
-      mockUseIsOnboardingFunnel.mockReturnValue(false);
-      setFlag({ isLoading: true });
-
-      renderStep('cards');
-
-      expect(screen.getByTestId('signup-hero')).toBeInTheDocument();
     });
   });
 
   describe('wall selection', () => {
-    it('overrides the served background when the flag is on', () => {
-      setFlag({ value: true });
-
-      renderStep('cards');
-
-      expect(screen.getByTestId('signup-hero')).toHaveAttribute(
-        'data-background',
-        'horizon',
-      );
-      expect(screen.getByTestId('auth-options')).toHaveAttribute(
-        'data-signup-style',
-        'singlePrimary',
-      );
-    });
-
-    it('leaves the served wall alone when the flag is off', () => {
+    it('renders the served background', () => {
       renderStep('panel');
 
       expect(screen.getByTestId('signup-hero')).toHaveAttribute(
@@ -294,6 +194,19 @@ describe('FunnelHeroLanding', () => {
       expect(screen.getByTestId('auth-options')).toHaveAttribute(
         'data-signup-style',
         'splitCreateAccount',
+      );
+    });
+
+    it('gives the horizon wall a single primary button', () => {
+      renderStep('horizon');
+
+      expect(screen.getByTestId('signup-hero')).toHaveAttribute(
+        'data-background',
+        'horizon',
+      );
+      expect(screen.getByTestId('auth-options')).toHaveAttribute(
+        'data-signup-style',
+        'singlePrimary',
       );
     });
   });

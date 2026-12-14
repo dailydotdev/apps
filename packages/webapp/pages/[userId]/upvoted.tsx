@@ -4,14 +4,12 @@ import { ProfileSegment } from '@dailydotdev/shared/src/components/profile/Profi
 import type { ProfileLayoutProps } from '../../components/layouts/ProfileLayout';
 import {
   getLayout as getProfileLayout,
-  getStaticPaths as getProfileStaticPaths,
-  getStaticProps as getProfileStaticProps,
+  getServerSideProps as getProfileServerSideProps,
 } from '../../components/layouts/ProfileLayout';
 import { ProfileSegmentPage } from '../../components/layouts/ProfileLayout/ProfileSegmentPage';
 import { ProfileUpvotedFeed } from '../../components/layouts/ProfileLayout/ProfileFeeds';
 
-export const getStaticProps = getProfileStaticProps;
-export const getStaticPaths = getProfileStaticPaths;
+export const getServerSideProps = getProfileServerSideProps;
 
 const ProfileUpvotedPage = (props: ProfileLayoutProps): ReactElement | null => (
   <ProfileSegmentPage

@@ -9,6 +9,8 @@ import {
   ButtonSize,
   ButtonVariant,
 } from '../../../components/buttons/Button';
+import type { ButtonVariantWithColor } from '../../../components/buttons/common';
+import { buttonVariantColor } from '../../../components/buttons/common';
 import { TerminalIcon } from '../../../components/icons/Terminal';
 import type { IconSize } from '../../../components/Icon';
 import { Origin } from '../../../lib/log';
@@ -21,10 +23,8 @@ interface FeedExplainSwitchProps {
   /** A switch row of its own, for the phone's For you sheet. */
   isRow?: boolean;
   /** The toolbar's look, matching the Feed settings button beside it. */
-  buttonProps?: Pick<
-    ButtonProps<'button'>,
-    'size' | 'variant' | 'className'
-  > & {
+  buttonProps?: Pick<ButtonProps<'button'>, 'size' | 'className'> & {
+    variant?: ButtonVariantWithColor<typeof ButtonColor.Cabbage>;
     iconSize?: IconSize;
   };
   iconOnly?: boolean;
@@ -66,17 +66,20 @@ export const FeedExplainSwitch = ({
     );
   }
 
-  const { iconSize, ...buttonOverrides } = buttonProps ?? {};
+  const {
+    iconSize,
+    variant = ButtonVariant.Float,
+    ...buttonOverrides
+  } = buttonProps ?? {};
 
   return (
     <Button
       type="button"
       size={ButtonSize.Small}
-      variant={ButtonVariant.Float}
+      {...buttonVariantColor(variant, ButtonColor.Cabbage)}
       icon={iconSize ? <TerminalIcon size={iconSize} /> : <TerminalIcon />}
       iconPosition={ButtonIconPosition.Left}
       pressed={isExplaining}
-      color={ButtonColor.Cabbage}
       title={title}
       aria-label={iconOnly ? 'Debug' : undefined}
       onClick={onToggle}

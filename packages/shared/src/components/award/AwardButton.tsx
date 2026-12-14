@@ -2,6 +2,8 @@ import type { ReactElement } from 'react';
 import React from 'react';
 import classNames from 'classnames';
 import type { ButtonProps } from '../buttons/Button';
+import type { ButtonVariantWithColor } from '../buttons/common';
+import { buttonVariantColor } from '../buttons/common';
 import {
   Button,
   ButtonColor,
@@ -27,7 +29,8 @@ type AwardButtonProps = {
   flags?: Record<string, string>;
   post?: Post;
   copy?: string;
-} & Pick<ButtonProps<'button'>, 'pressed' | 'variant' | 'size'>;
+  variant?: ButtonVariantWithColor<typeof ButtonColor.Cabbage>;
+} & Pick<ButtonProps<'button'>, 'pressed' | 'size'>;
 export const AwardButton = ({
   type,
   className,
@@ -79,8 +82,7 @@ export const AwardButton = ({
           size={size}
           icon={<MedalBadgeIcon secondary />}
           className={classNames(className, pressed && 'pointer-events-none')}
-          variant={variant}
-          color={ButtonColor.Cabbage}
+          {...buttonVariantColor(variant, ButtonColor.Cabbage)}
           onClick={openGiveAwardModal}
         >
           {copy}

@@ -30,13 +30,23 @@ const generateTrackingId = (): string => {
   ).join('');
 };
 
-// Only the routes the proxy acts on: the post page (markdown negotiation, the
-// agent signup wall and the laptop mirror) and the markdown routes. Next reads
-// the matcher statically, so the `.md` pages are spelled out: keep them in sync
-// with MARKDOWN_ROUTES.
+// Only the requests the proxy acts on: the post page when it asks for markdown
+// (the Accept header or the `.md` suffix) or for the laptop mirror (the layout
+// cookie), and the markdown routes. Every other post request skips the proxy
+// invocation. Next reads the matcher statically, so the `.md` pages are spelled
+// out: keep them in sync with MARKDOWN_ROUTES.
 export const config = {
   matcher: [
-    '/posts/:path*',
+    {
+      source: '/posts/:path*',
+      has: [{ type: 'header', key: 'accept', value: '.*text/(x-)?markdown.*' }],
+    },
+    {
+      source: '/posts/:path*',
+      has: [{ type: 'cookie', key: 'dl_v', value: 'v2' }],
+      missing: [{ type: 'header', key: 'x-nextjs-data' }],
+    },
+    '/posts/:id.md',
     '/api/md/:path*',
     '/sources.md',
     '/tags.md',
@@ -124,12 +134,12 @@ const isMarkdownRequest = (req: NextRequest): boolean => {
   );
 };
 
-// Prerendered pages are cached per path, so the shell has to be part of the
-// path: the mirror renders the laptop chrome (rail + floating card) in the
-// initial HTML for sessions the cookie records as laptop sessions, signed in
-// or not, and the rewrite keeps the visible URL.
-// Only the post page is mirrored — every mirrored route doubles its ISR
-// entries and its revalidation traffic.
+// Pages are cached per path, so the shell has to be part of the path: the
+// mirror renders the laptop chrome (rail + floating card) in the initial HTML
+// for sessions the cookie records as laptop sessions, signed in or not, and
+// the rewrite keeps the visible URL.
+// Only the post page is mirrored — every mirrored route doubles its cache
+// entries and its renders.
 export const getLayoutVariantResponse = (
   req: NextRequest,
 ): NextResponse | undefined => {

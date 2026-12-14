@@ -13,7 +13,6 @@ export interface OnboardingRedirectParams {
   isRouterReady: boolean;
   hasRoutedInstallReferral: boolean;
   isComingFromInstall: boolean;
-  isFunnel: boolean;
   isOnboardingActionsReady: boolean;
   isOnboardingComplete: boolean;
 }
@@ -32,7 +31,6 @@ export const getOnboardingRedirect = ({
   isRouterReady,
   hasRoutedInstallReferral,
   isComingFromInstall,
-  isFunnel,
   isOnboardingActionsReady,
   isOnboardingComplete,
 }: OnboardingRedirectParams): OnboardingRedirect | null => {
@@ -63,7 +61,7 @@ export const getOnboardingRedirect = ({
     return { destination: '/activate', isInstallReferral: true };
   }
 
-  if (isFunnel || !isOnboardingActionsReady || isOnboardingComplete) {
+  if (!isOnboardingActionsReady || isOnboardingComplete) {
     return null;
   }
 

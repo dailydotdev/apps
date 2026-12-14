@@ -3,7 +3,6 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import type { AppProps } from 'next/app';
 import dynamic from 'next/dynamic';
 import Head from 'next/head';
-import 'focus-visible';
 import { useConsoleLogo } from '@dailydotdev/shared/src/hooks/useConsoleLogo';
 import { DefaultSeo, NextSeo } from 'next-seo';
 import type { DehydratedState } from '@tanstack/react-query';
@@ -151,14 +150,8 @@ function InternalApp({ Component, pageProps, router }: AppProps): ReactElement {
 
   const { unreadCount } = useNotificationContext();
   const unreadText = getUnreadText(unreadCount);
-  const {
-    user,
-    trackingId,
-    isFunnel,
-    shouldShowLogin,
-    closeLogin,
-    loginState,
-  } = useAuthContext();
+  const { user, trackingId, shouldShowLogin, closeLogin, loginState } =
+    useAuthContext();
   // Users arriving from the extension install link land on `/?ref=install`.
   const isComingFromInstall = router.query.ref === 'install';
   useIubendaConsentMirror();
@@ -185,7 +178,6 @@ function InternalApp({ Component, pageProps, router }: AppProps): ReactElement {
       isRouterReady: router.isReady,
       hasRoutedInstallReferral: installReferralRoutedRef.current,
       isComingFromInstall,
-      isFunnel,
       isOnboardingActionsReady,
       isOnboardingComplete,
     });
@@ -202,7 +194,6 @@ function InternalApp({ Component, pageProps, router }: AppProps): ReactElement {
     // `router.pathname` is depended on explicitly because the `router` ref is
     // stable across in-app navigations.
   }, [
-    isFunnel,
     isOnboardingActionsReady,
     router,
     router.pathname,
@@ -285,7 +276,6 @@ function InternalApp({ Component, pageProps, router }: AppProps): ReactElement {
   const isStandaloneApp = useIsStandaloneApp();
   const seo = (pageProps?.seo || layoutProps?.seo) as Record<string, unknown>;
 
-  const showAppStoreBanner = !router.pathname.startsWith('/helloworld');
   const isImageGenerator = router.pathname.startsWith('/image-generator');
   const canonical = canonicalFromRouter(router);
 
@@ -320,12 +310,10 @@ function InternalApp({ Component, pageProps, router }: AppProps): ReactElement {
           <meta name="format-detection" content="telephone=no" />
           <meta name="mobile-web-app-capable" content="yes" />
           <meta name="slack-app-id" content="A07AM7XC529" />
-          {showAppStoreBanner && (
-            <meta
-              name="apple-itunes-app"
-              content={`app-id=6740634400, app-argument=${canonical}`}
-            />
-          )}
+          <meta
+            name="apple-itunes-app"
+            content={`app-id=6740634400, app-argument=${canonical}`}
+          />
           <meta
             name="facebook-domain-verification"
             content="78sk2yqe8k6z8uznxwj6q82gklhy42"
@@ -426,14 +414,15 @@ const isDevReviewRoute = (pathname: string | undefined): boolean =>
   !!pathname && pathname.startsWith('/dev/');
 
 /**
- * `/embed/mf` and `/embed/exco` are loaded as iframes by the extension and
- * must load as fast as possible. They need none of the app shell (boot, auth,
+ * `/embed/mf` is loaded as an iframe by the extension and
+ * must load as fast as possible, and `/embed/chatgpt/post` renders inside
+ * ChatGPT. They need none of the app shell (boot, auth,
  * providers), so they share the minimal short-circuit tree.
  */
 const isBareEmbedRoute = (pathname: string | undefined): boolean =>
   isDevReviewRoute(pathname) ||
   pathname === '/embed/mf' ||
-  pathname === '/embed/exco';
+  pathname === '/embed/chatgpt/post';
 
 export default function App(
   props: AppProps<{ dehydratedState: DehydratedState }>,

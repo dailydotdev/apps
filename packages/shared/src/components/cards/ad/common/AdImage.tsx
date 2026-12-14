@@ -9,10 +9,12 @@ export const AdImage = ({
   ad,
   ImageComponent,
   className,
+  sizes,
 }: {
   ad: Ad;
   ImageComponent: ComponentType<ImageProps>;
   className?: string;
+  sizes?: string;
 }): ReactElement => {
   const showBlurredImage = ad.source === 'Carbon' || ad.source === 'EthicalAds';
 
@@ -25,7 +27,9 @@ export const AdImage = ({
     >
       <ImageComponent
         alt="Ad image"
+        loading="lazy"
         src={ad.image}
+        sizes={sizes}
         className={classNames(
           'z-1 w-full',
           showBlurredImage && 'absolute inset-0 m-auto',
@@ -36,7 +40,9 @@ export const AdImage = ({
       {showBlurredImage && (
         <ImageComponent
           alt="Ad image background"
+          loading="lazy"
           src={ad.image}
+          sizes={sizes}
           className="-z-1 w-full blur-20"
           fallbackSrc={cloudinaryPostImageCoverPlaceholder}
         />

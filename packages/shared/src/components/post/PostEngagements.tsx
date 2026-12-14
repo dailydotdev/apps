@@ -1,5 +1,5 @@
 import dynamic from 'next/dynamic';
-import type { ReactElement, ReactNode } from 'react';
+import type { ReactElement } from 'react';
 import React, { useEffect, useRef, useState } from 'react';
 import { useAuthContext } from '../../contexts/AuthContext';
 import type { Post } from '../../graphql/posts';
@@ -37,7 +37,6 @@ import { useOpenPostCommentRequest } from '../../hooks/post/useOpenPostCommentRe
 import { usePostComments } from '../../hooks/comments/usePostComments';
 import { DiscussionShareRow } from './focus/DiscussionShareRow';
 import { EndOfThreadShare } from '../../features/snapshot/EndOfThreadShare';
-import { useCommentsTeaser } from '../../features/commentsTeaser/useCommentsTeaser';
 import { usePostActions } from '../../hooks/post/usePostActions';
 
 const AuthorOnboarding = dynamic(
@@ -54,16 +53,9 @@ interface PostEngagementsProps {
   logOrigin: PostOrigin;
   shouldOnboardAuthor?: boolean;
   onCopyLinkClick?: (post?: Post) => void;
-  /** Ad templates break a long thread up — see PostComments. */
-  interleaveEvery?: number;
-  /**
-   * Drops the internal AdAsComment. The programmatic template carries its own
-   * comment-thread units, and two ad systems in one thread double the density.
-   */
+  /** Drops the internal AdAsComment, for the /read template. */
   hideInternalAd?: boolean;
-  renderInterleaved?: (occurrence: number) => ReactNode;
   actionsClassName?: string;
-  isPostPage?: boolean;
 }
 
 function PostEngagements({
@@ -72,10 +64,7 @@ function PostEngagements({
   logOrigin,
   shouldOnboardAuthor,
   hideInternalAd,
-  interleaveEvery,
-  renderInterleaved,
   actionsClassName,
-  isPostPage = false,
 }: PostEngagementsProps): ReactElement {
   const { completeAction } = useActions();
   const postQueryKey = ['post', post.id];
@@ -83,7 +72,6 @@ function PostEngagements({
     useSettingsContext();
   const { commentsCount } = usePostComments({ postId: post.id, sortBy });
   const { user, showLogin } = useAuthContext();
-  const { isCommentsTeaser } = useCommentsTeaser(isPostPage);
   const isPlusAdFree = useIsPlusAdFree();
   const commentRef = useRef<NewCommentRef>(null);
   const [authorOnboarding, setAuthorOnboarding] = useState(false);
@@ -205,22 +193,13 @@ function PostEngagements({
         post={post}
         sortBy={sortBy}
         origin={logOrigin}
-        interleaveEvery={interleaveEvery}
-        renderInterleaved={renderInterleaved}
         isComposerOpen={isComposerOpen}
         onShare={(comment) => openShareComment(comment, post)}
         onClickUpvote={(id, count) => onShowUpvoted(id, count, 'comment')}
         joinNotificationCommentId={joinNotificationCommentId}
         onCommented={onCommented}
-        teaser={isCommentsTeaser}
-        onTeaserSignup={() =>
-          showLogin({ trigger: AuthTriggers.CommentsTeaser })
-        }
       />
-      {/* Nothing to pass on under a discussion the reader has not seen. */}
-      {!isCommentsTeaser && (
-        <EndOfThreadShare commentsCount={commentsCount} post={post} />
-      )}
+      <EndOfThreadShare commentsCount={commentsCount} post={post} />
       {authorOnboarding && (
         <AuthorOnboarding
           onSignUp={

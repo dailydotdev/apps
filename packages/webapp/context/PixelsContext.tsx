@@ -7,11 +7,13 @@ import {
   postWebKitMessage,
   WebKitMessageHandlers,
 } from '@dailydotdev/shared/src/lib/ios';
+import { trackCoreSignup } from '@dailydotdev/shared/src/lib/coreAdEvents';
 import {
   EXPERIENCE_TO_SENIORITY,
   hashEmailForMeta,
   Pixels,
 } from '../components/Pixels';
+import { CoreAdEvents } from '../components/CoreAdEvents';
 
 type Tracker = (...args: unknown[]) => void;
 
@@ -66,7 +68,7 @@ const sendEvent: PixelsContextData['trackEvent'] = (
     () => pixels.fbq,
     (fbq) =>
       fbq(
-        'track',
+        options?.custom ? 'trackCustom' : 'track',
         eventName,
         params,
         options?.eventId ? { eventID: options.eventId } : undefined,
@@ -132,9 +134,11 @@ function WebPixelsProvider({
         });
       }
 
-      if (typeof pixels.twq === 'function') {
-        pixels.twq('event', 'tw-o6izs-okoq6', {});
-      }
+      // The pixel copy of daily-api's server signup event, with the same ids,
+      // once the Meta pixel has the user's details
+      hashEmailForMeta(email)
+        .then((emailHash) => pixels.updateFbUserData?.(id, emailHash))
+        .finally(() => trackCoreSignup(sendEvent, { id, email }));
 
       if (typeof pixels.rdt === 'function') {
         pixels.rdt('track', 'SignUp');
@@ -168,6 +172,7 @@ function WebPixelsProvider({
   return (
     <PixelsContext.Provider value={context}>
       <Pixels />
+      <CoreAdEvents />
       {children}
     </PixelsContext.Provider>
   );

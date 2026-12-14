@@ -2,7 +2,6 @@ import React from 'react';
 import type { ReactNode } from 'react';
 import { renderHook } from '@testing-library/react';
 import { QueryClient } from '@tanstack/react-query';
-import { GrowthBook } from '@growthbook/growthbook-react';
 import { TestBootProvider } from '../../../__tests__/helpers/boot';
 import loggedUser from '../../../__tests__/fixture/loggedUser';
 import type { UserStreak } from '../../graphql/users';
@@ -22,11 +21,9 @@ const streak: UserStreak = {
 
 const renderRingState = ({
   goal,
-  flag = true,
   current = streak.current,
 }: {
   goal: StreakGoal | null;
-  flag?: boolean;
   current?: number;
 }) => {
   const client = new QueryClient();
@@ -34,14 +31,10 @@ const renderRingState = ({
     ...streak,
     current,
   });
-  const gb = new GrowthBook({
-    features: { streak_improvements: { defaultValue: flag } },
-  });
   const wrapper = ({ children }: { children: ReactNode }) => (
     <TestBootProvider
       client={client}
       auth={{ user: loggedUser }}
-      gb={gb}
       settings={{
         loadedSettings: true,
         optOutReadingStreak: false,
@@ -66,15 +59,12 @@ describe('useStreakRingState goalProgress', () => {
     });
   });
 
-  it('is null without a goal, once it is reached, or with the flag off', () => {
+  it('is null without a goal or once it is reached', () => {
     expect(renderRingState({ goal: null }).result.current.goalProgress).toBe(
       null,
     );
     expect(
       renderRingState({ goal: 7, current: 7 }).result.current.goalProgress,
-    ).toBe(null);
-    expect(
-      renderRingState({ goal: 7, flag: false }).result.current.goalProgress,
     ).toBe(null);
   });
 });

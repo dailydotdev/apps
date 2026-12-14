@@ -273,7 +273,14 @@ const shortDate = (date: Date | string): string =>
   });
 
 const daysLeftOf = ({ endedAt }: Campaign): string => {
-  const days = getAbsoluteDifferenceInDays(new Date(endedAt), new Date());
+  const end = new Date(endedAt);
+
+  // A boost keeps going past its end date until its budget is spent
+  if (end.getTime() <= Date.now()) {
+    return 'Finishing its budget';
+  }
+
+  const days = getAbsoluteDifferenceInDays(end, new Date());
 
   if (days === 0) {
     return 'Ends today';
@@ -474,9 +481,9 @@ const BoostsTable = ({
  */
 const useBlinkLinkedRow = (campaignId?: string): string | undefined => {
   const [blinkingId, setBlinkingId] = useState<string>();
-  const doneIdRef = useRef<string>();
-  const timeoutRef = useRef<ReturnType<typeof setTimeout>>();
-  const frameRef = useRef<number>();
+  const doneIdRef = useRef<string>(undefined);
+  const timeoutRef = useRef<ReturnType<typeof setTimeout>>(undefined);
+  const frameRef = useRef<number>(undefined);
 
   // Re-renders don't cancel a pending blink, only leaving the page does
   useEffect(

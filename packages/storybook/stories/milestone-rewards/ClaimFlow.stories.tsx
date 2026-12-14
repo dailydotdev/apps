@@ -109,13 +109,13 @@ export const ClaimFlow: Story = {
           Most of these gifts turn into paid subscriptions when they lapse. Say
           so on the success screen and commit to reminding people two days
           before. A gift that quietly becomes a charge is the fastest way to
-          turn this programme into a support queue.
+          turn this program into a support queue.
         </Callout>
       </Section>
 
       <Section
         title="When it goes wrong"
-        description="Every one of these apologises plainly, names what happened, and offers the next useful thing. None of them blame the user or ask them to try harder."
+        description="Every one of these apologizes plainly, names what happened, and offers the next useful thing. None of them blame the user or ask them to try harder."
       >
         <div className="grid items-start gap-8 laptop:grid-cols-2">
           <Cell label="Expired" note="Sat in the vault too long">
@@ -143,7 +143,7 @@ export const ClaimFlow: Story = {
             <Callout tone={CalloutTone.Good} title="This is the state to over-invest in">
               It is what a user sees after they tell us their preferences, so it
               is proof the preferences worked. Getting a streak freeze because
-              you muted lifestyle offers is the programme keeping its word.
+              you muted lifestyle offers is the program keeping its word.
             </Callout>
             <Callout tone={CalloutTone.Bad} title="Never fall back to a bad match">
               An unwanted lifestyle offer in place of nothing is worse than

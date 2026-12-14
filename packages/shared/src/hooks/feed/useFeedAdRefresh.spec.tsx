@@ -5,7 +5,6 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { act, renderHook } from '@testing-library/react';
 import type { Ad } from '../../graphql/posts';
 import { ActiveFeedContext } from '../../contexts/ActiveFeedContext';
-import { useFeature } from '../../components/GrowthBookProvider';
 import { useLogContext } from '../../contexts/LogContext';
 import { useAuthContext } from '../../contexts/AuthContext';
 import { useFetchAd } from '../../features/monetization/useFetchAd';
@@ -16,20 +15,12 @@ import {
 import type { AdRefreshAttempt } from '../../features/monetization/refresh/useAdRefresh';
 import {
   AdRefreshOutcome,
-  AdRefreshSlot,
   getAdRefreshPolicy,
 } from '../../features/monetization/refresh/adRefresh';
-import type { AdRotationTarget } from '../../features/monetization/refresh/adRefresh';
-import { AdRefreshEngineVersion } from '../../lib/featureManagement';
 import { RequestKey } from '../../lib/query';
-import { useAutoRotatingAds } from './useAutoRotatingAds';
 import { generateAdLogEventKey } from './useLogImpression';
 import { useFeedAdRefresh } from './useFeedAdRefresh';
 
-jest.mock('../../components/GrowthBookProvider', () => ({
-  ...jest.requireActual('../../components/GrowthBookProvider'),
-  useFeature: jest.fn(),
-}));
 jest.mock('../../contexts/LogContext', () => ({
   useLogContext: jest.fn(),
 }));
@@ -42,9 +33,6 @@ jest.mock('../../features/monetization/useFetchAd', () => ({
 jest.mock('../../features/monetization/refresh/useAdRefresh', () => ({
   carryAdRefreshSlot: jest.fn(),
   useAdRefresh: jest.fn(),
-}));
-jest.mock('./useAutoRotatingAds', () => ({
-  useAutoRotatingAds: jest.fn(),
 }));
 
 const feedQueryKey = ['feed', 'popular'];
@@ -65,17 +53,12 @@ const createAd = (generationId: string): Ad =>
 
 const ads = [createAd('gen-0'), createAd('gen-1'), createAd('gen-2')];
 const replacement = createAd('gen-new');
-const legacyRef = jest.fn();
 const logEvent = jest.fn();
 const logEventEnd = jest.fn();
 const fetchAd = jest.fn();
 let client: QueryClient;
 
-const renderFeedAdRefresh = (
-  version: AdRefreshEngineVersion,
-  target?: AdRotationTarget,
-) => {
-  jest.mocked(useFeature).mockReturnValue(version);
+const renderFeedAdRefresh = () => {
   const wrapper = ({ children }: { children: ReactNode }) => (
     <QueryClientProvider client={client}>
       <ActiveFeedContext.Provider value={{ queryKey: feedQueryKey, items: [] }}>
@@ -84,10 +67,9 @@ const renderFeedAdRefresh = (
     </QueryClientProvider>
   );
 
-  return renderHook(
-    () => useFeedAdRefresh(ads[1], 1, 7, jest.fn(), false, target),
-    { wrapper },
-  );
+  return renderHook(() => useFeedAdRefresh(ads[1], 1, 7, jest.fn()), {
+    wrapper,
+  });
 };
 
 const refreshWith = async (): Promise<AdRefreshOutcome> => {
@@ -125,11 +107,6 @@ beforeEach(() => {
     pages: ads,
     pageParams: [0, 1, 2],
   });
-  jest.mocked(useAutoRotatingAds).mockReturnValue({
-    ref: legacyRef,
-    refetch: jest.fn(),
-    isRefetching: false,
-  });
   jest.mocked(useAdRefresh).mockReturnValue({
     ref: jest.fn(),
     policy: null,
@@ -146,21 +123,18 @@ beforeEach(() => {
 });
 
 describe('useFeedAdRefresh', () => {
-  it('keeps the legacy rotation on v1', () => {
-    const { result } = renderFeedAdRefresh(AdRefreshEngineVersion.V1);
+  it('runs the refresh engine once ad consent is ready', () => {
+    renderFeedAdRefresh();
 
-    expect(result.current.ref).toBe(legacyRef);
-    expect(useFetchAd).toHaveBeenCalledWith(false);
     expect(useAdRefresh).toHaveBeenLastCalledWith(
-      expect.objectContaining({ disabled: true }),
+      expect.objectContaining({ disabled: false }),
     );
   });
 
   it('puts the replacement into its own ad page and ends the old impression', async () => {
     fetchAd.mockResolvedValue(replacement);
-    const { result } = renderFeedAdRefresh(AdRefreshEngineVersion.V2);
+    renderFeedAdRefresh();
 
-    expect(result.current.ref).not.toBe(legacyRef);
     expect(await refreshWith()).toEqual(AdRefreshOutcome.Refreshed);
     expect(fetchAd).toHaveBeenCalledWith(
       expect.objectContaining({
@@ -174,38 +148,10 @@ describe('useFeedAdRefresh', () => {
 
   it('leaves the slot alone when no ad fills', async () => {
     fetchAd.mockResolvedValue(null);
-    renderFeedAdRefresh(AdRefreshEngineVersion.V2);
+    renderFeedAdRefresh();
 
     expect(await refreshWith()).toEqual(AdRefreshOutcome.NoFill);
     expect(getCachedAds()).toEqual(ads);
     expect(logEventEnd).not.toHaveBeenCalled();
-  });
-
-  it('hands the replacement to its own slot, not the feed, when it has a target', async () => {
-    fetchAd.mockResolvedValue(replacement);
-    const target: AdRotationTarget = {
-      queryKey: ['rail-rotation'],
-      replace: jest.fn(),
-      slot: AdRefreshSlot.FeedWidget,
-    };
-    renderFeedAdRefresh(AdRefreshEngineVersion.V2, target);
-
-    expect(await refreshWith()).toEqual(AdRefreshOutcome.Refreshed);
-    expect(target.replace).toHaveBeenCalledWith(replacement);
-    expect(logEvent).toHaveBeenCalledWith(
-      expect.objectContaining({
-        extra: expect.stringContaining('"refresh_slot":"feed_widget"'),
-      }),
-    );
-    expect(getCachedAds()).toEqual(ads);
-    expect(logEventEnd).not.toHaveBeenCalled();
-    expect(useAutoRotatingAds).toHaveBeenLastCalledWith(
-      ads[1],
-      1,
-      7,
-      expect.any(Function),
-      true,
-      target,
-    );
   });
 });

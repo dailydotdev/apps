@@ -23,7 +23,6 @@ import { voteMutationHandlers, UserVoteEntity } from './types';
 import { useVote } from './useVote';
 import { useActiveFeedContext } from '../../contexts';
 import { playHaptic } from '../../lib/nativeBridge';
-import { emitPatchyEvent } from '../../features/patchy/patchyEvents';
 
 const prepareVotePostLogOptions = ({
   origin,
@@ -39,6 +38,7 @@ const prepareVotePostLogOptions = ({
 
 const useVotePost = ({
   onMutate,
+  mutationFn,
   variables,
 }: UseVotePostProps = {}): UseVotePost => {
   const client = useQueryClient();
@@ -81,6 +81,7 @@ const useVotePost = ({
     cancelVote: cancelPostVote,
   } = useVote({
     onMutate: onMutate || defaultOnMutate,
+    mutationFn,
     entity: UserVoteEntity.Post,
     variables,
   });
@@ -119,7 +120,6 @@ const useVotePost = ({
 
       logEvent(postLogEvent(LogEvent.UpvotePost, post, finalLogOptions));
       playHaptic();
-      emitPatchyEvent({ type: 'upvote', postId: post.id });
 
       await upvotePost({ id: post.id });
     },

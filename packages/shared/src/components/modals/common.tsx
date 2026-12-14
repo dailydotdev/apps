@@ -342,20 +342,6 @@ const ShortcutEditModal = dynamic(
     ),
 );
 
-const ShortcutsManageModal = dynamic(
-  () =>
-    import(
-      /* webpackChunkName: "shortcutsManageModal" */ '../../features/shortcuts/components/modals/ShortcutsManageModal'
-    ),
-);
-
-const ImportPickerModal = dynamic(
-  () =>
-    import(
-      /* webpackChunkName: "importPickerModal" */ '../../features/shortcuts/components/modals/ImportPickerModal'
-    ),
-);
-
 const ListAwardsModal = dynamic(() =>
   import(
     /* webpackChunkName: "listAwardsModal" */ './award/ListAwardsModal'
@@ -497,13 +483,6 @@ const AchievementSyncPromptModal = dynamic(
     ),
 );
 
-const AchievementPickerModal = dynamic(
-  () =>
-    import(
-      /* webpackChunkName: "achievementPickerModal" */ './AchievementPickerModal'
-    ),
-);
-
 const AchievementCompletionModal = dynamic(
   () =>
     import(
@@ -632,8 +611,6 @@ export const modals = {
   [LazyModal.ContentModal]: ContentModal,
   [LazyModal.CustomLinks]: CustomLinksModal,
   [LazyModal.ShortcutEdit]: ShortcutEditModal,
-  [LazyModal.ShortcutsManage]: ShortcutsManageModal,
-  [LazyModal.ImportPicker]: ImportPickerModal,
   [LazyModal.ListAwards]: ListAwardsModal,
   [LazyModal.BoostPost]: BoostPostModal,
   [LazyModal.BoostSquad]: BoostSquadModal,
@@ -656,7 +633,6 @@ export const modals = {
   [LazyModal.CandidateSignIn]: CandidateSignInModal,
   [LazyModal.Feedback]: FeedbackModal,
   [LazyModal.AchievementSyncPrompt]: AchievementSyncPromptModal,
-  [LazyModal.AchievementPicker]: AchievementPickerModal,
   [LazyModal.AchievementCompletion]: AchievementCompletionModal,
   [LazyModal.CompareAchievements]: CompareAchievementsModal,
   [LazyModal.AchievementShowcase]: AchievementShowcaseModal,

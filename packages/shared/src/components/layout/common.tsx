@@ -26,11 +26,8 @@ import type { AllowedTags, TypographyProps } from '../typography/Typography';
 import { Typography } from '../typography/Typography';
 import { ToggleClickbaitShield } from '../buttons/ToggleClickbaitShield';
 import { Origin } from '../../lib/log';
-import { AchievementTrackerButton } from '../filters/AchievementTrackerButton';
 import { IntroQuestButton } from '../filters/IntroQuestButton';
-import { LuckyButton } from '../filters/LuckyButton';
 import { useLaptopLayout } from '../../hooks/layout/useLaptopLayout';
-import { FeedWidgetsCustomizeButton } from '../../features/feedWidgets/InFeedWidgetsContext';
 import { FeedExplainSwitch } from '../../features/feedExplain/components/FeedExplainSwitch';
 
 type State<T> = [T, Dispatch<SetStateAction<T>>];
@@ -110,9 +107,6 @@ export const SearchControlHeader = ({
   const dropdownIconSize = isLaptopLayout ? IconSize.XSmall : IconSize.Medium;
   // With chips the actions collapse to icons so the strip fits on one row.
   const hasV2Chips = isLaptopLayout && !!chips;
-  const compactActionClassName = hasV2Chips
-    ? compactIconButtonClassName
-    : compactTextButtonClassName;
   const primaryActions = [
     feedName === SharedFeedPage.MyFeed && (
       <FeedExplainSwitch
@@ -202,28 +196,14 @@ export const SearchControlHeader = ({
         key="toggle-clickbait-shield"
       />
     ),
-    <FeedWidgetsCustomizeButton
-      key="feed-widgets"
-      size={isLaptopLayout ? ButtonSize.Small : ButtonSize.Medium}
-      iconOnly={hasV2Chips}
-      className={isLaptopLayout ? compactActionClassName : undefined}
-    />,
     hasFeedActions && !isLaptopLayout && (
       <IntroQuestButton key="intro-quests" />
     ),
-    hasFeedActions && !isLaptopLayout && (
-      <AchievementTrackerButton key="achievement-tracker-inline" />
-    ),
-    hasFeedActions && !isLaptopLayout && <LuckyButton key="lucky" />,
   ];
-  // Laptop: the intro quests and achievement / track CTAs are right-aligned
-  // so they stay balanced against the primary controls. Tablet keeps them
-  // inline above.
+  // Laptop: the intro quests CTA is right-aligned so it stays balanced
+  // against the primary controls. Tablet keeps it inline above.
   const rightActions = [
     hasFeedActions && isLaptopLayout && <IntroQuestButton key="intro-quests" />,
-    hasFeedActions && isLaptopLayout && (
-      <AchievementTrackerButton key="achievement-tracker" />
-    ),
   ];
   const actions = primaryActions.filter(Boolean);
   const trailingActions = rightActions.filter(Boolean);
@@ -233,7 +213,7 @@ export const SearchControlHeader = ({
   //   - With chips: chips fill the left (flex-1, scrollable), all
   //     actions sit on the right as icon-only buttons.
   //   - Without chips: primary cluster on the left, trailing cluster
-  //     (intro quests + achievement tracker) docked right.
+  //     (intro quests) docked right.
   if (isLaptopLayout) {
     if (hasV2Chips) {
       return (

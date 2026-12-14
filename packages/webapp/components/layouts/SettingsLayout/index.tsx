@@ -34,8 +34,12 @@ import {
 } from '@dailydotdev/shared/src/components/shell/shellNav';
 import { BuyCreditsButton } from '@dailydotdev/shared/src/components/credit/BuyCreditsButton';
 import { useCanPurchaseCores } from '@dailydotdev/shared/src/hooks/useCoresFeature';
-import { getBuyCoresUrl } from '@dailydotdev/shared/src/lib/links';
+import {
+  getBuyCoresUrl,
+  getSameOriginPath,
+} from '@dailydotdev/shared/src/lib/links';
 import { Origin } from '@dailydotdev/shared/src/lib/log';
+import { getFirstQueryParam } from '@dailydotdev/shared/src/lib/func';
 import { getLayout as getFooterNavBarLayout } from '../FooterNavBarLayout';
 import { getLayout as getMainLayout } from '../MainLayout';
 
@@ -87,6 +91,10 @@ export default function SettingsLayout({
     key: navigationKey,
     defaultValue: false,
   });
+  const redirectTo = getSameOriginPath(
+    getFirstQueryParam(router.query.redirectTo),
+    '',
+  );
 
   useEffect(() => {
     const onClose = () => setIsOpen(false);
@@ -149,10 +157,10 @@ export default function SettingsLayout({
           />
         </div>
       )}
-      {router.query.redirectTo && router.query.redirectCopy && (
+      {redirectTo && router.query.redirectCopy && (
         <button
           type="button"
-          onClick={() => router.push(router.query.redirectTo as string)}
+          onClick={() => router.push(redirectTo)}
           className="flex w-full items-center justify-center gap-2 border-b border-border-subtlest-tertiary bg-surface-float px-6 py-3 text-left transition-colors hover:bg-surface-hover"
         >
           <ArrowIcon className="-rotate-90 text-text-tertiary" />

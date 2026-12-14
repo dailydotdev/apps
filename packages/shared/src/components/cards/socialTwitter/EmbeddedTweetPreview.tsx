@@ -1,4 +1,4 @@
-import type { ReactElement } from 'react';
+import type { ReactElement, ReactNode } from 'react';
 import React from 'react';
 import classNames from 'classnames';
 import type { Post } from '../../../graphql/posts';
@@ -22,10 +22,10 @@ interface EmbeddedTweetPreviewProps {
   className?: string;
   textClampClass: string;
   bodyClassName?: string;
-  showXLogo?: boolean;
   fillAvailableHeight?: boolean;
   showImage?: boolean;
   interactiveImage?: boolean;
+  children?: ReactNode;
 }
 
 export function EmbeddedTweetPreview({
@@ -33,10 +33,10 @@ export function EmbeddedTweetPreview({
   className,
   textClampClass,
   bodyClassName,
-  showXLogo = true,
   fillAvailableHeight = false,
   showImage = false,
   interactiveImage = false,
+  children,
 }: EmbeddedTweetPreviewProps): ReactElement {
   const resolvedBodyClassName = bodyClassName ?? 'typo-callout';
 
@@ -111,12 +111,10 @@ export function EmbeddedTweetPreview({
             )}
           </div>
         </div>
-        {showXLogo && (
-          <TwitterIcon
-            className="ml-auto shrink-0 text-text-tertiary"
-            size={IconSize.XSmall}
-          />
-        )}
+        <TwitterIcon
+          className="ml-auto shrink-0 text-text-tertiary"
+          size={IconSize.XSmall}
+        />
       </div>
       <div
         className={classNames(
@@ -154,6 +152,7 @@ export function EmbeddedTweetPreview({
             fallbackSrc={cloudinaryPostImageCoverPlaceholder}
           />
         ))}
+      {children}
     </div>
   );
 }

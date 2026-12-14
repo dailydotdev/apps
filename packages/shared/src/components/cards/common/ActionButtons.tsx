@@ -27,8 +27,6 @@ import {
 } from './actionCounter';
 import { useBrandSponsorship } from '../../../hooks/useBrandSponsorship';
 import { usePostImpressions } from '../../../hooks/post/usePostImpressions';
-import { useEngagementBarV2 } from '../../../hooks/useEngagementBarV2';
-import ActionButtonsV2 from './ActionButtons.v2';
 import { getPostPath } from '../../../lib/links';
 
 export type ActionButtonsVariant = 'grid' | 'list';
@@ -70,7 +68,7 @@ const variantConfig = {
   },
 } as const;
 
-const ActionButtonsV1 = ({
+const ActionButtons = ({
   post,
   onUpvoteClick,
   onCommentClick,
@@ -83,6 +81,9 @@ const ActionButtonsV1 = ({
   bookmarkInHeader = false,
 }: ActionButtonsProps): ReactElement | null => {
   const config = variantConfig[variant];
+  // Grid cards drop the bookmark from the bar when the card renders it in its
+  // header. List cards always keep the bookmark in the bar.
+  const isBookmarkInHeader = variant === 'grid' && bookmarkInHeader;
   const isFeedPreview = useFeedPreviewMode();
   const { getUpvoteAnimation } = useBrandSponsorship();
 
@@ -238,7 +239,7 @@ const ActionButtonsV1 = ({
             />
           </Tooltip>
         )}
-        {!bookmarkInHeader && (
+        {!isBookmarkInHeader && (
           <BookmarkButton
             tooltipSide={variant === 'grid' ? 'bottom' : undefined}
             post={post}
@@ -318,27 +319,6 @@ const ActionButtonsV1 = ({
   }
 
   return buttons;
-};
-
-const ActionButtons = (props: ActionButtonsProps): ReactElement | null => {
-  const { variant = 'grid', bookmarkInHeader, ...rest } = props;
-  const useV2 = useEngagementBarV2();
-  // Grid cards drop the bookmark from the bar when the card renders it in its
-  // header. List cards always keep the bookmark in the bar.
-  const inHeader = variant === 'grid' && !!bookmarkInHeader;
-  if (useV2) {
-    return (
-      <ActionButtonsV2
-        {...rest}
-        variant={variant}
-        density="compact"
-        bookmarkInHeader={inHeader}
-      />
-    );
-  }
-  return (
-    <ActionButtonsV1 {...rest} variant={variant} bookmarkInHeader={inHeader} />
-  );
 };
 
 export default ActionButtons;

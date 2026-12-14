@@ -36,7 +36,7 @@ export const StreakDays: Story = {
 
       <Section
         title="The flames"
-        description="Real artwork from the progression PR, at the size the popups use it. The tier is the badge of honour; the gift is a bonus attached to a few of them."
+        description="Real artwork from the progression PR, at the size the popups use it. The tier is the badge of honor; the gift is a bonus attached to a few of them."
       >
         <div className="grid gap-6 tablet:grid-cols-3 laptop:grid-cols-5">
           {streakLadder.map((milestone) => (

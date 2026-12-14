@@ -22,11 +22,13 @@ import {
   betterAuthSendVerificationOTP,
   betterAuthVerifyEmailOTP,
   getBetterAuthSocialRedirectData,
+  SignupIntent,
 } from '../../lib/betterAuth';
 import {
   getSocialAuthCallbackError,
   GITHUB_EMAIL_NOT_VERIFIED_ERROR,
   hasSocialAuthBootUser,
+  IN_APP_BROWSER_AUTH_MESSAGE,
   refetchSocialAuthBoot,
   SOCIAL_AUTH_CALLBACK_BOOT_RETRY_DELAYS_MS,
   SOCIAL_AUTH_POPUP_CLOSED_ERROR,
@@ -38,6 +40,8 @@ import { webappUrl, broadcastChannel, isTesting } from '../../lib/constants';
 import { getUserDefaultTimezone } from '../../lib/timezones';
 import {
   checkIsExtension,
+  getChromeIntentUrl,
+  isAndroidMetaInAppBrowser,
   isIOSNative,
   shouldUseSocialAuthPopup,
 } from '../../lib/func';
@@ -175,14 +179,13 @@ function AuthOptionsInner({
   const [registrationHints, setRegistrationHints] = useState<RegistrationError>(
     {},
   );
-  const { refetchBoot, user, isFunnel, isAndroidApp, isAuthReady } =
-    useAuthContext();
+  const { refetchBoot, user, isAndroidApp, isAuthReady } = useAuthContext();
   const router = useRouter();
-  const isOnboardingOrFunnel =
-    !!router?.pathname?.startsWith('/onboarding') || isFunnel;
+  const isOnboardingOrFunnel = !!router?.pathname?.startsWith('/onboarding');
   const isStartups = isStartupsAuthTrigger(trigger);
+  const signupIntent = isStartups ? SignupIntent.Company : undefined;
   const [socialError, setSocialError] = useState<string>();
-  const socialProviderRef = useRef<string>();
+  const socialProviderRef = useRef<string>(undefined);
   const onSocialError = (message: string) => {
     if (!isStartups) {
       displayToast(message);
@@ -342,6 +345,7 @@ function AuthOptionsInner({
         }
       },
       keepSession: isOnboardingOrFunnel,
+      signupIntent,
     });
 
   const onProfileSuccess = async (
@@ -482,6 +486,7 @@ function AuthOptionsInner({
     onSuccessfulLogin: onLoginCheck,
     trigger,
     provider: chosenProvider,
+    signupIntent,
   });
 
   const isReady = isTesting ? true : isLoginReady && isRegistrationReady;
@@ -493,7 +498,7 @@ function AuthOptionsInner({
   const completeSocialAuthRef =
     useRef<
       (user: SocialAuthBootUser, provider?: string | null) => Promise<void>
-    >();
+    >(undefined);
 
   const completeSocialAuth = async (
     bootUser: SocialAuthBootUser,
@@ -684,6 +689,15 @@ function AuthOptionsInner({
       target_id: provider,
       extra: JSON.stringify({ trigger }),
     });
+    if (isAndroidMetaInAppBrowser()) {
+      window.location.href = getChromeIntentUrl(window.location.href);
+      setTimeout(() => {
+        if (document.visibilityState === 'visible') {
+          onSocialError(IN_APP_BROWSER_AUTH_MESSAGE);
+        }
+      }, 2000);
+      return;
+    }
     socialErrorEventName.current = authErrorEventName;
     authFlowSucceededRef.current = false;
     socialAuthAttemptRef.current += 1;
@@ -691,12 +705,38 @@ function AuthOptionsInner({
     setActiveSocialProvider(provider);
     setIsSocialAuthLoading(true);
 
-    const additionalData = { timezone: getUserDefaultTimezone() };
+    const additionalData = {
+      timezone: getUserDefaultTimezone(),
+      signupIntent,
+    };
 
     if (isNativeAuthSupported(provider)) {
-      const res = await iosNativeAuth(provider);
+      // Why native sign-in ended without a token, when the app says so or
+      // never answers. A cancel is the user's choice and stays quiet.
+      let nativeFailure: { error: string; code?: string } | undefined;
+      const res = await iosNativeAuth(provider, {
+        onTimeout: () => {
+          nativeFailure = { error: 'No reply from the iOS app' };
+        },
+        onFailure: ({ error, code, cancelled }) => {
+          if (!cancelled) {
+            nativeFailure = { error, code };
+          }
+        },
+      });
       if (!res) {
         setIsSocialAuthLoading(false);
+        if (nativeFailure) {
+          logEvent({
+            event_name: authErrorEventName,
+            extra: JSON.stringify({
+              provider,
+              ...nativeFailure,
+              origin: Origin.IOSNativeAuth,
+            }),
+          });
+          onSocialError(SOCIAL_AUTH_RETRY_MESSAGE);
+        }
         return;
       }
       const result = await betterAuthSignInWithIdToken({
@@ -801,6 +841,7 @@ function AuthOptionsInner({
     const result = await betterAuthOneTapCallback({
       idToken,
       timezone: getUserDefaultTimezone(),
+      signupIntent,
     });
 
     if (result.error) {

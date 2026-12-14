@@ -19,8 +19,6 @@ import { webappUrl } from '../../../lib/constants';
 import { AuthTriggers } from '../../../lib/auth';
 import { Tooltip } from '../../tooltip/Tooltip';
 import { useHasIntroQuests } from '../../../hooks/useHasIntroQuests';
-import { useConditionalFeature } from '../../../hooks/useConditionalFeature';
-import { featureClickbaitShieldIntroQuests } from '../../../lib/featureManagement';
 
 export const ClickbaitShield = ({
   post,
@@ -36,13 +34,9 @@ export const ClickbaitShield = ({
   const { user, showLogin } = useAuthContext();
   const { hasUsedFreeTrial, triesLeft } = useClickbaitTries();
   const hasIntroQuests = useHasIntroQuests({ shouldEvaluate: !isPlus });
-  const { value: showDuringIntroQuests } = useConditionalFeature({
-    feature: featureClickbaitShieldIntroQuests,
-    shouldEvaluate: !isPlus && hasIntroQuests,
-  });
 
   if (!isPlus) {
-    if (hasIntroQuests && !showDuringIntroQuests) {
+    if (hasIntroQuests) {
       return null;
     }
     return (

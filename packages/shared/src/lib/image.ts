@@ -296,6 +296,73 @@ export const smallPostImage = (url: string): string => {
   return url.replace('/f_auto,q_auto/', '/c_fill,f_auto,q_auto,w_192/');
 };
 
+// media.daily.dev only serves allowlisted transformations (strict mode). These
+// are allowlisted for every asset, so they need no signature: the one on API
+// URLs only covers the transformation it was made for. Adding a width means
+// allowlisting its resolved `f_webp` strings in the Cloudinary transformation
+// log first. `pg_1` is kept so GIF uploads stay first-frame stills. Some
+// avatars are stored as bare uploads with no transformation at all.
+const DAILY_MEDIA_RESIZABLE_PATTERN =
+  /^(https:\/\/media\.daily\.dev\/image\/upload\/)(?:s--[\w-]+--\/)?(?:f_auto(,pg_1)?(?:[,/]q_auto)?\/)?(v\d+\/.+|[^/]+)$/;
+
+export const dailyMediaCropByWidth = {
+  96: 'c_fill',
+  192: 'c_fill',
+  320: 'c_limit',
+  480: 'c_limit',
+  640: 'c_limit',
+  720: 'c_limit',
+} as const;
+
+export type DailyMediaImageWidth = keyof typeof dailyMediaCropByWidth;
+
+export const getResizedImageUrl = (
+  url: string,
+  width: DailyMediaImageWidth,
+): string =>
+  url.replace(
+    DAILY_MEDIA_RESIZABLE_PATTERN,
+    (_, base: string, still = '', path: string) =>
+      `${base}${dailyMediaCropByWidth[width]},f_auto${still},q_auto,w_${width}/${path}`,
+  );
+
+// Post covers are stored 800px wide, which is what the API's URL serves.
+const coverSourceWidth = 800;
+const coverSrcSetWidths: DailyMediaImageWidth[] = [320, 480, 640, 720];
+
+// The API stores YouTube's letterboxed 640x480 thumbnail; its 16:9 320px one
+// is enough for a 1x card.
+const YOUTUBE_THUMBNAIL_PATTERN =
+  /^(https:\/\/i\.ytimg\.com\/vi\/[\w-]+\/)sddefault\.jpg$/;
+
+export const getResponsiveImageSrcSet = (url?: string): string | undefined => {
+  if (!url) {
+    return undefined;
+  }
+
+  const youTubeThumbnail = url.match(YOUTUBE_THUMBNAIL_PATTERN);
+  if (youTubeThumbnail) {
+    return `${youTubeThumbnail[1]}mqdefault.jpg 320w, ${url} 640w`;
+  }
+
+  if (!DAILY_MEDIA_RESIZABLE_PATTERN.test(url)) {
+    return undefined;
+  }
+
+  return [
+    ...coverSrcSetWidths.map(
+      (width) => `${getResizedImageUrl(url, width)} ${width}w`,
+    ),
+    `${url} ${coverSourceWidth}w`,
+  ].join(', ');
+};
+
+// `sizes` for feed card covers. Lazy images use their laid-out width where
+// `auto` is supported; the eager first card and other browsers use the
+// fallback, the widest grid column or list thumbnail.
+export const gridCoverImageSizes = 'auto, (max-width: 655px) 100vw, 22rem';
+export const listCoverImageSizes = 'auto, (max-width: 499px) 100vw, 15rem';
+
 export const plusFeaturesImage =
   'https://media.daily.dev/image/upload/s--c4as3Quw--/f_auto/v1738509922/public/daily.dev%20Plus%20-%20Default';
 
@@ -483,9 +550,6 @@ export const cloudinaryPatchyWaiting =
 
 export const cloudinaryPatchyFed =
   'https://media.daily.dev/image/upload/s--d_F_spil--/f_auto/v1791728711/public/patchy-bone';
-
-export const cloudinaryPatchyBone =
-  'https://media.daily.dev/image/upload/s--Q9J0qr-g--/f_auto/v1791728721/public/patchy-treat-bone';
 
 export const boostLiveArt =
   'https://media.daily.dev/image/upload/s--Q135FeGF--/f_auto,q_auto/v1794909938/public/boost-strip-patchy-v2';

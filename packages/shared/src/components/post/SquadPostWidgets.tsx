@@ -15,9 +15,7 @@ import SourceEntityCard from '../cards/entity/SourceEntityCard';
 import UserEntityCard from '../cards/entity/UserEntityCard';
 import type { UserShortProfile } from '../../lib/user';
 import { PostSidebarAdWidget } from './PostSidebarAdWidget';
-import { PostExcoPlayerWidget } from './PostExcoPlayerWidget';
 import { FeaturedArchives } from '../widgets/FeaturedArchives';
-import { PostSignupWidget } from './PostSignupWidget';
 import { LfgRailPromo } from '../../features/lfg/components/LfgRailPromo';
 
 export function SquadPostWidgets({
@@ -25,7 +23,6 @@ export function SquadPostWidgets({
   post,
   origin,
   className,
-  isHybrid = false,
 }: PostWidgetsProps): ReactElement {
   const { tokenRefreshed } = useContext(AuthContext);
   const { source } = post;
@@ -38,7 +35,6 @@ export function SquadPostWidgets({
 
   return (
     <PageWidgets className={className}>
-      <PostSignupWidget post={post} />
       {!isUserSource &&
         (isSquadSource ? (
           <SquadEntityCard
@@ -69,12 +65,10 @@ export function SquadPostWidgets({
         postId={post.id}
         source={post.source}
         className={{ container: cardClasses }}
-        isAdvertiseLinkStart={isHybrid}
       />
-      <PostExcoPlayerWidget post={post} placement="rail" />
       {canShare && (
         <>
-          <ShareBar post={post} isBordered={isHybrid} />
+          <ShareBar post={post} />
           <ShareMobile
             post={post}
             origin={origin}

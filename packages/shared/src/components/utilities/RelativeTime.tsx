@@ -30,7 +30,7 @@ export const RelativeTime = ({
   }, [dateTime, maxHoursAgo]);
 
   return (
-    <time dateTime={dateTime} className={className}>
+    <time dateTime={dateTime} className={className} suppressHydrationWarning>
       {label}
     </time>
   );

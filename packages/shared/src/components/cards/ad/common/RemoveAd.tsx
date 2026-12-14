@@ -1,40 +1,42 @@
 import React from 'react';
 import classNames from 'classnames';
 import type { ReactElement } from 'react';
-import type { AllowedTags, ButtonProps } from '../../../buttons/Button';
+import type {
+  AllowedTags,
+  ButtonPropsWithoutColor,
+} from '../../../buttons/Button';
 import {
   Button,
   ButtonColor,
   ButtonSize,
   ButtonVariant,
 } from '../../../buttons/Button';
+import type { ButtonVariantWithColor } from '../../../buttons/common';
+import { buttonVariantColor } from '../../../buttons/common';
 import { plusUrl } from '../../../../lib/constants';
 import Link from '../../../utilities/Link';
 import { LogEvent, TargetId } from '../../../../lib/log';
 import { usePlusSubscription } from '../../../../hooks';
-import { useConditionalFeature } from '../../../../hooks/useConditionalFeature';
-import { featureAdRemoveCopy } from '../../../../lib/featureManagement';
 
-type Props = { iconOnly?: boolean } & ButtonProps<AllowedTags>;
+type Props = {
+  iconOnly?: boolean;
+  variant?: ButtonVariantWithColor<typeof ButtonColor.Bacon>;
+} & ButtonPropsWithoutColor<AllowedTags>;
 
 export const RemoveAd = ({
   className,
   size = ButtonSize.Medium,
   iconOnly,
+  variant = ButtonVariant.Float,
   ...props
 }: Props): ReactElement => {
   const { logSubscriptionEvent } = usePlusSubscription();
-  const { value: copy } = useConditionalFeature({
-    feature: featureAdRemoveCopy,
-    shouldEvaluate: !iconOnly,
-  });
   return (
     <Link passHref href={plusUrl}>
       <Button
         tag="a"
-        variant={ButtonVariant.Float}
+        {...buttonVariantColor(variant, ButtonColor.Bacon)}
         size={size}
-        color={ButtonColor.Bacon}
         className={classNames('ml-auto', className)}
         onClick={() => {
           logSubscriptionEvent({
@@ -44,7 +46,7 @@ export const RemoveAd = ({
         }}
         {...props}
       >
-        {!iconOnly ? copy : undefined}
+        {!iconOnly ? 'Remove' : undefined}
       </Button>
     </Link>
   );

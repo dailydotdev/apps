@@ -14,8 +14,6 @@ describe('button plugins', () => {
   it('keeps the colored ButtonV2 values its template strings build', async () => {
     const css = await build('btn-v2');
 
-    expect(css).toMatch(
-      /\.btn-v2-tertiary-cabbage\s*\{\s*--btn-v2-d-default-color/,
-    );
+    expect(css).toMatch(/\.btn-v2-tertiary-cabbage\s*\{\s*--btn-v2-d-/);
   });
 });

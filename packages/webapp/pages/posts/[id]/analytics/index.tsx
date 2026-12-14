@@ -17,6 +17,7 @@ import classNames from 'classnames';
 import {
   ButtonSize,
   ButtonVariant,
+  buttonVariantColor,
 } from '@dailydotdev/shared/src/components/buttons/common';
 import {
   AddUserIcon,
@@ -777,22 +778,18 @@ const PostAnalyticsPage = ({
             <Button
               icon={campaignCompleted && <RefreshIcon />}
               size={ButtonSize.Small}
-              variant={
-                campaignCompleted
-                  ? ButtonVariant.Secondary
-                  : ButtonVariant.Float
-              }
+              {...(campaignCompleted
+                ? buttonVariantColor(
+                    ButtonVariant.Secondary,
+                    ButtonColor.BlueCheese,
+                  )
+                : buttonVariantColor(ButtonVariant.Float, ButtonColor.Ketchup))}
               pressed
               className={classNames(
                 'mr-auto',
                 !campaignCompleted &&
                   'bg-action-downvote-float hover:bg-action-downvote-hover',
               )}
-              color={
-                !campaignCompleted
-                  ? ButtonColor.Ketchup
-                  : ButtonColor.BlueCheese
-              }
               onClick={onBoostClick}
               loading={isLoadingCancel}
             >

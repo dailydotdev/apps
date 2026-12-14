@@ -2,9 +2,12 @@ import type { ReactElement } from 'react';
 import React from 'react';
 import { useRouter } from 'next/router';
 import type { Post } from '../../graphql/posts';
-import type { ButtonProps } from '../../components/buttons/Button';
+import type { ButtonPropsWithoutColor } from '../../components/buttons/Button';
 import { Button, ButtonColor } from '../../components/buttons/Button';
-import { ButtonVariant } from '../../components/buttons/common';
+import {
+  ButtonVariant,
+  buttonVariantColor,
+} from '../../components/buttons/common';
 import { BoostIcon } from '../../components/icons/Boost';
 import { LazyModal } from '../../components/modals/common/types';
 import { useLazyModal } from '../../hooks/useLazyModal';
@@ -13,7 +16,7 @@ import { getBoostManagerUrl } from '../../lib/constants';
 import { useBoostOriginContext } from './BoostOriginContext';
 
 interface BoostButtonProps {
-  buttonProps?: ButtonProps<'button'>;
+  buttonProps?: ButtonPropsWithoutColor<'button'>;
   campaignId?: string;
 }
 
@@ -23,9 +26,11 @@ export function BoostButton({
 }: BoostButtonProps): ReactElement {
   return (
     <Button
-      variant={campaignId ? ButtonVariant.Subtle : ButtonVariant.Primary}
-      color={ButtonColor.BlueCheese}
       {...buttonProps}
+      {...buttonVariantColor(
+        campaignId ? ButtonVariant.Subtle : ButtonVariant.Primary,
+        ButtonColor.BlueCheese,
+      )}
       icon={<BoostIcon secondary />}
     >
       {campaignId ? 'Boosting' : 'Boost'}
@@ -39,7 +44,7 @@ export function BoostPostButton({
   origin: originProp,
 }: {
   post: Post;
-  buttonProps?: ButtonProps<'button'>;
+  buttonProps?: ButtonPropsWithoutColor<'button'>;
   origin?: Origin;
 }): ReactElement {
   const router = useRouter();

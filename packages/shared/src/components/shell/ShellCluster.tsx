@@ -550,7 +550,7 @@ export function ShellCluster(): ReactElement | null {
                   >
                     <span className="relative flex">
                       {/* The rest take the secondary grey on the glyph only; the
-                      count bubble keeps its colour whether or not the tab is
+                      count bubble keeps its color whether or not the tab is
                       lit. */}
                       <span
                         className={classNames(

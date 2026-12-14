@@ -3,7 +3,11 @@ import React from 'react';
 import classNames from 'classnames';
 import { Image, ImageType } from '../../image/Image';
 import type { Source } from '../../../graphql/sources';
-import { ProfileImageSize, sizeClasses } from '../../ProfilePicture';
+import {
+  getProfileImageThumbnailUrl,
+  ProfileImageSize,
+  sizeClasses,
+} from '../../ProfilePicture';
 
 export type SourceAvatarProps = {
   source: Pick<Source, 'image' | 'handle'>;
@@ -27,8 +31,9 @@ export function SourceAvatar({
         sizeClasses[size],
         className,
       )}
-      src={source.image}
+      src={source.image && getProfileImageThumbnailUrl(source.image, size)}
       alt={`Avatar of ${source.handle}`}
+      loading="lazy"
       type={ImageType.Squad}
     />
   );

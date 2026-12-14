@@ -2,7 +2,6 @@ import type { ReactElement } from 'react';
 import React, { useCallback, useEffect, useState } from 'react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import Modal from 'react-modal';
-import 'focus-visible';
 import { ProgressiveEnhancementContextProvider } from '@dailydotdev/shared/src/contexts/ProgressiveEnhancementContext';
 import { useAuthContext } from '@dailydotdev/shared/src/contexts/AuthContext';
 import { SubscriptionContextProvider } from '@dailydotdev/shared/src/contexts/SubscriptionContext';
@@ -44,7 +43,6 @@ import { ExtensionContextProvider } from '../contexts/ExtensionContext';
 import CustomRouter from '../lib/CustomRouter';
 import { version } from '../../package.json';
 import MainFeedPage from './MainFeedPage';
-import { ShortcutImportFlow } from './ShortcutLinks/ShortcutImportFlow';
 import HijackingLoginStrip from './HijackingLoginStrip';
 import { BootDataProvider } from '../../../shared/src/contexts/BootProvider';
 import { ShellStateProvider } from '../../../shared/src/contexts/ShellStateProvider';
@@ -228,7 +226,6 @@ export default function App({
                 <SubscriptionContextProvider>
                   <ShortcutsProvider>
                     <LazyModalElement />
-                    <ShortcutImportFlow />
                     <InternalAppWithFeaturesBoundary />
                   </ShortcutsProvider>
                 </SubscriptionContextProvider>

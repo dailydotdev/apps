@@ -5,7 +5,6 @@ import type { FunnelStepReadingReminder } from '../types/funnel';
 import { FunnelStepTransitionType } from '../types/funnel';
 import { ReadingReminder } from '../../../components/onboarding';
 import { useReadingReminder } from '../../../components/onboarding/useReadingReminder';
-import { FeedPatchy } from '../../../components/onboarding/FeedPatchy/FeedPatchy';
 import { ReminderPushOnly } from '../../../components/onboarding/ReminderPushOnly/ReminderPushOnly';
 import { withIsActiveGuard } from '../shared/withActiveGuard';
 import { useViewSize, ViewSize } from '../../../hooks';
@@ -14,10 +13,7 @@ import { withShouldSkipStepGuard } from '../shared/withShouldSkipStepGuard';
 import { FunnelStepCtaWrapper, funnelStepRail } from '../shared';
 import { useIsOnboardingFunnel } from '../shared/FunnelStepDots';
 import { useConditionalFeature } from '../../../hooks/useConditionalFeature';
-import {
-  featureOnboardingCommitment,
-  featureOnboardingReminderPushOnly,
-} from '../../../lib/featureManagement';
+import { featureOnboardingReminderPushOnly } from '../../../lib/featureManagement';
 
 function ReadingReminderStep({
   parameters: { headline },
@@ -72,38 +68,18 @@ function FunnelReadingReminderComponent(
       feature: featureOnboardingReminderPushOnly,
       shouldEvaluate: isOnboarding,
     });
-  // Only readers outside the push-only ask are bucketed into Feed Patchy, so
-  // neither experiment counts the other's readers.
-  const { value: isCommitment, isLoading } = useConditionalFeature({
-    feature: featureOnboardingCommitment,
-    shouldEvaluate: isOnboarding && !isPushOnlyLoading && !isPushOnly,
-  });
 
   if (!isOnboarding) {
     return <ReadingReminderStep {...props} />;
   }
 
-  // Held until the flags settle, so only one arm's impression is logged.
+  // Held until the flag settles, so only one arm's impression is logged.
   if (isPushOnlyLoading) {
     return null;
   }
 
   if (isPushOnly) {
     return <ReminderPushOnly onComplete={onComplete} />;
-  }
-
-  if (isLoading) {
-    return null;
-  }
-
-  if (isCommitment) {
-    return (
-      <FeedPatchy
-        onComplete={() =>
-          onTransition({ type: FunnelStepTransitionType.Complete })
-        }
-      />
-    );
   }
 
   return <ReadingReminderStep {...props} />;

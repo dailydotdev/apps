@@ -27,9 +27,9 @@ export const Compare: StoryObj = {
       title="Verify email and the ways back"
       intro={
         <>
-          The screen from the recording. The back chevron was centred on the
+          The screen from the recording. The back chevron was centered on the
           title, so it sat under the mail icon, mid-column, and on phones the
-          whole block was vertically centred, dropping it halfway down the
+          whole block was vertically centered, dropping it halfway down the
           screen. Verify and the email form before it now share the funnel’s
           top-bar back arrow, before the logo, and verify also gets a “Change
           email” link next to the resend link.

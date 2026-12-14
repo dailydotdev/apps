@@ -1,4 +1,3 @@
-import { arrayMove } from '@dnd-kit/sortable';
 import type { Shortcut } from '../types';
 import { useLazyModal } from '../../../hooks/useLazyModal';
 import { useToastNotification } from '../../../hooks/useToastNotification';
@@ -54,7 +53,9 @@ export function useManualShortcutsRow(): UseManualShortcutsRowResult {
       return null;
     }
 
-    manager.reorder(arrayMove(urls, oldIndex, newIndex));
+    const reordered = [...urls];
+    reordered.splice(newIndex, 0, ...reordered.splice(oldIndex, 1));
+    manager.reorder(reordered);
     return manager.shortcuts[oldIndex] ?? null;
   };
 

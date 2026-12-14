@@ -1,7 +1,6 @@
 import type { ReactElement } from 'react';
 import React from 'react';
 import { useRouter } from 'next/router';
-import type { ButtonColor } from '@dailydotdev/shared/src/components/buttons/Button';
 import {
   Button,
   ButtonSize,
@@ -56,7 +55,6 @@ type PricingPlanProps = {
   features: PricingFeature[];
   ctaText: string;
   ctaVariant?: ButtonVariant;
-  ctaColor?: ButtonColor;
   badge?: string;
   onCtaClick: () => void;
   className?: {
@@ -75,7 +73,6 @@ const PricingPlan = ({
   features,
   ctaText,
   ctaVariant = ButtonVariant.Primary,
-  ctaColor,
   badge,
   onCtaClick,
   className,
@@ -144,7 +141,6 @@ const PricingPlan = ({
       <Button
         variant={ctaVariant}
         size={ButtonSize.Large}
-        color={ctaColor}
         onClick={onCtaClick}
         className="z-10 relative w-full"
       >
@@ -186,7 +182,6 @@ type AdditionalCopy = {
   badge?: string;
   description: string;
   ctaText: string;
-  ctaColor?: ButtonColor;
   ctaVariant?: ButtonVariant;
   className?: PricingPlanProps['className'];
   containerStyle?: React.CSSProperties;
@@ -415,7 +410,6 @@ const RecruiterPlans = (): ReactElement => {
               billingInfo="Billed monthly per role"
               features={additionalCopyItem.features}
               ctaText={additionalCopyItem.ctaText}
-              ctaColor={additionalCopyItem.ctaColor}
               ctaVariant={additionalCopyItem.ctaVariant}
               onCtaClick={() => {
                 router.push(

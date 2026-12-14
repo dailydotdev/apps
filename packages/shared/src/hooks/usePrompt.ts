@@ -2,22 +2,35 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import type { ReactNode } from 'react';
 import { useCallback } from 'react';
 import type { ButtonProps } from '../components/buttons/Button';
+import type {
+  ButtonColorOf,
+  ButtonVariant,
+} from '../components/buttons/common';
 import type { ModalSize } from '../components/modals/common/types';
 import { generateQueryKey, RequestKey } from '../lib/query';
 
 export const PROMPT_KEY = generateQueryKey(RequestKey.Prompt, undefined);
 
-export type PromptButtonProps = Omit<ButtonProps<'button'>, 'onClick'> & {
+// Without a variant the prompt uses its default one, so the color must come in
+// that variant.
+export type PromptButtonProps<
+  DefaultVariant extends ButtonVariant = ButtonVariant,
+> = Omit<ButtonProps<'button'>, 'onClick' | 'variant' | 'color'> & {
   title?: string;
-};
+} & (
+    | { variant?: DefaultVariant; color?: ButtonColorOf<DefaultVariant> }
+    | {
+        [V in ButtonVariant]: { variant: V; color?: ButtonColorOf<V> };
+      }[ButtonVariant]
+  );
 
 export type PromptOptions = {
   title: string;
   icon?: ReactNode;
   description?: string | ReactNode;
   onConfirm?: () => Promise<unknown> | unknown;
-  okButton?: PromptButtonProps;
-  cancelButton?: PromptButtonProps | null;
+  okButton?: PromptButtonProps<ButtonVariant.Primary>;
+  cancelButton?: PromptButtonProps<ButtonVariant.Secondary> | null;
   content?: ReactNode;
   promptSize?: ModalSize.XSmall | ModalSize.Small;
   className?: {

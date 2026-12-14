@@ -15,34 +15,7 @@ const mockUpdateFlag = jest.fn();
 const mockOnTogglePermission = jest.fn();
 const mockOpenModal = jest.fn();
 let mockIsTimezoneOk = true;
-let mockIsSoftBreakFlagOn = false;
-let mockStreakGoalsEnabled = false;
 let mockStreakGoal: number | null = null;
-// soft break and goals share the streak_improvements flag
-const getMockFeatureValue = (_id: string, shouldEvaluate?: boolean) => {
-  const isOn = mockStreakGoalsEnabled || mockIsSoftBreakFlagOn;
-
-  return shouldEvaluate !== false && isOn;
-};
-const mockUseConditionalFeature = jest.fn(
-  ({
-    feature,
-    shouldEvaluate,
-  }: {
-    feature: { id: string };
-    shouldEvaluate?: boolean;
-  }) => ({
-    value: getMockFeatureValue(feature.id, shouldEvaluate),
-    isLoading: false,
-  }),
-);
-
-jest.mock('../../../hooks/useConditionalFeature', () => ({
-  useConditionalFeature: (args: {
-    feature: { id: string };
-    shouldEvaluate?: boolean;
-  }) => mockUseConditionalFeature(args),
-}));
 
 const mockPush = jest.fn();
 let mockPathname = '/';
@@ -189,9 +162,7 @@ describe('ReadingStreakPopup', () => {
   beforeEach(() => {
     jest.clearAllMocks();
     mockIsTimezoneOk = true;
-    mockStreakGoalsEnabled = false;
     mockStreakGoal = null;
-    mockIsSoftBreakFlagOn = false;
     mockPathname = '/';
   });
 
@@ -234,7 +205,6 @@ describe('ReadingStreakPopup', () => {
 
   describe('soft break', () => {
     it('leads with the best streak and a way back when the streak reset', () => {
-      mockIsSoftBreakFlagOn = true;
       const onClose = jest.fn();
       render(
         <ReadingStreakPopup
@@ -265,7 +235,6 @@ describe('ReadingStreakPopup', () => {
     });
 
     it('takes the reader to the feed when "Start again" is clicked off the feed', () => {
-      mockIsSoftBreakFlagOn = true;
       mockPathname = '/posts/[id]';
       render(
         <ReadingStreakPopup
@@ -287,31 +256,11 @@ describe('ReadingStreakPopup', () => {
       expect(mockPush).toHaveBeenCalledWith('/');
     });
 
-    it('keeps the regular hero, without evaluating the flag, while the streak is live', () => {
-      mockIsSoftBreakFlagOn = true;
+    it('keeps the regular hero while the streak is live', () => {
       render(<ReadingStreakPopup streak={{ ...streak, current: 3 }} />);
 
       expect(screen.getByText('Current streak')).toBeInTheDocument();
       expect(screen.queryByText('Start again')).not.toBeInTheDocument();
-      expect(mockUseConditionalFeature).toHaveBeenCalledWith(
-        expect.objectContaining({
-          feature: expect.objectContaining({ id: 'streak_improvements' }),
-          shouldEvaluate: false,
-        }),
-      );
-    });
-
-    it('keeps the regular 0 hero for the control group', () => {
-      render(<ReadingStreakPopup streak={{ ...streak, current: 0, max: 5 }} />);
-
-      expect(screen.getByText('Current streak')).toBeInTheDocument();
-      expect(screen.queryByText('Start again')).not.toBeInTheDocument();
-      expect(mockUseConditionalFeature).toHaveBeenCalledWith(
-        expect.objectContaining({
-          feature: expect.objectContaining({ id: 'streak_improvements' }),
-          shouldEvaluate: true,
-        }),
-      );
     });
   });
 
@@ -400,23 +349,13 @@ describe('ReadingStreakPopup', () => {
 
   describe('streak goal', () => {
     it('shows how far the streak is towards the goal', () => {
-      mockStreakGoalsEnabled = true;
       mockStreakGoal = 7;
       render(<ReadingStreakPopup streak={streak} />);
 
       expect(screen.getByText('3/7 to your goal')).toBeInTheDocument();
     });
 
-    it('hides the progress without a goal or with the flag off', () => {
-      mockStreakGoalsEnabled = true;
-      const { unmount } = render(<ReadingStreakPopup streak={streak} />);
-      expect(
-        screen.queryByTestId('streak-goal-progress'),
-      ).not.toBeInTheDocument();
-      unmount();
-
-      mockStreakGoalsEnabled = false;
-      mockStreakGoal = 7;
+    it('hides the progress without a goal', () => {
       render(<ReadingStreakPopup streak={streak} />);
       expect(
         screen.queryByTestId('streak-goal-progress'),

@@ -4,11 +4,7 @@ import type { NextApiRequest, NextApiResponse } from 'next';
 type RouteError = Error & { statusCode?: number };
 
 const handler = (req: NextApiRequest, res: NextApiResponse): void => {
-  res.setHeaders(
-    new Headers({
-      'Content-Type': 'text/plain',
-    }),
-  );
+  res.setHeader('Content-Type', 'text/plain');
 
   try {
     switch (req.method) {

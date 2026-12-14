@@ -20,13 +20,7 @@ import { ActiveFeedContext } from '../../../contexts';
 import { businessWebsiteUrl, plusUrl } from '../../../lib/constants';
 import { anchorSponsoredRel } from '../../../lib/strings';
 import { useFeature } from '../../GrowthBookProvider';
-import {
-  AdLabelVariant,
-  featureAdLabel,
-  featureAdRemoveCopy,
-  featureGridCardTldr,
-} from '../../../lib/featureManagement';
-import { gridCardTldrCoverClassName } from '../common/GridCardTldr';
+import { AdLabelVariant, featureAdLabel } from '../../../lib/featureManagement';
 
 jest.mock('../../GrowthBookProvider', () => ({
   ...(jest.requireActual('../../GrowthBookProvider') as Record<
@@ -229,65 +223,20 @@ it('should render advertise link on grid ad', () => {
   );
 });
 
-it('should keep the grid ad controls inline when not compact', () => {
+it('should render the grid ad controls inline', () => {
   renderGridComponent({ ad: { ...ad, callToAction: 'Try it' } });
 
-  expect(screen.getByTestId('adItem')).not.toHaveClass('group');
   expect(screen.getByRole('link', { name: 'Try it' })).toHaveAttribute(
     'href',
     ad.link,
   );
   expect(screen.getByRole('link', { name: 'Advertise here' })).toBeVisible();
   expect(screen.getByRole('link', { name: 'Remove' })).toBeVisible();
-  expect(
-    screen.queryByRole('button', { name: 'Options' }),
-  ).not.toBeInTheDocument();
 });
 
-it('should move the compact grid ad controls under a menu', () => {
-  const onLinkClick = jest.fn();
-  renderGridComponent({
-    ad: { ...ad, callToAction: 'Try it' },
-    isCompact: true,
-    onLinkClick,
-  });
-
-  expect(screen.getByTestId('adItem')).toHaveClass('group');
-  expect(
-    screen.queryByRole('link', { name: 'Advertise here' }),
-  ).not.toBeInTheDocument();
-  expect(
-    screen.queryByRole('link', { name: 'Try it' }),
-  ).not.toBeInTheDocument();
-
-  fireEvent.keyDown(screen.getByRole('button', { name: 'Options' }), {
-    key: 'Enter',
-  });
-
-  const menuLink = (name: string) =>
-    within(screen.getByRole('menu')).getByRole('link', { name });
-  expect(menuLink('Try it')).toHaveAttribute('href', ad.link);
-  expect(menuLink('Try it')).toHaveAttribute('rel', anchorSponsoredRel);
-  expect(menuLink('Advertise here')).toHaveAttribute(
-    'href',
-    businessWebsiteUrl,
-  );
-  expect(menuLink('Remove ads')).toHaveAttribute('href', plusUrl);
-
-  fireEvent.click(menuLink('Try it'));
-  expect(onLinkClick).toHaveBeenCalledWith(
-    expect.objectContaining({ callToAction: 'Try it' }),
-  );
-});
-
-it.each([
-  { layout: 'list', enabled: true },
-  { layout: 'list', enabled: false },
-  { layout: 'compact grid', enabled: true },
-  { layout: 'compact grid', enabled: false },
-])(
-  'gates click tracking for macro-bearing links in the $layout ad with lifecycle=$enabled',
-  ({ layout, enabled }) => {
+it.each([true, false])(
+  'gates click tracking for macro-bearing links in the list ad with lifecycle=%s',
+  (enabled) => {
     const boot = {
       gb: new GrowthBook({
         features: { ad_slot_lifecycle: { defaultValue: enabled } },
@@ -307,20 +256,10 @@ it.each([
         },
       },
     };
-    if (layout === 'list') {
-      renderListComponent({ ad: configured }, boot);
-      fireEvent.click(
-        within(screen.getByTestId('postItem')).getAllByRole('link')[0],
-      );
-    } else {
-      renderGridComponent({ ad: configured, isCompact: true }, boot);
-      fireEvent.keyDown(screen.getByRole('button', { name: 'Options' }), {
-        key: 'Enter',
-      });
-      fireEvent.click(
-        within(screen.getByRole('menu')).getByRole('link', { name: 'Try it' }),
-      );
-    }
+    renderListComponent({ ad: configured }, boot);
+    fireEvent.click(
+      within(screen.getByTestId('postItem')).getAllByRole('link')[0],
+    );
     expect(
       src.mock.calls.filter(([url]) => url === 'https://tracker.example/click'),
     ).toHaveLength(enabled ? 1 : 0);
@@ -469,38 +408,13 @@ describe('ad card spacing and controls', () => {
   });
 });
 
-const renderGridTldrArm = (isEnabled: boolean): RenderResult => {
-  const gb = new GrowthBook();
-  gb.setFeatures({ [featureGridCardTldr.id]: { defaultValue: isEnabled } });
-  return renderGridComponent({}, { gb });
-};
+it('should link the Remove button to Plus', async () => {
+  renderGridComponent();
 
-it('should give the grid creative the shorter TLDR cover in the grid_card_tldr arm', async () => {
-  renderGridTldrArm(true);
-
-  expect(await screen.findByAltText('Ad image')).toHaveClass(
-    gridCardTldrCoverClassName,
+  expect(await screen.findByRole('link', { name: 'Remove' })).toHaveAttribute(
+    'href',
+    plusUrl,
   );
-});
-
-it('should keep the grid creative cover in the grid_card_tldr control', async () => {
-  renderGridTldrArm(false);
-
-  expect(await screen.findByAltText('Ad image')).not.toHaveClass(
-    gridCardTldrCoverClassName,
-  );
-});
-
-it('should show the ad_remove_copy flag copy on the remove link', async () => {
-  const gb = new GrowthBook();
-  gb.setFeatures({
-    [featureAdRemoveCopy.id]: { defaultValue: 'Go ad-free' },
-  });
-  renderGridComponent({}, { gb });
-
-  expect(
-    await screen.findByRole('link', { name: 'Go ad-free' }),
-  ).toHaveAttribute('href', plusUrl);
 });
 
 it('should render advertise link on list ad', () => {

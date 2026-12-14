@@ -14,7 +14,6 @@ import { ActionType } from '@dailydotdev/shared/src/graphql/actions';
 import { useAuthContext } from '@dailydotdev/shared/src/contexts/AuthContext';
 import { useExtensionContext } from '@dailydotdev/shared/src/contexts/ExtensionContext';
 import { useLogContext } from '@dailydotdev/shared/src/contexts/LogContext';
-import { useIsShortcutsHubEnabled } from '@dailydotdev/shared/src/features/shortcuts/hooks/useIsShortcutsHubEnabled';
 import { useIsCompanionPermissionWidgetEnabled } from '@dailydotdev/shared/src/hooks/useIsCompanionPermissionWidgetEnabled';
 import { useShortcutLinks } from '@dailydotdev/shared/src/features/shortcuts/hooks/useShortcutLinks';
 import { useThemedAsset } from '@dailydotdev/shared/src/hooks/utils/useThemedAsset';
@@ -80,7 +79,6 @@ type UseShortcutsOnboardingResult = {
 };
 
 const useShortcutsOnboarding = (): UseShortcutsOnboardingResult => {
-  const hubEnabled = useIsShortcutsHubEnabled();
   const { showTopSites, toggleShowTopSites, loadedSettings } =
     useSettingsContext();
   const { openModal } = useLazyModal();
@@ -107,9 +105,7 @@ const useShortcutsOnboarding = (): UseShortcutsOnboardingResult => {
     if (!showTopSites) {
       toggleShowTopSites();
     }
-    openModal({
-      type: hubEnabled ? LazyModal.ShortcutsManage : LazyModal.CustomLinks,
-    });
+    openModal({ type: LazyModal.CustomLinks });
   };
 
   const onClose = () => completeAction(ActionType.ClosedShortcutsBanner);

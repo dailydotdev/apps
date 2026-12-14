@@ -1,5 +1,5 @@
 import type { ReactElement } from 'react';
-import React, { useEffect } from 'react';
+import React, { useEffect, useRef } from 'react';
 import classNames from 'classnames';
 import PostContentContainer from './PostContentContainer';
 import usePostContent from '../../hooks/usePostContent';
@@ -24,6 +24,10 @@ import Markdown from '../Markdown';
 import { PostClickbaitShield } from './common/PostClickbaitShield';
 import { EmbeddedTweetPreview } from '../cards/socialTwitter/EmbeddedTweetPreview';
 import {
+  EmbeddedArticlePreview,
+  isSharedXArticle,
+} from '../cards/socialTwitter/EmbeddedArticlePreview';
+import {
   getSocialTextDirectionProps,
   getSocialTwitterMetadataLabel,
 } from '../cards/socialTwitter/socialTwitterHelpers';
@@ -33,6 +37,7 @@ import {
   mapCommunitySentimentPost,
 } from './focus/CommunitySentiment';
 import { Origin } from '../../lib/log';
+import { ParagraphSnapshotButtons } from '../../features/snapshot/ParagraphSnapshotButtons';
 
 type SocialTwitterPostContentRawProps = Omit<PostContentProps, 'post'> & {
   post: Post;
@@ -57,7 +62,7 @@ export function SocialTwitterPostContentRaw({
   shouldTrackView = true,
 }: SocialTwitterPostContentRawProps): ReactElement {
   const isBoostButtonVisible = useShowBoostButton({ post });
-  const { user } = useAuthContext();
+  const { user, isTokenValid } = useAuthContext();
   const { checkHasCompleted, isActionsFetched } = useActions();
   const hasClosedBanner = checkHasCompleted(
     ActionType.ClosedNewPostBoostBanner,
@@ -90,17 +95,23 @@ export function SocialTwitterPostContentRaw({
   }
 
   useEffect(() => {
-    if (!shouldTrackView || !post?.id || !user?.id) {
+    if (!shouldTrackView || !post?.id || !user?.id || !isTokenValid) {
       return;
     }
 
     onSendViewPost(post.id);
-  }, [post.id, onSendViewPost, user?.id, shouldTrackView]);
+  }, [post.id, onSendViewPost, user?.id, shouldTrackView, isTokenValid]);
 
   const { title } = useSmartTitle(post);
+  const articleBodyRef = useRef<HTMLDivElement>(null);
   const isThread = post.subType === 'thread';
+  const articleBodyHtml =
+    post.subType === 'article' ? post.contentHtml?.trim() : undefined;
+  const isArticleWithBody = !!articleBodyHtml;
   const shouldRenderPrimaryTweetPreview =
-    isSocialTwitterPost(post) && !isThread;
+    isSocialTwitterPost(post) && !isThread && !isArticleWithBody;
+  const hasSharedArticle = isSharedXArticle(post);
+  const isSharedArticleRepost = hasSharedArticle && post.subType === 'repost';
   const shouldHideRepostHeadlineAndTags =
     post.subType === 'repost' &&
     !post.contentHtml?.trim() &&
@@ -111,6 +122,10 @@ export function SocialTwitterPostContentRaw({
     ? mapCommunitySentimentPost(post.communitySentiment)
     : undefined;
   const showCommunitySentiment = !!communitySentimentData;
+  const titleClassName = classNames(
+    'whitespace-pre-line break-words text-text-primary',
+    isArticleWithBody ? 'text-[2rem] font-bold leading-[1.3]' : 'typo-markdown',
+  );
 
   return (
     <PostContentContainer
@@ -182,14 +197,14 @@ export function SocialTwitterPostContentRaw({
                 {post.titleHtml ? (
                   <h1
                     {...socialTextDirectionProps}
-                    className="whitespace-pre-line break-words text-text-primary typo-markdown"
+                    className={titleClassName}
                     data-testid="post-modal-title"
                     dangerouslySetInnerHTML={{ __html: post.titleHtml }}
                   />
                 ) : (
                   <h1
                     {...socialTextDirectionProps}
-                    className="whitespace-pre-line break-words text-text-primary typo-markdown"
+                    className={titleClassName}
                     data-testid="post-modal-title"
                   >
                     {title}
@@ -214,7 +229,23 @@ export function SocialTwitterPostContentRaw({
           {isThread && !!post.contentHtml && (
             <Markdown content={post.contentHtml} className="mb-5 break-words" />
           )}
-          {shouldRenderPrimaryTweetPreview && (
+          {!!articleBodyHtml && (
+            <div
+              {...socialTextDirectionProps}
+              ref={articleBodyRef}
+              className="mb-5"
+            >
+              <Markdown content={articleBodyHtml} className="break-words" />
+              <ParagraphSnapshotButtons
+                containerRef={articleBodyRef}
+                post={post}
+              />
+            </div>
+          )}
+          {shouldRenderPrimaryTweetPreview && isSharedArticleRepost && (
+            <EmbeddedArticlePreview post={post} className="mb-5" />
+          )}
+          {shouldRenderPrimaryTweetPreview && !isSharedArticleRepost && (
             <EmbeddedTweetPreview
               post={post}
               className="mb-5 w-full"
@@ -222,7 +253,11 @@ export function SocialTwitterPostContentRaw({
               bodyClassName="typo-markdown"
               showImage
               interactiveImage
-            />
+            >
+              {hasSharedArticle && (
+                <EmbeddedArticlePreview post={post} className="mt-3" />
+              )}
+            </EmbeddedTweetPreview>
           )}
           {showCommunitySentiment && (
             <CommunitySentiment

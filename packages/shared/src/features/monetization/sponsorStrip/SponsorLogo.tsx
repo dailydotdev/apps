@@ -7,7 +7,12 @@ import { getViewedPixels } from '../../../components/cards/ad/common/ownPixels';
 import { anchorSponsoredRel } from '../../../lib/strings';
 import { boxedLogoHeight, boxedLogoWidth } from './sponsorLogoSizing';
 import type { ResolvedSponsor } from './sponsorStripCreative';
-import { getSponsorAd, getSponsorLogo } from './sponsorStripCreative';
+import {
+  getSponsorAd,
+  getSponsorLogo,
+  GOLD_LOGO_WIDTH,
+  WALL_LOGO_WIDTH,
+} from './sponsorStripCreative';
 import { useSponsorSlotLog } from './useSponsorSlotLog';
 import { useIsLightTheme } from '../../../hooks/utils/useThemedAsset';
 import { useAdLifecycle } from '../useAdLifecycle';
@@ -51,7 +56,11 @@ export const SponsorLogo = ({
     [isEnabled, sponsor.pixel, sponsor.lifecycle],
   );
   const isLightTheme = useIsLightTheme();
-  const logo = getSponsorLogo(sponsor, isLightTheme);
+  const logo = getSponsorLogo(
+    sponsor,
+    isLightTheme,
+    maxWidth ? WALL_LOGO_WIDTH : GOLD_LOGO_WIDTH,
+  );
   const { ratio } = sponsor;
 
   const fittedHeight = boxedLogoHeight(

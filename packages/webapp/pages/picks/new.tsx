@@ -8,6 +8,7 @@ import { useAuthContext } from '@dailydotdev/shared/src/contexts/AuthContext';
 import { useWeeklyPicksEntry } from '@dailydotdev/shared/src/hooks/picks/useWeeklyPicksEntry';
 import { PicksEditor } from '@dailydotdev/shared/src/components/picks/PicksEditor';
 import { getPicksOrigin } from '@dailydotdev/shared/src/hooks/picks/usePicksEditor';
+import { Origin } from '@dailydotdev/shared/src/lib/log';
 import ProtectedPage from '../../components/ProtectedPage';
 import { getLayout } from '../../components/layouts/MainLayout';
 import { noindexSeoProps } from '../../next-seo';
@@ -23,8 +24,10 @@ const NewPicksContent = (): ReactElement | null => {
   // The flag only gates the entry points. Arriving from a picks page opens
   // the editor outside the rollout, and so does having picks this week, so
   // someone who created via a link can come back and edit them.
+  const origin = getPicksOrigin(router.query.origin);
   const { isEnabled, isLoading: isFlagLoading } = useWeeklyPicksEntry({
     shouldEvaluate: router.isReady && !fromPicksId,
+    isFromNudge: origin === Origin.Notification,
   });
   const { data: currentPicks, isError: isCurrentError } = useQuery(
     myCurrentPicksQueryOptions(user),
@@ -58,7 +61,7 @@ const NewPicksContent = (): ReactElement | null => {
 
   return (
     <PicksEditor
-      origin={getPicksOrigin(router.query.origin)}
+      origin={origin}
       fromPicksId={fromPicksId}
       addPostId={addPostId}
     />

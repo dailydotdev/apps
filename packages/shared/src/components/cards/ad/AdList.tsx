@@ -21,7 +21,7 @@ import { combinedClicks } from '../../../lib/click';
 
 import { RemoveAd } from './common/RemoveAd';
 import { usePlusSubscription } from '../../../hooks/usePlusSubscription';
-import type { InViewRef } from '../../../hooks/feed/useAutoRotatingAds';
+import type { InViewRef } from '../../../hooks/feed/useFeedAdRefresh';
 import { useFeedAdRefresh } from '../../../hooks/feed/useFeedAdRefresh';
 import { Button } from '../../buttons/Button';
 import { ButtonSize, ButtonVariant } from '../../buttons/common';
@@ -36,6 +36,7 @@ import AdAttribution from './common/AdAttribution';
 import { ProfileImageSize } from '../../ProfilePicture';
 import { useViewSize, ViewSize } from '../../../hooks';
 import { anchorSponsoredRel } from '../../../lib/strings';
+import { listCoverImageSizes } from '../../../lib/image';
 
 // The post cover's box (`CardCoverList`).
 const AdCardImage = classed(
@@ -158,6 +159,7 @@ export const AdList = forwardRef<HTMLElement, AdCardProps>(function AdCard(
                 ad={ad}
                 ImageComponent={AdCardImage}
                 className="mb-0 mt-4 mobileXL:self-start"
+                sizes={listCoverImageSizes}
               />
             </CardContent>
           </CardContainer>

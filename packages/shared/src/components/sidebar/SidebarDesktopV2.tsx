@@ -100,13 +100,7 @@ import { Tooltip } from '../tooltip/Tooltip';
 import { TooltipLinkWrapper } from '../tooltip/TooltipLinkWrapper';
 import { RailHoverPanel } from './RailHoverPanel';
 import { StreakBadge } from './StreakBadge';
-import { PatchyRailIcon } from '../../features/patchy/PatchyRailIcon';
-import { PatchyOffer } from '../../features/patchy/PatchyOffer';
-import { usePatchyEnabled } from '../../features/patchy/usePatchyEnabled';
-import { usePatchyRail } from '../../features/patchy/usePatchyRail';
-import { PatchyPostModal } from '../../features/patchy/PatchyPostModal';
 import { getStreakGoalCopy } from '../../lib/streakGoal';
-import { LogEvent, TargetType } from '../../lib/log';
 import {
   SidebarShortcutsDock,
   useLegacyShortcutsMigration,
@@ -271,6 +265,7 @@ const PINNED_RAIL_IDS: RailItemId[] = [RAIL_CREATE_ID, SidebarCategory.Profile];
 // Home sits above the tab strip rather than in it, so the rail's selection is
 // "Home, or one of the tabs" rather than a category on its own.
 const RAIL_HOME = 'home' as const;
+
 type RailSelection = SidebarCategoryId | typeof RAIL_HOME;
 
 const railButtonClass =
@@ -897,28 +892,12 @@ export const SidebarDesktopV2 = ({
   // day count. Reuses the same state machine the avatar streak ring used.
   const {
     isEnabled: isStreakEnabled,
-    isLoading: isStreakLoading,
-    streak: streakData,
     state: streakState,
     count: streakCount,
     hasReadToday: streakReadToday,
     copy: streakCopy,
     goalProgress: streakGoalProgress,
   } = useStreakRingState();
-  // Patchy, the streak companion, takes over the Streak tab's icon: he lives
-  // and reacts inside the circle, and leans out only to suggest something.
-  const isPatchyFlagOn = usePatchyEnabled({
-    shouldEvaluate: showGameCenterTab && isStreakEnabled,
-  });
-  const isPatchyEnabled =
-    isPatchyFlagOn && showGameCenterTab && isStreakTabAStreak;
-  const patchy = usePatchyRail({
-    isEnabled: isPatchyEnabled,
-    isStreakLoading,
-    state: streakState,
-    hasReadToday: streakReadToday,
-    lastViewAt: streakData?.lastViewAt,
-  });
 
   // The reorderable rail items: the tabs (each opens a panel), including the
   // avatar/"You" tab, plus New post — all draggable into any order and
@@ -1161,7 +1140,7 @@ export const SidebarDesktopV2 = ({
     railDragClickGuardRef.current = false;
     return true;
   }, []);
-  const railDragClickGuardCleanupRef = useRef<() => void>();
+  const railDragClickGuardCleanupRef = useRef<() => void>(undefined);
   const releaseRailDragClickGuard = useCallback(() => {
     railDragClickGuardCleanupRef.current?.();
     const disarm = () => {
@@ -1858,12 +1837,7 @@ export const SidebarDesktopV2 = ({
       );
     }
     if (category === SidebarCategory.GameCenter) {
-      return (
-        <StreakQuestsSection
-          onClose={onClose}
-          patchyMood={isPatchyEnabled ? patchy.mood : undefined}
-        />
-      );
+      return <StreakQuestsSection onClose={onClose} />;
     }
     if (category === SidebarCategory.Profile) {
       return (
@@ -1929,22 +1903,7 @@ export const SidebarDesktopV2 = ({
       ? gameCenterPanelTitle
       : (category.panelTitle ?? category.label);
     let iconNode: ReactElement;
-    if (showStreakBadge && isPatchyEnabled) {
-      iconNode = (
-        <PatchyRailIcon
-          face={patchy.face}
-          motion={patchy.motion}
-          motionKey={patchy.motionKey}
-          emote={patchy.emote}
-          emoteCount={patchy.emoteCount}
-          emoteKey={patchy.emoteKey}
-          state={streakState}
-          hasReadToday={streakReadToday}
-          selected={isSelected}
-          goalProgress={streakGoalProgress?.ratio}
-        />
-      );
-    } else if (showStreakBadge) {
+    if (showStreakBadge) {
       iconNode = (
         <StreakBadge
           state={streakState}
@@ -1987,12 +1946,6 @@ export const SidebarDesktopV2 = ({
           aria-label={ariaLabel}
           aria-selected={isSelected}
           onClick={() => {
-            if (showStreakBadge && isPatchyEnabled) {
-              logEvent({
-                event_name: LogEvent.Click,
-                target_type: TargetType.Patchy,
-              });
-            }
             onSelectCategory(category.id);
           }}
           onMouseEnter={() => {
@@ -2409,16 +2362,6 @@ export const SidebarDesktopV2 = ({
               railDividerBorderClass,
               railSeparatorLeft,
             )}
-          />
-        )}
-        {isPatchyEnabled && <PatchyPostModal />}
-        {patchy.assistant.offer && (
-          <PatchyOffer
-            key={patchy.assistant.offer.id}
-            offer={patchy.assistant.offer}
-            anchorId={`sidebar-category-${SidebarCategory.GameCenter}`}
-            onAnswer={patchy.assistant.onAnswer}
-            onQuiet={patchy.onQuiet}
           />
         )}
         {!isSettingsSelected && (

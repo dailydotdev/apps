@@ -1771,7 +1771,7 @@ export const COMMUNITY_PACK_TOPICS: Record<string, Record<string, unknown>> = {
       flags: {
         title: 'Cloud',
         description:
-          'Cloud computing news and updates for teams renting compute and storage instead of running hardware. Coverage spans provider offerings and architecture patterns, infrastructure as code, pricing behaviour, migration and repatriation, and reliability and outages.',
+          'Cloud computing news and updates for teams renting compute and storage instead of running hardware. Coverage spans provider offerings and architecture patterns, infrastructure as code, pricing behavior, migration and repatriation, and reliability and outages.',
       },
     },
     tagged: {

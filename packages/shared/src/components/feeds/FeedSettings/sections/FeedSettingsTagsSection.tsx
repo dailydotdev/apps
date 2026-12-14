@@ -154,7 +154,14 @@ export const FeedSettingsTagsSection = (): ReactElement => {
       aria-busy={isPending || undefined}
     >
       {hasForYouTopics && (
-        <>
+        // Phones search from the field at the bottom, so while a search is
+        // on, the lists step aside and the results start at the top.
+        <div
+          className={classNames(
+            'flex flex-col gap-6',
+            normalizedSearch && 'hidden tablet:flex',
+          )}
+        >
           <ForYouTopics
             followedTags={followedTags}
             onToggleFollow={onToggleFollow}
@@ -169,7 +176,7 @@ export const FeedSettingsTagsSection = (): ReactElement => {
           >
             Follow more topics
           </Typography>
-        </>
+        </div>
       )}
       <SearchField
         aria-label="Search tags"

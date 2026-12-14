@@ -12,7 +12,8 @@
       "name": "import-js",
       "specifier": "eslint-plugin-import"
     },
-    "./oxlint-plugins/eslint-compat.mjs"
+    "./oxlint-plugins/eslint-compat.mjs",
+    "./oxlint-plugins/page-weight.mjs"
   ],
   "categories": {
     "correctness": "off"
@@ -596,7 +597,36 @@
               "Link"
             ],
             "message": "Please import from src/common instead."
+          },
+          {
+            "name": "graphql-request",
+            "importNames": [
+              "GraphQLClient"
+            ],
+            "allowTypeImports": true,
+            "message": "GraphQL requests go through gqlClient, which sends documents by hash. See shared/src/graphql/persistedQueries.ts."
           }
+        ],
+        "patterns": [
+          {
+            "group": [
+              "**/lib/config",
+              "./config"
+            ],
+            "importNames": [
+              "graphqlUrl"
+            ],
+            "message": "GraphQL requests go through gqlClient, which sends documents by hash. See shared/src/graphql/persistedQueries.ts."
+          }
+        ]
+      }
+    ],
+    "page-weight/no-static-heavy-import": [
+      "error",
+      {
+        "modules": [
+          "emojibase-data",
+          "lib/emojis"
         ]
       }
     ],

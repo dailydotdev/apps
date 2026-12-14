@@ -9,6 +9,8 @@ import { Image, ImageType } from './image/Image';
 import { useRequestProtocol } from '../hooks/useRequestProtocol';
 import { SocialProvider } from './auth/common';
 import { setQueryParams } from '../lib';
+import type { DailyMediaImageWidth } from '../lib/image';
+import { getResizedImageUrl } from '../lib/image';
 
 export enum ProfileImageSize {
   Size16 = 'size16',
@@ -84,6 +86,27 @@ export function setOnError(
   onError = newOnError;
 }
 
+// The smallest allowlisted media.daily.dev width that stays sharp at 3x.
+const profileImageThumbnailWidth: Partial<
+  Record<ProfileImageSize, DailyMediaImageWidth>
+> = {
+  [ProfileImageSize.XLarge]: 192,
+  [ProfileImageSize.Large]: 192,
+  [ProfileImageSize.Medium]: 96,
+  [ProfileImageSize.Small]: 96,
+  [ProfileImageSize.XSmall]: 96,
+  [ProfileImageSize.Size16]: 96,
+};
+
+export const getProfileImageThumbnailUrl = (
+  src: string,
+  size: ProfileImageSize,
+): string => {
+  const width = profileImageThumbnailWidth[size];
+
+  return width ? getResizedImageUrl(src, width) : src;
+};
+
 const resizeSrcReplaceRule: Record<string, (src: string) => string> = {
   [SocialProvider.Google]: (src) => src.replace(/s96-c$/, 's64-c'),
   [SocialProvider.GitHub]: (src) => setQueryParams(src, { s: '64' }),
@@ -101,10 +124,10 @@ const getSocialProviderFromSrc = (src: string): SocialProvider | null => {
   return null;
 };
 
-const getResizedSrc = (src: string) => {
+const getResizedSrc = (src: string, size: ProfileImageSize) => {
   const provider = getSocialProviderFromSrc(src);
   if (!provider) {
-    return src;
+    return getProfileImageThumbnailUrl(src, size);
   }
 
   const getReplacedSrc = resizeSrcReplaceRule[provider];
@@ -137,17 +160,9 @@ function ProfilePictureComponent(
 
     const { image: src } = user;
 
-    const isImageResizable =
-      src &&
-      [
-        ProfileImageSize.XLarge,
-        ProfileImageSize.Large,
-        ProfileImageSize.Medium,
-        ProfileImageSize.Small,
-        ProfileImageSize.XSmall,
-      ].includes(size);
+    const isImageResizable = src && size in profileImageThumbnailWidth;
 
-    return isImageResizable ? getResizedSrc(src) : src;
+    return isImageResizable ? getResizedSrc(src, size) : src;
   }, [user, size]);
 
   if (!user) {

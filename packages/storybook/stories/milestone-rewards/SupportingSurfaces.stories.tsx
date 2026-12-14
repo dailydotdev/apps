@@ -60,7 +60,7 @@ export const SupportingSurfaces: Story = {
         title="The vault is what lets the popup be calm"
       >
         <p>
-          Every pushy pattern in reward programmes exists to solve one problem:
+          Every pushy pattern in reward programs exists to solve one problem:
           the offer disappears when the popup closes, so the popup has to fight
           for the decision. Give the gift a permanent home and the fight is
           unnecessary. Closing costs nothing, expiry can be generous, and
@@ -104,7 +104,7 @@ export const SupportingSurfaces: Story = {
 
       <Section
         title="Entry points"
-        description="With the popup gone, these are the only voice the programme has. All three point at the same vault."
+        description="With the popup gone, these are the only voice the program has. All three point at the same vault."
       >
         <div className="flex flex-wrap items-start gap-10">
           <Cell label="Header" note="Count badge, cleared on open">

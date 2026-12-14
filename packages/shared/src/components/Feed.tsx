@@ -1,5 +1,4 @@
 import type { ReactElement, ReactNode } from 'react';
-import classNames from 'classnames';
 import React, {
   useRef,
   useEffect,
@@ -11,11 +10,7 @@ import React, {
 import dynamic from 'next/dynamic';
 import { useRouter } from 'next/router';
 import type { QueryKey } from '@tanstack/react-query';
-import type {
-  FeedItem,
-  PostItem,
-  UseFeedOptionalParams,
-} from '../hooks/useFeed';
+import type { PostItem, UseFeedOptionalParams } from '../hooks/useFeed';
 import useFeed, { isBoostedPostAd } from '../hooks/useFeed';
 import type { Ad, Post } from '../graphql/posts';
 import { PostType } from '../graphql/posts';
@@ -35,7 +30,6 @@ import { useLogContext } from '../contexts/LogContext';
 import { feedLogExtra, postLogEvent } from '../lib/feed';
 import type { SearchLogExtra } from '../lib/searchLog';
 import { usePostModalNavigation } from '../hooks/usePostModalNavigation';
-import { usePostPageHybrid } from '../hooks/post/usePostPageHybrid';
 import { useSharePost } from '../hooks/useSharePost';
 import { LogEvent, Origin, TargetId } from '../lib/log';
 import { SharedFeedPage } from './utilities';
@@ -48,7 +42,6 @@ import { useConditionalFeature } from '../hooks/useConditionalFeature';
 import { useFeedLayout } from '../hooks/useFeedLayout';
 import { useFeedVotePost } from '../hooks/vote/useFeedVotePost';
 import { useMutationSubscription } from '../hooks/mutationSubscription/useMutationSubscription';
-import { useProfileCompletionCard } from '../hooks/profile/useProfileCompletionCard';
 import type { AllFeedPages } from '../lib/query';
 import { OtherFeedPage, RequestKey } from '../lib/query';
 
@@ -59,7 +52,6 @@ import { MarketingCtaYearInReview } from './marketing/cta/MarketingCtaYearInRevi
 import { MarketingCtaVideo } from './marketing/cta/MarketingCtaVideo';
 import { AcquisitionFormGrid } from './cards/AcquisitionForm/AcquisitionFormGrid';
 import { AcquisitionFormList } from './cards/AcquisitionForm/AcquisitionFormList';
-import PlusGrid from './cards/plus/PlusGrid';
 import { isNullOrUndefined } from '../lib/func';
 import { useSearchResultsLayout } from '../hooks/search/useSearchResultsLayout';
 import { SearchResultsLayout } from './search/SearchResults/SearchResultsLayout';
@@ -68,7 +60,6 @@ import type { PostClick } from '../lib/click';
 
 import { useFeedContentPreferenceMutationSubscription } from './feeds/useFeedContentPreferenceMutationSubscription';
 import { useFeedBookmarkPost } from '../hooks/bookmark/useFeedBookmarkPost';
-import usePlusEntry from '../hooks/usePlusEntry';
 import { FeedCardContext } from '../features/posts/FeedCardContext';
 import {
   briefCardFeedFeature,
@@ -78,7 +69,7 @@ import { useHasIntroQuests } from '../hooks/useHasIntroQuests';
 import type { AwardProps } from '../graphql/njord';
 import { getProductsQueryOptions } from '../graphql/njord';
 import { useUpdateQuery } from '../hooks/useUpdateQuery';
-import { FeedPromoBannerSlot } from './plus/FeedPromoBannerSlot';
+import { BriefBannerFeed } from './cards/brief/BriefBanner/BriefBannerFeed';
 import { ActionType } from '../graphql/actions';
 import ReadingReminderFeedHero from './marketing/banners/ReadingReminderFeedHero';
 import { TopHero } from './marketing/banners/HeroBottomBanner';
@@ -88,36 +79,6 @@ import { PlaceholderFeed } from './cards/placeholder/PlaceholderFeed';
 import { useLaptopLayout } from '../hooks/layout/useLaptopLayout';
 import { useReaderModalEligibility } from './post/reader/hooks/useReaderModalEligibility';
 import { useQuestDashboard } from '../hooks/useQuestDashboard';
-import type { FeedWidget } from '../features/feedWidgets/types';
-import { FeedItemType } from './cards/common/common';
-import { findFeedWidgetMoveTarget } from '../features/feedWidgets/slots';
-
-export type FeedGridWidgets = {
-  /** Sorted by slot; see `useFeed`'s `widgets`. */
-  widgets: FeedWidget[];
-  /**
-   * A placed widget, in its card's cell, or two for one sized wide that fits
-   * the row: `columns` is what the layout gave it. `left` and `right` are the
-   * nearest slots it can move to, past any ad, which keeps its cell.
-   */
-  renderWidget: (
-    widget: FeedWidget,
-    place: { index: number; columns: number; left?: number; right?: number },
-  ) => ReactNode;
-  /**
-   * While the reader is placing widgets: what covers a card whose slot can
-   * take one. Ads and placeholders never get it.
-   */
-  renderSlot?: (index: number) => ReactNode;
-  /**
-   * Out of Customize mode: one card that invites the reader to put a widget
-   * in its place, the first from `from` on whose slot can take one.
-   */
-  promo?: { from: number; render: (index: number) => ReactNode };
-};
-
-const canItemTakeWidget = (item: FeedItem): boolean =>
-  item.type === FeedItemType.Post || item.type === FeedItemType.Highlight;
 
 const FeedErrorScreen = dynamic(
   () => import(/* webpackChunkName: "feedErrorScreen" */ './FeedErrorScreen'),
@@ -140,20 +101,8 @@ export interface FeedProps<T>
   showSearch?: boolean;
   actionButtons?: ReactNode;
   disableAds?: boolean;
-  /** The surface shows the highlights itself, so keep them out of the grid. */
-  disableHighlightCards?: boolean;
   /** The surface owns the top slot, so the feed must not render or measure its own hero. */
   disableTopHero?: boolean;
-  /** The top content stacks under the feed's own hero instead of replacing it. */
-  keepTopHero?: boolean;
-  /** The surface shows an ad above the feed, so drop the grid's first one. */
-  skipFirstAd?: boolean;
-  /** The surface leads with a featured card, so keep wide ones out of row one. */
-  deferWideCards?: boolean;
-  /** Posts a surface above the feed already shows, kept out of the grid. */
-  excludedPostIds?: string[];
-  /** Widgets the reader placed in the grid, each in the slot of a card. */
-  feedWidgets?: FeedGridWidgets;
   staticAd?: { ad: Ad; index: number };
   disableAdRefresh?: boolean;
   allowFetchMore?: boolean;
@@ -184,24 +133,10 @@ interface ExplainVariables {
   supportedTypes?: string[];
 }
 
-const PostHybridModal = dynamic(
-  () =>
-    import(
-      /* webpackChunkName: "postHybridModal" */ './modals/PostHybridModal'
-    ),
-);
-
 const BriefCardFeed = dynamic(
   () =>
     import(
       /* webpackChunkName: "briefCardFeed" */ './cards/brief/BriefCard/BriefCardFeed'
-    ),
-);
-
-const ProfileCompletionCard = dynamic(
-  () =>
-    import(
-      /* webpackChunkName: "profileCompletionCard" */ './cards/ProfileCompletionCard'
     ),
 );
 
@@ -221,13 +156,7 @@ export default function Feed<T>({
   shortcuts,
   actionButtons,
   disableAds,
-  disableHighlightCards,
   disableTopHero,
-  keepTopHero = false,
-  skipFirstAd,
-  deferWideCards,
-  excludedPostIds,
-  feedWidgets,
   staticAd,
   disableAdRefresh = false,
   allowFetchMore,
@@ -263,25 +192,15 @@ export default function Feed<T>({
     getMarketingCta(MarketingCtaVariant.Card) ||
     getMarketingCta(MarketingCtaVariant.YearInReview) ||
     getMarketingCta(MarketingCtaVariant.Video);
-  const { plusEntryFeed } = usePlusEntry();
   const { isSearchPageLaptop } = useSearchResultsLayout();
   const hasNoBriefAction =
     isActionsFetched && !checkHasCompleted(ActionType.GeneratedBrief);
-
-  const {
-    showProfileCompletionCard,
-    isLoading: isProfileCompletionCardLoading,
-  } = useProfileCompletionCard({ isMyFeed });
 
   const hasDismissedBriefCard =
     isActionsFetched && checkHasCompleted(ActionType.DismissBriefCard);
 
   const shouldEvaluateBriefCard =
-    isMyFeed &&
-    hasNoBriefAction &&
-    !hasDismissedBriefCard &&
-    !showProfileCompletionCard &&
-    !isProfileCompletionCardLoading;
+    isMyFeed && hasNoBriefAction && !hasDismissedBriefCard;
   const { value: briefCardFeatureValue } = useConditionalFeature({
     feature: briefCardFeedFeature,
     shouldEvaluate: shouldEvaluateBriefCard,
@@ -311,9 +230,6 @@ export default function Feed<T>({
       feedQueryKey?.[0] !== RequestKey.FeedPreview;
     const canShowNonPlusCta = canShowGrowthCta && !user?.isPlus;
 
-    if (canShowNonPlusCta && plusEntryFeed) {
-      return <PlusGrid {...plusEntryFeed} />;
-    }
     if (canShowGrowthCta && marketingCta) {
       if (marketingCta.variant === MarketingCtaVariant.YearInReview) {
         return <MarketingCtaYearInReview marketingCta={marketingCta} />;
@@ -331,9 +247,6 @@ export default function Feed<T>({
         ? AcquisitionFormList
         : AcquisitionFormGrid;
       return <Component />;
-    }
-    if (showProfileCompletionCard) {
-      return <ProfileCompletionCard className={{ container: 'p-4 pt-0' }} />;
     }
     if (showBriefCard) {
       return (
@@ -384,11 +297,6 @@ export default function Feed<T>({
       excludePinnedPosts,
       settings: {
         disableAds,
-        disableHighlightCards,
-        skipFirstAd,
-        deferWideCards,
-        excludedPostIds,
-        widgets: feedWidgets?.widgets,
         staticAd,
         adPostLength: isSquadFeed ? 2 : undefined,
         feedName,
@@ -421,16 +329,6 @@ export default function Feed<T>({
     feedName,
   });
   const { isReaderEnabled: isReaderModalOn } = useReaderModalEligibility();
-  const promoFrom = feedWidgets?.promo?.from;
-  const promoIndex = useMemo(
-    () =>
-      promoFrom === undefined
-        ? -1
-        : items.findIndex(
-            (item, index) => index >= promoFrom && canItemTakeWidget(item),
-          ),
-    [items, promoFrom],
-  );
   const readerEligiblePostTypes = useMemo(
     () =>
       new Set<PostType>([
@@ -661,16 +559,12 @@ export default function Feed<T>({
     [openSharePost, virtualizedNumCards],
   );
 
-  const { showHybrid: showHybridPostModal } = usePostPageHybrid(selectedPost);
   const PostModal = useMemo(() => {
     if (!selectedPost) {
       return undefined;
     }
-    if (showHybridPostModal) {
-      return PostHybridModal;
-    }
     return PostModalMap[selectedPost.type];
-  }, [selectedPost, showHybridPostModal]);
+  }, [selectedPost]);
 
   if (!loadedSettings || isFallback) {
     return isPhone ? <PlaceholderFeed className={className} /> : <></>;
@@ -772,8 +666,7 @@ export default function Feed<T>({
   const FeedWrapperComponent = isSearchPageLaptop
     ? SearchResultsLayout
     : FeedContainer;
-  const showReadingReminder =
-    shouldShowTopHero && (keepTopHero || !topContentProp);
+  const showReadingReminder = shouldShowTopHero && !topContentProp;
   const inlineReadingReminder =
     showReadingReminder && !isLaptopLayout ? (
       <ReadingReminderFeedHero
@@ -788,15 +681,7 @@ export default function Feed<T>({
   const containerProps = isSearchPageLaptop
     ? {}
     : {
-        topContent:
-          keepTopHero && inlineReadingReminder ? (
-            <>
-              {inlineReadingReminder}
-              {topContentProp}
-            </>
-          ) : (
-            (topContentProp ?? inlineReadingReminder)
-          ),
+        topContent: topContentProp ?? inlineReadingReminder,
         header,
         inlineHeader,
         className,
@@ -831,18 +716,6 @@ export default function Feed<T>({
             {hasFirstSlotCard && eligibleFirstSlotCard}
             {items.map((item, index) => {
               const placement = itemPlacements[index];
-              if (item.type === FeedItemType.Widget) {
-                return (
-                  <React.Fragment key={getFeedItemKey(item, index)}>
-                    {feedWidgets?.renderWidget(item.widget, {
-                      index,
-                      columns: placement.colSpan,
-                      left: findFeedWidgetMoveTarget(items, index, -1),
-                      right: findFeedWidgetMoveTarget(items, index, 1),
-                    })}
-                  </React.Fragment>
-                );
-              }
               const { colSpan } = placement;
               const isWidened = colSpan > 1;
               const wideColSpan =
@@ -878,52 +751,6 @@ export default function Feed<T>({
                 />
               );
 
-              // Ads keep their cell; a post or a highlight offers its slot.
-              // Such a card sits in the same wrapper whether or not the reader
-              // is customizing, so toggling Customize never remounts the grid.
-              const canTakeWidget = !!feedWidgets && canItemTakeWidget(item);
-              // A widget is one card wide, and a wide card's width is the
-              // layout's call, not the post's: it offers a slot per column it
-              // covers. The first takes its place, so it moves along; the
-              // others go right after it.
-              const slotNodes =
-                canTakeWidget && feedWidgets.renderSlot
-                  ? Array.from({ length: colSpan }, (_, column) =>
-                      feedWidgets.renderSlot?.(
-                        column === 0 ? index : index + 1,
-                      ),
-                    )
-                  : null;
-              const promoNode =
-                !slotNodes && index === promoIndex
-                  ? feedWidgets?.promo?.render(index)
-                  : null;
-              const slotNode =
-                promoNode ||
-                (slotNodes &&
-                  (isWidened ? (
-                    <div
-                      className="absolute inset-0 z-2 grid gap-6"
-                      style={{ gridTemplateColumns: `repeat(${colSpan}, 1fr)` }}
-                    >
-                      {slotNodes.map((node, column) => (
-                        // One per column, in a fixed order.
-                        // eslint-disable-next-line react/no-array-index-key
-                        <div key={column} className="relative">
-                          {node}
-                        </div>
-                      ))}
-                    </div>
-                  ) : (
-                    slotNodes[0]
-                  )));
-              const wrapperClassName = classNames(
-                'flex h-full w-full [&>*]:h-full [&>*]:w-full',
-                canTakeWidget && 'relative',
-                // The card fades under its slot's cover.
-                !!slotNode && '[&>*:first-child]:opacity-40',
-              );
-
               return (
                 <FeedCardContext.Provider
                   key={getFeedItemKey(item, index)}
@@ -935,7 +762,7 @@ export default function Feed<T>({
                   }}
                 >
                   {showPromoBanner && index === indexWhenShowingPromoBanner && (
-                    <FeedPromoBannerSlot
+                    <BriefBannerFeed
                       style={{
                         gridColumn: !shouldUseListFeedLayout
                           ? `span ${virtualizedNumCards}`
@@ -943,23 +770,17 @@ export default function Feed<T>({
                       }}
                     />
                   )}
-                  {isWidened && (
+                  {isWidened ? (
                     <div
-                      className={wrapperClassName}
+                      className="flex h-full w-full [&>*]:h-full [&>*]:w-full"
                       style={{ gridColumn: `span ${colSpan}` }}
                       data-testid="feedItemColSpanWrapper"
                     >
                       {itemNode}
-                      {slotNode}
                     </div>
+                  ) : (
+                    itemNode
                   )}
-                  {!isWidened && canTakeWidget && (
-                    <div className={wrapperClassName}>
-                      {itemNode}
-                      {slotNode}
-                    </div>
-                  )}
-                  {!isWidened && !canTakeWidget && itemNode}
                 </FeedCardContext.Provider>
               );
             })}

@@ -567,7 +567,7 @@ const FORM_STYLES = `
 @keyframes startupsFade { from { opacity: 0; } to { opacity: 1; } }
 
 /* The phone sign-up, as on our panel sign-up wall: the art owns the top half and
-   dissolves into the page, and the centred form sits at the bottom. */
+   dissolves into the page, and the centered form sits at the bottom. */
 @media (max-width: 1019px) {
   .startups-form { padding-top: 0; }
   .startups-wall .startups-form { padding-top: 0; }

@@ -9,7 +9,7 @@ import classNames from 'classnames';
 import { useInputField } from '../../hooks/useInputField';
 import { BaseField, FieldInput } from './common';
 import { SearchIcon, MiniCloseIcon as CloseIcon, ArrowIcon } from '../icons';
-import type { ButtonProps } from '../buttons/Button';
+import type { ButtonPropsWithoutColor } from '../buttons/Button';
 import { Button, ButtonSize, ButtonVariant } from '../buttons/Button';
 import { getFieldFontColor } from './BaseFieldContainer';
 import type { IconProps } from '../Icon';
@@ -41,7 +41,7 @@ export interface SearchFieldProps extends Pick<
   fieldSize?: 'large' | 'medium';
   showIcon?: boolean;
   fieldType?: 'primary' | 'secondary';
-  rightButtonProps?: ButtonProps<'button'> | false;
+  rightButtonProps?: ButtonPropsWithoutColor<'button'> | false;
   /**
    * Float surface instead of the page background, for a field on a bare page:
    * filling it with the page colour leaves only the hairline border to say it

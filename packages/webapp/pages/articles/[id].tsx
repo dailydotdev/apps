@@ -21,7 +21,6 @@ import {
   useSettingsContext,
 } from '@dailydotdev/shared/src/contexts/SettingsContext';
 import { ReadPostContent } from '@dailydotdev/shared/src/components/post/read/ReadPostContent';
-import { PhoneTopAdStrip } from '@dailydotdev/shared/src/components/post/read/PhoneTopAdStrip';
 import { getLayout } from '../../components/layouts/MainLayout';
 import FooterNavBarLayout from '../../components/layouts/FooterNavBarLayout';
 import { getPageSeoTitles } from '../../components/layouts/utils';
@@ -56,7 +55,7 @@ export interface ReadPostPageProps extends DynamicSeoProps {
  *
  * Lives on its own route so `/posts/[id]` is untouched. Differences from the
  * standard template, all deliberate: no PostAuthBanner
- * (never passed in layoutProps), no PostSignupWidget, and no sidebar at all —
+ * (never passed in layoutProps), and no sidebar at all, since
  * it carries no ad unit anymore, and its post-boot mount was the page's last
  * source of layout shift. The header login/signup buttons are unaffected and
  * render as usual.
@@ -116,27 +115,7 @@ const ReadPostPage = ({
   );
 };
 
-const getReadPostPageLayout: typeof getLayout = (
-  page,
-  pageProps,
-  layoutProps,
-) =>
-  getLayout(page, pageProps, {
-    ...layoutProps,
-    // Only the pinned phone ad here, no sign-up strip: this template
-    // carries no auth banner.
-    customBanner: (
-      <PhoneTopAdStrip
-        surface="read"
-        post={
-          (pageProps as Partial<ReadPostPageProps> | undefined)?.initialData
-            ?.post
-        }
-      />
-    ),
-  });
-
-ReadPostPage.getLayout = getReadPostPageLayout;
+ReadPostPage.getLayout = getLayout;
 ReadPostPage.layoutProps = {
   showSidebar: false,
   hideFeedbackWidget: true,

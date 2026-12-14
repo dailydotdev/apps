@@ -250,6 +250,30 @@ const strictSkipList = new Set([
   // `z` export. Pre-existing strict violations (optional preview, squad and
   // post fields) live on unrelated lines.
   'packages/shared/src/components/post/write/ShareLink.tsx',
+  // Touched only to import requestIdleCallback from a local helper instead of
+  // Next's internals. Pre-existing strict violations (nullable client, token)
+  // live on unrelated lines.
+  'packages/shared/src/contexts/SubscriptionContext.tsx',
+  // React 19 upgrade: touched only for the new React types (useRef initial
+  // values, DOM ref null-ness, ReactElement prop typing). Pre-existing strict
+  // violations (optional props, ref null checks, the growthbook exports map)
+  // live on unrelated lines.
+  'packages/shared/src/components/fields/ImageInput.tsx',
+  'packages/shared/src/components/fields/TextField.tsx',
+  'packages/shared/src/components/GrowthBookProvider.tsx',
+  'packages/shared/src/components/modals/NewSourceModal.tsx',
+  'packages/shared/src/components/opportunity/OpportunityEditModal/OpportunityEditContentModal.tsx',
+  'packages/shared/src/components/profile/TagList.tsx',
+  'packages/shared/src/components/RenderMarkdown.tsx',
+  'packages/shared/src/components/widgets/SocialShareButton.tsx',
+  'packages/shared/src/features/onboarding/shared/Box.tsx',
+  'packages/shared/src/hooks/log/useLogLifecycleEvents.ts',
+  'packages/shared/src/hooks/log/useLogPageView.ts',
+  'packages/shared/src/hooks/useAuthForms.ts',
+  // Button color narrowing: touched only to type the prompt color as one the
+  // primary variant comes in. The strict violations (menu item action
+  // typing, optional onUpdateRole and member id) are pre-existing.
+  'packages/shared/src/components/squads/SquadMemberMenu.tsx',
 ]);
 
 const changedFiles = getChangedTypescriptFiles().filter(
@@ -442,9 +466,11 @@ function findStrictErrorViolations(files) {
   return violations;
 }
 
+// TypeScript 7's native compiler (the root `typescript7` alias) checks a
+// package in seconds instead of half a minute.
 function resolveTypeScriptBinary(packageDir) {
   try {
-    return require.resolve('typescript/bin/tsc', {
+    return require.resolve('typescript7/bin/tsc', {
       paths: [packageDir, repoRoot],
     });
   } catch (error) {

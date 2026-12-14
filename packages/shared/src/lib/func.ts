@@ -46,7 +46,6 @@ export const postWindowMessage = (
 export const checkIsExtension = (): boolean => !!process.env.TARGET_BROWSER;
 export const isExtension = !!process.env.TARGET_BROWSER;
 export const isFirefoxExtension = process.env.TARGET_BROWSER === 'firefox';
-export const isChromeExtension = process.env.TARGET_BROWSER === 'chrome';
 
 // Derives the calling platform for the `X-Daily-Client` header. The extension
 // build (new tab and companion) always reports `extension`; otherwise the
@@ -119,6 +118,18 @@ export const isIOSNative = (): boolean => {
     !!runtimeWindow.webkit.messageHandlers &&
     document.documentElement.classList.contains('ios')
   );
+};
+
+const metaInAppBrowserMatch = /FBAN|FBAV|FB_IAB|Instagram/i;
+
+export const isAndroidMetaInAppBrowser = (): boolean => {
+  const userAgent = globalThis?.navigator?.userAgent ?? '';
+  return /Android/i.test(userAgent) && metaInAppBrowserMatch.test(userAgent);
+};
+
+export const getChromeIntentUrl = (url: string): string => {
+  const { host, pathname, search } = new URL(url);
+  return `intent://${host}${pathname}${search}#Intent;scheme=https;package=com.android.chrome;end`;
 };
 
 export enum ArrowKeyEnum {
@@ -286,10 +297,15 @@ export const broadcastMessage = (
 export const promisifyEventListener = <T, E = unknown>(
   type: string,
   listener: (event: CustomEvent<E>) => T | Promise<T>,
-  options?: { once?: boolean },
+  options?: {
+    once?: boolean;
+    // Stop waiting after `ms` and resolve with `value`. For events a native
+    // shell may never send, so the caller is not left waiting forever.
+    timeout?: { ms: number; value: T };
+  },
 ): Promise<T> => {
   const runtimeWindow = globalThis as unknown as RuntimeWindow;
-  const { once = true } = options || {};
+  const { once = true, timeout } = options || {};
   return new Promise((resolve) => {
     if (!runtimeWindow.eventControllers) {
       runtimeWindow.eventControllers = {};
@@ -303,7 +319,22 @@ export const promisifyEventListener = <T, E = unknown>(
     const controller = new AbortController();
     eventControllers[type] = controller;
 
+    let timeoutId: ReturnType<typeof setTimeout> | undefined;
+    if (timeout) {
+      timeoutId = setTimeout(() => {
+        if (eventControllers[type] === controller) {
+          eventControllers[type] = null;
+        }
+        controller.abort();
+        resolve(timeout.value);
+      }, timeout.ms);
+      controller.signal.addEventListener('abort', () =>
+        clearTimeout(timeoutId),
+      );
+    }
+
     const eventListener: EventListener = async (event: Event) => {
+      clearTimeout(timeoutId);
       eventControllers[type] = null;
       resolve(await listener(event as CustomEvent<E>));
     };

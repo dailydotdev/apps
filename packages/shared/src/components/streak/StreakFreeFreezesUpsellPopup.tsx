@@ -3,10 +3,8 @@ import { useContext, useEffect, useRef } from 'react';
 import { useLazyModal } from '../../hooks/useLazyModal';
 import { useActions } from '../../hooks/useActions';
 import { useReadingStreak } from '../../hooks/streaks/useReadingStreak';
-import { useConditionalFeature } from '../../hooks/useConditionalFeature';
 import { useHasAccessToCores } from '../../hooks/useCoresFeature';
 import { ActionType } from '../../graphql/actions';
-import { featureStreakImprovements } from '../../lib/featureManagement';
 import AlertContext from '../../contexts/AlertContext';
 import { LazyModal } from '../modals/common/types';
 
@@ -30,10 +28,6 @@ export const StreakFreeFreezesUpsellPopup = (): ReactElement | null => {
   const { streak, isStreaksEnabled } = useReadingStreak();
   const hasAccessToCores = useHasAccessToCores();
   const hasUsedFreeFreezes = streak?.freeFreezes === 0;
-  const { value: isEnabled } = useConditionalFeature({
-    feature: featureStreakImprovements,
-    shouldEvaluate: isStreaksEnabled && hasUsedFreeFreezes,
-  });
   const hasOpened = useRef(false);
   const hasSeen = checkHasCompleted(ActionType.StreakFreeFreezesUpsell);
 
@@ -42,7 +36,6 @@ export const StreakFreeFreezesUpsellPopup = (): ReactElement | null => {
       hasOpened.current,
       !isStreaksEnabled,
       !hasUsedFreeFreezes,
-      !isEnabled,
       !hasAccessToCores,
       !isActionsFetched,
       hasSeen,
@@ -76,7 +69,6 @@ export const StreakFreeFreezesUpsellPopup = (): ReactElement | null => {
     hasSeen,
     hasUsedFreeFreezes,
     isActionsFetched,
-    isEnabled,
     isStreaksEnabled,
     modal,
     openModal,

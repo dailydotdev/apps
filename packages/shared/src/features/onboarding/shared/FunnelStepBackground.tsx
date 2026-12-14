@@ -7,7 +7,6 @@ import type { FunnelStep } from '../types/funnel';
 import { FunnelStepType, FunnelBackgroundVariant } from '../types/funnel';
 import { useIsLightTheme } from '../../../hooks/utils';
 import { useViewSize, ViewSize } from '../../../hooks';
-import { isFunnelPricingV2 } from '../steps/FunnelPricing/common';
 import { useOnboardingChrome } from './useOnboardingChrome';
 
 // Dynamic so the canvas engine stays out of the control cohort's bundle and the
@@ -58,18 +57,12 @@ const PULSE_PALETTE: Array<[number, [number, number, number]]> = [
 
 // Steps that drop the funnel's per-step wash for one surface across the flow.
 const onboardingSteps = [
-  FunnelStepType.ProfileForm,
   FunnelStepType.Acquisition,
   FunnelStepType.UserRole,
   FunnelStepType.EditTags,
-  FunnelStepType.ContentTypes,
   FunnelStepType.ReadingReminder,
   FunnelStepType.InstallPwa,
   FunnelStepType.BrowserExtension,
-  // Also rendered by the paid funnel; the `isOnboarding` gate covers these.
-  FunnelStepType.Pricing,
-  FunnelStepType.UploadCv,
-  FunnelStepType.PlusCards,
 ];
 
 const getVariantFromStep = (step: FunnelStep): FunnelBackgroundVariant => {
@@ -83,29 +76,11 @@ const getVariantFromStep = (step: FunnelStep): FunnelBackgroundVariant => {
     return parameters.backgroundType;
   }
 
-  if (step.type === FunnelStepType.Loading) {
-    return FunnelBackgroundVariant.Blank;
-  }
-
-  if (step.type === FunnelStepType.SocialProof) {
-    return FunnelBackgroundVariant.Top;
-  }
-
-  if (step.type === FunnelStepType.Fact) {
-    return parameters?.reverse
-      ? FunnelBackgroundVariant.Top
-      : FunnelBackgroundVariant.Bottom;
-  }
-
   return FunnelBackgroundVariant.Default;
 };
 
-const hiddenBgSteps = [FunnelStepType.Checkout];
 const tallTopGradientSteps = [FunnelStepType.EditTags];
 const alwaysDarkSteps = [
-  FunnelStepType.Signup,
-  FunnelStepType.Checkout,
-  FunnelStepType.OrganicSignup,
   FunnelStepType.HeroLanding,
   FunnelStepType.BrowserExtension,
 ];
@@ -116,19 +91,10 @@ export const FunnelStepBackground = ({
   isOnboarding,
 }: StepBackgroundProps): ReactElement => {
   const isLightMode = useIsLightTheme();
-  const isPricingV2 =
-    step.type === FunnelStepType.Pricing && isFunnelPricingV2(step.parameters);
-
-  const isStepForcedTo = useMemo(
-    () => ({
-      // The iOS share-sheet footage only exists dark.
-      dark:
-        alwaysDarkSteps.includes(step.type) ||
-        (!!isOnboarding && step.type === FunnelStepType.InstallPwa),
-      light: isPricingV2,
-    }),
-    [isOnboarding, isPricingV2, step.type],
-  );
+  // The iOS share-sheet footage only exists dark.
+  const isStepForcedDark =
+    alwaysDarkSteps.includes(step.type) ||
+    (!!isOnboarding && step.type === FunnelStepType.InstallPwa);
 
   const bgClassName = useMemo(() => {
     const variant = getVariantFromStep(step);
@@ -186,14 +152,9 @@ export const FunnelStepBackground = ({
     }),
     [isLightMode, isMobile],
   );
-  const shouldShowBg =
-    !isPricingV2 &&
-    !isOnboardingStep &&
-    !hiddenBgSteps.some((type) => type === step.type);
+  const shouldShowBg = !isOnboardingStep;
 
-  const needInvertedColors =
-    (isStepForcedTo.dark && isLightMode) ||
-    (isStepForcedTo.light && !isLightMode);
+  const needInvertedColors = isStepForcedDark && isLightMode;
 
   return (
     <div

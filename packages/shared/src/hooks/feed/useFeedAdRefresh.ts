@@ -1,14 +1,10 @@
 import { useCallback, useContext } from 'react';
 import type { InfiniteData } from '@tanstack/react-query';
 import { useQueryClient } from '@tanstack/react-query';
+import type { InViewHookResponse } from 'react-intersection-observer';
 import { useLogContext } from '../../contexts/LogContext';
 import { useAuthContext } from '../../contexts/AuthContext';
 import { ActiveFeedContext } from '../../contexts/ActiveFeedContext';
-import { useFeature } from '../../components/GrowthBookProvider';
-import {
-  AdRefreshEngineVersion,
-  featureAdRefreshEngine,
-} from '../../lib/featureManagement';
 import type { Ad } from '../../graphql/posts';
 import { AdActions, AdPlacement } from '../../lib/ads';
 import { adLogEvent } from '../../lib/feed';
@@ -21,7 +17,6 @@ import {
   getAdRefreshPlatform,
   getAdRefreshStopLogExtra,
 } from '../../features/monetization/refresh/adRefresh';
-import type { AdRotationTarget } from '../../features/monetization/refresh/adRefresh';
 import type {
   AdRefreshAttempt,
   AdRefreshStop,
@@ -31,35 +26,22 @@ import {
   useAdRefresh,
 } from '../../features/monetization/refresh/useAdRefresh';
 import { generateAdLogEventKey } from './useLogImpression';
-import type { InViewRef } from './useAutoRotatingAds';
-import { useAutoRotatingAds } from './useAutoRotatingAds';
+
+export type InViewRef = InViewHookResponse['ref'];
+
+const slot = AdRefreshSlot.FeedCard;
 
 export const useFeedAdRefresh = (
   ad: Ad,
   index: number,
   feedIndex: number,
   ref: InViewRef,
-  disabled = false,
-  target?: AdRotationTarget,
 ): { ref: InViewRef; onAdClick: () => void } => {
-  const isRefreshEngine =
-    useFeature(featureAdRefreshEngine) === AdRefreshEngineVersion.V2;
-  const legacy = useAutoRotatingAds(
-    ad,
-    index,
-    feedIndex,
-    ref,
-    disabled || isRefreshEngine,
-    target,
-  );
   const { logEvent, logEventEnd } = useLogContext();
   const { queryKey: feedQueryKey } = useContext(ActiveFeedContext);
   const queryClient = useQueryClient();
-  const { fetchAd, isAdConsentReady } = useFetchAd(
-    isRefreshEngine && !disabled,
-  );
+  const { fetchAd, isAdConsentReady } = useFetchAd();
   const { isAndroidApp } = useAuthContext();
-  const slot = target?.slot ?? AdRefreshSlot.FeedCard;
 
   const onRefresh = useCallback(
     async ({
@@ -104,12 +86,6 @@ export const useFeedAdRefresh = (
 
       carryAdRefreshSlot(ad.generationId, newAd.generationId);
       logRefresh(AdRefreshOutcome.Refreshed, newAd);
-
-      if (target) {
-        target.replace(newAd);
-        return AdRefreshOutcome.Refreshed;
-      }
-
       logEventEnd(generateAdLogEventKey(feedIndex));
 
       queryClient.setQueryData<InfiniteData<Ad, unknown>>(
@@ -138,8 +114,6 @@ export const useFeedAdRefresh = (
       logEvent,
       logEventEnd,
       queryClient,
-      slot,
-      target,
     ],
   );
 
@@ -158,13 +132,13 @@ export const useFeedAdRefresh = (
           }),
         }),
       ),
-    [ad, isAndroidApp, logEvent, slot],
+    [ad, isAndroidApp, logEvent],
   );
 
   const { ref: engineRef, onAdClick } = useAdRefresh({
     id: ad.generationId,
     refresh: ad.refresh,
-    disabled: disabled || !isRefreshEngine || !isAdConsentReady,
+    disabled: !isAdConsentReady,
     onRefresh,
     onStop,
   });
@@ -177,5 +151,5 @@ export const useFeedAdRefresh = (
     [engineRef, ref],
   );
 
-  return { ref: isRefreshEngine ? engineRefs : legacy.ref, onAdClick };
+  return { ref: engineRefs, onAdClick };
 };

@@ -9,9 +9,7 @@ import { PostRelationType } from '../../../graphql/posts';
 import type { PostWidgetsProps } from '../PostWidgets';
 import { FooterLinks } from '../../footer';
 import { PostSidebarAdWidget } from '../PostSidebarAdWidget';
-import { PostExcoPlayerWidget } from '../PostExcoPlayerWidget';
 import { FeaturedArchives } from '../../widgets/FeaturedArchives';
-import { PostSignupWidget } from '../PostSignupWidget';
 import { LfgRailPromo } from '../../../features/lfg/components/LfgRailPromo';
 
 export const CollectionPostWidgets = ({
@@ -19,11 +17,9 @@ export const CollectionPostWidgets = ({
   post,
   origin,
   className,
-  isHybrid = false,
 }: PostWidgetsProps): ReactElement => {
   return (
     <PageWidgets className={className}>
-      <PostSignupWidget post={post} />
       <CollectionsIntro className="hidden laptop:flex" />
       <RelatedPostsWidget
         post={post}
@@ -33,10 +29,8 @@ export const CollectionPostWidgets = ({
         postId={post.id}
         source={post.source}
         className={{ container: 'w-full bg-transparent' }}
-        isAdvertiseLinkStart={isHybrid}
       />
-      <PostExcoPlayerWidget post={post} placement="rail" />
-      <ShareBar post={post} isBordered={isHybrid} />
+      <ShareBar post={post} />
       <ShareMobile
         post={post}
         origin={origin}

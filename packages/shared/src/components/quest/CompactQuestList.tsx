@@ -8,14 +8,7 @@ import {
   ButtonVariant,
 } from '../buttons/Button';
 import ProgressCircle from '../ProgressCircle';
-import {
-  ArrowIcon,
-  CoreIcon,
-  LockIcon,
-  RefreshIcon,
-  ReputationIcon,
-  VIcon,
-} from '../icons';
+import { ArrowIcon, CoreIcon, LockIcon, ReputationIcon, VIcon } from '../icons';
 import { IconSize } from '../Icon';
 import Link from '../utilities/Link';
 import { plusUrl, webappUrl } from '../../lib/constants';
@@ -28,9 +21,15 @@ import type { QuestReward, UserQuest } from '../../graphql/quests';
 import {
   QuestRewardType,
   QuestStatus,
+  getQuestChainLabel,
   isQuestClaimed,
 } from '../../graphql/quests';
-import { QuestBonusRewardBadge } from './QuestBonusRewardBadge';
+import {
+  QuestBonusRewardBadge,
+  QuestSwapButton,
+  getQuestBonusContainerClassName,
+  getQuestBonusMultiplier,
+} from './QuestBonusRewardBadge';
 import { useQuestDashboard } from '../../hooks/useQuestDashboard';
 import { useClaimQuestReward } from '../../hooks/useClaimQuestReward';
 import { useOpenQuestRefresh } from '../../hooks/useRefreshQuest';
@@ -52,26 +51,36 @@ const rewardColorByType: Record<QuestRewardType, string> = {
 // The reward "value" of a quest — the thing that answers "what do I get?".
 const QuestRewardValue = ({
   reward,
+  multiplier = 1,
 }: {
   reward: QuestReward;
-}): ReactElement => (
-  <span
-    className={classNames(
-      'flex items-center gap-0.5 tabular-nums typo-caption1',
-      reward.type === QuestRewardType.Xp ? 'font-normal' : 'font-bold',
-      rewardColorByType[reward.type],
-    )}
-  >
-    {reward.type === QuestRewardType.Cores && <CoreIcon className="size-4" />}
-    {reward.type === QuestRewardType.Reputation && (
-      <ReputationIcon className="size-4" />
-    )}
-    <span>
-      {reward.amount}
-      {reward.type === QuestRewardType.Xp ? ' XP' : ''}
+  multiplier?: number;
+}): ReactElement => {
+  const suffix = reward.type === QuestRewardType.Xp ? ' XP' : '';
+  // A boosted (2x) reward shows in gold.
+  const isGold = multiplier > 1;
+
+  return (
+    <span
+      className={classNames(
+        'flex items-center gap-0.5 tabular-nums typo-caption1',
+        reward.type === QuestRewardType.Xp && !isGold
+          ? 'font-normal'
+          : 'font-bold',
+        isGold ? 'text-accent-cheese-default' : rewardColorByType[reward.type],
+      )}
+    >
+      {reward.type === QuestRewardType.Cores && <CoreIcon className="size-4" />}
+      {reward.type === QuestRewardType.Reputation && (
+        <ReputationIcon className="size-4" />
+      )}
+      <span>
+        {reward.amount}
+        {suffix}
+      </span>
     </span>
-  </span>
-);
+  );
+};
 
 interface CompactQuestRowProps {
   quest: UserQuest;
@@ -91,11 +100,14 @@ export const CompactQuestRow = ({
   onRefresh,
 }: CompactQuestRowProps): ReactElement => {
   const canRefresh = typeof quest.refreshCost === 'number' && !!onRefresh;
+  const multiplier = getQuestBonusMultiplier(quest);
+  const hasBonus = multiplier > 1;
   const target = Math.max(quest.quest.targetCount, 1);
   const value = Math.min(Math.max(quest.progress, 0), target);
   const percentage = Math.min(100, Math.round((value / target) * 100));
   const isClaimed = isQuestClaimed(quest);
   const canClaim = quest.claimable && !!quest.userQuestId && !isClaimed;
+  const chainLabel = getQuestChainLabel(quest);
   const isLockedComplete =
     quest.locked && !isClaimed && quest.status === QuestStatus.Completed;
   // Route each quest to the surface where it can actually be completed (same
@@ -120,7 +132,26 @@ export const CompactQuestRow = ({
   return (
     // Rounded hover pill + `hover:bg-surface-hover`, matching every other v2
     // panel list row (the px-3 container gives the same ~12px inset as `mx-3`).
-    <li className="group/quest relative flex flex-col gap-1 rounded-10 px-2 py-2.5 transition-colors hover:bg-surface-hover">
+    <li
+      className={classNames(
+        'group/quest relative flex flex-col gap-1 rounded-10 px-2 py-2.5 transition-colors hover:bg-surface-hover',
+        // Like QuestCard: a claimed quest keeps its 2x badge but loses the
+        // gold tint.
+        getQuestBonusContainerClassName(hasBonus && !isClaimed),
+      )}
+    >
+      {chainLabel && (
+        <div className="flex items-center gap-2">
+          <Typography
+            type={TypographyType.Caption2}
+            color={TypographyColor.Tertiary}
+            bold
+            className="uppercase tracking-[0.12em]"
+          >
+            {chainLabel}
+          </Typography>
+        </div>
+      )}
       {/* Title row: title takes the full width with the open-details chevron in
           the top-right corner. */}
       <div className="flex items-start justify-between gap-1">
@@ -137,20 +168,20 @@ export const CompactQuestRow = ({
               type={TypographyType.Footnote}
               color={TypographyColor.Primary}
               bold
-              className="break-words"
+              className="line-clamp-2 break-words"
             >
               {quest.quest.name}
             </Typography>
           </a>
         </Link>
-        <div className="flex shrink-0 items-center gap-1">
-          <QuestBonusRewardBadge quest={quest} />
-          <ArrowIcon
-            aria-hidden
-            size={IconSize.XSmall}
-            className="shrink-0 rotate-90 text-text-quaternary opacity-0 transition-opacity group-hover/quest:opacity-100"
-          />
-        </div>
+        <ArrowIcon
+          aria-hidden
+          size={IconSize.XSmall}
+          className={classNames(
+            'mt-0.5 shrink-0 rotate-90 text-text-quaternary opacity-0 transition-opacity group-hover/quest:opacity-100',
+            canRefresh && 'hidden',
+          )}
+        />
       </div>
       {quest.quest.description && (
         <Typography
@@ -165,29 +196,16 @@ export const CompactQuestRow = ({
       {/* Bottom strip: XP/Cores rewards on the left; status aligned to the right
           on the same row — claim/claimed, or the step count + small radial. */}
       <div className="mt-0.5 flex items-center justify-between gap-2">
-        <span
-          className={classNames(
-            'flex min-w-0 shrink flex-wrap items-center gap-2',
-            canRefresh &&
-              'group-focus-within/quest:hidden group-hover/quest:hidden',
-          )}
-        >
+        <span className="flex min-w-0 shrink flex-wrap items-center gap-2">
+          {hasBonus && <QuestBonusRewardBadge quest={quest} compact />}
           {quest.rewards.map((reward) => (
-            <QuestRewardValue key={reward.type} reward={reward} />
+            <QuestRewardValue
+              key={reward.type}
+              reward={reward}
+              multiplier={quest.rewardMultipliers?.[reward.type] ?? 1}
+            />
           ))}
         </span>
-        {canRefresh && (
-          <Button
-            type="button"
-            size={ButtonSize.XSmall}
-            variant={ButtonVariant.Tertiary}
-            icon={<RefreshIcon />}
-            onClick={() => onRefresh?.(quest)}
-            className="relative z-1 -my-1 !hidden group-focus-within/quest:!flex group-hover/quest:!flex"
-          >
-            Swap
-          </Button>
-        )}
         <div className="flex shrink-0 items-center gap-1.5">
           {canClaim && (
             <Button
@@ -232,15 +250,36 @@ export const CompactQuestRow = ({
                   className="text-text-tertiary"
                 />
               )}
-              {/* Step count on the LEFT of the radial. */}
-              <Typography
-                type={TypographyType.Caption1}
-                color={TypographyColor.Quaternary}
-                className="tabular-nums"
-              >
-                {value}/{target}
-              </Typography>
-              <ProgressCircle progress={percentage} size={20} stroke={3} />
+              {/* With a pointer, progress and Swap share one grid cell: the
+                  step count + radial at rest, Swap on hover / keyboard focus.
+                  Touch has no hover, so Swap sits beside the progress there. */}
+              <div className="flex items-center gap-1.5 [@media(hover:hover)]:grid [@media(hover:hover)]:justify-items-end">
+                <div
+                  className={classNames(
+                    'flex items-center gap-1.5 transition-opacity [@media(hover:hover)]:[grid-area:1/1]',
+                    canRefresh &&
+                      '[@media(hover:hover)]:group-focus-within/quest:opacity-0 [@media(hover:hover)]:group-hover/quest:opacity-0',
+                  )}
+                >
+                  {/* Step count on the LEFT of the radial. */}
+                  <Typography
+                    type={TypographyType.Caption1}
+                    color={TypographyColor.Quaternary}
+                    className="tabular-nums"
+                  >
+                    {value}/{target}
+                  </Typography>
+                  <ProgressCircle progress={percentage} size={20} stroke={3} />
+                </div>
+                {canRefresh && (
+                  <QuestSwapButton
+                    quest={quest}
+                    onRefresh={onRefresh}
+                    compact
+                    className="-my-1 transition-opacity [@media(hover:hover)]:opacity-0 [@media(hover:hover)]:[grid-area:1/1] [@media(hover:hover)]:group-focus-within/quest:opacity-100 [@media(hover:hover)]:group-hover/quest:opacity-100"
+                  />
+                )}
+              </div>
             </>
           )}
         </div>

@@ -7,11 +7,7 @@ import {
 } from '@dailydotdev/shared/src/lib/user';
 import dynamic from 'next/dynamic';
 import { useRouter } from 'next/router';
-import type {
-  GetStaticPathsResult,
-  GetStaticPropsContext,
-  GetStaticPropsResult,
-} from 'next';
+import type { GetServerSidePropsContext, GetServerSidePropsResult } from 'next';
 import type { ParsedUrlQuery } from 'querystring';
 import type { ClientError } from 'graphql-request';
 import type { ProfileV2 } from '@dailydotdev/shared/src/graphql/users';
@@ -33,6 +29,7 @@ import { getLayout as getFooterNavBarLayout } from '../FooterNavBarLayout';
 import { getLayout as getMainLayout } from '../MainLayout';
 import { getPageSeoTitles } from '../utils';
 import { getAppOrigin } from '../../../lib/seo';
+import { setPublicPageCacheControl } from '../../../lib/cacheControl';
 import { getShareImageUrl } from '../../../next-seo';
 import { ProfileWidgets } from '../../../../shared/src/features/profile/components/ProfileWidgets/ProfileWidgets';
 import { useProfileSidebarCollapse } from '../../../hooks/useProfileSidebarCollapse';
@@ -212,38 +209,25 @@ interface ProfileParams extends ParsedUrlQuery {
   userId: string;
 }
 
-// `blocking`, not `true`. `pages/[userId]` is a ROOT-LEVEL dynamic
-// route, so it claims every single-segment path on the apex — and with
-// `fallback: true` Next answers all of them with a loading shell under
-// HTTP 200 before `getStaticProps` ever runs. That made `daily.dev/`
-// plus any unknown segment indistinguishable from a real profile:
-// `/definitely-not-a-user-xyz123` and `/kramer` both returned the same
-// 10,549-byte body. Crawlers and agents read the status code, so every
-// missing page looked like a hit. `blocking` resolves the profile
-// first, which is what lets the `notFound` below produce a real 404.
-export async function getStaticPaths(): Promise<GetStaticPathsResult> {
-  return { paths: [], fallback: 'blocking' };
-}
-
 // A missing profile is a 404, not a 200 with `noindex`.
 //
 // The layout has always rendered the right thing for this case —
 // `if (!isFallback && !user) return <Custom404 />` — it just served it
 // under a success status, and `noindex` suppressed the search-engine
 // symptom rather than fixing the response. `notFound: true` renders
-// the same `pages/404.tsx` with the status to match, and keeps
-// `revalidate` so a profile created later starts resolving within the
-// window instead of being cached as missing forever.
+// the same `pages/404.tsx` with the status to match.
 const profileNotFound = {
   notFound: true,
-  revalidate: 60,
 } as const;
 
-export async function getStaticProps({
+export async function getServerSideProps({
   params,
-}: GetStaticPropsContext<ProfileParams>): Promise<
-  GetStaticPropsResult<Omit<ProfileLayoutProps, 'children'>>
+  res,
+}: GetServerSidePropsContext<ProfileParams>): Promise<
+  GetServerSidePropsResult<Omit<ProfileLayoutProps, 'children'>>
 > {
+  setPublicPageCacheControl(res);
+
   const userId = params?.userId;
   if (!userId) {
     return profileNotFound;
@@ -263,7 +247,6 @@ export async function getStaticProps({
         ...data,
         noindex: !!user.noindex,
       },
-      revalidate: 60,
     };
   } catch (err) {
     const clientError = err as ClientError;

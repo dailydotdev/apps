@@ -10,7 +10,6 @@ const mockOpenModal = jest.fn();
 const mockCompleteAction = jest.fn();
 let mockCompletedActions: ActionType[] = [];
 let mockFreeFreezes: number | null = 0;
-let mockIsFlagOn = true;
 let mockHasAccessToCores = true;
 let mockLastReset: { at: string } | null = null;
 
@@ -39,17 +38,6 @@ jest.mock('../../hooks/streaks/useReadingStreak', () => ({
   }),
 }));
 
-jest.mock('../../hooks/useConditionalFeature', () => ({
-  useConditionalFeature: ({
-    shouldEvaluate,
-  }: {
-    shouldEvaluate?: boolean;
-  }) => ({
-    value: shouldEvaluate !== false && mockIsFlagOn,
-    isLoading: false,
-  }),
-}));
-
 jest.mock('../../hooks/useCoresFeature', () => ({
   useHasAccessToCores: () => mockHasAccessToCores,
 }));
@@ -72,7 +60,6 @@ beforeEach(() => {
   jest.clearAllMocks();
   mockCompletedActions = [];
   mockFreeFreezes = 0;
-  mockIsFlagOn = true;
   mockHasAccessToCores = true;
   mockLastReset = null;
 });
@@ -124,12 +111,6 @@ it.each([
     'the reader never got free freezes',
     () => {
       mockFreeFreezes = null;
-    },
-  ],
-  [
-    'the flag is off',
-    () => {
-      mockIsFlagOn = false;
     },
   ],
   [

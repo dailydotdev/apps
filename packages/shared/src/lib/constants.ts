@@ -181,11 +181,12 @@ export const invalidPlusRegions = [
 export const DeletedPostId = '404';
 
 export const BROADCAST_CHANNEL_NAME = 'dailydev_broadcast';
-export const broadcastChannel = new BroadcastChannel(BROADCAST_CHANNEL_NAME);
+export const broadcastChannel =
+  typeof BroadcastChannel === 'undefined'
+    ? undefined
+    : new BroadcastChannel(BROADCAST_CHANNEL_NAME);
 
 export const coresDocsLink = 'https://r.daily.dev/cores';
-
-export const webFunnelPrefix = '/helloworld';
 
 export const creatorsTermsOfService = 'https://r.daily.dev/creators-terms';
 

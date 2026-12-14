@@ -1,12 +1,12 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { useQuery } from '@tanstack/react-query';
 import type { Editor } from '@tiptap/react';
 import type { UserShortProfile } from '../../../lib/user';
-import type { RecommendedMentionsData } from '../../../graphql/comments';
-import { RECOMMEND_MENTIONS_QUERY } from '../../../graphql/comments';
 import { handleRegex } from '../../../graphql/users';
 import { isValidHttpUrl } from '../../../lib';
-import { useRequestProtocol } from '../../../hooks/useRequestProtocol';
+import {
+  matchesMentionQuery,
+  useRecommendedMentions,
+} from '../../../hooks/input/useRecommendedMentions';
 
 type EditorRange = { from: number; to: number } | null;
 
@@ -14,6 +14,8 @@ interface UseMentionAutocompleteProps {
   enabled: boolean;
   postId?: string;
   sourceId?: string;
+  // The comment being replied to, so its author and thread rank first
+  commentId?: string;
   userId?: string;
   onOffsetUpdate: (editor: Editor) => void;
   suggestions?: UserShortProfile[];
@@ -23,11 +25,11 @@ export function useMentionAutocomplete({
   enabled,
   postId,
   sourceId,
+  commentId,
   userId,
   onOffsetUpdate,
   suggestions,
 }: UseMentionAutocompleteProps) {
-  const { requestMethod } = useRequestProtocol();
   const [query, setQuery] = useState<string | undefined>(undefined);
   const [selected, setSelected] = useState(0);
   const mentionRangeRef = useRef<EditorRange>(null);
@@ -35,54 +37,55 @@ export function useMentionAutocomplete({
   const selectedRef = useRef(0);
   const mentionsRef = useRef<UserShortProfile[]>([]);
 
-  const key = ['user', query, postId, sourceId];
-  const { data = { recommendedMentions: [] } } =
-    useQuery<RecommendedMentionsData>({
-      queryKey: key,
-      queryFn: () =>
-        requestMethod(
-          RECOMMEND_MENTIONS_QUERY,
-          { postId, query, sourceId },
-          { requestKey: JSON.stringify(key) },
-        ),
-      enabled: !suggestions && !!userId && typeof query !== 'undefined',
-      refetchOnWindowFocus: false,
-      refetchOnMount: false,
-    });
+  const recommended = useRecommendedMentions({
+    enabled: !suggestions,
+    query,
+    postId,
+    sourceId,
+    commentId,
+  });
 
   const mentions = useMemo(() => {
     if (!suggestions) {
-      return data?.recommendedMentions?.filter(
-        (mention) => mention.id !== userId,
-      );
+      return recommended.mentions;
     }
 
     if (typeof query === 'undefined') {
       return [];
     }
 
-    const normalizedQuery = query.trim().toLowerCase();
-    const filtered = suggestions.filter((suggestion) => {
-      if (suggestion.id === userId) {
-        return false;
-      }
-
-      if (!normalizedQuery) {
-        return true;
-      }
-
-      return (
-        suggestion.username.toLowerCase().startsWith(normalizedQuery) ||
-        suggestion.name?.toLowerCase().startsWith(normalizedQuery) === true
-      );
-    });
-
-    return filtered.slice(0, 8);
-  }, [data?.recommendedMentions, query, suggestions, userId]);
+    return suggestions
+      .filter(
+        (suggestion) =>
+          suggestion.id !== userId && matchesMentionQuery(suggestion, query),
+      )
+      .slice(0, 8);
+  }, [recommended.mentions, query, suggestions, userId]);
 
   useEffect(() => {
     queryRef.current = query;
   }, [query]);
+
+  // The callbacks below are stable, read the latest loggers through a ref.
+  const logRef = useRef(recommended);
+  logRef.current = recommended;
+
+  const closeMention = useCallback(
+    (dismissed: boolean) => {
+      if (
+        dismissed &&
+        !suggestions &&
+        typeof queryRef.current !== 'undefined'
+      ) {
+        logRef.current.logDismiss();
+      }
+
+      queryRef.current = undefined;
+      setQuery(undefined);
+      mentionRangeRef.current = null;
+    },
+    [suggestions],
+  );
 
   useEffect(() => {
     mentionsRef.current = mentions || [];
@@ -99,8 +102,7 @@ export function useMentionAutocomplete({
       }
 
       if (!editor.state.selection.empty) {
-        setQuery(undefined);
-        mentionRangeRef.current = null;
+        closeMention(true);
         return;
       }
 
@@ -138,17 +140,13 @@ export function useMentionAutocomplete({
           queryRef.current = mention;
           setQuery(mention);
         } else if (typeof queryRef.current !== 'undefined') {
-          queryRef.current = undefined;
-          setQuery(undefined);
-          mentionRangeRef.current = null;
+          closeMention(true);
         }
       } else if (typeof queryRef.current !== 'undefined') {
-        queryRef.current = undefined;
-        setQuery(undefined);
-        mentionRangeRef.current = null;
+        closeMention(true);
       }
     },
-    [enabled, onOffsetUpdate],
+    [enabled, onOffsetUpdate, closeMention],
   );
 
   const applyMention = useCallback(
@@ -163,18 +161,18 @@ export function useMentionAutocomplete({
         .insertContentAt(mentionRangeRef.current, `@${mention.username} `)
         .run();
 
-      queryRef.current = undefined;
-      setQuery(undefined);
-      mentionRangeRef.current = null;
+      if (!suggestions) {
+        logRef.current.logSelect(
+          mention,
+          mentionsRef.current.findIndex(({ id }) => id === mention.id),
+        );
+      }
+      closeMention(false);
     },
-    [],
+    [suggestions, closeMention],
   );
 
-  const clearMention = useCallback(() => {
-    queryRef.current = undefined;
-    setQuery(undefined);
-    mentionRangeRef.current = null;
-  }, []);
+  const clearMention = useCallback(() => closeMention(true), [closeMention]);
 
   return {
     query,

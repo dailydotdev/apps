@@ -33,6 +33,18 @@ jest.mock('../contexts/SettingsContext', () => ({
   useSettingsContext: () => ({ loadedSettings: mockLoadedSettings }),
 }));
 
+const mockViewPost = jest.fn(() => Promise.resolve());
+
+jest.mock('./post/useViewPost', () => ({
+  useViewPost: () => mockViewPost,
+}));
+
+let mockUser: { id: string } | undefined = { id: 'u1' };
+
+jest.mock('../contexts/AuthContext', () => ({
+  useAuthContext: () => ({ user: mockUser }),
+}));
+
 type BridgeGlobal = typeof globalThis & { webkit?: unknown };
 
 const postMessage = jest.fn();
@@ -43,6 +55,7 @@ const Page = () => {
     <>
       <a href="https://blog.example.com/post">Outside</a>
       <a href="/posts/p1">Inside</a>
+      <a href={`${process.env.NEXT_PUBLIC_API_URL}/r/p1`}>Read</a>
     </>
   );
 };
@@ -51,6 +64,8 @@ beforeEach(() => {
   postMessage.mockClear();
   mockPush.mockClear();
   mockSetOptedOut.mockClear();
+  mockViewPost.mockClear();
+  mockUser = { id: 'u1' };
   mockLoadedSettings = true;
   (globalThis as BridgeGlobal).webkit = {
     messageHandlers: { reading: { postMessage } },
@@ -139,5 +154,33 @@ describe('useInAppLinks', () => {
     expect(
       openReadingFromFeed({ id: 'p1' } as Post, 'https://api.daily.dev/r/p1'),
     ).toBe(false);
+  });
+
+  it('counts the read of a post it hands to the system browser', () => {
+    mockOptedOut = true;
+    render(<Page />);
+
+    fireEvent.click(screen.getByText('Outside'));
+    expect(mockViewPost).not.toHaveBeenCalled();
+
+    fireEvent.click(screen.getByText('Read'));
+    expect(mockViewPost).toHaveBeenCalledWith('p1');
+    expect(postMessage).toHaveBeenCalledWith({
+      action: 'external',
+      url: `${process.env.NEXT_PUBLIC_API_URL}/r/p1`,
+    });
+  });
+
+  it('counts no read for a logged-out reader', () => {
+    mockOptedOut = true;
+    mockUser = undefined;
+    render(<Page />);
+
+    fireEvent.click(screen.getByText('Read'));
+    expect(mockViewPost).not.toHaveBeenCalled();
+    expect(postMessage).toHaveBeenCalledWith({
+      action: 'external',
+      url: `${process.env.NEXT_PUBLIC_API_URL}/r/p1`,
+    });
   });
 });

@@ -24,7 +24,6 @@ interface ExploreChipsBarProps {
   // Takes the place of the For you link while it is the page, so the lit
   // tab can open the feed's sort.
   renderForYou?: () => ReactNode;
-  quiet?: boolean;
 }
 
 const PLACEHOLDER_WIDTHS = ['w-20', 'w-16', 'w-24', 'w-20', 'w-28', 'w-16'];
@@ -36,7 +35,6 @@ export function ExploreChipsBar({
   isPending,
   className,
   renderForYou,
-  quiet,
 }: ExploreChipsBarProps): ReactElement | null {
   const router = useRouter();
   const { isCustomDefaultFeed } = useCustomDefaultFeed();
@@ -175,10 +173,7 @@ export function ExploreChipsBar({
           <a
             href={`${webappUrl}feeds/new`}
             aria-label="New feed"
-            className={classNames(
-              'inline-flex h-8 shrink-0 items-center justify-center rounded-10 border border-transparent px-2.5 text-text-tertiary transition-colors hover:bg-surface-hover hover:text-text-primary',
-              !quiet && 'bg-background-subtle',
-            )}
+            className="inline-flex h-8 shrink-0 items-center justify-center rounded-10 border border-transparent bg-background-subtle px-2.5 text-text-tertiary transition-colors hover:bg-surface-hover hover:text-text-primary"
           >
             <PlusIcon />
           </a>

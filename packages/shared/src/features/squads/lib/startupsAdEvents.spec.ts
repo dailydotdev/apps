@@ -14,7 +14,7 @@ const daysAgo = (days: number) =>
 const companyPage = (overrides: Partial<Squad> = {}) =>
   ({
     id: 'acme',
-    flags: { company: true },
+    flags: { company: true, companyPageReviewed: true },
     createdAt: daysAgo(1),
     currentMember: { role: SourceMemberRole.Admin },
     image: 'https://media.daily.dev/acme.png',
@@ -73,6 +73,19 @@ describe('trackCompanyPageReady', () => {
     expect(trackEvent).not.toHaveBeenCalled();
   });
 
+  it('waits for jev to keep the page', () => {
+    const trackEvent = jest.fn();
+    const unreviewed = companyPage({
+      flags: { company: true },
+    } as Partial<Squad>);
+
+    trackCompanyPageReady(trackEvent, unreviewed, founder);
+    expect(trackEvent).not.toHaveBeenCalled();
+
+    trackCompanyPageReady(trackEvent, companyPage(), founder);
+    expect(trackEvent).toHaveBeenCalledTimes(1);
+  });
+
   it('reports an older page once this browser saw it get ready', () => {
     const trackEvent = jest.fn();
     const older = { createdAt: daysAgo(5) };
@@ -89,6 +102,22 @@ describe('trackCompanyPageReady', () => {
 
     expect(trackEvent).toHaveBeenCalledTimes(1);
     expect(localStorage.getItem(getUnreadyPageKey('acme'))).toBeNull();
+  });
+
+  it('skips an older page this browser last saw unready more than 48 hours ago', () => {
+    const trackEvent = jest.fn();
+    localStorage.setItem(
+      getUnreadyPageKey('acme'),
+      String(daysAgo(3).getTime()),
+    );
+
+    trackCompanyPageReady(
+      trackEvent,
+      companyPage({ createdAt: daysAgo(5) }),
+      founder,
+    );
+
+    expect(trackEvent).not.toHaveBeenCalled();
   });
 
   it.each([
@@ -127,8 +156,9 @@ describe('trackCompanyPageFirstPost', () => {
   });
 
   it.each([
-    ['a page that is not ready', { description: 'Acme' }],
+    ['a page that is not ready', { description: '' }],
     ['a page older than a month', { createdAt: daysAgo(31) }],
+    ['a post after the first', { flags: { company: true, totalPosts: 2 } }],
     ['a community squad', { flags: {} }],
   ])('skips %s', (_, overrides) => {
     const trackEvent = jest.fn();

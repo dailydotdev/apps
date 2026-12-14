@@ -225,30 +225,59 @@ const CredentialRow = ({ label, value }: CredentialRowProps): ReactElement => {
   const [, copy] = useCopyText();
 
   return (
-    <div className="flex flex-col gap-1">
-      <Typography type={TypographyType.Footnote} bold>
-        {label}
-      </Typography>
-      <div className="flex items-center gap-2 rounded-12 bg-surface-float p-3">
-        <code className="min-w-0 flex-1 break-all text-text-primary">
+    <div className="flex items-center gap-2 py-1.5 pl-3 pr-1.5">
+      <div className="flex min-w-0 flex-1 flex-col gap-0.5 tablet:flex-row tablet:items-center tablet:gap-3">
+        <Typography
+          type={TypographyType.Footnote}
+          color={TypographyColor.Tertiary}
+          className="shrink-0 tablet:w-32"
+        >
+          {label}
+        </Typography>
+        <code
+          className="min-w-0 flex-1 truncate text-text-primary typo-footnote"
+          title={value}
+        >
           {value}
         </code>
-        <Button
-          variant={ButtonVariant.Tertiary}
-          size={ButtonSize.Small}
-          icon={<CopyIcon />}
-          onClick={() =>
-            copy({
-              textToCopy: value,
-              message: `${label} copied to clipboard`,
-            })
-          }
-          className="shrink-0"
-        />
       </div>
+      <Button
+        variant={ButtonVariant.Tertiary}
+        size={ButtonSize.Small}
+        icon={<CopyIcon />}
+        aria-label={`Copy ${label}`}
+        onClick={() =>
+          copy({
+            textToCopy: value,
+            message: `${label} copied to clipboard`,
+          })
+        }
+        className="shrink-0"
+      />
     </div>
   );
 };
+
+interface CredentialGroupProps {
+  title: string;
+  rows: CredentialRowProps[];
+}
+
+const CredentialGroup = ({
+  title,
+  rows,
+}: CredentialGroupProps): ReactElement => (
+  <div className="flex flex-col gap-2">
+    <Typography type={TypographyType.Footnote} bold>
+      {title}
+    </Typography>
+    <div className="flex flex-col divide-y divide-border-subtlest-tertiary rounded-12 bg-surface-float">
+      {rows.map((row) => (
+        <CredentialRow key={row.label} label={row.label} value={row.value} />
+      ))}
+    </div>
+  </div>
+);
 
 interface OAuthCredentialsModalProps {
   client: OAuthClient;
@@ -261,31 +290,40 @@ const OAuthCredentialsModal = ({
   title,
   onClose,
 }: OAuthCredentialsModalProps): ReactElement => {
+  const [, copy] = useCopyText();
+  const credentials: CredentialRowProps[] = [
+    { label: 'Client ID', value: client.client_id },
+    ...(client.client_secret
+      ? [{ label: 'Client secret', value: client.client_secret }]
+      : []),
+  ];
+  const endpoints: CredentialRowProps[] = [
+    { label: 'Authorize URL', value: oauthEndpoints.authorize },
+    { label: 'Token URL', value: oauthEndpoints.token },
+    { label: 'REST API resource', value: oauthEndpoints.publicApiResource },
+    { label: 'MCP resource', value: oauthEndpoints.mcpResource },
+    { label: 'Scopes', value: OAUTH_SCOPES.join(' ') },
+  ];
+  const copyAll = () =>
+    copy({
+      textToCopy: [...credentials, ...endpoints]
+        .map(({ label, value }) => `${label}: ${value}`)
+        .join('\n'),
+      message: 'Credentials copied to clipboard',
+    });
+
   return (
-    <Modal isOpen onRequestClose={onClose} size={ModalSize.Small}>
+    <Modal isOpen onRequestClose={onClose} size={ModalSize.Medium}>
       <ModalHeader title={title} />
       <ModalBody className="flex flex-col gap-4">
         <div className="flex items-center gap-2 rounded-12 bg-status-warning p-3">
           <LockIcon size={IconSize.Small} className="shrink-0" />
-          <Typography type={TypographyType.Callout}>
+          <Typography type={TypographyType.Callout} className="min-w-0 flex-1">
             Copy the secret now. You can rotate it to get a new one.
           </Typography>
         </div>
-        <CredentialRow label="Client ID" value={client.client_id} />
-        {client.client_secret && (
-          <CredentialRow label="Client secret" value={client.client_secret} />
-        )}
-        <CredentialRow label="Authorize URL" value={oauthEndpoints.authorize} />
-        <CredentialRow label="Token URL" value={oauthEndpoints.token} />
-        <CredentialRow
-          label="REST API resource"
-          value={oauthEndpoints.publicApiResource}
-        />
-        <CredentialRow
-          label="MCP resource"
-          value={oauthEndpoints.mcpResource}
-        />
-        <CredentialRow label="Scopes" value={OAUTH_SCOPES.join(' ')} />
+        <CredentialGroup title="Credentials" rows={credentials} />
+        <CredentialGroup title="Endpoints" rows={endpoints} />
         <Typography
           type={TypographyType.Footnote}
           color={TypographyColor.Tertiary}
@@ -295,6 +333,14 @@ const OAuthCredentialsModal = ({
         </Typography>
       </ModalBody>
       <ModalFooter>
+        <Button
+          variant={ButtonVariant.Secondary}
+          size={ButtonSize.Medium}
+          icon={<CopyIcon />}
+          onClick={copyAll}
+        >
+          Copy all
+        </Button>
         <Button
           variant={ButtonVariant.Primary}
           size={ButtonSize.Medium}

@@ -1,3 +1,4 @@
+import type { ReactElement } from 'react';
 import React from 'react';
 import nock from 'nock';
 import type { RenderResult } from '@testing-library/react';
@@ -132,7 +133,7 @@ const mockSquad = (
 };
 
 const renderWithBoot = (
-  page: JSX.Element,
+  page: ReactElement,
   user: LoggedUser | null = defaultUser,
 ): RenderResult =>
   render(
@@ -159,7 +160,7 @@ const renderSquadPage = (
       SquadPage.layoutProps as unknown as Parameters<
         typeof SquadPage.getLayout
       >[2],
-    ) as JSX.Element,
+    ) as ReactElement,
     user,
   );
 
@@ -394,8 +395,8 @@ describe('squad page viewer matrix', () => {
 });
 
 describe('squad page before the viewer query lands', () => {
-  // The server renders the logged out copy; the viewer's role comes from boot
-  // so role specific regions render once instead of shifting in later.
+  // The server renders the logged out copy; the viewer's role comes from boot,
+  // and staff regions wait for the viewer's own copy so they come in at once.
   const renderFromServerCopy = (squads: Squad[]): RenderResult => {
     const serverCopy = createSquad({ currentMember: undefined });
 
@@ -411,14 +412,15 @@ describe('squad page before the viewer query lands', () => {
             SquadPage.layoutProps as unknown as Parameters<
               typeof SquadPage.getLayout
             >[2],
-          ) as JSX.Element
+          ) as ReactElement
         }
       </TestBootProvider>,
     );
   };
 
-  it('renders the staff regions for an admin from boot', async () => {
+  it('holds the staff regions for an admin until their own copy lands', async () => {
     const squad = createSquad();
+    mockSquad({ ...squad, currentMember: adminMember });
     renderFromServerCopy([
       {
         ...squad,
@@ -429,6 +431,11 @@ describe('squad page before the viewer query lands', () => {
       },
     ]);
 
+    // The composer is the same height either way, so it follows boot's role
+    expect(screen.getAllByText('Share a link').length).toBeGreaterThan(0);
+    expect(
+      screen.queryByLabelText('View as a visitor'),
+    ).not.toBeInTheDocument();
     expect(
       await screen.findByLabelText('View as a visitor'),
     ).toBeInTheDocument();
@@ -747,7 +754,7 @@ describe('squad manage area', () => {
     renderWithBoot(
       SquadManageSectionPage.getLayout(
         <SquadManageSectionPage handle={squad.handle} section={section} />,
-      ) as JSX.Element,
+      ) as ReactElement,
     );
 
   it('lists the paid sections locked for a free company page', async () => {

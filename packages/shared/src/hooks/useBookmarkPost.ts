@@ -11,7 +11,6 @@ import {
   ADD_BOOKMARKS_MUTATION,
   REMOVE_BOOKMARK_MUTATION,
 } from '../graphql/posts';
-import { getLatestBookmarksQueryKey } from '../graphql/bookmarks';
 import { useLogContext } from '../contexts/LogContext';
 import { useToastNotification } from './useToastNotification';
 import { useRequestProtocol } from './useRequestProtocol';
@@ -36,7 +35,6 @@ import { useLazyModal } from './useLazyModal';
 import { LazyModal } from '../components/modals/common/types';
 import { useActiveFeedContext } from '../contexts';
 import { playHaptic } from '../lib/nativeBridge';
-import { emitPatchyEvent } from '../features/patchy/patchyEvents';
 
 export type ToggleBookmarkProps = {
   origin: Origin;
@@ -155,9 +153,6 @@ const useBookmarkPost = ({
     onMutate: onMutate || defaultOnMutate,
     onSuccess: () => {
       completeAction(ActionType.BookmarkPost);
-      client.invalidateQueries({
-        queryKey: getLatestBookmarksQueryKey(user),
-      });
     },
     onError: (err, _, rollback?: () => void) => rollback?.(),
   });
@@ -219,7 +214,6 @@ const useBookmarkPost = ({
       }
 
       logEvent(postLogEvent(LogEvent.BookmarkPost, post, finalLogOptions));
-      emitPatchyEvent({ type: 'bookmark', postId: post.id });
       playHaptic();
 
       const result = await addBookmark({ id: post.id });

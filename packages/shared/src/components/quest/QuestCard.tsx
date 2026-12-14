@@ -3,22 +3,22 @@ import type { ReactElement, ReactNode } from 'react';
 import React, { useId, useRef } from 'react';
 import { Button, ButtonSize, ButtonVariant } from '../buttons/Button';
 import { ProgressBar } from '../fields/ProgressBar';
-import {
-  ArrowIcon,
-  CoreIcon,
-  LockIcon,
-  RefreshIcon,
-  ReputationIcon,
-} from '../icons';
+import { ArrowIcon, CoreIcon, LockIcon, ReputationIcon } from '../icons';
 import { Tooltip } from '../tooltip/Tooltip';
 import type { QuestReward, QuestType, UserQuest } from '../../graphql/quests';
 import {
   QuestRewardType,
   QuestStatus,
+  getQuestChainLabel,
   getQuestRewardLabel,
   isQuestClaimed,
 } from '../../graphql/quests';
-import { QuestBonusRewardBadge } from './QuestBonusRewardBadge';
+import {
+  QuestBonusRewardBadge,
+  QuestSwapButton,
+  getQuestBonusContainerClassName,
+  getQuestBonusMultiplier,
+} from './QuestBonusRewardBadge';
 import type { QuestRewardSource } from './QuestRewardAnimations';
 
 type ClaimedStampMaskHole = {
@@ -43,9 +43,6 @@ type QuestHrefDestination = {
 };
 
 export type QuestDestination = QuestPathDestination | QuestHrefDestination;
-
-export const QUEST_CLAIMED_STAMP_REVEAL_DELAY_MS = 220;
-export const QUEST_CLAIMED_STAMP_ANIMATION_MS = 340;
 
 const buildClaimedStampMaskHoles = (): ClaimedStampMaskHole[] => {
   const holes: ClaimedStampMaskHole[] = [];
@@ -149,14 +146,24 @@ export const getQuestStatusLabel = (quest: UserQuest): string => {
 const QuestRewardChip = ({
   reward,
   rewardRef,
+  multiplier = 1,
 }: {
   reward: QuestReward;
   rewardRef?: (element: HTMLSpanElement | null) => void;
+  multiplier?: number;
 }): ReactElement => {
+  // A boosted (2x) reward shows in gold.
+  const isGold = multiplier > 1;
+
   return (
     <span
       ref={rewardRef}
-      className="inline-flex items-center gap-1 rounded-8 bg-surface-float px-2 py-1 typo-caption1"
+      className={classNames(
+        'inline-flex items-center gap-1 rounded-8 px-2 py-1 typo-caption1',
+        isGold
+          ? 'bg-[color-mix(in_srgb,var(--theme-accent-cheese-default)_16%,transparent)] font-bold text-accent-cheese-default'
+          : 'bg-surface-float',
+      )}
     >
       {getRewardIcon(reward)}+{reward.amount.toLocaleString()}{' '}
       {getQuestRewardLabel(reward.type)}
@@ -234,20 +241,32 @@ export const QuestCard = ({
     !isVisuallyDisabled;
   const canRefresh =
     typeof quest.refreshCost === 'number' && !!onRefresh && !isVisuallyDisabled;
+  const multiplier = getQuestBonusMultiplier(quest, visibleRewards);
+  const hasBonus = multiplier > 1;
+  const showBonusHighlight = hasBonus && !isClaimed;
+  const eyebrowContent = eyebrow ?? getQuestChainLabel(quest);
   const disabledContentClass = classNames(
     'flex flex-col gap-2 transition-[opacity,filter] duration-200',
     isVisuallyDisabled && 'opacity-50 grayscale',
   );
 
   return (
-    <article className="relative overflow-hidden rounded-12 border border-border-subtlest-tertiary p-2">
+    <article
+      className={classNames(
+        'relative overflow-hidden rounded-12 border p-2',
+        showBonusHighlight
+          ? 'border-accent-cheese-default'
+          : 'border-border-subtlest-tertiary',
+        getQuestBonusContainerClassName(showBonusHighlight),
+      )}
+    >
       <div className="flex flex-col gap-2">
         <div className={disabledContentClass}>
           <header className="flex items-start justify-between gap-2">
             <div className="min-w-0 flex-1">
-              {eyebrow && (
+              {eyebrowContent && (
                 <p className="font-bold uppercase tracking-[0.12em] text-text-tertiary typo-caption2">
-                  {eyebrow}
+                  {eyebrowContent}
                 </p>
               )}
               <div className="flex items-center gap-2">
@@ -323,6 +342,7 @@ export const QuestCard = ({
                           reward.type
                         }-${index.toString()}`}
                         reward={reward}
+                        multiplier={quest.rewardMultipliers?.[reward.type] ?? 1}
                         rewardRef={(element) => {
                           rewardRefs.current[rewardKey] = element;
                         }}
@@ -331,16 +351,7 @@ export const QuestCard = ({
                   })}
                 </div>
                 {canRefresh && (
-                  <Button
-                    type="button"
-                    variant={ButtonVariant.Tertiary}
-                    size={ButtonSize.XSmall}
-                    icon={<RefreshIcon />}
-                    className="shrink-0"
-                    onClick={() => onRefresh?.(quest)}
-                  >
-                    Swap
-                  </Button>
+                  <QuestSwapButton quest={quest} onRefresh={onRefresh} />
                 )}
               </div>
             )}

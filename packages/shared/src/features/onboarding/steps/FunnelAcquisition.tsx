@@ -1,11 +1,5 @@
 import type { CSSProperties, ReactElement } from 'react';
-import React, {
-  useCallback,
-  useEffect,
-  useMemo,
-  useRef,
-  useState,
-} from 'react';
+import React, { useCallback, useMemo, useRef, useState } from 'react';
 import classNames from 'classnames';
 import { useMutation } from '@tanstack/react-query';
 import type { FunnelStepAcquisition } from '../types/funnel';
@@ -21,9 +15,6 @@ import {
 import { sanitizeMessage } from '../lib/utils';
 import { withIsActiveGuard } from '../shared/withActiveGuard';
 import { withShouldSkipStepGuard } from '../shared/withShouldSkipStepGuard';
-import { useIsOnboardingFunnel } from '../shared/FunnelStepDots';
-import { useConditionalFeature } from '../../../hooks/useConditionalFeature';
-import { featureOnboardingAcquisitionFollowUp } from '../../../lib/featureManagement';
 import {
   OnboardingHeadline,
   OnboardingSubheadline,
@@ -40,9 +31,6 @@ import { shuffleArray } from '../../../lib/func';
 import { acquisitionBrandColors } from '../../../styles/custom';
 import type { IconProps } from '../../../components/Icon';
 import { IconSize } from '../../../components/Icon';
-import { TextField } from '../../../components/fields/TextField';
-import { FieldSize } from '../../../components/fields/fieldSizes';
-import { isTouchDevice } from '../../../lib/tooltip';
 import { ChromeIcon } from '../../../components/icons/Browser/Chrome';
 import { CompassIcon } from '../../../components/icons/Compass';
 import { GitHubIcon } from '../../../components/icons/GitHub';
@@ -58,19 +46,6 @@ import { YoutubeIcon } from '../../../components/icons/Youtube';
 
 const DEFAULT_HEADLINE = 'How did you hear about us?';
 const OTHER_PLACEHOLDER = 'Where did you hear about us?';
-
-// Picks that get a second screen asking what exactly led people here.
-export const FOLLOW_UP_CHANNELS = [
-  AcquisitionChannel.SearchEngine,
-  AcquisitionChannel.AI,
-];
-
-const FOLLOW_UP_HEADLINES: Partial<Record<AcquisitionChannel, string>> = {
-  [AcquisitionChannel.SearchEngine]: 'What did you search for?',
-  [AcquisitionChannel.AI]: 'What did you ask the AI?',
-};
-const FOLLOW_UP_PLACEHOLDER = 'Type your answer';
-const FOLLOW_UP_HINT = 'Your best guess is fine.';
 
 // Catch-alls stay at the end, in this order, however the rest are ordered.
 const PINNED_LAST = [AcquisitionChannel.DontRemember, AcquisitionChannel.Other];
@@ -259,19 +234,16 @@ const orderOptions = (
 const collapseWhitespace = (text: string): string =>
   text.replace(/\s+/g, ' ').trim();
 
-// What the profile stores: the key, or `<key>:<detail>` when "Other" or a
-// follow-up channel comes with one. Whitespace is collapsed so the cap counts
-// characters people can see.
+// What the profile stores: the key, or `<key>:<detail>` when "Other" comes
+// with one. Whitespace is collapsed so the cap counts characters people can
+// see.
 export const getStoredChannel = (
   channel: AcquisitionChannel,
   detailText: string,
 ): string => {
   const detail = collapseWhitespace(detailText);
-  const keepsDetail =
-    channel === AcquisitionChannel.Other ||
-    FOLLOW_UP_CHANNELS.includes(channel);
 
-  if (!keepsDetail || !detail) {
+  if (channel !== AcquisitionChannel.Other || !detail) {
     return channel;
   }
 
@@ -316,91 +288,6 @@ const OtherDetail = ({
   </label>
 );
 
-interface AcquisitionFollowUpProps {
-  channel: AcquisitionChannel;
-  name: string;
-  isSaving: boolean;
-  onBack: () => void;
-  onSkip: () => void;
-  onSubmit: (detail: string) => void;
-}
-
-// The follow-up arm's second screen, the same for both picks but the
-// headline: what they searched for, or what they asked the AI.
-const AcquisitionFollowUp = ({
-  channel,
-  name,
-  isSaving,
-  onBack,
-  onSkip,
-  onSubmit,
-}: AcquisitionFollowUpProps): ReactElement => {
-  const inputRef = useRef<HTMLInputElement>();
-  const [answer, setAnswer] = useState('');
-  const headline = FOLLOW_UP_HEADLINES[channel];
-  const hasAnswer = !!answer.trim();
-  const submit = () => {
-    if (hasAnswer && !isSaving) {
-      onSubmit(answer);
-    }
-  };
-
-  // Only with a mouse and keyboard: phones either ignore it or show a focused
-  // field with no keyboard, which reads as broken.
-  useEffect(() => {
-    if (!isTouchDevice()) {
-      inputRef.current?.focus();
-    }
-  }, []);
-
-  return (
-    <FunnelStepCtaWrapper
-      isGlass
-      disabled={!hasAnswer}
-      loading={isSaving}
-      onBack={onBack}
-      onClick={submit}
-      skip={{ cta: 'Skip', onClick: onSkip, disabled: isSaving }}
-      containerClassName="flex w-full flex-1 flex-col items-center overflow-hidden"
-    >
-      <div
-        className={classNames(
-          funnelStepRail,
-          'z-1 flex flex-col items-center gap-6 py-6 pt-3',
-        )}
-      >
-        <OnboardingHeadline>{headline}</OnboardingHeadline>
-        <TextField
-          aria-label={headline}
-          autoComplete="off"
-          className={{ container: 'w-full' }}
-          disabled={isSaving}
-          enterKeyHint="go"
-          fieldSize={FieldSize.Large}
-          fieldType="tertiary"
-          hint={FOLLOW_UP_HINT}
-          inputId={`${name}-follow-up`}
-          inputRef={(input) => {
-            inputRef.current = input;
-          }}
-          label={FOLLOW_UP_PLACEHOLDER}
-          maxLength={ACQUISITION_DETAIL_MAX_LENGTH}
-          name={`${name}-follow-up`}
-          onKeyDown={(event) => {
-            if (event.key === 'Enter') {
-              event.preventDefault();
-              submit();
-            }
-          }}
-          placeholder={FOLLOW_UP_PLACEHOLDER}
-          value={answer}
-          valueChanged={setAnswer}
-        />
-      </div>
-    </FunnelStepCtaWrapper>
-  );
-};
-
 function FunnelAcquisitionComponent({
   id,
   parameters: {
@@ -415,15 +302,8 @@ function FunnelAcquisitionComponent({
   onTransition,
 }: FunnelStepAcquisition): ReactElement | null {
   const { logEvent } = useLogContext();
-  const isOnboarding = useIsOnboardingFunnel();
   const [value, setValue] = useState<AcquisitionChannel>();
-  const { value: isFollowUpArm } = useConditionalFeature({
-    feature: featureOnboardingAcquisitionFollowUp,
-    shouldEvaluate:
-      isOnboarding && !!value && FOLLOW_UP_CHANNELS.includes(value),
-  });
   const [otherDetail, setOtherDetail] = useState('');
-  const [followUp, setFollowUp] = useState<AcquisitionChannel>();
   const hasSavedRef = useRef(false);
   // Shuffled once per option set: re-ordering the list under a user who is
   // halfway through reading it is worse than the position bias it corrects.
@@ -492,11 +372,6 @@ function FunnelAcquisitionComponent({
       return;
     }
 
-    if (isOnboarding && isFollowUpArm && FOLLOW_UP_CHANNELS.includes(value)) {
-      setFollowUp(value);
-      return;
-    }
-
     // Text typed into "Other" stays behind when another channel is picked.
     save({
       channel: value,
@@ -516,24 +391,6 @@ function FunnelAcquisitionComponent({
     hasSavedRef.current = true;
     onTransition({ type: FunnelStepTransitionType.Skip });
   };
-
-  if (followUp) {
-    return (
-      <AcquisitionFollowUp
-        channel={followUp}
-        isSaving={isPending}
-        name={id}
-        onBack={() => !hasSavedRef.current && setFollowUp(undefined)}
-        onSkip={() => save({ channel: followUp, stored: followUp })}
-        onSubmit={(detail) =>
-          save({
-            channel: followUp,
-            stored: getStoredChannel(followUp, detail),
-          })
-        }
-      />
-    );
-  }
 
   return (
     <FunnelStepCtaWrapper

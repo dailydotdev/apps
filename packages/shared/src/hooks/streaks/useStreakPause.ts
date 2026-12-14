@@ -1,12 +1,13 @@
 import { useCallback } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { differenceInCalendarDays, format, parse, parseISO } from 'date-fns';
+import { differenceInCalendarDays } from 'date-fns';
 import { useAuthContext } from '../../contexts/AuthContext';
 import { useLogContext } from '../../contexts/LogContext';
 import { useToastNotification } from '../useToastNotification';
 import { generateQueryKey, RequestKey } from '../../lib/query';
 import { LogEvent } from '../../lib/log';
 import { DEFAULT_TIMEZONE, dateFormatInTimezone } from '../../lib/timezones';
+import { formatDatePattern, parseLocalDate } from '../../lib/dateFormat';
 import type { UserStreak, UserStreakPause } from '../../graphql/users';
 import type { ApiErrorResult } from '../../graphql/common';
 import { ApiError, getApiError } from '../../graphql/common';
@@ -45,13 +46,15 @@ export const isStreakDayPaused = (
 // Pause bounds are plain local dates, so format them as such instead of turning
 // them into instants that could shift a day in the device zone.
 export const formatStreakPauseDate = (date: string): string => {
-  const parsed = parse(date, LOCAL_DATE_FORMAT, new Date());
+  const parsed = parseLocalDate(date);
 
-  return Number.isNaN(parsed.getTime()) ? date : format(parsed, 'MMM d');
+  return Number.isNaN(parsed.getTime())
+    ? date
+    : formatDatePattern(parsed, 'MMM d');
 };
 
 export const getStreakPauseDays = ({ start, end }: UserStreakPause): number =>
-  differenceInCalendarDays(parseISO(end), parseISO(start)) + 1;
+  differenceInCalendarDays(parseLocalDate(end), parseLocalDate(start)) + 1;
 
 // Cancelling a pause that started before today still counts towards the
 // yearly limit; one starting today has not covered a day yet.

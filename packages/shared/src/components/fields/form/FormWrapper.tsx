@@ -1,8 +1,10 @@
 import type { MutableRefObject, ReactElement, ReactNode } from 'react';
 import React from 'react';
 import classNames from 'classnames';
-import type { ButtonProps } from '../../buttons/Button';
+import type { ButtonPropsWithoutColor } from '../../buttons/Button';
 import { Button, ButtonVariant } from '../../buttons/Button';
+import type { ButtonColorOf } from '../../buttons/common';
+import { buttonVariantColor } from '../../buttons/common';
 import { PageHeader, PageHeaderTitle } from '../../layout/common';
 import { ShellPage } from '../../shell/ShellPageContext';
 
@@ -20,8 +22,10 @@ export interface FormWrapperProps {
   className?: ClassName;
   form: string;
   copy?: Copy;
-  leftButtonProps?: ButtonProps<'button'>;
-  rightButtonProps?: ButtonProps<'button'>;
+  leftButtonProps?: ButtonPropsWithoutColor<'button'>;
+  rightButtonProps?: ButtonPropsWithoutColor<'button'> & {
+    color?: ButtonColorOf<ButtonVariant.Primary>;
+  };
   headerActions?: ReactNode;
   title?: string | React.ReactNode;
   isHeaderTitle?: boolean;
@@ -50,6 +54,7 @@ export function FormWrapper({
   inSheet = false,
 }: FormWrapperProps): ReactElement {
   const { left = 'Cancel', right = 'Submit' } = copy;
+  const { color: submitColor, ...submitProps } = rightButtonProps;
   const titleElement = (
     <PageHeaderTitle
       className={classNames(
@@ -64,12 +69,12 @@ export function FormWrapper({
 
   const submitButton = (
     <Button
-      {...rightButtonProps}
-      variant={ButtonVariant.Primary}
+      {...submitProps}
+      {...buttonVariantColor(ButtonVariant.Primary, submitColor)}
       form={form}
       className={classNames(
         inBlock && '!h-[2.375rem] !rounded-14',
-        rightButtonProps.className,
+        submitProps.className,
       )}
     >
       {right}
@@ -107,10 +112,10 @@ export function FormWrapper({
             {left}
           </Button>
           <Button
-            {...rightButtonProps}
-            variant={ButtonVariant.Primary}
+            {...submitProps}
+            {...buttonVariantColor(ButtonVariant.Primary, submitColor)}
             form={form}
-            className={classNames('flex-1', rightButtonProps.className)}
+            className={classNames('flex-1', submitProps.className)}
           >
             {right}
           </Button>

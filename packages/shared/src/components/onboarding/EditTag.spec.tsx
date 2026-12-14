@@ -3,10 +3,6 @@ import { render, screen } from '@testing-library/react';
 import { EditTag } from './EditTag';
 import type { FeedSettings } from '../../graphql/feedSettings';
 
-jest.mock('../../hooks/useConditionalFeature', () => ({
-  useConditionalFeature: () => ({ value: false, isLoading: false }),
-}));
-
 jest.mock('../tags/TagSelection', () => ({
   TagSelection: () => <div />,
 }));

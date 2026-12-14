@@ -1,7 +1,6 @@
-import type { HTMLAttributes, ReactNode } from 'react';
+import type { HTMLAttributes, ReactElement, ReactNode } from 'react';
 import React from 'react';
 import classNames from 'classnames';
-import type { ReactElement } from 'react-markdown/lib/react-markdown';
 import styles from './Card.module.css';
 import classed from '../../../lib/classed';
 import type { Post } from '../../../graphql/posts';
@@ -54,16 +53,6 @@ const cardClassess =
   'snap-start relative max-h-cardLarge h-full flex flex-col p-0 rounded-16 border border-border-subtlest-tertiary hover:border-border-subtlest-secondary bg-background-subtle';
 
 export const Card = classed('article', styles.card, cardClassess);
-
-/**
- * A card without its chrome. Keeps the module class, which routes pointer
- * events past the card body to the links inside it.
- */
-export const FlatCard = classed(
-  'article',
-  styles.card,
-  'relative flex flex-col',
-);
 
 export const ClickableCard = classed('article', cardClassess);
 

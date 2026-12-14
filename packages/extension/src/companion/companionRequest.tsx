@@ -2,9 +2,10 @@ import browser from 'webextension-polyfill';
 import { initialDataKey } from '@dailydotdev/shared/src/lib/constants';
 import { ExtensionMessageType } from '@dailydotdev/shared/src/lib/extension';
 import { gqlRequest } from '@dailydotdev/shared/src/graphql/common';
+// eslint-disable-next-line no-restricted-imports
 import { graphqlUrl } from '@dailydotdev/shared/src/lib/config';
 
-const proxyRequest = {
+const proxyRequest: ProxyHandler<typeof gqlRequest> = {
   apply(_, __, args) {
     const { [initialDataKey]: initial, ...variables } = args?.[1];
 

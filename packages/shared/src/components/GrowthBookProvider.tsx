@@ -16,22 +16,15 @@ import {
   GrowthBook,
   GrowthBookContext,
   GrowthBookProvider as Provider,
-  useFeatureValue,
-  useFeatureIsOn as gbUseFeatureIsOn,
 } from '@growthbook/growthbook-react';
 import type { WidenPrimitives, JSONValue } from '@growthbook/growthbook';
-import dynamic from 'next/dynamic';
 import { isGBDevMode, isProduction } from '../lib/constants';
 import type { BootApp, BootCacheData } from '../lib/boot';
 import { apiUrl } from '../lib/config';
 import { useRequestProtocol } from '../hooks/useRequestProtocol';
 import type { Feature } from '../lib/featureManagement';
-import { feature as localFeature } from '../lib/featureManagement';
 import { useViewSize, ViewSize } from '../hooks/useViewSize';
 
-const ServerError = dynamic(
-  () => import(/* webpackChunkName: "serverError" */ './errors/ServerError'),
-);
 type GetFeatureValue = <T extends JSONValue>(
   feature: Feature<T>,
 ) => WidenPrimitives<T> | undefined;
@@ -100,7 +93,7 @@ export const GrowthBookProvider = ({
   });
   const isMobile = useViewSize(ViewSize.MobileL);
 
-  const callback = useRef<Context['trackingCallback']>();
+  const callback = useRef<Context['trackingCallback']>(undefined);
   const [gb] = useState<GrowthBook>(
     () =>
       new GrowthBook({
@@ -192,18 +185,6 @@ export const GrowthBookProvider = ({
     ),
   };
 
-  const errorFeatureOn = gb.getFeatureValue(
-    localFeature.showError.id,
-    localFeature.showError.defaultValue,
-  );
-  if (errorFeatureOn) {
-    return (
-      <div className="mx-2 flex h-screen items-center justify-center">
-        <ServerError />
-      </div>
-    );
-  }
-
   return (
     <FeaturesReadyContext.Provider value={featuresReadyContext}>
       <Provider growthbook={gb}>{children}</Provider>
@@ -211,14 +192,22 @@ export const GrowthBookProvider = ({
   );
 };
 
-export const useFeatureIsOn = (feature?: Feature<JSONValue>): boolean =>
-  feature ? gbUseFeatureIsOn(feature.id) : false;
-
-export const useFeature: GetFeatureValue = (feature) =>
-  useFeatureValue(feature.id, feature.defaultValue);
-
 export const useGrowthBookContext = (): GrowthBookContextValue =>
   useContext(GrowthBookContext);
+
+export const useFeatureIsOn = (feature?: Feature<JSONValue>): boolean => {
+  const { growthbook } = useGrowthBookContext();
+
+  return !!feature && !!growthbook?.isOn(feature.id);
+};
+
+export const useFeature: GetFeatureValue = (feature) => {
+  const { growthbook } = useGrowthBookContext();
+
+  return growthbook
+    ? growthbook.getFeatureValue(feature.id, feature.defaultValue)
+    : (feature.defaultValue as WidenPrimitives<typeof feature.defaultValue>);
+};
 
 // Re-exported so harnesses (Storybook, tests) can pin an experiment arm without
 // depending on the GrowthBook package directly.

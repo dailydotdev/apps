@@ -14,12 +14,10 @@ import React, {
 import dynamic from 'next/dynamic';
 import classNames from 'classnames';
 import { useRouter } from 'next/router';
-import {
-  cancelIdleCallback,
-  requestIdleCallback,
-} from 'next/dist/client/request-idle-callback';
 import type { QueryKey } from '@tanstack/react-query';
-import type { FeedGridWidgets, FeedProps } from './Feed';
+import { cancelIdleCallback, requestIdleCallback } from '../lib/idleCallback';
+import { lazyComponent } from '../lib/lazyComponent';
+import type { FeedProps } from './Feed';
 import Feed from './Feed';
 import { feedGutter, feedWidth, listFeedGutter } from './utilities/common';
 import { PlaceholderFeed } from './cards/placeholder/PlaceholderFeed';
@@ -43,6 +41,7 @@ import {
   ANONYMOUS_FEED_QUERY,
   CUSTOM_FEED_QUERY,
   feedV2SupportedTypes,
+  feedV2SurveyType,
   FEED_V2_EXPLAIN_QUERY,
   FEED_V2_QUERY,
   FOLLOWING_FEED_QUERY,
@@ -55,7 +54,7 @@ import { generateQueryKey, OtherFeedPage } from '../lib/query';
 import SettingsContext from '../contexts/SettingsContext';
 import usePersistentContext from '../hooks/usePersistentContext';
 import AlertContext from '../contexts/AlertContext';
-import { useFeature, useFeaturesReadyContext } from './GrowthBookProvider';
+import { useFeature } from './GrowthBookProvider';
 import {
   algorithms,
   DEFAULT_ALGORITHM_INDEX,
@@ -73,14 +72,13 @@ import {
 } from '../hooks';
 import { useIsPhone } from '../hooks/useViewSize';
 import { FeedLayoutMobileFeedPages } from '../hooks/useFeedLayout';
-import { feedNameToHeading, v2FeedSideInsetClass } from './feeds/FeedContainer';
+import { feedNameToHeading } from './feeds/FeedContainer';
 import { pageHeaderClassName } from './layout/PageHeader';
 import {
   customFeedVersion,
   discussedFeedVersion,
   feature,
   featureFeedChips,
-  featureFeedHero,
   FeedChipsVariant,
   followingFeedVersion,
   latestFeedVersion,
@@ -88,22 +86,6 @@ import {
   upvotedFeedVersion,
 } from '../lib/featureManagement';
 import type { FeedContainerProps } from './feeds';
-import { FeedHero } from './feeds/hero/FeedHero';
-import {
-  useFeedWidgetFeedState,
-  useFeedWidgetRailState,
-  useFeedWidgetsPromo,
-} from '../features/feedWidgets/feedState';
-import {
-  FeedWidgetCellLoading,
-  FeedWidgetPromo,
-  FeedWidgetSlot,
-  InFeedWidgetsProvider,
-  useInFeedWidgetsState,
-} from '../features/feedWidgets/InFeedWidgetsContext';
-import type { InFeedWidgetsContextValue } from '../features/feedWidgets/InFeedWidgetsContext';
-import type { FeedWidget } from '../features/feedWidgets/types';
-import { FEED_WIDGETS_PROMO_FROM } from '../features/feedWidgets/types';
 import { getFeedName } from '../lib/feed';
 import { ClientQuestEventType } from '../graphql/quests';
 import { ExploreTabs, tabToUrl, urlToTab } from './header';
@@ -132,106 +114,12 @@ import {
 import { useFeedExplainMode } from '../features/feedExplain/useFeedExplainMode';
 import { useFeedTuneState } from '../features/feedExplain/useFeedTuneState';
 import { FeedTuneProvider } from '../features/feedExplain/FeedTuneContext';
-import { FeedExplainBar } from '../features/feedExplain/components/FeedExplainBar';
 
-// Their own chunk, so readers who never place a widget never download it;
-// the placeholder holds a card's cell while it loads.
-const FeedWidgetCell = dynamic(
-  () =>
-    import(
-      /* webpackChunkName: "inFeedWidgets" */ '../features/feedWidgets/InFeedWidgets'
-    ).then((mod) => mod.FeedWidgetCell),
-  { loading: () => <FeedWidgetCellLoading /> },
-);
-
-const FeedWidgetEditor = dynamic(() =>
+const FeedExplainBar = lazyComponent(() =>
   import(
-    /* webpackChunkName: "inFeedWidgets" */ '../features/feedWidgets/InFeedWidgets'
-  ).then((mod) => mod.FeedWidgetEditor),
+    /* webpackChunkName: "feedExplainBar" */ '../features/feedExplain/components/FeedExplainBar'
+  ).then((mod) => mod.FeedExplainBar),
 );
-
-/**
- * The grid's view of the reader's widgets: where they sit, and in Customize
- * mode a cover over every card's slot. The editor (the gallery, the bar with
- * Done) only loads once the reader customizes.
- */
-const useFeedGridWidgets = ({
-  state: { isEnabled, isEditing, addingSlot },
-  widgets,
-  feedName,
-}: {
-  state: InFeedWidgetsContextValue;
-  widgets: FeedWidget[];
-  feedName: string;
-}): { feedWidgets?: FeedGridWidgets; editor: ReactNode } => {
-  const promo = useFeedWidgetsPromo();
-  const [isPromoClosed, setIsPromoClosed] = useState(false);
-  const isPromoOpen =
-    promo.isOpen && !isPromoClosed && !isEditing && addingSlot === null;
-  const { countView, done } = promo;
-  // Closed here at once, before the write lands.
-  const closePromo = useCallback(() => {
-    setIsPromoClosed(true);
-    done();
-  }, [done]);
-  const feedWidgets = useMemo<FeedGridWidgets | undefined>(
-    () =>
-      isEnabled
-        ? {
-            widgets,
-            // The wrapper holds the span, so the cell's loading state is as
-            // wide as the widget it stands in for.
-            renderWidget: (widget, { columns, left, right }) => (
-              <div
-                className="flex min-w-0"
-                style={
-                  columns > 1 ? { gridColumn: `span ${columns}` } : undefined
-                }
-              >
-                <FeedWidgetCell
-                  widget={widget}
-                  feedName={feedName}
-                  columns={columns}
-                  moveTargets={{ left, right }}
-                />
-              </div>
-            ),
-            renderSlot: isEditing
-              ? (index) => <FeedWidgetSlot slot={index} />
-              : undefined,
-            promo: isPromoOpen
-              ? {
-                  from: FEED_WIDGETS_PROMO_FROM,
-                  render: (index) => (
-                    <FeedWidgetPromo
-                      slot={index}
-                      onView={countView}
-                      onDone={closePromo}
-                    />
-                  ),
-                }
-              : undefined,
-          }
-        : undefined,
-    [
-      isEnabled,
-      isEditing,
-      widgets,
-      feedName,
-      isPromoOpen,
-      countView,
-      closePromo,
-    ],
-  );
-
-  return {
-    feedWidgets,
-    editor:
-      isEnabled && (isEditing || addingSlot !== null) ? (
-        <FeedWidgetEditor />
-      ) : null,
-  };
-};
 
 const FeedTunePanel = dynamic(() =>
   import(
@@ -532,47 +420,12 @@ export default function MainFeedLayout({
     [showExploreChips, exploreCategories, feeds],
   );
 
-  const isMainFeedPage =
-    feedName === SharedFeedPage.MyFeed || feedName === SharedFeedPage.Popular;
-  const { isFlagOn: isFeedWidgetsFlagOn, isEnabled: isFeedWidgetsEnabled } =
-    useFeedWidgetRailState(feedName);
-  const { value: isFeedHeroFlagOn } = useConditionalFeature({
-    feature: featureFeedHero,
-    shouldEvaluate: isMainFeedPage && !isFeedWidgetsFlagOn,
-  });
-  // A first visit learns its flags with the boot, a commit after its settings.
-  // Until then the rail may or may not come, so nothing of the feed paints
-  // that it could push down.
-  const { settled: areFeaturesSettled } = useFeaturesReadyContext();
-  const isAwaitingFeatures = isMainFeedPage && !areFeaturesSettled;
   // The card sits above the feed, so the feed waits for its verdict the way
   // it waits for the flags: painted once, in its final place.
   const picksHero = useWeeklyPicksHero({ enabled: isHomePage });
   const isAwaitingPicksHero = isHomePage && !picksHero.isSettled;
-  // The widgets are the hero's successor: where they are on, the hero yields,
-  // and a reader who turned them off gets the plain feed, not the hero back.
-  const isFeedHeroEnabled = isFeedHeroFlagOn && !isFeedWidgetsFlagOn;
   const homeTabGapClassName =
     isHomeTabFeed && !isExtension && 'pt-2 tablet:pt-0';
-  // Where the widgets sit and what the grid must not repeat, known before it
-  // paints and never waiting on the widgets' own code or data.
-  const widgetFeedState = useFeedWidgetFeedState({
-    enabled: isFeedWidgetsEnabled && isMainFeedPage,
-  });
-  const inFeedWidgets = useInFeedWidgetsState(
-    isFeedWidgetsEnabled && isMainFeedPage,
-  );
-  const { feedWidgets, editor: feedWidgetEditor } = useFeedGridWidgets({
-    state: inFeedWidgets,
-    widgets: widgetFeedState.widgets,
-    feedName,
-  });
-  // The hero reports back rather than being asked: it only has a placement once
-  // its column exists and an ad has come back for it, and it renders nothing at
-  // all until its headlines resolve.
-  const [isHeroAdVisible, setIsHeroAdVisible] = useState(false);
-  const [isHeroRendered, setIsHeroRendered] = useState(false);
-
   const { isSearchPageLaptop } = useSearchResultsLayout();
 
   const config = useMemo(() => {
@@ -633,6 +486,10 @@ export default function MainFeedLayout({
       dynamicFeedConfig?.queryIfLogged || feedConfig.queryIfLogged || null,
     );
     const shouldRequestFeedV2Highlights = query === FEED_V2_QUERY;
+    // The feed survey card is for signed-in users on My Feed; the API decides
+    // when a user is due it
+    const shouldRequestFeedSurvey =
+      !!user && feedName === SharedFeedPage.MyFeed;
 
     return {
       requestKey: feedConfig.requestKey,
@@ -642,7 +499,9 @@ export default function MainFeedLayout({
         ...dynamicFeedConfig?.variables,
         ...(shouldRequestFeedV2Highlights
           ? {
-              supportedTypes: feedV2SupportedTypes,
+              supportedTypes: shouldRequestFeedSurvey
+                ? [...feedV2SupportedTypes, feedV2SurveyType]
+                : feedV2SupportedTypes,
               highlightsLimit: FEED_V2_HIGHLIGHTS_LIMIT,
             }
           : {}),
@@ -709,14 +568,15 @@ export default function MainFeedLayout({
       closeTune();
     }
   }, [isTuneOpen, canExplain, isExplaining, feedName, closeTune]);
-  // Where For You explains its posts, Debug's card, Tune and the hidden
-  // post's Show less offer load once the page is idle, so none of them waits
-  // for its chunk when first used.
+  // Where For You explains its posts, Debug's bar and card, Tune and the
+  // hidden post's Show less offer load once the page is idle, so none of them
+  // waits for its chunk when first used.
   useEffect(() => {
     if (!canExplainPosts) {
       return undefined;
     }
     const handle = requestIdleCallback(() => {
+      FeedExplainBar.preload();
       Promise.all([
         import(
           /* webpackChunkName: "feedExplainCard" */ '../features/feedExplain/components/FeedExplainCard'
@@ -1051,38 +911,6 @@ export default function MainFeedLayout({
         {chipsNode}
       </div>
     ) : undefined;
-  // The hero is a sibling of the v2 grid, so it repeats the grid's inset and
-  // card border rules. No bottom margin from `tablet` up, where the grid
-  // already opens with that inset; mobile keeps one as the only separator.
-  const isV2Grid = isLaptopLayout && !shouldUseListFeedLayout;
-  const heroInsetClassName = classNames(
-    'w-full',
-    isV2Grid &&
-      classNames(
-        v2FeedSideInsetClass,
-        '[&_article:hover]:!border-border-subtlest-tertiary [&_article]:!border-border-subtlest-quaternary',
-      ),
-  );
-  const heroClassName = classNames(
-    heroInsetClassName,
-    'tablet:pt-6',
-    isV2Grid ? 'mb-8 tablet:mb-0' : 'mb-8',
-  );
-  // Left undefined when neither is on so `Feed` keeps its own top slot.
-  let topContent = chipsTopContent;
-  if (isFeedHeroEnabled) {
-    topContent = (
-      <>
-        <FeedHero
-          feedName={feedName}
-          className={heroClassName}
-          onAdVisibleChange={setIsHeroAdVisible}
-          onRenderedChange={setIsHeroRendered}
-        />
-        {chipsTopContent}
-      </>
-    );
-  }
 
   // Both pin to the window's bottom edge, so an anonymous visitor gets the
   // signup banner or the sponsor dock, never both. Auth unknown counts as
@@ -1114,164 +942,141 @@ export default function MainFeedLayout({
     : feedProps?.feedQueryKey;
 
   return (
-    <InFeedWidgetsProvider value={inFeedWidgets}>
-      <FeedTuneProvider
-        baseQueryKey={isTuning ? tuneBaseKey : undefined}
-        previewQueryKey={tunePreviewKey}
-      >
-        {showExploreV2PageHeader && (
-          <header className={classNames(pageHeaderClassName, '!py-0')}>
-            {/* Sort options as pill tabs — same navbar as the Tags / Squad
-              directory pages, not the underlined TabContainer. `tab`/
-              `onTabChange` are the same pair tablet hands FeedExploreHeader, so
-              the extension switches the feed in place here too. */}
-            <FeedExploreTabs tab={tab} setTab={onTabChange} />
-          </header>
-        )}
-        {isProviderSearch && searchQuery && (
-          <header
-            className={classNames(
-              pageHeaderClassName,
-              'hidden !py-0 tablet:flex',
-            )}
-          >
-            <SearchProviderNavbar
-              query={searchQuery}
-              provider={searchProvider}
-            />
-          </header>
-        )}
-        {showFeedV2PageHeader && (
-          <header
-            className={classNames(
-              pageHeaderClassName,
-              '!py-0',
-              // The floating card clips with `overflow-clip`, so a sticky
-              // descendant pins to the viewport under the fixed chrome.
-              !!pageHeaderContent &&
-                'sticky top-[var(--sticky-header-offset)] z-3 bg-background-default',
-            )}
-          >
-            {pageHeaderContent || v2ActionButtons || (
-              <strong className="min-w-0 flex-1 truncate typo-callout">
-                {feedHeading}
-              </strong>
-            )}
-          </header>
-        )}
-        <FeedPageLayoutComponent
+    <FeedTuneProvider
+      baseQueryKey={isTuning ? tuneBaseKey : undefined}
+      previewQueryKey={tunePreviewKey}
+    >
+      {showExploreV2PageHeader && (
+        <header className={classNames(pageHeaderClassName, '!py-0')}>
+          {/* Sort options as pill tabs — same navbar as the Tags / Squad
+            directory pages, not the underlined TabContainer. `tab`/
+            `onTabChange` are the same pair tablet hands FeedExploreHeader, so
+            the extension switches the feed in place here too. */}
+          <FeedExploreTabs tab={tab} setTab={onTabChange} />
+        </header>
+      )}
+      {isProviderSearch && searchQuery && (
+        <header
           className={classNames(
-            'relative',
-            disableTopPadding && '!pt-0',
-            // Room for Tune beside the feed, or under it on a phone.
-            isTuning && (isLaptop ? 'pr-[28rem]' : 'pb-[60vh]'),
+            pageHeaderClassName,
+            'hidden !py-0 tablet:flex',
           )}
         >
-          {isExploreRoot && (!hasMounted || isPhoneWidth) && (
-            <div className="tablet:hidden">
-              <ExploreSortMenu />
-              <SpotlightField />
-            </div>
+          <SearchProviderNavbar query={searchQuery} provider={searchProvider} />
+        </header>
+      )}
+      {showFeedV2PageHeader && (
+        <header
+          className={classNames(
+            pageHeaderClassName,
+            '!py-0',
+            // The floating card clips with `overflow-clip`, so a sticky
+            // descendant pins to the viewport under the fixed chrome.
+            !!pageHeaderContent &&
+              'sticky top-[var(--sticky-header-offset)] z-3 bg-background-default',
           )}
-          {isAnyExplore && !showExploreV2PageHeader && !isPhone && (
-            <div className="hidden tablet:contents">
-              <FeedExploreComponent />
-            </div>
+        >
+          {pageHeaderContent || v2ActionButtons || (
+            <strong className="min-w-0 flex-1 truncate typo-callout">
+              {feedHeading}
+            </strong>
           )}
-          {isSearchOn && !isSearchPageLaptop && search}
-          {isSearchOn && !isSearchPageLaptop && isPhone && (
-            <>
-              <ShellPage
-                title={searchQuery || 'Search'}
-                actions={
-                  !isProviderSearch && <SearchMobileFiltersButton square />
-                }
-                row={searchProviderSegments}
-              />
-              <SpotlightField query={searchQuery || undefined} />
-            </>
-          )}
-          {isSearchOn &&
-            !isSearchPageLaptop &&
-            !isPhone &&
-            !isProviderSearch && (
-              <div
-                className={classNames(
-                  'mb-3 hidden justify-end px-4 tablet:flex',
-                  feedWidthClassName,
-                )}
-                style={feedWidthStyle}
-              >
-                <SearchMobileFiltersButton />
-              </div>
-            )}
-          {isSearchOn &&
-            isFinder &&
-            !isSearchPageLaptop &&
-            !isProviderSearch && <AskSearchBanner className="mx-4 mb-4" />}
-          {!isExtension && isHomePage && (
-            <WebappShortcutsRow className="px-4 pb-2" />
-          )}
-          {isProviderSearch && searchQuery && (
-            <SearchProviderResults
-              key={searchProvider}
-              provider={searchProvider}
-              query={searchQuery}
-            />
-          )}
-          {isHomePage && <WeeklyPicksHero hero={picksHero} />}
-          {feedProps && (
-            <Feed
-              {...feedProps}
-              shortcuts={shortcuts}
-              topContent={topContent}
-              // The flag, not the hero's render: this placement logs an
-              // impression, so it has to be suppressed from the first paint
-              // rather than flickering in and out as the hero resolves. Held
-              // too while the picks card decides, so the two land together.
-              disableTopHero={isFeedHeroEnabled || isAwaitingPicksHero}
-              // The render, so a hero that finds no headlines hands the
-              // highlights card and row one back to the grid.
-              disableHighlightCards={
-                isHeroRendered || widgetFeedState.hasHappeningNow
-              }
-              skipFirstAd={isHeroAdVisible}
-              deferWideCards={
-                isHeroRendered || widgetFeedState.hasTopStoryFirst
-              }
-              excludedPostIds={widgetFeedState.excludedPostIds}
-              feedWidgets={feedWidgets}
-              className={classNames(
-                !isFinder && gutterClassName,
-                homeTabGapClassName,
-                (isAwaitingFeatures || isAwaitingPicksHero) && 'invisible',
-              )}
-            />
-          )}
-          {isExplainFeed && <FeedExplainBar isHidden={isTuning} />}
-          {isFeedPending && isPhone && (
-            <PlaceholderFeed
-              className={classNames(
-                !isFinder && gutterClassName,
-                homeTabGapClassName,
-                (isAwaitingFeatures || isAwaitingPicksHero) && 'invisible',
-              )}
-            />
-          )}
-          {children}
-          {showSignupBanner && <PublicPageSignupBanner />}
-        </FeedPageLayoutComponent>
-        {/* Docked outside the page container so it spans the feed column and
-          pins to the window, and mounted here rather than in each app's
-          MainFeedPage because this is the one component both the webapp and
-          the extension new tab render — and the only place the feed name is
-          already resolved from `default` to the reader's own feed. */}
-        {isSponsorStripEnabled && <SponsorStrip />}
-        {isTuning && (
-          <FeedTunePanel version={explainVersion} isSheet={!isLaptop} />
+        </header>
+      )}
+      <FeedPageLayoutComponent
+        className={classNames(
+          'relative',
+          disableTopPadding && '!pt-0',
+          // Room for Tune beside the feed, or under it on a phone.
+          isTuning && (isLaptop ? 'pr-[28rem]' : 'pb-[60vh]'),
         )}
-        {feedWidgetEditor}
-      </FeedTuneProvider>
-    </InFeedWidgetsProvider>
+      >
+        {isExploreRoot && (!hasMounted || isPhoneWidth) && (
+          <div className="tablet:hidden">
+            <ExploreSortMenu />
+            <SpotlightField />
+          </div>
+        )}
+        {isAnyExplore && !showExploreV2PageHeader && !isPhone && (
+          <div className="hidden tablet:contents">
+            <FeedExploreComponent />
+          </div>
+        )}
+        {isSearchOn && !isSearchPageLaptop && search}
+        {isSearchOn && !isSearchPageLaptop && isPhone && (
+          <>
+            <ShellPage
+              title={searchQuery || 'Search'}
+              actions={
+                !isProviderSearch && <SearchMobileFiltersButton square />
+              }
+              row={searchProviderSegments}
+            />
+            <SpotlightField query={searchQuery || undefined} />
+          </>
+        )}
+        {isSearchOn && !isSearchPageLaptop && !isPhone && !isProviderSearch && (
+          <div
+            className={classNames(
+              'mb-3 hidden justify-end px-4 tablet:flex',
+              feedWidthClassName,
+            )}
+            style={feedWidthStyle}
+          >
+            <SearchMobileFiltersButton />
+          </div>
+        )}
+        {isSearchOn && isFinder && !isSearchPageLaptop && !isProviderSearch && (
+          <AskSearchBanner className="mx-4 mb-4" />
+        )}
+        {!isExtension && isHomePage && (
+          <WebappShortcutsRow className="px-4 pb-2" />
+        )}
+        {isProviderSearch && searchQuery && (
+          <SearchProviderResults
+            key={searchProvider}
+            provider={searchProvider}
+            query={searchQuery}
+          />
+        )}
+        {isHomePage && <WeeklyPicksHero hero={picksHero} />}
+        {feedProps && (
+          <Feed
+            {...feedProps}
+            shortcuts={shortcuts}
+            topContent={chipsTopContent}
+            // This placement logs an impression, so it is held while the
+            // picks card decides, and the two land together.
+            disableTopHero={isAwaitingPicksHero}
+            className={classNames(
+              !isFinder && gutterClassName,
+              homeTabGapClassName,
+              isAwaitingPicksHero && 'invisible',
+            )}
+          />
+        )}
+        {isExplainFeed && <FeedExplainBar isHidden={isTuning} />}
+        {isFeedPending && isPhone && (
+          <PlaceholderFeed
+            className={classNames(
+              !isFinder && gutterClassName,
+              homeTabGapClassName,
+              isAwaitingPicksHero && 'invisible',
+            )}
+          />
+        )}
+        {children}
+        {showSignupBanner && <PublicPageSignupBanner />}
+      </FeedPageLayoutComponent>
+      {/* Docked outside the page container so it spans the feed column and
+        pins to the window, and mounted here rather than in each app's
+        MainFeedPage because this is the one component both the webapp and
+        the extension new tab render — and the only place the feed name is
+        already resolved from `default` to the reader's own feed. */}
+      {isSponsorStripEnabled && <SponsorStrip />}
+      {isTuning && (
+        <FeedTunePanel version={explainVersion} isSheet={!isLaptop} />
+      )}
+    </FeedTuneProvider>
   );
 }

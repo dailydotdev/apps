@@ -18,8 +18,6 @@ import { Origin } from '../../../lib/log';
 import { largeNumberFormat } from '../../../lib/numberFormat';
 import { Tooltip } from '../../tooltip/Tooltip';
 import { IconSize } from '../../Icon';
-import { useEngagementBarV2 } from '../../../hooks/useEngagementBarV2';
-import { ReaderFloatingActionBar as ReaderFloatingActionBarV2 } from './ReaderFloatingActionBar.v2';
 
 type ReaderFloatingActionBarProps = {
   post: Post;
@@ -35,7 +33,7 @@ const iconActionButtonClasses =
   '!h-11 !w-11 !min-w-11 !rounded-12 !p-0 !justify-center';
 const countClasses = 'text-text-tertiary typo-callout tabular-nums';
 
-function ReaderFloatingActionBarV1({
+export function ReaderFloatingActionBar({
   post,
   onCommentClick,
 }: ReaderFloatingActionBarProps): ReactElement {
@@ -147,14 +145,4 @@ function ReaderFloatingActionBarV1({
       </Tooltip>
     </div>
   );
-}
-
-export function ReaderFloatingActionBar(
-  props: ReaderFloatingActionBarProps,
-): ReactElement {
-  const useV2 = useEngagementBarV2();
-  if (useV2) {
-    return <ReaderFloatingActionBarV2 {...props} />;
-  }
-  return <ReaderFloatingActionBarV1 {...props} />;
 }

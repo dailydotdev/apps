@@ -157,7 +157,7 @@ const PlanHero = ({
                 [PlanStatus.Active]: 'Active',
                 [PlanStatus.PastDue]: 'Payment failed',
                 [PlanStatus.Ending]: 'Ending soon',
-                [PlanStatus.Cancelled]: 'Cancelled',
+                [PlanStatus.Cancelled]: 'Canceled',
               }[status]
             }
           </span>
@@ -580,7 +580,7 @@ export const ManageProposed = ({
       <div className="flex flex-col gap-6 p-6">
         {status === PlanStatus.Cancelled && (
           <Notice title="Your 9.8K in cashback is waiting">
-            Your plan was cancelled. The balance stays frozen until you pick a
+            Your plan was canceled. The balance stays frozen until you pick a
             plan again, and your page and posts are all still here.
           </Notice>
         )}

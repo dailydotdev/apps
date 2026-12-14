@@ -10,7 +10,7 @@ import {
   ShieldPlusIcon,
   ShieldWarningIcon,
 } from '../icons';
-import type { IconSize } from '../Icon';
+import type { IconSize, IconProps } from '../Icon';
 import { useSettingsContext } from '../../contexts/SettingsContext';
 import { usePlusSubscription, useClickbaitTries } from '../../hooks';
 import { SidebarSettingsFlags } from '../../graphql/settings';
@@ -24,8 +24,6 @@ import { webappUrl } from '../../lib/constants';
 import { FeedSettingsMenu } from '../feeds/FeedSettings/types';
 import { Tooltip } from '../tooltip/Tooltip';
 import { useHasIntroQuests } from '../../hooks/useHasIntroQuests';
-import { useConditionalFeature } from '../../hooks/useConditionalFeature';
-import { featureClickbaitShieldIntroQuests } from '../../lib/featureManagement';
 import { useLaptopLayout } from '../../hooks/layout/useLaptopLayout';
 
 export const ToggleClickbaitShield = ({
@@ -50,10 +48,6 @@ export const ToggleClickbaitShield = ({
   const { maxTries, hasUsedFreeTrial, triesLeft } = useClickbaitTries();
   const isClickbaitShieldEnabled = flags?.clickbaitShieldEnabled ?? false;
   const hasIntroQuests = useHasIntroQuests({ shouldEvaluate: !isPlus });
-  const { value: showDuringIntroQuests } = useConditionalFeature({
-    feature: featureClickbaitShieldIntroQuests,
-    shouldEvaluate: !isPlus && hasIntroQuests,
-  });
   // Laptop renders this button inside the page-header strip alongside
   // MyFeedHeading; use the consistent Medium + Tertiary
   // sizing so the whole strip reads as one button family.
@@ -64,13 +58,13 @@ export const ToggleClickbaitShield = ({
     variant: isLaptopLayout ? ButtonVariant.Tertiary : ButtonVariant.Float,
     iconSecondaryOnHover: true,
   };
-  const sizedIcon = (icon: ReactElement, className?: string) =>
+  const sizedIcon = (icon: ReactElement<IconProps>, className?: string) =>
     iconSize
       ? React.cloneElement(icon, { size: iconSize, className })
       : React.cloneElement(icon, { className });
 
   if (!isPlus) {
-    if (hasIntroQuests && !showDuringIntroQuests) {
+    if (hasIntroQuests) {
       return null;
     }
     let tooltipContent = `Get clear, more informative titles with Clickbait Shield. You can try it ${triesLeft} more times for free this month.`;

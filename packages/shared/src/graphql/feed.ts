@@ -2,6 +2,7 @@ import { gql } from 'graphql-request';
 import { CUSTOM_FEED_FRAGMENT, FEED_POST_FRAGMENT } from './fragments';
 import { POST_HIGHLIGHT_FRAGMENT, type PostHighlight } from './highlights';
 import type { Post } from './posts';
+import type { FeedSurvey } from './feedSurvey';
 import type { FeedItemExplain } from '../features/feedExplain/types';
 import { PostType } from '../types';
 import type { Connection } from './common';
@@ -41,6 +42,8 @@ export const SUPPORTED_TYPES = `$supportedTypes: [String!] = ["${joinedTypes}"]`
 export const FEED_V2_HIGHLIGHTS_LIMIT = 5;
 
 export const feedV2SupportedTypes = [...baseFeedSupportedTypes, 'highlight'];
+// Asked for only by users in the feed survey experiment
+export const feedV2SurveyType = 'survey';
 
 export interface FeedData {
   page: Connection<Post>;
@@ -58,7 +61,13 @@ export type FeedHighlightsItem = {
   feedMeta: string | null;
 };
 
-export type FeedApiItem = FeedPostItem | FeedHighlightsItem;
+export type FeedSurveyItem = {
+  itemType: 'survey';
+  survey: FeedSurvey;
+  feedMeta: string | null;
+};
+
+export type FeedApiItem = FeedPostItem | FeedHighlightsItem | FeedSurveyItem;
 
 export interface FeedItemData {
   page: Connection<FeedApiItem>;
@@ -79,7 +88,16 @@ type FeedV2HighlightsItem = {
   highlights?: PostHighlight[];
 };
 
-export type FeedV2Item = FeedV2PostItem | FeedV2HighlightsItem;
+type FeedV2SurveyItem = {
+  __typename?: 'FeedSurveyItem';
+  feedMeta?: string | null;
+  survey?: FeedSurvey | null;
+};
+
+export type FeedV2Item =
+  | FeedV2PostItem
+  | FeedV2HighlightsItem
+  | FeedV2SurveyItem;
 
 export interface FeedV2Data {
   page: Connection<FeedV2Item>;
@@ -101,7 +119,9 @@ const warnUnsupportedFeedItem = (itemType: string): void => {
 const isFeedV2Typename = (
   typename: FeedV2Item['__typename'] | Post['__typename'],
 ): typename is FeedV2Item['__typename'] =>
-  typename === 'FeedPostItem' || typename === 'FeedHighlightsItem';
+  typename === 'FeedPostItem' ||
+  typename === 'FeedHighlightsItem' ||
+  typename === 'FeedSurveyItem';
 
 export const isFeedApiItem = (
   item: FeedApiItem | FeedV2Item | Post,
@@ -130,6 +150,11 @@ export const isFeedV2HighlightsItem = (
   item: FeedV2Item | Post,
 ): item is FeedV2HighlightsItem =>
   isFeedV2Item(item) && getGraphqlTypename(item) === 'FeedHighlightsItem';
+
+export const isFeedV2SurveyItem = (
+  item: FeedV2Item | Post,
+): item is FeedV2SurveyItem =>
+  isFeedV2Item(item) && getGraphqlTypename(item) === 'FeedSurveyItem';
 
 export const isLegacyFeedPost = (
   item: FeedApiItem | FeedV2Item | Post,
@@ -201,6 +226,22 @@ const normalizeFeedV2Edge = (
         itemType: 'highlight',
         feedMeta: node.feedMeta ?? null,
         highlights: node.highlights,
+      },
+    };
+  }
+
+  if (isFeedV2SurveyItem(node)) {
+    // A query that does not select the survey (Explain mode) has no card
+    if (!node.survey) {
+      return null;
+    }
+
+    return {
+      ...edge,
+      node: {
+        itemType: 'survey',
+        feedMeta: node.feedMeta ?? null,
+        survey: node.survey,
       },
     };
   }
@@ -307,17 +348,6 @@ export const USER_POST_FRAGMENT = gql`
   }
 `;
 
-/**
- * The selection every feed card renders from. One place, so a surface that
- * lists posts outside a connection (the feed hero) gets the same payload as
- * the grid and cannot silently fall a field behind it.
- */
-const feedPostNodeSelection = (fields = '') => `
-  ...FeedPost
-  ${fields}
-  ...UserPost @include(if: $loggedIn)
-`;
-
 const getFeedPostFragment = (fields = '') => gql`
   fragment FeedPostConnection on PostConnection {
     pageInfo {
@@ -326,7 +356,9 @@ const getFeedPostFragment = (fields = '') => gql`
     }
     edges {
       node {
-        ${feedPostNodeSelection(fields)}
+        ...FeedPost
+        ${fields}
+        ...UserPost @include(if: $loggedIn)
       }
     }
   }
@@ -423,6 +455,19 @@ export const FEED_V2_QUERY = gql`
               ...PostHighlightCard
             }
           }
+          ... on FeedSurveyItem {
+            feedMeta
+            survey {
+              id
+              question
+              options {
+                id
+                text
+                order
+                key
+              }
+            }
+          }
         }
       }
     }
@@ -481,32 +526,6 @@ export const FEED_V2_EXPLAIN_QUERY = gql`
             }
           }
         }
-      }
-    }
-  }
-  ${FEED_POST_FRAGMENT}
-  ${USER_POST_FRAGMENT}
-  ${POST_HIGHLIGHT_FRAGMENT}
-`;
-
-export interface FeedHeroData {
-  feedHero: {
-    posts: Post[];
-    highlights: PostHighlight[];
-  };
-}
-
-// The API's ceiling: enough headlines to fill Happening Now at Large.
-const FEED_HERO_HIGHLIGHTS = 12;
-
-export const FEED_HERO_QUERY = gql`
-  query FeedHero($loggedIn: Boolean! = false, $featured: Int, ${SUPPORTED_TYPES}) {
-    feedHero(supportedTypes: $supportedTypes, first: ${FEED_HERO_HIGHLIGHTS}, featured: $featured) {
-      posts {
-        ${feedPostNodeSelection('contentHtml')}
-      }
-      highlights {
-        ...PostHighlightCard
       }
     }
   }

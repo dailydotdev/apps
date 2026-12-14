@@ -24,7 +24,7 @@ export const SocialShareButton = ({
   size = ButtonSize.Large,
   ...props
 }: SocialShareButtonProps): ReactElement => {
-  const button = useRef<HTMLButtonElement>();
+  const button = useRef<HTMLButtonElement>(null);
   const buttonProps =
     href &&
     ({
@@ -32,7 +32,7 @@ export const SocialShareButton = ({
       rel: 'noopener',
       target: 'blank',
       tag: 'a',
-    } as ButtonProps<'a'>);
+    } as Pick<ButtonProps<'a'>, 'href' | 'rel' | 'target' | 'tag'>);
 
   return (
     <div className="group flex w-16 flex-col items-center">

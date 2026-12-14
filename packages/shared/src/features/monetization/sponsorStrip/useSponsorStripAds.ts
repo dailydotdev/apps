@@ -27,6 +27,7 @@ import {
   getSponsorAd,
   parseSponsors,
   resolveSponsor,
+  WALL_LOGO_WIDTH,
 } from './sponsorStripCreative';
 import { PREMIUM_SLOT_COUNT, partitionByTier } from './sponsorStripSlots';
 
@@ -155,7 +156,10 @@ export const useSponsorStripAds = (): UseSponsorStripAds => {
   );
   const isLightTheme = useIsLightTheme();
   const logos = useMemo(
-    () => wallSponsors.map((sponsor) => getSponsorLogo(sponsor, isLightTheme)),
+    () =>
+      wallSponsors.map((sponsor) =>
+        getSponsorLogo(sponsor, isLightTheme, WALL_LOGO_WIDTH),
+      ),
     [wallSponsors, isLightTheme],
   );
   const ratios = useSponsorLogoRatios(logos);

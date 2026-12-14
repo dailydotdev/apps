@@ -79,7 +79,7 @@ export function ShortcutLinksList({
     }),
   );
 
-  // Same guard the hub/webapp rows use — document-level click capture so the
+  // Same guard the webapp row uses: document-level click capture so the
   // stray click the browser fires on drag-release never navigates the tab,
   // even if the drop lands outside the row's DOM subtree.
   const { armGuard, onClickCapture } = useDragClickGuard();

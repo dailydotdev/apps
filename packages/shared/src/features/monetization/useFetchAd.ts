@@ -5,17 +5,13 @@ import {
   fetchAdByPlacement,
   resolveAdFetchOptions,
 } from '../../lib/ads';
-import {
-  AdRefreshEngineVersion,
-  featureAdRefreshEngine,
-} from '../../lib/featureManagement';
 import { useAuthContext } from '../../contexts/AuthContext';
-import { useConditionalFeature } from '../../hooks/useConditionalFeature';
 import { useAdRequestConsent } from './useAdRequestConsent';
 import { getAdRefreshPlatform } from './refresh/adRefresh';
 import { useAdSlotFetch } from './useAdSlotFetch';
 import type { AdSlotFetchTransition } from './adSlotLifecycle';
 import { useAdLifecycle } from './useAdLifecycle';
+import { useAdEntityRef } from './useAdEntityRef';
 
 interface UseFetchAds {
   isAdConsentReady: boolean;
@@ -32,11 +28,7 @@ export const useFetchAd = (enabled = true): UseFetchAds => {
   const { resolveAd } = useAdLifecycle(enabled);
   const { isAuthReady, isLoggedIn, isAndroidApp } = useAuthContext();
   const registered = isAuthReady ? isLoggedIn : undefined;
-  const { value: refreshEngineVersion } = useConditionalFeature({
-    feature: featureAdRefreshEngine,
-    shouldEvaluate: enabled,
-  });
-  const isRefreshEngine = refreshEngineVersion === AdRefreshEngineVersion.V2;
+  const { entityRef } = useAdEntityRef(enabled);
 
   const onFetchTransition = useAdSlotFetch(consent);
   const fetchAdQuery: UseFetchAds['fetchAd'] = useCallback(
@@ -51,14 +43,13 @@ export const useFetchAd = (enabled = true): UseFetchAds => {
             active,
             consent,
             registered,
+            entity: entityRef.current,
           }),
-          ...(isRefreshEngine && {
-            refresh: {
-              platform: getAdRefreshPlatform(isAndroidApp),
-              count: 0,
-              ...refresh,
-            },
-          }),
+          refresh: {
+            platform: getAdRefreshPlatform(isAndroidApp),
+            count: 0,
+            ...refresh,
+          },
           onTransition: (transition) => {
             const resolved = onFetchTransition(transition);
             onTransition?.(resolved);
@@ -68,8 +59,8 @@ export const useFetchAd = (enabled = true): UseFetchAds => {
     },
     [
       consent,
+      entityRef,
       isAndroidApp,
-      isRefreshEngine,
       onFetchTransition,
       registered,
       resolveAd,

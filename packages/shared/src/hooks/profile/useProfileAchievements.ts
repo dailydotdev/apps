@@ -1,4 +1,4 @@
-import { useQuery } from '@tanstack/react-query';
+import { queryOptions, useQuery } from '@tanstack/react-query';
 import { generateQueryKey, RequestKey, StaleTime } from '../../lib/query';
 import type { UserAchievement } from '../../graphql/user/achievements';
 import { getUserAchievements } from '../../graphql/user/achievements';
@@ -13,18 +13,13 @@ interface UseProfileAchievementsResult {
   isError: boolean;
 }
 
-export function useProfileAchievements(
-  user?: { id: string } | null,
-  shouldQuery = true,
-): UseProfileAchievementsResult {
-  const queryKey = generateQueryKey(
-    RequestKey.UserAchievements,
-    user ?? undefined,
-    'profile',
-  );
-
-  const { data, isPending, isError } = useQuery({
-    queryKey,
+export const profileAchievementsQueryOptions = (user?: { id: string } | null) =>
+  queryOptions({
+    queryKey: generateQueryKey(
+      RequestKey.UserAchievements,
+      user ?? undefined,
+      'profile',
+    ),
     queryFn: () => {
       if (!user?.id) {
         throw new Error('Cannot load profile achievements without a user id.');
@@ -33,6 +28,14 @@ export function useProfileAchievements(
       return getUserAchievements(user.id);
     },
     staleTime: StaleTime.Default,
+  });
+
+export function useProfileAchievements(
+  user?: { id: string } | null,
+  shouldQuery = true,
+): UseProfileAchievementsResult {
+  const { data, isPending, isError } = useQuery({
+    ...profileAchievementsQueryOptions(user),
     enabled: !!user?.id && shouldQuery,
   });
 

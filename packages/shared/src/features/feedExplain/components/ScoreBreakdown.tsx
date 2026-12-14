@@ -61,6 +61,9 @@ const FactorLabel = ({
 const scoreHint =
   'All the rows multiplied together. It only means something next to other posts: the higher the score, the higher the post shows up in your feed.';
 
+const shortlistedScoreHint =
+  'How well this post fits you right now, out of 1000. The higher the score, the earlier the post shows up in your feed.';
+
 interface ScoreBreakdownProps extends ScoreBreakdownParts {
   className?: string;
 }
@@ -68,11 +71,16 @@ interface ScoreBreakdownProps extends ScoreBreakdownParts {
 /**
  * Each factor that moved a card's score as a bar, on a log scale so a
  * halving is as long as a doubling, then the ones that didn't and the score.
+ *
+ * On a feed the click predictor orders (`shortlisted`), the score leads,
+ * out of 1000, and the rows follow as what got the card onto the shortlist:
+ * they no longer multiply into the number above them, and the text says so.
  */
 export const ScoreBreakdown = ({
   factors,
   unchanged,
   score,
+  shortlisted,
   className,
 }: ScoreBreakdownProps): ReactElement => {
   const values = factors.map(({ multiplier }) => Math.log(multiplier));
@@ -80,9 +88,39 @@ export const ScoreBreakdown = ({
   const maxPositive = Math.max(0, ...values);
   const span = maxNegative + maxPositive || 1;
   const zero = (maxNegative / span) * 100;
+  const scoreRow = (
+    <div
+      className={classNames(
+        rowClassName,
+        'font-bold',
+        !shortlisted && 'mt-1 border-t border-border-subtlest-tertiary pt-2',
+      )}
+    >
+      <FactorLabel
+        label="Score"
+        hint={shortlisted ? shortlistedScoreHint : scoreHint}
+        className="text-text-primary"
+      />
+      <span />
+      <span className="text-right tabular-nums text-text-primary">
+        {shortlisted ? score : formatMultiplier(score)}
+      </span>
+    </div>
+  );
 
   return (
     <div className={classNames('flex flex-col gap-2', className)}>
+      {shortlisted && scoreRow}
+      {shortlisted?.exposure && (
+        <p className="text-text-tertiary typo-footnote">
+          Shown so a new post gets a look.
+        </p>
+      )}
+      {shortlisted && (
+        <h4 className="mt-1 border-t border-border-subtlest-tertiary pt-2 text-text-tertiary typo-footnote">
+          What got it shortlisted
+        </h4>
+      )}
       {factors.length > 0 && (
         <ul className="flex flex-col gap-1.5">
           {factors.map(({ label, hint, multiplier }, index) => (
@@ -111,25 +149,11 @@ export const ScoreBreakdown = ({
           ))}
         </p>
       )}
-      <div
-        className={classNames(
-          rowClassName,
-          'mt-1 border-t border-border-subtlest-tertiary pt-2 font-bold',
-        )}
-      >
-        <FactorLabel
-          label="Score"
-          hint={scoreHint}
-          className="text-text-primary"
-        />
-        <span />
-        <span className="text-right tabular-nums text-text-primary">
-          {formatMultiplier(score)}
-        </span>
-      </div>
+      {!shortlisted && scoreRow}
       <p className="text-text-quaternary typo-caption1">
-        The rows multiply into the score. Posts are ranked against each other,
-        highest first.
+        {shortlisted
+          ? 'These rows got the post into the running. The score set its place.'
+          : 'The rows multiply into the score. Posts are ranked against each other, highest first.'}
       </p>
     </div>
   );

@@ -7,7 +7,7 @@ import type {
 import { MutationCache } from '@tanstack/react-query';
 import type { ClientError } from 'graphql-request';
 
-import { GARMR_ERROR } from '../graphql/common';
+import { ApiError, GARMR_ERROR } from '../graphql/common';
 import type { PageInfo, Connection } from '../graphql/common';
 import type { EmptyObjectLiteral } from './func';
 import type { LoggedUser } from './user';
@@ -117,6 +117,7 @@ export enum RequestKey {
   Squad = 'squad',
   SquadPostRequests = 'squad_post_requests',
   SquadMembers = 'squad_members',
+  CompanyPageRequest = 'company_page_request',
   SquadMutedAuthors = 'squad_muted_authors',
   MySquadsMembersCount = 'my_squads_members_count',
   Search = 'search',
@@ -136,7 +137,6 @@ export enum RequestKey {
   StreakFreezeProducts = 'streak_freeze_products',
   StreakFreezeDates = 'streak_freeze_dates',
   StreakPause = 'streak_pause',
-  PatchyConfig = 'patchy_config',
   StreakFreezePurchase = 'streak_freeze_purchase',
   PersonalizedDigest = 'personalizedDigest',
   Changelog = 'changelog',
@@ -184,10 +184,8 @@ export enum RequestKey {
   FeedProfile = 'feed_profile',
   FeedControls = 'feed_controls',
   FeedPostExplanation = 'feed_post_explanation',
-  FeedWidgetData = 'feed_widget_data',
   Ads = 'ads',
   FeedByIds = 'feedByIds',
-  FeedHero = 'feedHero',
   SlackChannels = 'slack_channels',
   IntegrationRecentChannels = 'integration_recent_channels',
   UserIntegrations = 'user_integrations',
@@ -202,7 +200,6 @@ export enum RequestKey {
   ArchiveIndex = 'archiveIndex',
   FeaturedArchives = 'featuredArchives',
   UserCompanies = 'user_companies',
-  PostCodeSnippets = 'post_code_snippets',
   ContentPreference = 'content_preference',
   UserFollowers = 'user_followers',
   UserFollowStats = 'user_follow_stats',
@@ -309,7 +306,6 @@ export enum RequestKey {
   BrowserExtensionInstalled = 'browser_extension_installed',
   LeaderboardPosition = 'leaderboard_position',
   ShellState = 'shell_state',
-  AchievementTracker = 'achievement_tracker',
   EngagementCreatives = 'engagement_creatives',
 }
 
@@ -398,8 +394,11 @@ export const defaultQueryClientConfig: QueryClientConfig = {
     queries: {
       retry: (failureCount, error) => {
         const clientError = error as ClientError;
+        const code = clientError?.response?.errors?.[0]?.extensions?.code;
         if (
-          clientError?.response?.errors?.[0]?.extensions?.code === GARMR_ERROR
+          code === GARMR_ERROR ||
+          code === ApiError.NotFound ||
+          code === ApiError.Forbidden
         ) {
           return false;
         }

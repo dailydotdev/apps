@@ -1,7 +1,6 @@
 import type { ReactElement } from 'react';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { useRouter } from 'next/router';
-import classNames from 'classnames';
 import { FilterIcon, PlusIcon } from '../icons';
 import type { IconSize } from '../Icon';
 import type { ButtonProps } from '../buttons/Button';
@@ -16,7 +15,6 @@ import { ActionType } from '../../graphql/actions';
 import { useSettingsContext } from '../../contexts/SettingsContext';
 import { FeedSettingsButton } from '../feeds/FeedSettingsButton';
 import { AlertColor, AlertDot } from '../AlertDot';
-import { AttentionDot } from '../AttentionDot';
 import { FeedSettingsMenu } from '../feeds/FeedSettings/types';
 import { getForYouSettingsUrl } from '../feeds/FeedSettings/forYouSettingsPages';
 import { useShortcutsUser } from '../../features/shortcuts/hooks/useShortcutsUser';
@@ -40,9 +38,6 @@ interface MyFeedHeadingProps {
   // label). Used by the v2 header strip when chips push the actions
   // cluster to the right and the row needs to stay tight.
   iconOnly?: boolean;
-  // The widget rail's style: Shortcuts before Feed settings as the same
-  // Tertiary Small button, and the shared attention dot for the reminder.
-  quiet?: boolean;
 }
 
 /**
@@ -147,7 +142,6 @@ function MyFeedHeading({
   feedSettingsButtonProps,
   onShortcutsClick,
   iconOnly,
-  quiet = false,
 }: MyFeedHeadingProps): ReactElement {
   const { completeAction } = useActions();
   const { toggleShowTopSites } = useSettingsContext();
@@ -175,38 +169,8 @@ function MyFeedHeading({
     <FilterIcon />
   );
 
-  const shortcutsToggle = showToggleShortcuts && (
-    <Button
-      size={quiet || isLaptopLayout ? ButtonSize.Small : ButtonSize.Medium}
-      variant={ButtonVariant.Tertiary}
-      className={classNames(
-        !quiet &&
-          (isLaptopLayout
-            ? '!h-8 !rounded-10 !border-transparent !bg-transparent !px-3 hover:!bg-surface-hover'
-            : 'mr-auto'),
-      )}
-      onClick={() => {
-        if (onShortcutsClick) {
-          onShortcutsClick();
-          return;
-        }
-        if (isOldUserWithNoShortcuts) {
-          completeAction(ActionType.FirstShortcutsSession);
-          return;
-        }
-        toggleShowTopSites();
-      }}
-      icon={<PlusIcon />}
-      iconPosition={iconPosition}
-      aria-label={iconOnly ? 'Shortcuts' : undefined}
-    >
-      {iconOnly ? null : 'Shortcuts'}
-    </Button>
-  );
-
   return (
     <>
-      {quiet && shortcutsToggle}
       <div className="relative">
         <FeedSettingsButton
           onClick={onClick}
@@ -219,15 +183,40 @@ function MyFeedHeading({
         >
           {hasLabel ? 'Feed settings' : null}
         </FeedSettingsButton>
-        {shouldShowTagsReminder && quiet && <AttentionDot />}
-        {shouldShowTagsReminder && !quiet && (
+        {shouldShowTagsReminder && (
           <AlertDot
             color={AlertColor.Bun}
             className="pointer-events-none right-2 top-2 border border-background-default"
           />
         )}
       </div>
-      {!quiet && shortcutsToggle}
+      {showToggleShortcuts && (
+        <Button
+          size={isLaptopLayout ? ButtonSize.Small : ButtonSize.Medium}
+          variant={ButtonVariant.Tertiary}
+          className={
+            isLaptopLayout
+              ? '!h-8 !rounded-10 !border-transparent !bg-transparent !px-3 hover:!bg-surface-hover'
+              : 'mr-auto'
+          }
+          onClick={() => {
+            if (onShortcutsClick) {
+              onShortcutsClick();
+              return;
+            }
+            if (isOldUserWithNoShortcuts) {
+              completeAction(ActionType.FirstShortcutsSession);
+              return;
+            }
+            toggleShowTopSites();
+          }}
+          icon={<PlusIcon />}
+          iconPosition={iconPosition}
+          aria-label={iconOnly ? 'Shortcuts' : undefined}
+        >
+          {iconOnly ? null : 'Shortcuts'}
+        </Button>
+      )}
     </>
   );
 }

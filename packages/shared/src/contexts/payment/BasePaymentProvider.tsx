@@ -10,7 +10,7 @@ import type {
   OpenCheckoutProps,
   PaymentContextData,
 } from './context';
-import { PaymentContext, useFunnelPaymentPricingContext } from './context';
+import { PaymentContext } from './context';
 import { PurchaseType } from '../../graphql/paddle';
 import { PlusPriceTypeAppsId } from '../../lib/featureValues';
 import { useProductPricing } from '../../hooks/useProductPricing';
@@ -39,19 +39,17 @@ export const BasePaymentProvider = ({
   appliedDiscountId,
 }: PropsWithChildren<BasePaymentProviderProps>): ReactElement => {
   const { isValidRegion: isPlusAvailable } = useAuthContext();
-  const { pricing: funnelPricing } = useFunnelPaymentPricingContext() ?? {};
   const effectiveDiscountId =
     appliedDiscountId === undefined
       ? discountId
       : (appliedDiscountId ?? undefined);
   const { data: plusPricing, isPending: isPricesPending } = useProductPricing({
     type: priceType,
-    enabled: !funnelPricing?.length,
     discountId: effectiveDiscountId,
   });
   const { data: regularPricing } = useProductPricing({
     type: priceType,
-    enabled: !funnelPricing?.length && !!effectiveDiscountId,
+    enabled: !!effectiveDiscountId,
   });
   const discountedPricing = useMemo(() => {
     if (!effectiveDiscountId || !regularPricing?.length) {
@@ -68,7 +66,7 @@ export const BasePaymentProvider = ({
         : option;
     });
   }, [effectiveDiscountId, plusPricing, regularPricing]);
-  const data = funnelPricing?.length ? funnelPricing : discountedPricing;
+  const data = discountedPricing;
 
   const openCheckoutWithDiscount = useCallback<OpenCheckoutFn>(
     (props) =>

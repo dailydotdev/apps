@@ -1,3 +1,5 @@
+// Only ever loaded with import(), so the data stays out of page bundles.
+// eslint-disable-next-line page-weight/no-static-heavy-import
 import emojiData from 'emojibase-data/en/compact.json';
 import { storageWrapper } from './storageWrapper';
 

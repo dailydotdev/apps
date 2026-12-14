@@ -1,7 +1,7 @@
 import type { ReactElement } from 'react';
 import React, { useEffect, useState } from 'react';
-import { requestIdleCallback } from 'next/dist/client/request-idle-callback';
 import classNames from 'classnames';
+import { requestIdleCallback } from '../lib/idleCallback';
 import { largeNumberFormat } from '../lib';
 
 export type InteractionCounterProps = {

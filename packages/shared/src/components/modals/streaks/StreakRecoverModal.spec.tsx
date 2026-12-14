@@ -1,7 +1,6 @@
 import React from 'react';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { QueryClient } from '@tanstack/react-query';
-import { GrowthBook } from '@growthbook/growthbook-react';
 import { subDays } from 'date-fns';
 import { TestBootProvider } from '../../../../__tests__/helpers/boot';
 import type { LoggedUser } from '../../../lib/user';
@@ -27,7 +26,6 @@ import { LogEvent, TargetType } from '../../../lib/log';
 interface TestProps {
   user?: LoggedUser;
   alerts?: Alerts;
-  gb?: GrowthBook;
 }
 
 const logEvent = jest.fn();
@@ -104,13 +102,11 @@ const renderComponent = (props: TestProps = {}) => {
   const {
     user = { ...loggedUser, balance: { amount: 0 } },
     alerts = alertsWithStreakRecovery,
-    gb,
   } = props;
 
   return render(
     <TestBootProvider
       client={queryClient}
-      gb={gb}
       auth={{ user }}
       alerts={{ alerts, updateAlerts }}
       log={{ logEvent }}
@@ -179,11 +175,6 @@ const mockBrokenStreak = () =>
     },
     updateStreakConfig: jest.fn(),
     checkReadingStreak: jest.fn(),
-  });
-
-const softBreakOn = () =>
-  new GrowthBook({
-    features: { streak_improvements: { defaultValue: true } },
   });
 
 it('should not render if user is not logged in', async () => {
@@ -326,7 +317,7 @@ it('Should have cost of 100 Cores for 2nd+ time recovery', async () => {
   expect(cost).toBeInTheDocument();
 });
 
-it('leads with the longest streak and offers a way back when the soft break is on', async () => {
+it('leads with the longest streak and offers a way back after a reset', async () => {
   mockBrokenStreak();
   mockRecoveryQuery({
     canRecover: true,
@@ -337,7 +328,6 @@ it('leads with the longest streak and offers a way back when the soft break is o
 
   renderComponent({
     user: { ...loggedUser, balance: { amount: 200 } },
-    gb: softBreakOn(),
   });
 
   await waitForNock();

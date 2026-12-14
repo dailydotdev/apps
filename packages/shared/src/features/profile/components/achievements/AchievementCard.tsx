@@ -1,7 +1,6 @@
 import type { ReactElement } from 'react';
 import React from 'react';
 import classNames from 'classnames';
-import { format } from 'date-fns';
 import type { UserAchievement } from '../../../../graphql/user/achievements';
 import type { PublicProfile } from '../../../../lib/user';
 import {
@@ -14,17 +13,16 @@ import {
   TypographyTag,
   TypographyType,
 } from '../../../../components/typography/Typography';
+import { ButtonVariant } from '../../../../components/buttons/Button';
 import {
-  Button,
-  ButtonSize,
-  ButtonVariant,
-} from '../../../../components/buttons/Button';
-import { formatDate, TimeFormatType } from '../../../../lib/dateFormat';
+  formatDate,
+  formatDatePattern,
+  TimeFormatType,
+} from '../../../../lib/dateFormat';
 import { LazyImage } from '../../../../components/LazyImage';
 import { ProgressBar } from '../../../../components/fields/ProgressBar';
 import HoverCard from '../../../../components/cards/common/HoverCard';
 import { anchorDefaultRel } from '../../../../lib/strings';
-import { PinIcon } from '../../../../components/icons';
 import {
   AchievementRarityTier,
   getAchievementRarityTier,
@@ -42,23 +40,11 @@ interface AchievementCardProps {
    * where the card knows.
    */
   user?: Pick<PublicProfile, 'id' | 'name' | 'username' | 'image'>;
-  isOwner?: boolean;
-  isTracked?: boolean;
-  isTrackPending?: boolean;
-  onTrack?: (achievementId: string) => Promise<void>;
-  onUntrack?: () => Promise<void>;
-  isUntrackPending?: boolean;
 }
 
 export function AchievementCard({
   userAchievement,
   user,
-  isOwner = false,
-  isTracked = false,
-  isTrackPending = false,
-  onTrack,
-  onUntrack,
-  isUntrackPending = false,
 }: AchievementCardProps): ReactElement {
   const { achievement, progress, unlockedAt } = userAchievement;
   const targetCount = getTargetCount(achievement);
@@ -141,7 +127,7 @@ export function AchievementCard({
                 ownerId={user.id}
                 renderCard={(ref) => (
                   <AchievementSnapshotCard
-                    completedAt={format(new Date(unlockedAt), 'MMM d, yyyy')}
+                    completedAt={formatDatePattern(unlockedAt, 'MMM d, yyyy')}
                     description={achievement.description}
                     image={achievement.image}
                     name={achievement.name}
@@ -198,34 +184,6 @@ export function AchievementCard({
               bar: 'h-full rounded-14',
             }}
           />
-        </div>
-      )}
-
-      {!isUnlocked && isOwner && onTrack && (
-        <div className="mt-3 flex min-h-8 items-center">
-          {isTracked ? (
-            <Button
-              className="self-start"
-              size={ButtonSize.Small}
-              variant={ButtonVariant.Subtle}
-              icon={<PinIcon />}
-              disabled={isUntrackPending}
-              onClick={() => onUntrack?.()}
-            >
-              Stop tracking
-            </Button>
-          ) : (
-            <Button
-              className="self-start"
-              size={ButtonSize.Small}
-              variant={ButtonVariant.Secondary}
-              icon={<PinIcon />}
-              disabled={isTrackPending}
-              onClick={() => onTrack(achievement.id)}
-            >
-              Track
-            </Button>
-          )}
         </div>
       )}
 

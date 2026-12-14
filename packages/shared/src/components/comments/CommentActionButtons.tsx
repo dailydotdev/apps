@@ -62,8 +62,6 @@ import {
 import type { MenuItemProps } from '../dropdown/common';
 import { useReplyPrivately } from '../../features/messages/hooks/useReplyPrivately';
 import { MailIcon } from '../icons/Mail';
-import { useEngagementBarV2 } from '../../hooks/useEngagementBarV2';
-import CommentActionButtonsV2 from './CommentActionButtons.v2';
 
 export interface CommentActionProps {
   onComment: (comment: Comment, parentId: string | null) => void;
@@ -84,7 +82,7 @@ export interface Props extends CommentActionProps {
   threadRepliesControl?: ReactNode;
 }
 
-function CommentActionButtonsV1({
+export default function CommentActionButtons({
   post,
   comment,
   origin,
@@ -452,12 +450,4 @@ function CommentActionButtonsV1({
       )}
     </div>
   );
-}
-
-export default function CommentActionButtons(props: Props): ReactElement {
-  const useV2 = useEngagementBarV2();
-  if (useV2) {
-    return <CommentActionButtonsV2 {...props} />;
-  }
-  return <CommentActionButtonsV1 {...props} />;
 }

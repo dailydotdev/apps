@@ -8,7 +8,6 @@ import {
   waitFor,
 } from '@testing-library/react';
 import { QueryClient, useQuery } from '@tanstack/react-query';
-import { GrowthBook } from '@growthbook/growthbook-react';
 import nock from 'nock';
 import { subDays } from 'date-fns';
 import { TestBootProvider } from '../../../__tests__/helpers/boot';
@@ -21,9 +20,7 @@ import { VIEW_POST_MUTATION } from '../../graphql/posts';
 import { REQUEST_PROTOCOL_KEY } from '../../graphql/common';
 import { generateQueryKey, RequestKey } from '../../lib/query';
 import { DayOfWeek } from '../../lib/date';
-import { dateFormatInTimezone } from '../../lib/timezones';
 import { readStreakViewQueue } from '../../lib/streakViewQueue';
-import { getStreakCelebratedKey } from '../../lib/streakDailyCelebration';
 import type { ToastNotification } from '../useToastNotification';
 import { TOAST_NOTIF_KEY } from '../useToastNotification';
 import { LogEvent, TargetType } from '../../lib/log';
@@ -59,7 +56,6 @@ const networkError = new TypeError('Failed to fetch');
 const renderViewPost = ({
   client,
   requestMethod,
-  celebrationFlag = false,
   streakGoal = null,
   isCompanion = false,
   initialStreak = streak,
@@ -69,7 +65,6 @@ const renderViewPost = ({
 }: {
   client: QueryClient;
   requestMethod: jest.Mock;
-  celebrationFlag?: boolean;
   streakGoal?: StreakGoal | null;
   isCompanion?: boolean;
   initialStreak?: UserStreak;
@@ -78,17 +73,10 @@ const renderViewPost = ({
   settings?: ComponentProps<typeof TestBootProvider>['settings'];
 }) => {
   client.setQueryData(REQUEST_PROTOCOL_KEY, { requestMethod, isCompanion });
-  const gb = new GrowthBook({
-    features: {
-      streak_improvements: { defaultValue: celebrationFlag || !!streakGoal },
-    },
-  });
-  const getFeatureValue = jest.spyOn(gb, 'getFeatureValue');
   const wrapper = ({ children }: { children: ReactNode }) => (
     <TestBootProvider
       client={client}
       auth={{ user }}
-      gb={gb}
       settings={{ optOutReadingStreak: false, streakGoal, ...settings }}
       alerts={alerts}
       log={log}
@@ -112,7 +100,7 @@ const renderViewPost = ({
     { wrapper },
   );
 
-  return { ...view, getFeatureValue };
+  return view;
 };
 
 describe('useViewPost', () => {
@@ -374,9 +362,9 @@ describe('useViewPost', () => {
     expect(readStreakViewQueue()).toEqual([]);
   });
 
-  describe('daily celebration toast', () => {
-    // 5 -> 6: not a milestone (the API raises the milestone modal on
-    // Fibonacci days), so the daily toast is the one that celebrates it
+  describe('streak celebration toasts', () => {
+    // 5 -> 6: neither a milestone (the API raises the milestone modal on
+    // Fibonacci days) nor a goal
     const dayFive: UserStreak = { ...streak, current: 5, max: 5 };
     const daySix: UserStreak = {
       ...dayFive,
@@ -390,7 +378,7 @@ describe('useViewPost', () => {
     const getToast = () =>
       client.getQueryData<ToastNotification | null>(TOAST_NOTIF_KEY);
 
-    it('should toast once on the first counted read of the day', async () => {
+    it('should not toast an ordinary streak day', async () => {
       const logEvent = jest.fn();
       mockGraphQL({
         request: { query: USER_STREAK_QUERY },
@@ -399,37 +387,12 @@ describe('useViewPost', () => {
       const { result } = renderViewPost({
         client,
         requestMethod: requestMethod(),
-        celebrationFlag: true,
         initialStreak: dayFive,
         log: { logEvent },
       });
 
       await act(async () => {
         await result.current('p1');
-      });
-
-      render(<>{getToast()?.message}</>);
-      expect(screen.getByText('Day 6! See you tomorrow.')).toBeInTheDocument();
-      expect(logEvent).toHaveBeenCalledTimes(1);
-      expect(logEvent).toHaveBeenCalledWith({
-        event_name: LogEvent.Impression,
-        target_type: TargetType.StreakDailyCelebration,
-        target_id: 6,
-      });
-      expect(localStorage.getItem(getStreakCelebratedKey(user.id))).toBe(
-        dateFormatInTimezone(new Date(), 'yyyy-MM-dd', user.timezone),
-      );
-
-      // a second first-view the same day (replay, second tab) stays quiet
-      client.setQueryData(TOAST_NOTIF_KEY, null);
-      client.setQueryData(streakKey, dayFive);
-      mockGraphQL({
-        request: { query: USER_STREAK_QUERY },
-        result: { data: { userStreak: daySix } },
-      });
-
-      await act(async () => {
-        await result.current('p2');
       });
 
       await waitFor(() =>
@@ -437,11 +400,11 @@ describe('useViewPost', () => {
           current: 6,
         }),
       );
-      expect(getToast()).toBeNull();
-      expect(logEvent).toHaveBeenCalledTimes(1);
+      expect(getToast()).toBeFalsy();
+      expect(logEvent).not.toHaveBeenCalled();
     });
 
-    it('should celebrate the goal instead of the day when the read hits it', async () => {
+    it('should celebrate the goal when the read hits it', async () => {
       const logEvent = jest.fn();
       mockGraphQL({
         request: { query: USER_STREAK_QUERY },
@@ -450,22 +413,18 @@ describe('useViewPost', () => {
       const { result } = renderViewPost({
         client,
         requestMethod: requestMethod(),
-        celebrationFlag: true,
         streakGoal: 7,
         initialStreak: dayFive,
         log: { logEvent },
       });
 
-      // day 6 of a 7-day goal: still the daily toast
+      // day 6 of a 7-day goal: no toast
       await act(async () => {
         await result.current('p1');
       });
-      render(<>{getToast()?.message}</>);
-      expect(screen.getByText('Day 6! See you tomorrow.')).toBeInTheDocument();
+      expect(getToast()).toBeFalsy();
 
       // the next day's read lands on 7
-      localStorage.clear();
-      client.setQueryData(TOAST_NOTIF_KEY, null);
       client.setQueryData(streakKey, { ...daySix, lastViewAt: yesterday });
       mockGraphQL({
         request: { query: USER_STREAK_QUERY },
@@ -483,9 +442,6 @@ describe('useViewPost', () => {
       const toast = getToast();
       render(<>{toast?.message}</>);
       expect(screen.getByText('Goal reached: 7 days!')).toBeInTheDocument();
-      expect(
-        screen.queryByText('Day 7! See you tomorrow.'),
-      ).not.toBeInTheDocument();
       expect(toast?.action?.copy).toBe('Set your next goal');
       expect(logEvent).toHaveBeenCalledWith({
         event_name: LogEvent.HitStreakGoal,
@@ -493,13 +449,6 @@ describe('useViewPost', () => {
         target_id: 7,
         extra: JSON.stringify({ goal: 7 }),
       });
-      expect(
-        logEvent.mock.calls.filter(
-          ([event]) =>
-            event.target_type === TargetType.StreakDailyCelebration &&
-            event.target_id === 7,
-        ),
-      ).toEqual([]);
       expect(localStorage.getItem(getStreakGoalHitKey(user.id))).toContain(
         '7:',
       );
@@ -531,7 +480,6 @@ describe('useViewPost', () => {
       const { result } = renderViewPost({
         client,
         requestMethod: requestMethod(),
-        celebrationFlag: true,
         streakGoal: 7,
         initialStreak: daySixYesterday,
       });
@@ -547,49 +495,6 @@ describe('useViewPost', () => {
       expect(nock.isDone()).toBe(true);
       render(<>{getToast()?.message}</>);
       expect(screen.getByText('Goal reached: 7 days!')).toBeInTheDocument();
-      expect(
-        screen.queryByText('Day 7! See you tomorrow.'),
-      ).not.toBeInTheDocument();
-    });
-
-    it('should not toast when the milestone modal is due', async () => {
-      mockGraphQL({
-        request: { query: USER_STREAK_QUERY },
-        result: { data: { userStreak: daySix } },
-      });
-      const { result } = renderViewPost({
-        client,
-        requestMethod: requestMethod(),
-        celebrationFlag: true,
-        initialStreak: dayFive,
-        alerts: { alerts: { showStreakMilestone: true } },
-      });
-
-      await act(async () => {
-        await result.current('p1');
-      });
-
-      expect(getToast()).toBeFalsy();
-      expect(localStorage.getItem(getStreakCelebratedKey(user.id))).toBeNull();
-    });
-
-    it('should leave milestone days to the milestone modal', async () => {
-      // 7 -> 8 is a Fibonacci day: the API flags showStreakMilestone for it
-      mockGraphQL({
-        request: { query: USER_STREAK_QUERY },
-        result: { data: { userStreak: serverStreak } },
-      });
-      const { result } = renderViewPost({
-        client,
-        requestMethod: requestMethod(),
-        celebrationFlag: true,
-      });
-
-      await act(async () => {
-        await result.current('p1');
-      });
-
-      expect(getToast()).toBeFalsy();
     });
 
     describe('when the refetch still has the pre-view streak', () => {
@@ -606,7 +511,7 @@ describe('useViewPost', () => {
         const { result } = renderViewPost({
           client,
           requestMethod: requestMethod(),
-          celebrationFlag: true,
+          streakGoal: 6,
           initialStreak: dayFive,
           ...props,
         });
@@ -635,9 +540,7 @@ describe('useViewPost', () => {
 
         expect(nock.isDone()).toBe(true);
         expect(getToast()).toBeFalsy();
-        expect(
-          localStorage.getItem(getStreakCelebratedKey(user.id)),
-        ).toBeNull();
+        expect(localStorage.getItem(getStreakGoalHitKey(user.id))).toBeNull();
       });
 
       it('should not toast a guessed count after a gap', async () => {
@@ -652,7 +555,7 @@ describe('useViewPost', () => {
         expect(getToast()).toBeFalsy();
       });
 
-      it('should toast once the retry confirms the read', async () => {
+      it('should celebrate the goal once the retry confirms the read', async () => {
         mockPreViewStreak();
         mockGraphQL({
           request: { query: USER_STREAK_QUERY },
@@ -663,51 +566,11 @@ describe('useViewPost', () => {
 
         expect(nock.isDone()).toBe(true);
         render(<>{getToast()?.message}</>);
-        expect(
-          screen.getByText('Day 6! See you tomorrow.'),
-        ).toBeInTheDocument();
+        expect(screen.getByText('Goal reached: 6 days!')).toBeInTheDocument();
       });
     });
 
-    it('should not evaluate the flag for users who opted out of streaks', async () => {
-      mockGraphQL({
-        request: { query: USER_STREAK_QUERY },
-        result: { data: { userStreak: daySix } },
-      });
-      const { result, getFeatureValue } = renderViewPost({
-        client,
-        requestMethod: requestMethod(),
-        celebrationFlag: true,
-        initialStreak: dayFive,
-        settings: { optOutReadingStreak: true },
-      });
-
-      await act(async () => {
-        await result.current('p1');
-      });
-
-      expect(getToast()).toBeFalsy();
-      expect(
-        getFeatureValue.mock.calls.some(([id]) => id === 'streak_improvements'),
-      ).toBe(false);
-    });
-
-    it('should not evaluate the flag while settings are loading', async () => {
-      const { getFeatureValue } = renderViewPost({
-        client,
-        requestMethod: requestMethod(),
-        celebrationFlag: true,
-        settings: { loadedSettings: false },
-      });
-
-      await act(() => Promise.resolve());
-      expect(
-        getFeatureValue.mock.calls.some(([id]) => id === 'streak_improvements'),
-      ).toBe(false);
-    });
-
-    it('should not toast when the flag is off', async () => {
-      const logEvent = jest.fn();
+    it('should not toast for users who opted out of streaks', async () => {
       mockGraphQL({
         request: { query: USER_STREAK_QUERY },
         result: { data: { userStreak: daySix } },
@@ -716,20 +579,15 @@ describe('useViewPost', () => {
         client,
         requestMethod: requestMethod(),
         initialStreak: dayFive,
-        log: { logEvent },
+        streakGoal: 6,
+        settings: { optOutReadingStreak: true },
       });
 
       await act(async () => {
         await result.current('p1');
       });
 
-      await waitFor(() =>
-        expect(client.getQueryData<UserStreak>(streakKey)).toMatchObject({
-          current: 6,
-        }),
-      );
       expect(getToast()).toBeFalsy();
-      expect(logEvent).not.toHaveBeenCalled();
     });
   });
 });

@@ -1,4 +1,4 @@
-import type { MouseEvent, ReactElement } from 'react';
+import type { ReactElement } from 'react';
 import React, { useState } from 'react';
 import classNames from 'classnames';
 import type { UserAchievement } from '../../../../graphql/user/achievements';
@@ -28,12 +28,6 @@ import {
 
 interface AchievementShelfCardProps {
   userAchievement: UserAchievement;
-  isOwner?: boolean;
-  isTracked?: boolean;
-  isTrackPending?: boolean;
-  onTrack?: (achievementId: string) => Promise<void>;
-  onUntrack?: () => Promise<void>;
-  isUntrackPending?: boolean;
 }
 
 const fallbackImage = 'https://daily.dev/default-achievement.png';
@@ -57,12 +51,6 @@ const rarityPillClasses = 'bg-[#efab27] text-[#08110c]';
 
 export function AchievementShelfCard({
   userAchievement,
-  isOwner = false,
-  isTracked = false,
-  isTrackPending = false,
-  onTrack,
-  onUntrack,
-  isUntrackPending = false,
 }: AchievementShelfCardProps): ReactElement {
   const [isExpanded, setIsExpanded] = useState(false);
   const { achievement, progress, unlockedAt } = userAchievement;
@@ -73,7 +61,6 @@ export function AchievementShelfCard({
     isUnlocked &&
     getAchievementRarityTier(achievement.rarity) ===
       AchievementRarityTier.Emerald;
-  const canTrack = !isUnlocked && isOwner && !!onTrack;
   const progressLabel = `${progress.toLocaleString()} / ${targetCount.toLocaleString()}`;
 
   return (
@@ -94,8 +81,7 @@ export function AchievementShelfCard({
 
         <div className="absolute inset-0 z-1 bg-[linear-gradient(to_top,rgba(6,8,11,0.94)_0%,rgba(6,8,11,0.72)_34%,rgba(6,8,11,0.12)_66%,rgba(6,8,11,0)_100%)]" />
 
-        {/* Covers the slab so the whole card opens the detail modal, without
-            nesting the track control inside another button. */}
+        {/* Covers the slab so the whole card opens the detail modal. */}
         <button
           type="button"
           aria-label={`View ${achievement.name}`}
@@ -112,30 +98,6 @@ export function AchievementShelfCard({
           >
             &lt;1% rare
           </span>
-        )}
-
-        {canTrack && (
-          <button
-            type="button"
-            disabled={isTracked ? isUntrackPending : isTrackPending}
-            className={classNames(
-              'absolute right-2.5 top-2.5 z-3 inline-flex h-6 items-center rounded-8 border border-[rgba(255,255,255,0.28)] bg-[rgba(8,10,13,0.55)] px-2 text-[14px] font-medium leading-none text-white backdrop-blur-[6px] transition-opacity',
-              // Tracked is a state worth seeing at rest; Track is an
-              // affordance, so it waits for the pointer or the keyboard.
-              !isTracked &&
-                'opacity-0 focus-visible:opacity-100 group-hover:opacity-100',
-            )}
-            onClick={(event: MouseEvent) => {
-              event.stopPropagation();
-              if (isTracked) {
-                onUntrack?.();
-                return;
-              }
-              onTrack(achievement.id);
-            }}
-          >
-            {isTracked ? 'Tracked' : 'Track'}
-          </button>
         )}
 
         {!isUnlocked && (
@@ -161,8 +123,8 @@ export function AchievementShelfCard({
             </Typography>
           ) : (
             <>
-              {/* The top edge is the Track chip's on a phone, so the count
-                  reads in the footer there and moves up from tablet. */}
+              {/* On a phone the count reads in the footer, and moves up to
+                  the top edge from tablet. */}
               <Typography className="mt-[5px] text-[14px] leading-none text-[rgba(255,255,255,0.7)] tablet:hidden">
                 {progressLabel}
               </Typography>

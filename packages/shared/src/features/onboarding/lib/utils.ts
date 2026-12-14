@@ -1,9 +1,8 @@
 import createDOMPurify from 'dompurify';
 import type { GetServerSidePropsContext } from 'next/dist/types';
 import type { NextRouter } from 'next/router';
-import type { FunnelBootResponse } from '../types/funnelBoot';
 import { AFTER_AUTH_PARAM } from '../../../components/auth/common';
-import { getPathnameWithQuery } from '../../../lib';
+import { getPathnameWithQuery, getSameOriginPath } from '../../../lib/links';
 
 /**
  * Sanitizes HTML string and allows only bold tags
@@ -76,21 +75,14 @@ export const getCookiesAndHeadersFromRequest = (
     },
   );
   if (!forwardedHeaders['x-forwarded-for']) {
-    forwardedHeaders['x-forwarded-for'] = req.socket.remoteAddress ?? '';
+    forwardedHeaders['x-forwarded-for'] =
+      req.socket?.remoteAddress ??
+      (req.headers['cf-connecting-ip'] as string) ??
+      '';
   }
 
   return { cookies: allCookies, forwardedHeaders };
 };
-
-export function setResponseHeaderFromBoot(
-  boot: FunnelBootResponse,
-  res: GetServerSidePropsContext['res'],
-) {
-  const setCookieHeader = boot.response.headers.get('set-cookie');
-  if (setCookieHeader) {
-    res.setHeader('Set-Cookie', setCookieHeader);
-  }
-}
 
 export const redirectToApp = async (router: NextRouter) => {
   const params = new URLSearchParams(window.location.search);
@@ -98,5 +90,7 @@ export const redirectToApp = async (router: NextRouter) => {
   params.delete(AFTER_AUTH_PARAM);
   params.delete('id');
   params.delete('stepId');
-  await router.replace(getPathnameWithQuery(afterAuth || '/', params));
+  await router.replace(
+    getPathnameWithQuery(getSameOriginPath(afterAuth), params),
+  );
 };

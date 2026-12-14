@@ -82,7 +82,6 @@ const defaultAuthContext = {
   isAndroidApp: false,
   isGdprCovered: false,
   isValidRegion: true,
-  isFunnel: false,
 } satisfies AuthContextData;
 
 const renderComponent = (

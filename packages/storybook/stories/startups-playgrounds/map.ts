@@ -508,7 +508,7 @@ export const groups: PlaygroundGroup[] = [
       },
       {
         id: 'G11',
-        label: 'Cancelled, cashback frozen',
+        label: 'Canceled, cashback frozen',
         today: `${checkout}manage-no-plan`,
         proposed: `${manage}cancelled`,
         note: 'Today the wallet disappears from the page.',
@@ -672,7 +672,7 @@ export const gaps: { title: string; body: string; link?: string }[] = [
   },
   {
     title: 'A plan that is ending',
-    body: "Nothing says when it ends. After cancelling, the Cores stay frozen and the page doesn't show them.",
+    body: "Nothing says when it ends. After canceling, the Cores stay frozen and the page doesn't show them.",
     link: 'startups-onboarding-2b-manage-and-upsell--ending',
   },
   {
@@ -750,7 +750,7 @@ export const notScreens: { title: string; items: string[] }[] = [
     title: 'After purchase, handled by the API',
     items: [
       'Past due or paused: features off, plan reported as none, seats kept.',
-      'Cancelled: features off, seats cleared, wallet frozen until resubscribing.',
+      'Canceled: features off, seats cleared, wallet frozen until resubscribing.',
       'A second subscription for an active squad is rejected after payment. A payer who is no longer an admin is rejected too.',
       'Starter and Team both cap products at one. Team adds the header CTA.',
       'Switching between Starter and Team is not built. It needs an API mutation.',

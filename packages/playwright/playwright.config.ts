@@ -4,16 +4,15 @@ import path from 'path';
 
 dotenv.config({ path: path.resolve(__dirname, '.env') });
 
-const storageState = path.resolve(
-  __dirname,
-  'playwright/.auth/tracking.json',
-);
+const storageState = path.resolve(__dirname, 'playwright/.auth/tracking.json');
 
 /**
  * @see https://playwright.dev/docs/test-configuration
  */
 export default defineConfig({
   testDir: './tests',
+  // The page-weight record runs once, in its own project, at fixed viewports.
+  testIgnore: /page-weight\.spec\.ts/,
   /* Run tests in files in parallel */
   fullyParallel: true,
   /* Fail the build on CI if you accidentally left test.only in the source code. */
@@ -44,6 +43,13 @@ export default defineConfig({
     {
       name: 'setup',
       testMatch: /.*\.setup\.ts/,
+    },
+
+    {
+      name: 'weight',
+      testIgnore: [],
+      testMatch: /page-weight\.spec\.ts/,
+      use: { ...devices['Desktop Chrome'] },
     },
 
     {

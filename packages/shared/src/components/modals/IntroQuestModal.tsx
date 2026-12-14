@@ -13,12 +13,11 @@ import { ModalClose } from './common/ModalClose';
 import { ModalSheetTitle } from './common/ModalHeader';
 import { Button, ButtonSize, ButtonVariant } from '../buttons/Button';
 import { ChecklistBIcon } from '../icons/ChecklistB';
+import { QuestCard, type QuestDestination } from '../quest/QuestCard';
 import {
-  QuestCard,
   QUEST_CLAIMED_STAMP_ANIMATION_MS,
   QUEST_CLAIMED_STAMP_REVEAL_DELAY_MS,
-  type QuestDestination,
-} from '../quest/QuestCard';
+} from '../quest/questClaimTiming';
 import {
   QuestRewardFlightLayer,
   buildQuestRewardFlights,

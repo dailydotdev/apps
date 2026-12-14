@@ -18,7 +18,7 @@ import {
   RequestKey,
   StaleTime,
 } from '../../lib/query';
-import { gqlBatchRequest } from '../../graphql/batch';
+import { gqlClient } from '../../graphql/common';
 import { useRequestProtocol } from '../useRequestProtocol';
 
 export type UseRelatedPostsProps = {
@@ -70,7 +70,7 @@ export const useRelatedPosts = ({
             RELATED_POSTS_QUERY,
             variables,
           )
-        : gqlBatchRequest<{ relatedPosts: RelatedPostsQueryData }>(
+        : gqlClient.request<{ relatedPosts: RelatedPostsQueryData }>(
             RELATED_POSTS_QUERY,
             variables,
           ));

@@ -2,7 +2,7 @@ import React from 'react';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { QueryClient } from '@tanstack/react-query';
 import nock from 'nock';
-import { del, set } from 'idb-keyval';
+import { del, get, set } from 'idb-keyval';
 import type { NextRouter } from 'next/router';
 import { useRouter } from 'next/router';
 import {
@@ -130,6 +130,28 @@ it('should redirect a reader the home card has not enrolled', async () => {
   expect(screen.queryByText('Weekly picks')).not.toBeInTheDocument();
 });
 
+it('should open for a reader the Friday nudge enrolled and enroll the device', async () => {
+  await del(PersistentContextKeys.WeeklyPicksEnrolled);
+  mockRouterQuery({ origin: 'notification' });
+  mockData(null, [suggestion(1)]);
+  renderPage(true);
+
+  expect(await screen.findByText('Weekly picks')).toBeInTheDocument();
+  expect(replace).not.toHaveBeenCalled();
+  await waitFor(async () =>
+    expect(await get(PersistentContextKeys.WeeklyPicksEnrolled)).toEqual([
+      loggedUser.id,
+    ]),
+  );
+});
+
+it('should redirect a reader from the nudge who is in control', async () => {
+  await del(PersistentContextKeys.WeeklyPicksEnrolled);
+  mockRouterQuery({ origin: 'notification' });
+  renderPage(false);
+  await waitFor(() => expect(replace).toHaveBeenCalledWith('/'));
+});
+
 it('should send a logged-out visitor to auth, not the feed, when the flag is off', async () => {
   renderPage(false, null);
   await waitFor(() => expect(replace).toHaveBeenCalled());
@@ -152,7 +174,7 @@ it('should open for a viewer outside the rollout who came from a picks page', as
   await waitFor(() => expect(title('Post 2')).toBeTruthy());
 
   expect(replace).not.toHaveBeenCalled();
-  expect(screen.getByText('1 of 5 selected')).toBeInTheDocument();
+  expect(await screen.findByText('1 of 5 selected')).toBeInTheDocument();
   expect(screen.getByText('from the picks you opened')).toBeInTheDocument();
   expect(screen.getByRole('textbox')).toHaveFocus();
   await waitFor(() =>

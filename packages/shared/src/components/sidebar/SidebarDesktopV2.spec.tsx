@@ -76,6 +76,7 @@ const railTabIds = () =>
 
 beforeEach(() => {
   mockStreakRing = null;
+  localStorage.clear();
   mockMessagesEnabled.mockReturnValue(false);
   mockDmAvailable = false;
   jest.mocked(useRouter).mockReturnValue({

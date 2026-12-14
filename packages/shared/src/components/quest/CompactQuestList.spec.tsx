@@ -130,10 +130,12 @@ describe('CompactQuestRow swap', () => {
       </ul>,
     );
 
-  it('offers Swap when the quest has a swap price', () => {
+  it('offers Swap with its price when the quest has a swap price', () => {
     renderRow(makeQuest({ refreshCost: 10 }));
 
-    expect(screen.getByRole('button', { name: 'Swap' })).toBeInTheDocument();
+    expect(
+      screen.getByRole('button', { name: 'Swap quest for 10 Cores' }),
+    ).toBeInTheDocument();
   });
 
   it.each([
@@ -143,7 +145,62 @@ describe('CompactQuestRow swap', () => {
     renderRow(makeQuest({ refreshCost }));
 
     expect(
-      screen.queryByRole('button', { name: 'Swap' }),
+      screen.queryByRole('button', { name: /swap/i }),
     ).not.toBeInTheDocument();
+  });
+});
+
+describe('CompactQuestRow chain step', () => {
+  it('shows the step of a quest chain', () => {
+    render(
+      <ul>
+        <CompactQuestRow
+          quest={makeQuest({ chainStep: 1, chainLength: 3 })}
+          isClaiming={false}
+          onClaim={jest.fn()}
+        />
+      </ul>,
+    );
+
+    expect(screen.getByText('Step 1/3')).toBeInTheDocument();
+  });
+});
+
+describe('CompactQuestRow bonus quest', () => {
+  const goldTint = 'shadow-[inset_2px_0_0_var(--theme-accent-cheese-default)]';
+  const bonusQuest = makeQuest({
+    rewards: [
+      { type: QuestRewardType.Xp, amount: 100 },
+      { type: QuestRewardType.Cores, amount: 20 },
+    ],
+    rewardMultipliers: {
+      [QuestRewardType.Xp]: 2,
+      [QuestRewardType.Reputation]: 1,
+      [QuestRewardType.Cores]: 2,
+    },
+  });
+  const renderRow = (quest: UserQuest) =>
+    render(
+      <ul>
+        <CompactQuestRow quest={quest} isClaiming={false} onClaim={jest.fn()} />
+      </ul>,
+    );
+
+  it('shows the 2x badge on a gold-tinted row', () => {
+    renderRow(bonusQuest);
+
+    expect(screen.getByText('2x')).toBeInTheDocument();
+    expect(screen.getByRole('listitem')).toHaveClass(goldTint);
+  });
+
+  it('keeps the 2x badge but drops the gold tint once claimed', () => {
+    renderRow({
+      ...bonusQuest,
+      status: QuestStatus.Claimed,
+      claimedAt: new Date(),
+    });
+
+    expect(screen.getByText('2x')).toBeInTheDocument();
+    expect(screen.getByRole('listitem')).not.toHaveClass(goldTint);
   });
 });
