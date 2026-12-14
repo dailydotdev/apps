@@ -25,32 +25,10 @@ jest.mock('@dailydotdev/shared/src/hooks/useConditionalFeature', () => ({
 jest.mock('@dailydotdev/shared/src/components/Feed', () => ({
   ...jest.requireActual('@dailydotdev/shared/src/components/Feed'),
   __esModule: true,
-  default: ({
-    disableHighlightCards,
-    topContent,
-  }: {
-    disableHighlightCards?: boolean;
-    topContent?: React.ReactNode;
-  }) => (
-    <div data-testid="feed" data-highlights-disabled={disableHighlightCards}>
-      {topContent}
-    </div>
+  default: ({ topContent }: { topContent?: React.ReactNode }) => (
+    <div data-testid="feed">{topContent}</div>
   ),
 }));
-
-jest.mock('@dailydotdev/shared/src/components/feeds/hero/FeedHero', () => {
-  const { useEffect } = jest.requireActual('react');
-  return {
-    FeedHero: ({
-      onRenderedChange,
-    }: {
-      onRenderedChange: (isRendered: boolean) => void;
-    }) => {
-      useEffect(() => onRenderedChange(true), [onRenderedChange]);
-      return <div data-testid="feedHero" />;
-    },
-  };
-});
 
 jest.mock('@dailydotdev/shared/src/lib/func', () => ({
   ...jest.requireActual('@dailydotdev/shared/src/lib/func'),
@@ -151,24 +129,3 @@ it('should leave the sponsor dock to members', async () => {
   expect(screen.queryByText(bannerHeadline)).not.toBeInTheDocument();
   expect(sponsorStripEvaluations()).toContain(true);
 });
-
-it.each([false, true])(
-  'should preserve hero suppression with hero rendered %s',
-  (heroRendered) => {
-    const overrides: Record<string, boolean> = {
-      sponsor_strip: true,
-      feed_hero: heroRendered,
-    };
-    mockFeature.mockImplementation(({ feature }) => ({
-      value: overrides[feature.id] ?? feature.defaultValue,
-      isLoading: false,
-    }));
-
-    render(tree({ isAuthReady: true, isLoggedIn: true, user: defaultUser }));
-
-    expect(screen.getByTestId('feed')).toHaveAttribute(
-      'data-highlights-disabled',
-      String(heroRendered),
-    );
-  },
-);

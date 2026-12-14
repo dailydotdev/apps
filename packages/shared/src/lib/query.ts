@@ -184,10 +184,8 @@ export enum RequestKey {
   FeedProfile = 'feed_profile',
   FeedControls = 'feed_controls',
   FeedPostExplanation = 'feed_post_explanation',
-  FeedWidgetData = 'feed_widget_data',
   Ads = 'ads',
   FeedByIds = 'feedByIds',
-  FeedHero = 'feedHero',
   SlackChannels = 'slack_channels',
   IntegrationRecentChannels = 'integration_recent_channels',
   UserIntegrations = 'user_integrations',
@@ -202,7 +200,6 @@ export enum RequestKey {
   ArchiveIndex = 'archiveIndex',
   FeaturedArchives = 'featuredArchives',
   UserCompanies = 'user_companies',
-  PostCodeSnippets = 'post_code_snippets',
   ContentPreference = 'content_preference',
   UserFollowers = 'user_followers',
   UserFollowStats = 'user_follow_stats',
@@ -309,7 +306,6 @@ export enum RequestKey {
   BrowserExtensionInstalled = 'browser_extension_installed',
   LeaderboardPosition = 'leaderboard_position',
   ShellState = 'shell_state',
-  AchievementTracker = 'achievement_tracker',
   EngagementCreatives = 'engagement_creatives',
 }
 

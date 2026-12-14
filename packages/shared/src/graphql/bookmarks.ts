@@ -5,7 +5,6 @@ import { gqlBatchRequest } from './batch';
 import type { FeedData } from './feed';
 import {
   BOOKMARKS_FEED_QUERY,
-  BookmarkSort,
   BookmarkStatus,
   baseFeedSupportedTypes,
 } from './feed';
@@ -293,30 +292,6 @@ export const deleteBookmarkFolder = async (
 ): Promise<EmptyResponse> => {
   return gqlClient.request(DELETE_BOOKMARK_FOLDER, { id });
 };
-
-export const getLatestBookmarksQueryKey = (
-  user?: Pick<LoggedUser, 'id'>,
-): ReturnType<typeof generateQueryKey> =>
-  generateQueryKey(RequestKey.Bookmarks, user, 'latest');
-
-/** The reader's latest bookmarks, newest first, as the bookmarks page lists them. */
-export const latestBookmarksQueryOptions = ({
-  user,
-  first,
-}: {
-  user?: Pick<LoggedUser, 'id'>;
-  first: number;
-}) => ({
-  queryKey: [...getLatestBookmarksQueryKey(user), first],
-  queryFn: () =>
-    gqlBatchRequest<FeedData>(BOOKMARKS_FEED_QUERY, {
-      loggedIn: true,
-      first,
-      sort: BookmarkSort.TimeDesc,
-      supportedTypes: baseFeedSupportedTypes,
-    }),
-  staleTime: StaleTime.OneMinute,
-});
 
 /** Whether the folder or view keeps any archived bookmark, out of the All list. */
 export const archivedBookmarksQueryOptions = ({

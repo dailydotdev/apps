@@ -2,7 +2,7 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 import type { ReactElement, ReactNode } from 'react';
 import React, { useEffect, useRef, useState } from 'react';
 import classNames from 'classnames';
-import { Case, Page } from '../hero-cover/parts';
+import { Case, Page } from './parts';
 
 /*
  * What a builder needs beyond the pictures: the production components and

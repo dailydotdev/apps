@@ -17,8 +17,6 @@ export enum Origin {
   FeedTune = 'feed tune',
   WhatsOff = 'whats off',
   PostHiddenPanel = 'post hidden panel',
-  FeedHero = 'feed hero',
-  FeedWidgets = 'feed widgets',
   CustomFeed = 'custom feed',
   PostContextMenu = 'post context menu',
   PostCommentContextMenu = 'post comment context menu',
@@ -119,7 +117,6 @@ export enum Origin {
   Onboarding = 'onboarding',
   ManageTag = 'manage_tag',
   EditTag = 'edit_tag',
-  OnboardingPersona = 'onboarding persona',
   // Collection
   CollectionModal = 'collection modal',
   Settings = 'settings',
@@ -337,27 +334,7 @@ export enum LogEvent {
   EditShortcut = 'edit shortcut',
   RemoveShortcut = 'remove shortcut',
   ReorderShortcuts = 'reorder shortcuts',
-  ImportShortcuts = 'import shortcuts',
   UndoRemoveShortcut = 'undo remove shortcut',
-  ChangeShortcutsMode = 'change shortcuts mode',
-  ChangeShortcutsAppearance = 'change shortcuts appearance',
-  // Feed widgets
-  CustomizeFeedWidgets = 'customize feed widgets',
-  OpenFeedWidgetGallery = 'open feed widget gallery',
-  HideFeedWidgets = 'hide feed widgets',
-  UndoHideFeedWidgets = 'undo hide feed widgets',
-  AddFeedWidget = 'add feed widget',
-  RemoveFeedWidget = 'remove feed widget',
-  UndoRemoveFeedWidget = 'undo remove feed widget',
-  ResizeFeedWidget = 'resize feed widget',
-  MoveFeedWidget = 'move feed widget',
-  ConfigureFeedWidget = 'configure feed widget',
-  AddFeedWidgetTodo = 'add feed widget todo',
-  CompleteFeedWidgetTodo = 'complete feed widget todo',
-  ImpressionFeedWidgetsPromo = 'impression feed widgets promo',
-  ClickFeedWidgetsPromo = 'click feed widgets promo',
-  DismissFeedWidgetsPromo = 'dismiss feed widgets promo',
-  ToggleShortcutsOnWebapp = 'toggle shortcuts on webapp',
   // Devcard
   ShareDevcard = 'share devcard',
   GenerateDevcard = 'generate devcard',
@@ -419,11 +396,6 @@ export enum LogEvent {
   RemoveIntegration = 'remove integration',
   RevokeIntegrationAccess = 'revoke integration access',
   // End integrations
-  // Post snippets
-  CopySnippet = 'copy snippet',
-  NextSnippet = 'next snippet',
-  PreviousSnippet = 'previous snippet',
-  // End post snippets
   TopReaderModalClose = 'close badge',
   TopReaderBadgeDownload = 'download badge',
   // AI quiz
@@ -621,12 +593,8 @@ export enum LogEvent {
   ViewLogPage = 'view log page',
   ViewLogCard = 'view log card',
   // Achievements
-  TrackAchievement = 'track achievement',
-  UntrackAchievement = 'untrack achievement',
-  OpenAchievementPickerModal = 'open achievement picker',
   SyncAchievements = 'sync achievements',
   CompleteSyncAchievements = 'complete sync achievements',
-  ClickAchievementTrackerButton = 'click achievement tracker',
   FilterAchievements = 'filter achievements',
   ImpressionAchievementSyncPrompt = 'impression achievement sync',
   DismissAchievementSyncPrompt = 'dismiss achievement sync',
@@ -653,8 +621,6 @@ export enum LogEvent {
   ReaderEmbedReady = 'reader embed ready',
   ReaderEmbedPermissionRequired = 'reader embed permission required',
   ReaderEmbedError = 'reader embed error',
-  // Onboarding personas
-  SelectOnboardingPersona = 'select onboarding persona',
   // Extension activation primer
   ExtensionPrimerShown = 'impression extension primer',
   ExtensionPrimerCtaClick = 'click extension primer cta',
@@ -694,7 +660,6 @@ export enum LogEvent {
   ViewAgentOnboarding = 'view agent onboarding',
   CopyAgentOnboardingPrompt = 'copy agent onboarding prompt',
   CopyCompanyPagePrompt = 'copy company page prompt',
-  ClickAgentOnboardingEntry = 'click agent onboarding entry',
   ClickConnectAgent = 'click connect agent',
   UpvotePlugin = 'upvote plugin',
   RemovePluginUpvote = 'remove plugin upvote',
@@ -736,7 +701,6 @@ export enum LogEvent {
 }
 
 export enum TargetType {
-  FirstReputation = 'first reputation',
   LfgPost = 'lfg post',
   LfgReachOut = 'lfg reach out',
   Spotlight = 'spotlight',
@@ -766,7 +730,6 @@ export enum TargetType {
   LeaderboardRankPicker = 'leaderboard rank picker',
   LeaderboardUser = 'leaderboard user',
   Shortcuts = 'shortcuts',
-  FeedWidget = 'feed widget',
   VerifyEmail = 'verify email',
   ResendVerificationCode = 'resend verification code',
   StreaksMilestone = 'streaks milestone',
@@ -786,9 +749,6 @@ export enum TargetType {
   MarketingCtaHelpGuide = 'promotion_help_guide',
   AppStoreReview = 'app_store_review',
   PlusEntryCard = 'plus_entry_card',
-  PlusEntryForYouTab = 'plus_entry_for_you_tab',
-  PlusEntryBookmarkTab = 'plus_entry_bookmark_tab',
-  PlusEntryAnnouncementBar = 'plus_entry_announcement_bar',
   Comment = 'comment',
   ReadingReminder = 'reading reminder',
   Source = 'source',
@@ -817,16 +777,13 @@ export enum TargetType {
   Post = 'post',
   Recruiter = 'recruiter',
   Startups = 'startups',
-  ProfileCompletionCard = 'profile completion card',
   OpportunityInterestButton = 'opportunity interest button',
-  AchievementTracker = 'achievement tracker',
   AchievementCard = 'achievement card',
   BriefCard = 'brief card',
   HighlightsCard = 'highlights card',
   AdvertiseHereCta = 'advertise here cta',
   SponsorStrip = 'sponsor strip',
   ExtensionPromo = 'extension promo',
-  PostTopicSignup = 'post topic signup',
   SimilarSquads = 'similar squads',
   Plugin = 'plugin',
   WhatsOff = 'whats off',
@@ -840,7 +797,6 @@ export enum TargetId {
   FeedbackOpen = 'feedback open',
   SearchReferralBadge = 'search referral badge',
   InviteBanner = 'invite banner',
-  PostStrip = 'post strip',
   PublicPageSignupBanner = 'public page signup banner',
   PicksSignupBanner = 'picks signup banner',
   MobileHeader = 'mobile header',
@@ -891,7 +847,6 @@ export enum TargetId {
   Brief = 'brief',
   NotificationSettings = 'notification settings',
   Feed = 'feed',
-  FeedWidgets = 'feed widgets',
   CVWidget = 'cv widget',
   Scroll = 'scroll',
   OpportunityDonePage = 'opportunity done page',
@@ -903,7 +858,6 @@ export enum TargetId {
   Popover = 'popover',
   QuestDropdown = 'quest dropdown',
   QuestSidebar = 'quest sidebar',
-  QuestStreakWidget = 'quest streak widget',
   Navigation = 'navigation',
   DigestUpsell = 'digest upsell',
   DigestUpsellBookmarks = 'digest upsell bookmarks',
@@ -916,8 +870,6 @@ export enum TargetId {
   ReaderPermissionPrompt = 'reader permission prompt',
   MobileFooter = 'mobile footer',
   MobileFooterNav = 'mobile footer nav',
-  PostAppPrompt = 'post app prompt',
-  CommentsTeaserFooter = 'comments teaser footer',
 }
 
 export enum NotificationChannel {
@@ -979,7 +931,6 @@ export enum ShortcutsSourceType {
   Browser = 'browser',
   Placeholder = 'placeholder',
   Button = 'button',
-  Bookmarks = 'bookmarks',
 }
 
 export enum UserAcquisitionEvent {

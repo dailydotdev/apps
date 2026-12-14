@@ -18,18 +18,13 @@ import {
   GrowthBookProvider as Provider,
 } from '@growthbook/growthbook-react';
 import type { WidenPrimitives, JSONValue } from '@growthbook/growthbook';
-import dynamic from 'next/dynamic';
 import { isGBDevMode, isProduction } from '../lib/constants';
 import type { BootApp, BootCacheData } from '../lib/boot';
 import { apiUrl } from '../lib/config';
 import { useRequestProtocol } from '../hooks/useRequestProtocol';
 import type { Feature } from '../lib/featureManagement';
-import { feature as localFeature } from '../lib/featureManagement';
 import { useViewSize, ViewSize } from '../hooks/useViewSize';
 
-const ServerError = dynamic(
-  () => import(/* webpackChunkName: "serverError" */ './errors/ServerError'),
-);
 type GetFeatureValue = <T extends JSONValue>(
   feature: Feature<T>,
 ) => WidenPrimitives<T> | undefined;
@@ -189,18 +184,6 @@ export const GrowthBookProvider = ({
       [gb],
     ),
   };
-
-  const errorFeatureOn = gb.getFeatureValue(
-    localFeature.showError.id,
-    localFeature.showError.defaultValue,
-  );
-  if (errorFeatureOn) {
-    return (
-      <div className="mx-2 flex h-screen items-center justify-center">
-        <ServerError />
-      </div>
-    );
-  }
 
   return (
     <FeaturesReadyContext.Provider value={featuresReadyContext}>

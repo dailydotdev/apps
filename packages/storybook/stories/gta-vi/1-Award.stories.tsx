@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import React from 'react';
-import { Case, Page } from '../hero-cover/parts';
+import { Case, Page } from './parts';
 import { GiveAwardFlow } from './production/GiveAward';
 import { CommentWithAward, ProfileAwards } from './production/AwardPreviews';
 import { productionAwards } from './data';

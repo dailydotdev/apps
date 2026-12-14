@@ -25,14 +25,7 @@ import {
 } from '@dailydotdev/shared/src/components/shell/readingStore';
 import { SCROLL_OFFSET } from '@dailydotdev/shared/src/components/post/PostContent';
 import { useScrollTopOffset } from '@dailydotdev/shared/src/hooks/useScrollTopOffset';
-import {
-  LogEvent,
-  Origin,
-  TargetId,
-  TargetType,
-} from '@dailydotdev/shared/src/lib/log';
-import { useConditionalFeature } from '@dailydotdev/shared/src/hooks/useConditionalFeature';
-import { featurePostSignupStrip } from '@dailydotdev/shared/src/lib/featureManagement';
+import { LogEvent, Origin, TargetType } from '@dailydotdev/shared/src/lib/log';
 import {
   useEventListener,
   useJoinReferral,
@@ -63,21 +56,6 @@ import useDebounceFn from '@dailydotdev/shared/src/hooks/useDebounceFn';
 import { useEngagementAdsContext } from '@dailydotdev/shared/src/contexts/EngagementAdsContext';
 import { getEngagementLogExtra } from '@dailydotdev/shared/src/lib/engagementAds';
 import { isSourceAdFree } from '@dailydotdev/shared/src/lib/ads';
-import { CompanionDemoWidget } from '@dailydotdev/shared/src/components/post/CompanionDemoWidget';
-import { useAuthContext } from '@dailydotdev/shared/src/contexts/AuthContext';
-import { AuthTriggers } from '@dailydotdev/shared/src/lib/auth';
-import { usePhoneBrowser } from '@dailydotdev/shared/src/features/getApp/hooks/usePhoneBrowser';
-import { useCommentsTeaser } from '@dailydotdev/shared/src/features/commentsTeaser/useCommentsTeaser';
-import { useRevealOnEngagement } from '@dailydotdev/shared/src/features/commentsTeaser/useRevealOnEngagement';
-import { getCommentsTeaserTitle } from '@dailydotdev/shared/src/features/commentsTeaser/commentsTeaser';
-import { PostHybridContent } from '@dailydotdev/shared/src/components/post/hybrid/PostHybridContent';
-import { usePostPageHybrid } from '@dailydotdev/shared/src/hooks/post/usePostPageHybrid';
-import {
-  postPageClassicClassName,
-  postPageHybridPrePaintScript,
-  postPageHybridPrePaintStyle,
-  usePostPageHybridPaint,
-} from '../../../hooks/usePostPageHybridPaint';
 import { getShareImageUrl, noindexSeoProps } from '../../../next-seo';
 import { getPageSeoTitles } from '../../../components/layouts/utils';
 import { getLayout } from '../../../components/layouts/MainLayout';
@@ -109,24 +87,6 @@ const PostAuthBanner = dynamic(() =>
   import(
     /* webpackChunkName: "postAuthBanner" */ '@dailydotdev/shared/src/components/auth/PostAuthBanner'
   ).then((module) => module.PostAuthBanner),
-);
-
-const CommentsTeaserFooter = dynamic(() =>
-  import(
-    /* webpackChunkName: "commentsTeaserFooter" */ '@dailydotdev/shared/src/features/commentsTeaser/CommentsTeaserFooter'
-  ).then((mod) => mod.CommentsTeaserFooter),
-);
-
-const PostAppPrompt = dynamic(() =>
-  import(
-    /* webpackChunkName: "postAppPrompt" */ '@dailydotdev/shared/src/features/commentsTeaser/PostAppPrompt'
-  ).then((mod) => mod.PostAppPrompt),
-);
-
-const PinnedSignupStrip = dynamic(() =>
-  import(
-    /* webpackChunkName: "pinnedSignupStrip" */ '@dailydotdev/shared/src/components/auth/PinnedSignupStrip'
-  ).then((module) => module.PinnedSignupStrip),
 );
 
 export interface Props extends DynamicSeoProps {
@@ -182,40 +142,9 @@ export const PostPage = ({
   const postError = (isError
     ? queryClient.getQueryState(getPostByIdKey(id))?.error
     : undefined) as unknown as ApiErrorResult;
-  const postPageHybrid = usePostPageHybrid(post);
-  const { showHybrid } = postPageHybrid;
-  usePostPageHybridPaint(postPageHybrid);
   const showLaptopAuthBanner = shouldShowAuthBanner && isLaptop;
-  const { value: isSignupStripOn, isLoading: isSignupStripLoading } =
-    useConditionalFeature({
-      feature: featurePostSignupStrip,
-      shouldEvaluate: showLaptopAuthBanner,
-    });
-  // The comment teaser brings its own ask: the pinned footer on tablet and
-  // laptop (instead of the banner or strip), the phone footer's new title
-  // and X's app card on phones.
-  const { showLogin } = useAuthContext();
-  const { isCommentsTeaser, isPending: isCommentsTeaserPending } =
-    useCommentsTeaser();
-  const isPhoneBrowser = usePhoneBrowser();
-  const isTablet = useViewSize(ViewSize.Tablet);
-  const showTeaserFooter = isCommentsTeaser && isTablet && !!post;
-  const isTeaserFooterRevealed = useRevealOnEngagement(showTeaserFooter);
-  const showPostAuthBanner =
-    showLaptopAuthBanner &&
-    !isSignupStripLoading &&
-    !isSignupStripOn &&
-    !isCommentsTeaser &&
-    !isCommentsTeaserPending;
-  const showSignupStrip =
-    showLaptopAuthBanner &&
-    !isSignupStripLoading &&
-    isSignupStripOn &&
-    !isCommentsTeaser &&
-    !isCommentsTeaserPending;
   const featureTheme = useFeatureTheme();
   const containerClass = classNames(
-    postPageClassicClassName,
     'mb-16 min-h-page max-w-[69.25rem] tablet:mb-8 laptop:mb-0 laptop:pb-6 laptopL:pb-0',
     [PostType.Share, PostType.Freeform, PostType.SocialTwitter].includes(
       post?.type,
@@ -308,70 +237,27 @@ export const PostPage = ({
               {!!post?.image && (
                 <link rel="preload" as="image" href={post.image} />
               )}
-              <style
-                dangerouslySetInnerHTML={{
-                  __html: postPageHybridPrePaintStyle,
-                }}
-              />
-              <script
-                dangerouslySetInnerHTML={{
-                  __html: postPageHybridPrePaintScript,
-                }}
-              />
             </Head>
             <PostSEOSchema post={post} topComments={topComments} />
-            {showHybrid ? (
-              <PostHybridContent
-                post={post}
-                origin={Origin.ArticlePage}
-                shouldOnboardAuthor={!!router.query?.author}
-                className="mb-16 min-h-page tablet:mb-8 laptop:mb-0 laptop:pb-6"
-              />
-            ) : (
-              <Content
-                position={position}
-                isPostPage
-                post={post}
-                isFallback={isFallback}
-                backToSquad={!!router?.query?.squad}
-                shouldOnboardAuthor={!!router.query?.author}
-                origin={Origin.ArticlePage}
-                isBannerVisible={shouldShowAuthBanner && !isLaptop}
-                className={{
-                  container: containerClass,
-                  fixedNavigation: { container: 'flex laptop:hidden' },
-                  navigation: {
-                    container: 'flex tablet:hidden',
-                    actions: 'flex-1 justify-between',
-                  },
-                }}
-              />
-            )}
-            {showSignupStrip && (
-              <div
-                className={classNames(
-                  'm-auto w-full',
-                  showHybrid
-                    ? 'laptop:max-w-5xl laptop:px-4 laptopL:max-w-6xl'
-                    : 'max-w-[69.25rem]',
-                )}
-              >
-                <PinnedSignupStrip targetId={TargetId.PostStrip} />
-              </div>
-            )}
-            {showPostAuthBanner && <PostAuthBanner />}
-            {showTeaserFooter && isTeaserFooterRevealed && (
-              <CommentsTeaserFooter
-                title={getCommentsTeaserTitle(post.numComments)}
-                onContinue={() =>
-                  showLogin({ trigger: AuthTriggers.CommentsTeaser })
-                }
-              />
-            )}
-            {isCommentsTeaser && isPhoneBrowser && post && (
-              <PostAppPrompt post={post} />
-            )}
-            <CompanionDemoWidget />
+            <Content
+              position={position}
+              isPostPage
+              post={post}
+              isFallback={isFallback}
+              backToSquad={!!router?.query?.squad}
+              shouldOnboardAuthor={!!router.query?.author}
+              origin={Origin.ArticlePage}
+              isBannerVisible={shouldShowAuthBanner && !isLaptop}
+              className={{
+                container: containerClass,
+                fixedNavigation: { container: 'flex laptop:hidden' },
+                navigation: {
+                  container: 'flex tablet:hidden',
+                  actions: 'flex-1 justify-between',
+                },
+              }}
+            />
+            {showLaptopAuthBanner && <PostAuthBanner />}
           </FooterNavBarLayout>
         </LogExtraContextProvider>
       </ActivePostContextProvider>

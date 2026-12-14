@@ -33,8 +33,7 @@ import { Segments, SheetChoice, ShellRow } from './ShellRow';
 
 const highlightsUrl = `${webappUrl}highlights`;
 
-// The address on screen, which can differ from the route: Happening now in
-// place under the widget rail keeps the feed page's route.
+// The address on screen, which can differ from the route.
 const getAsPathname = (router: NextRouter): string =>
   withoutLayoutVariantPrefix(
     (router.asPath ?? router.pathname ?? '').split(/[?#]/)[0],

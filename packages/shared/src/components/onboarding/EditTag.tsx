@@ -1,5 +1,5 @@
 import type { ReactElement } from 'react';
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useState } from 'react';
 import classNames from 'classnames';
 import { FeedPreviewControls } from '../feeds';
 import { OnboardingHeadline, REQUIRED_TAGS_THRESHOLD } from './common';
@@ -15,10 +15,6 @@ import { useTagSearch } from '../../hooks/useTagSearch';
 import { useViewSize, ViewSize } from '../../hooks/useViewSize';
 import { SearchField } from '../fields/SearchField';
 import { FunnelTargetId } from '../../features/onboarding/types/funnelEvents';
-import { PersonaSelector } from './PersonaSelector';
-import { useConditionalFeature } from '../../hooks/useConditionalFeature';
-import { featureOnboardingPersonas } from '../../lib/featureManagement';
-import { subscribePersonaSelection } from './onboardingPopBus';
 
 // The column cap needs a matching width cap: the feed only caps its own width
 // above 2156px, so a capped preview would otherwise stretch its cards.
@@ -60,34 +56,7 @@ export const EditTag = ({
   });
   const searchTags = searchResult?.searchTags.tags || [];
 
-  const { value: showPersonas } = useConditionalFeature({
-    feature: featureOnboardingPersonas,
-    shouldEvaluate: !!feedSettings,
-  });
-
-  const tagsRef = useRef<HTMLDivElement>(null);
-  const hasScrolledToTagsRef = useRef(false);
-
-  useEffect(() => {
-    if (!isMobile || !showPersonas) {
-      return undefined;
-    }
-    return subscribePersonaSelection(() => {
-      if (hasScrolledToTagsRef.current) {
-        return;
-      }
-      hasScrolledToTagsRef.current = true;
-      tagsRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    });
-  }, [isMobile, showPersonas]);
-
-  // When the persona feature is on, override any caller-supplied headline
-  // (Freyja funnel JSON) with the persona-tuned copy.
-  // TODO: drop this override once Freyja's persona-experiment variant ships
-  // the new headline directly.
-  const resolvedHeadline = showPersonas
-    ? 'Tune your feed'
-    : headline || 'Pick tags that are relevant to you';
+  const resolvedHeadline = headline || 'Pick tags that are relevant to you';
 
   return (
     <>
@@ -98,20 +67,9 @@ export const EditTag = ({
           {resolvedHeadline}
         </h2>
       )}
-      {showPersonas && (
-        <>
-          <p className="mt-3 max-w-2xl text-center text-text-tertiary typo-callout">
-            Pick a role to start fast, then add tags you like.
-          </p>
-          <PersonaSelector className="mt-6" />
-        </>
-      )}
-      <div ref={tagsRef} className="flex w-full flex-col items-center">
+      <div className="flex w-full flex-col items-center">
         <TagSelection
-          className={classNames(
-            'max-w-4xl',
-            showPersonas ? 'mt-6' : !isOnboarding && 'mt-10',
-          )}
+          className={classNames('max-w-4xl', !isOnboarding && 'mt-10')}
           // `!` because TagSelection's own gap-4 sits later in the stylesheet.
           classNameTags={isOnboarding ? '!gap-2' : undefined}
           featuredTags={featuredTags}

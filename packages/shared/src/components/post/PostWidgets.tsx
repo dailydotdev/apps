@@ -17,7 +17,6 @@ import { PostSidebarAdWidget } from './PostSidebarAdWidget';
 import { FeaturedArchives } from '../widgets/FeaturedArchives';
 import { MentionedToolsWidget } from '../brand/MentionedToolsWidget';
 import { PostPluginsWidget } from './PostPluginsWidget';
-import { PostSignupWidget } from './PostSignupWidget';
 import { LfgRailPromo } from '../../features/lfg/components/LfgRailPromo';
 
 const UserEntityCard = dynamic(
@@ -46,17 +45,10 @@ const SquadEntityCard = dynamic(
 
 export type PostWidgetsProps = Omit<PostHeaderActionsProps, 'contextMenuId'> &
   Omit<ShareMobileProps, 'link'> & {
-    /** The /read template optimises for impressions, not accounts. */
-    hideSignupWidget?: boolean;
     hideToc?: boolean;
     /** Drops the internal sidebar ad and video player, for the /read template. */
     hideAdWidget?: boolean;
     hidePluginsWidget?: boolean;
-    /**
-     * The post_page_hybrid rail: the share card keeps its border like every
-     * other card, and "Advertise here" sits at the start of the ad card.
-     */
-    isHybrid?: boolean;
   };
 
 export function PostWidgets({
@@ -64,11 +56,9 @@ export function PostWidgets({
   post,
   className,
   origin,
-  hideSignupWidget = false,
   hideToc = false,
   hideAdWidget,
   hidePluginsWidget,
-  isHybrid = false,
 }: PostWidgetsProps): ReactElement {
   const { tokenRefreshed } = useContext(AuthContext);
   const { source } = post;
@@ -101,7 +91,6 @@ export function PostWidgets({
 
   return (
     <PageWidgets className={className}>
-      {!hideSignupWidget && <PostSignupWidget post={post} />}
       {sourceCard}
       {creator && (
         <UserEntityCard
@@ -117,13 +106,12 @@ export function PostWidgets({
           postId={post.id}
           source={post.source}
           className={{ container: cardClasses }}
-          isAdvertiseLinkStart={isHybrid}
         />
       )}
       <MentionedToolsWidget postTags={post.tags || []} />
       {!hidePluginsWidget && <PostPluginsWidget postTags={post.tags || []} />}
       <LfgRailPromo origin={origin} />
-      <ShareBar post={post} isBordered={isHybrid} />
+      <ShareBar post={post} />
       <ShareMobile
         post={post}
         origin={origin}

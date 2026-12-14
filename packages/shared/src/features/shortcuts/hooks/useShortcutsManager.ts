@@ -2,12 +2,11 @@ import { useCallback, useEffect, useMemo, useRef } from 'react';
 import { useSettingsContext } from '../../../contexts/SettingsContext';
 import { useLogContext } from '../../../contexts/LogContext';
 import { useToastNotification } from '../../../hooks/useToastNotification';
-import { LogEvent, ShortcutsSourceType, TargetType } from '../../../lib/log';
+import { LogEvent, TargetType } from '../../../lib/log';
 import { withHttps } from '../../../lib/links';
 import type { SettingsFlags } from '../../../graphql/settings';
-import type { ImportSource, Shortcut, ShortcutMeta } from '../types';
+import type { Shortcut, ShortcutMeta } from '../types';
 import { MAX_SHORTCUTS, UNDO_TIMEOUT_MS } from '../types';
-import { useShortcuts } from '../contexts/ShortcutsProvider';
 import { getShortcutDedupKey } from '../lib/getShortcutDedupKey';
 
 export interface UseShortcutsManager {
@@ -24,10 +23,6 @@ export interface UseShortcutsManager {
   ) => Promise<{ error?: string }>;
   removeShortcut: (url: string) => Promise<void>;
   reorder: (nextUrls: string[]) => Promise<void>;
-  importFrom: (
-    source: ImportSource,
-    items: Array<{ url: string; title?: string }>,
-  ) => Promise<{ imported: number; skipped: number }>;
   findDuplicate: (url: string) => string | null;
 }
 
@@ -36,7 +31,6 @@ export const useShortcutsManager = (): UseShortcutsManager => {
   const { displayToast } = useToastNotification();
   const { customLinks, flags, updateCustomLinks, setSettings } =
     useSettingsContext();
-  const { setShowImportSource } = useShortcuts();
 
   const metaMap = useMemo<Record<string, ShortcutMeta>>(() => {
     const rawMeta = flags?.shortcutMeta ?? {};
@@ -250,58 +244,6 @@ export const useShortcutsManager = (): UseShortcutsManager => {
     [updateCustomLinks, log],
   );
 
-  const importFrom = useCallback<UseShortcutsManager['importFrom']>(
-    async (source, items) => {
-      const capacity = MAX_SHORTCUTS - links.length;
-      if (capacity <= 0) {
-        return { imported: 0, skipped: items.length };
-      }
-
-      const existingKeys = new Set(canonicalMap.keys());
-      const batchLinks: string[] = [];
-      const batchMeta: Record<string, ShortcutMeta> = {};
-      let skipped = 0;
-
-      items.forEach((item) => {
-        if (batchLinks.length >= capacity) {
-          skipped += 1;
-          return;
-        }
-        const httpsUrl = withHttps(item.url);
-        const key = getShortcutDedupKey(httpsUrl);
-        if (!key || existingKeys.has(key)) {
-          skipped += 1;
-          return;
-        }
-        existingKeys.add(key);
-        batchLinks.push(httpsUrl);
-        if (item.title) {
-          batchMeta[httpsUrl] = { name: item.title };
-        }
-      });
-
-      if (!batchLinks.length) {
-        setShowImportSource?.(null);
-        return { imported: 0, skipped };
-      }
-
-      await writeBatch([...links, ...batchLinks], { ...metaMap, ...batchMeta });
-
-      const logSource =
-        source === 'bookmarks'
-          ? ShortcutsSourceType.Bookmarks
-          : ShortcutsSourceType.Browser;
-      log(LogEvent.ImportShortcuts, {
-        source: logSource,
-        count: batchLinks.length,
-      });
-
-      setShowImportSource?.(null);
-      return { imported: batchLinks.length, skipped };
-    },
-    [canonicalMap, links, metaMap, writeBatch, setShowImportSource, log],
-  );
-
   return {
     shortcuts,
     canAdd,
@@ -309,7 +251,6 @@ export const useShortcutsManager = (): UseShortcutsManager => {
     updateShortcut,
     removeShortcut,
     reorder,
-    importFrom,
     findDuplicate,
   };
 };

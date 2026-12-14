@@ -2,7 +2,6 @@ import type { ReactElement } from 'react';
 import React, { useRef } from 'react';
 import classNames from 'classnames';
 import type { Comment, SortCommentsBy } from '../../graphql/comments';
-import { getCommentHash } from '../../graphql/comments';
 import type { Post } from '../../graphql/posts';
 import type { MainCommentProps } from '../comments/MainComment';
 import MainComment from '../comments/MainComment';
@@ -17,8 +16,6 @@ import { isNullOrUndefined } from '../../lib/func';
 import { useCommentContentPreferenceMutationSubscription } from './useCommentContentPreferenceMutationSubscription';
 import { CharmEmptyState } from '../charm/CharmEmptyState';
 import { cloudinaryCharmNoComments } from '../../lib/image';
-import { CommentsTeaserSkeleton } from '../../features/commentsTeaser/CommentsTeaserSkeleton';
-import { COMMENTS_TEASER_LIMIT } from '../../features/commentsTeaser/commentsTeaser';
 import { useAuthContext } from '../../contexts/AuthContext';
 
 const threadCommentOrigins = new Set<Origin>([
@@ -41,18 +38,9 @@ interface PostCommentsProps {
   onClickUpvote?: (commentId: string, upvotes: number) => unknown;
   className?: CommentClassName;
   onCommented?: MainCommentProps['onCommented'];
-  /** Drop the list's own margins where the host spaces its children. */
-  removeSpacing?: boolean;
   canReply?: MainCommentProps['canReply'];
   onReplyBlocked?: MainCommentProps['onReplyBlocked'];
   forceInlineComposer?: MainCommentProps['forceInlineComposer'];
-  /**
-   * The logged-out teaser: the first few top-level comments with their
-   * replies folded, then skeleton comments for the rest (and instead of the
-   * empty state). Every way into the hidden part calls `onTeaserSignup`.
-   */
-  teaser?: boolean;
-  onTeaserSignup?: () => void;
 }
 
 const noopShare = (): void => {};
@@ -69,12 +57,9 @@ export function PostComments({
   joinNotificationCommentId,
   className = {},
   onCommented,
-  removeSpacing = false,
   canReply,
   onReplyBlocked,
   forceInlineComposer,
-  teaser = false,
-  onTeaserSignup,
 }: PostCommentsProps): ReactElement {
   const { id } = post;
   const { user } = useAuthContext();
@@ -98,52 +83,18 @@ export function PostComments({
     enabled: !isLoadingComments && commentsCount > 0,
   });
 
-  const containerClassName = classNames(
-    'flex flex-col gap-4',
-    !isModalThread && '-mx-4 mobileL:mx-0',
-    !removeSpacing && [
-      'mb-12',
-      isModalThread && (isComposerOpen ? 'mt-2' : 'mt-5'),
-      !isModalThread && 'mt-6',
-    ],
-  );
-  // Tablet and laptop pin the teaser's footer over the end of the post
-  // card; the card keeps that much room below the skeleton.
-  const teaserContainerClassName = classNames(
-    containerClassName,
-    'tablet:!mb-44',
-  );
-  const teaserSkeleton = teaser && (
-    <CommentsTeaserSkeleton
-      className={isModalThread ? 'mt-2' : undefined}
-      onClick={() => onTeaserSignup?.()}
-    />
-  );
+  const containerClassName = isModalThread
+    ? classNames('mb-12 flex flex-col gap-4', isComposerOpen ? 'mt-2' : 'mt-5')
+    : '-mx-4 mb-12 mt-6 flex flex-col gap-4 mobileL:mx-0';
 
   if (isLoadingComments || isNullOrUndefined(comments)) {
-    // The teaser loads into its own skeleton, so nothing changes shape when
-    // the comments arrive above it.
-    return teaser ? (
-      <div className={teaserContainerClassName} data-comments-teaser>
-        {teaserSkeleton}
-      </div>
-    ) : (
-      <PlaceholderCommentList placeholderAmount={post.numComments} />
-    );
-  }
-
-  if (commentsCount === 0 && teaser) {
-    return (
-      <div className={teaserContainerClassName} data-comments-teaser>
-        {teaserSkeleton}
-      </div>
-    );
+    return <PlaceholderCommentList placeholderAmount={post.numComments} />;
   }
 
   if (commentsCount === 0) {
     return (
       <CharmEmptyState
-        className={removeSpacing ? undefined : 'mb-12 mt-8'}
+        className="mb-12 mt-8"
         image={cloudinaryCharmNoComments}
         imageAlt="daily.dev charm peeking over a glowing speech bubble"
         title="No comments yet"
@@ -156,11 +107,7 @@ export function PostComments({
     modalParentSelector?.() ?? container.current ?? document.body;
 
   return (
-    <div
-      className={teaser ? teaserContainerClassName : containerClassName}
-      ref={container}
-      data-comments-teaser={teaser || undefined}
-    >
+    <div className={containerClassName} ref={container}>
       {(() => {
         // Replies count too: the interval is over everything the reader
         // scrolls past, not just top-level rows (loaded replies — collapsed
@@ -176,20 +123,7 @@ export function PostComments({
               ...loadedEdges.filter(({ node }) => node.author?.id !== user.id),
             ]
           : loadedEdges;
-        const linkedIndex = teaser
-          ? allEdges.findIndex(
-              ({ node }) =>
-                getCommentHash(node.id) === commentHash ||
-                !!node.children?.edges?.some(
-                  (child) => getCommentHash(child.node.id) === commentHash,
-                ),
-            )
-          : -1;
-        const isLocked = (index: number) => teaser && index !== linkedIndex;
-        const shownEdges = teaser
-          ? allEdges.slice(0, Math.max(COMMENTS_TEASER_LIMIT, linkedIndex + 1))
-          : allEdges;
-        return shownEdges.map((e, index) => (
+        return allEdges.map((e, index) => (
           <MainComment
             key={e.node.id}
             isModalThread={isModalThread}
@@ -213,12 +147,9 @@ export function PostComments({
             canReply={canReply}
             onReplyBlocked={onReplyBlocked}
             forceInlineComposer={forceInlineComposer}
-            repliesLocked={isLocked(index)}
-            onLockedRepliesClick={onTeaserSignup}
           />
         ));
       })()}
-      {teaserSkeleton}
     </div>
   );
 }

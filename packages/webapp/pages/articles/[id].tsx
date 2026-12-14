@@ -55,7 +55,7 @@ export interface ReadPostPageProps extends DynamicSeoProps {
  *
  * Lives on its own route so `/posts/[id]` is untouched. Differences from the
  * standard template, all deliberate: no PostAuthBanner
- * (never passed in layoutProps), no PostSignupWidget, and no sidebar at all —
+ * (never passed in layoutProps), and no sidebar at all, since
  * it carries no ad unit anymore, and its post-boot mount was the page's last
  * source of layout shift. The header login/signup buttons are unaffected and
  * render as usual.

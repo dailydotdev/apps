@@ -22,7 +22,6 @@ export type FeaturedWideCardShellProps = {
   flagProps?: FlagProps;
   bookmarked?: boolean;
   significance?: PostHeroSignificance | null;
-  hideWhyFeatured?: boolean;
   children: ReactNode;
 };
 
@@ -36,7 +35,6 @@ export const FeaturedWideCardShell = forwardRef(function FeaturedWideCardShell(
     flagProps,
     bookmarked,
     significance,
-    hideWhyFeatured,
     children,
   }: FeaturedWideCardShellProps,
   ref: Ref<HTMLElement>,
@@ -97,7 +95,7 @@ export const FeaturedWideCardShell = forwardRef(function FeaturedWideCardShell(
         ariaLabel={overlayAriaLabel}
       />
       {children}
-      {!hideWhyFeatured && <WhyFeaturedButton significance={significance} />}
+      <WhyFeaturedButton significance={significance} />
     </FeedItemContainer>
   );
 });

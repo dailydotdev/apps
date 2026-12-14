@@ -1,6 +1,5 @@
 import type { ReactElement } from 'react';
 import React, { useCallback, useEffect } from 'react';
-import classNames from 'classnames';
 import { TruncateText } from '../utilities';
 import AdLink from '../cards/ad/common/AdLink';
 import { adLogEvent } from '../../lib/feed';
@@ -32,13 +31,10 @@ interface AdAsCommentProps {
   postId: string;
   /** The post's source; an ad-free squad gets no ad and no ad request. */
   source: Post['source'];
-  /** No top margin, for hosts that space their children. */
-  isCompact?: boolean;
 }
 export const AdAsComment = ({
   postId,
   source: postSource,
-  isCompact = false,
 }: AdAsCommentProps): ReactElement => {
   const { logEvent } = useLogContext();
   const { user } = useAuthContext();
@@ -93,12 +89,7 @@ export const AdAsComment = ({
 
   if (isFetching && !isRefetching) {
     return (
-      <div
-        className={classNames(
-          'min-h-48 rounded-16 border border-border-subtlest-tertiary p-4',
-          !isCompact && 'mt-6',
-        )}
-      >
+      <div className="mt-6 min-h-48 rounded-16 border border-border-subtlest-tertiary p-4">
         <PlaceholderCommentList placeholderAmount={1} className="!mt-0" />
       </div>
     );
@@ -127,10 +118,7 @@ export const AdAsComment = ({
       {(slotProps) => (
         <div
           {...slotProps}
-          className={classNames(
-            'relative flex items-center gap-3 rounded-16 border border-border-subtlest-tertiary p-3 hover:bg-surface-hover focus:outline tablet:gap-4 tablet:p-4',
-            !isCompact && 'mt-6',
-          )}
+          className="relative mt-6 flex items-center gap-3 rounded-16 border border-border-subtlest-tertiary p-3 hover:bg-surface-hover focus:outline tablet:gap-4 tablet:p-4"
         >
           <AdLink ad={ad} onLinkClick={() => onAdAction(AdActions.Click)} />
           {thumbnail && (

@@ -26,7 +26,7 @@ const densityToSize: Record<CardActionDensity, ButtonSize> = {
 // to a 60% ratio (Material 3, Instagram, Reddit) so they read at a glance.
 // `tight` is the feed-card tier, sized so six actions with counters fit the
 // 272px min card width without shrinking.
-export const densityToIconSize: Record<CardActionDensity, IconSize> = {
+const densityToIconSize: Record<CardActionDensity, IconSize> = {
   comfortable: IconSize.Small,
   compact: IconSize.XSmall,
   tight: IconSize.Size16,
@@ -118,9 +118,6 @@ function CardActionComponent(
       )}
     >
       {hasContent && (
-        // `card-action-content` is the hook target for responsive
-        // collapse (see usePostActionsLabelVisibility + the
-        // `.btn-v2:has(> .card-action-content.hidden)` rule).
         <span className="card-action-content inline-flex min-w-0 items-center gap-1 font-medium tabular-nums typo-footnote">
           {showLabel && (
             <span className="card-action-label truncate">{label}</span>

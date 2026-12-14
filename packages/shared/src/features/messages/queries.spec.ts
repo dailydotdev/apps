@@ -144,7 +144,7 @@ describe('unread bookkeeping', () => {
     expect(markRead).toHaveBeenCalledWith('b');
   });
 
-  it('clears the API rows the feed widget shows when read', async () => {
+  it('clears the API rows the inbox shows when read', async () => {
     client.setQueryData(dmConversationPeersQueryKey(user), [
       { peer: { id: 'a' }, unreadCount: 1 },
       { peer: { id: 'b' }, unreadCount: 2 },

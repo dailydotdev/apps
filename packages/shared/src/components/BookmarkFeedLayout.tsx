@@ -41,7 +41,7 @@ import {
   RequestKey,
   updatePostCache,
 } from '../lib/query';
-import { LogEvent, Origin, TargetType } from '../lib/log';
+import { LogEvent, Origin } from '../lib/log';
 import { SearchProviderEnum } from '../graphql/search';
 import { getPostPath } from '../lib/links';
 import { defaultSearchDebounceMs } from '../lib/func';
@@ -56,7 +56,6 @@ import useFeedInfiniteScroll, {
 import useDebounceFn from '../hooks/useDebounceFn';
 import { useBookmarkPost } from '../hooks/useBookmarkPost';
 import { useBookmarkFolderList } from '../hooks/bookmark';
-import usePlusEntry from '../hooks/usePlusEntry';
 import usePersistentContext from '../hooks/usePersistentContext';
 import { useTrackQuestClientEvent } from '../hooks/useTrackQuestClientEvent';
 import { useIsPhone, useViewSizeClient, ViewSize } from '../hooks/useViewSize';
@@ -77,7 +76,6 @@ import { BookmarkRow } from './bookmark/BookmarkRow';
 import { BookmarkFolderContextMenu } from './bookmark/BookmarkFolderContextMenu';
 import { PostPane } from './post/PostPane';
 import { BookmarkPaneSheet } from './bookmark/BookmarkPaneSheet';
-import PlusMobileEntryBanner from './marketing/banners/PlusMobileEntryBanner';
 import { DigestBookmarkBanner } from './marketing/banners/DigestBookmarkBanner';
 import { BookmarkFoldersStrip } from './plus/BookmarkFoldersStrip';
 import {
@@ -634,8 +632,6 @@ export default function BookmarkFeedLayout({
     }
   };
 
-  const { plusEntryBookmark } = usePlusEntry();
-
   if (!isHydrated) {
     return null;
   }
@@ -756,13 +752,6 @@ export default function BookmarkFeedLayout({
         shouldShowLabel
         activePage=""
       />
-      {plusEntryBookmark && (
-        <PlusMobileEntryBanner
-          arrow
-          targetType={TargetType.PlusEntryBookmarkTab}
-          {...plusEntryBookmark}
-        />
-      )}
     </div>
   );
 
@@ -788,7 +777,7 @@ export default function BookmarkFeedLayout({
             {!isPhone && actions}
           </div>
           {/* Digest upsell only shown when bookmarks are empty to engage new/inactive users */}
-          {!plusEntryBookmark && <DigestBookmarkBanner />}
+          <DigestBookmarkBanner />
           {isReminderOnly ? (
             <BookmarkEmptyScreen
               image={cloudinaryCharmReadLater}
@@ -893,7 +882,7 @@ export default function BookmarkFeedLayout({
         aria-busy={isLoading}
         data-testid="bookmarks-container"
       >
-        {!plusEntryBookmark && !isSearchResults && !isFolderPage && (
+        {!isSearchResults && !isFolderPage && (
           <div className="px-4 pt-4 tablet:px-6 laptop:px-4">
             <BookmarkFoldersStrip feedQueryKey={feedQueryKey} />
           </div>

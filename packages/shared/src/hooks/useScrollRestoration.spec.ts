@@ -226,8 +226,8 @@ describe('useScrollRestoration', () => {
 
   it('leaves the scroll alone when a tab replaces the page under a layout that stays', () => {
     const feed = startOnScrolledFeed();
-    // The home tabs under the widget rail: a replace to another page (not a
-    // shallow one, and the entry keeps its key) with `scroll: false`.
+    // A replace to another page (not a shallow one, and the entry keeps its
+    // key) with `scroll: false`.
     const switchPage = (path: string) => {
       expectViewSwitch();
       emitRouterEvent('routeChangeStart', path);

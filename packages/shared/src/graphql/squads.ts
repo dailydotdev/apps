@@ -439,35 +439,6 @@ export const squadPinnedPostsQueryOptions = ({
   staleTime: StaleTime.Default,
 });
 
-// The pins come first and are dropped, so the page has room for them and a
-// screen of the newest posts after.
-const SQUAD_LATEST_POSTS_PAGE_SIZE = 20;
-
-export const squadLatestPostsQueryOptions = ({
-  sourceId,
-  user,
-}: {
-  sourceId?: string;
-  user?: Pick<LoggedUser, 'id'>;
-}) => ({
-  queryKey: generateQueryKey(RequestKey.Squad, user, sourceId, 'latest'),
-  queryFn: async (): Promise<Post[]> => {
-    const res = await gqlBatchRequest<FeedData>(SOURCE_FEED_QUERY, {
-      source: sourceId,
-      first: SQUAD_LATEST_POSTS_PAGE_SIZE,
-      loggedIn: !!user,
-      ranking: RankingAlgorithm.Time,
-      supportedTypes: baseFeedSupportedTypes,
-    });
-
-    return res.page.edges
-      .map(({ node }) => node)
-      .filter((post) => !post.pinnedAt);
-  },
-  enabled: !!sourceId,
-  staleTime: StaleTime.Default,
-});
-
 export const SOURCE_REFERRAL_URL_QUERY = gql`
   query SourceReferralUrl($id: ID!) {
     source(id: $id) {
@@ -494,33 +465,6 @@ export const squadReferralUrlQueryOptions = ({
   },
   enabled: !!user?.id && !!sourceId,
   staleTime: StaleTime.OneDay,
-});
-
-const SQUAD_COVER_QUERY = gql`
-  query SquadCover($id: ID!) {
-    source(id: $id) {
-      id
-      headerImage
-    }
-  }
-`;
-
-/** The squad's cover, which the reader's own squad list does not carry. */
-export const squadCoverQueryOptions = ({
-  sourceId,
-}: {
-  sourceId?: string;
-}) => ({
-  queryKey: [RequestKey.Squad, null, sourceId, 'cover'],
-  queryFn: async (): Promise<Pick<Squad, 'id' | 'headerImage'>> => {
-    const res = await gqlBatchRequest<{
-      source: Pick<Squad, 'id' | 'headerImage'>;
-    }>(SQUAD_COVER_QUERY, { id: sourceId });
-
-    return res.source;
-  },
-  enabled: !!sourceId,
-  staleTime: StaleTime.OneHour,
 });
 
 export const SIMILAR_SQUADS_QUERY = gql`

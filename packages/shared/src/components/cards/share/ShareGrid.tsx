@@ -1,6 +1,5 @@
 import type { ReactElement, Ref } from 'react';
 import React, { forwardRef, useMemo, useRef } from 'react';
-import classNames from 'classnames';
 import type { PostCardProps } from '../common/common';
 import { Container } from '../common/common';
 import { isSocialTwitterPost, isVideoPost } from '../../../graphql/posts';
@@ -26,16 +25,8 @@ import classed from '../../../lib/classed';
 import { BlockIcon, EarthIcon } from '../../icons';
 import { Typography, TypographyType } from '../../typography/Typography';
 import { IconSize } from '../../Icon';
-import { useFeature } from '../../GrowthBookProvider';
-import { sharedPostPreviewFeature } from '../../../lib/featureManagement';
-import { SharedPostPreview } from './SharedPostPreview';
 import { useHiddenFeedbackPanel } from '../../../hooks/post/useHiddenFeedbackPanel';
 import { CardHeaderBookmark } from '../common/CardHeaderBookmark';
-import {
-  GridCardTldr,
-  gridCardTldrCoverClassName,
-  useGridCardTldr,
-} from '../common/GridCardTldr';
 
 const EmptyStateContainer = classed(
   'div',
@@ -49,7 +40,6 @@ export const ShareGrid = forwardRef(function ShareGrid(
     onPostAuxClick,
     onUpvoteClick,
     onCommentClick,
-    onTldrExpand,
     onCopyLinkClick,
     onBookmarkClick,
     openNewTab,
@@ -72,12 +62,8 @@ export const ShareGrid = forwardRef(function ShareGrid(
   const isPrivate =
     sharedPostPrivate && sharedPostSource?.type === SourceType.Squad;
   const isVideoType = isVideoPost(post);
-  const isSharedPostPreviewEnabled = useFeature(sharedPostPreviewFeature);
   const isSharedTweet = isSocialTwitterPost(sharedPost);
   const { isHidden, content: hiddenPanel } = useHiddenFeedbackPanel(post);
-  const tldr = useGridCardTldr(post);
-  const showTldr = tldr.isShown && !isDeleted && !isPrivate && !isSharedTweet;
-  const isTldrExpanded = showTldr && tldr.isExpanded;
 
   const footer = useMemo(() => {
     if (isDeleted) {
@@ -117,18 +103,6 @@ export const ShareGrid = forwardRef(function ShareGrid(
       );
     }
 
-    if (isSharedPostPreviewEnabled) {
-      return (
-        <SharedPostPreview
-          post={post}
-          source={sharedPost?.source}
-          title={post.title ? sharedPost?.title : undefined}
-          image={sharedPost?.image}
-          className="mx-1 my-2"
-        />
-      );
-    }
-
     const footerPost = {
       ...post,
       image: sharedPost?.image,
@@ -139,20 +113,11 @@ export const ShareGrid = forwardRef(function ShareGrid(
         openNewTab={openNewTab ?? false}
         post={footerPost}
         className={{
-          image: classNames('px-1', showTldr && gridCardTldrCoverClassName),
+          image: 'px-1',
         }}
       />
     );
-  }, [
-    showTldr,
-    isDeleted,
-    isPrivate,
-    isSharedTweet,
-    isSharedPostPreviewEnabled,
-    openNewTab,
-    post,
-    sharedPost,
-  ]);
+  }, [isDeleted, isPrivate, isSharedTweet, openNewTab, post, sharedPost]);
 
   if (isHidden) {
     return (
@@ -178,9 +143,6 @@ export const ShareGrid = forwardRef(function ShareGrid(
     <FeedItemContainer
       domProps={{
         ...domProps,
-        ...(isTldrExpanded && {
-          style: { ...domProps.style, ...tldr.cardStyle },
-        }),
         className: getPostClassNames(
           post,
           domProps.className,
@@ -200,7 +162,7 @@ export const ShareGrid = forwardRef(function ShareGrid(
       />
 
       <>
-        <CardTextContainer className={showTldr ? 'min-h-0 flex-1' : undefined}>
+        <CardTextContainer>
           <PostCardHeader
             post={post}
             className="flex"
@@ -216,41 +178,25 @@ export const ShareGrid = forwardRef(function ShareGrid(
             }
           />
           {(!isSharedTweet || post.title) && <CardTitle>{title}</CardTitle>}
-          {showTldr && tldr.summary && (
-            <GridCardTldr
-              summary={tldr.summary}
-              isExpanded={tldr.isExpanded}
-              onExpand={(cardHeight) => {
-                tldr.expand(cardHeight);
-                onTldrExpand?.(post);
-              }}
-              onOpen={onPostCardClick}
-            />
-          )}
         </CardTextContainer>
-        {(!isSharedTweet || post.title) && !showTldr && <CardSpace />}
-        {!isTldrExpanded && (
-          <div className="relative flex flex-col">
-            <div className="mx-4 flex items-center">
-              {!post.title && sharedPost?.clickbaitTitleDetected && (
-                <ClickbaitShield post={post} />
-              )}
-              <PostTags post={sharedPost || post} />
-            </div>
-            <PostMetadata
-              createdAt={post.createdAt}
-              readTime={sharedPost?.readTime}
-              isVideoType={isVideoType}
-              className="mx-4"
-            />
+        {(!isSharedTweet || post.title) && <CardSpace />}
+        <div className="relative flex flex-col">
+          <div className="mx-4 flex items-center">
+            {!post.title && sharedPost?.clickbaitTitleDetected && (
+              <ClickbaitShield post={post} />
+            )}
+            <PostTags post={sharedPost || post} />
           </div>
-        )}
+          <PostMetadata
+            createdAt={post.createdAt}
+            readTime={sharedPost?.readTime}
+            isVideoType={isVideoType}
+            className="mx-4"
+          />
+        </div>
       </>
-      <Container
-        ref={containerRef}
-        className={showTldr ? 'flex-none' : undefined}
-      >
-        {!isTldrExpanded && footer}
+      <Container ref={containerRef}>
+        {footer}
         <ActionButtons
           post={post}
           onUpvoteClick={onUpvoteClick}

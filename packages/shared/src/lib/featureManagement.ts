@@ -10,13 +10,11 @@ import { Feature } from './feature';
 export { Feature } from './feature';
 
 const feature = {
-  showError: new Feature('show_error', false),
   feedVersion: new Feature('feed_version', 15),
   feedAdSpot: new Feature('feed_ad_spot', 2),
   searchVersion: new Feature('search_version2', 3),
   featureTheme: new Feature('feature_theme', {}),
   showRoadmap: new Feature('show_roadmap', true),
-  showCodeSnippets: new Feature('show_code_snippets', false),
 };
 
 export const followingFeedVersion = new Feature('following_feed_version', 2);
@@ -39,8 +37,6 @@ export const featurePlusCtaCopy = new Feature('plus_cta_copy', {
   full: 'Level Up with Plus',
   short: 'Upgrade',
 });
-
-export const featureLuckyButton = new Feature('lucky_button', false);
 
 export const featureJobsUI = new Feature('jobs_ui', false);
 
@@ -75,21 +71,12 @@ export const featureValidLanguages = new Feature('valid_languages', {
   ko: 'Korean',
 });
 
-export const featurePlusEntryMobile = new Feature('plus_entry_mobile', false);
-
 export const featureReadingReminderHeroCopy = new Feature(
   'reading_reminder_hero_copy',
   {
     title: 'Never miss a learning day',
     subtitle: 'Turn on your daily reading reminder and keep your routine.',
   },
-);
-
-// Experiment: show the clickbait shield to free users even while they have
-// intro quests, to measure the effect on D1 retention.
-export const featureClickbaitShieldIntroQuests = new Feature(
-  'clickbait_shield_intro_quests',
-  false,
 );
 
 export { feature };
@@ -100,11 +87,6 @@ export const featureCores = new Feature('cores', isDevelopment);
 export const featureStreakFreeze = new Feature('streak_freeze', isDevelopment);
 export const briefCardFeedFeature = new Feature(
   'brief_card_feed',
-  isDevelopment,
-);
-
-export const profileCompletionCardFeature = new Feature(
-  'profile_completion_card',
   isDevelopment,
 );
 
@@ -120,8 +102,6 @@ export const briefFeedEntrypointPage = new Feature<false | number>(
   'brief_feed_banner_page',
   0,
 );
-
-export const featurePlusFeedBanner = new Feature('plus_feed_banner', false);
 
 export const briefUIFeature = new Feature('brief_ui', isDevelopment);
 export const boostSettingsFeature = new Feature('boost_settings', {
@@ -149,8 +129,6 @@ export const featureAdLabel = new Feature<AdLabelVariant>(
   AdLabelVariant.Control,
 );
 
-export const featureYearInReview = new Feature('year_in_review_2025', false);
-
 export const featureProfileCompletionIndicator = new Feature(
   'profile_completion_indicator',
   0,
@@ -158,52 +136,11 @@ export const featureProfileCompletionIndicator = new Feature(
 
 export const questsFeature = new Feature('quests', true);
 
-export const achievementTrackingWidgetFeature = new Feature(
-  'achievement_tracking_widget',
-  false,
-);
-
-export const sharedPostPreviewFeature = new Feature(
-  'shared_post_preview',
-  false,
-);
-
-export const featureOnboardingPersonas = new Feature(
-  'onboarding_personas',
-  false,
-);
-
 // Experiment: the reading reminder step becomes a single ask, the push
 // preview with the reminder preset to 9 AM and "Turn on notifications".
 // Default MUST stay `false` — it is the control.
 export const featureOnboardingReminderPushOnly = new Feature(
   'onboarding_reminder_push_only',
-  false,
-);
-
-// Experiment: picking "Search engine" or "AI assistant" at the acquisition step
-// opens a second screen asking what they searched for or asked. Default MUST
-// stay `false` — it is the control.
-export const featureOnboardingAcquisitionFollowUp = new Feature(
-  'onboarding_acquisition_follow_up',
-  false,
-);
-
-export const featurePostSignupWidget = new Feature('post_signup_widget', false);
-export const featurePostTopicSignup = new Feature('post_topic_signup', false);
-
-export const featureShortcutsHub = new Feature('shortcuts_hub_v2', false);
-
-export const featureCompanionDemoWidget = new Feature(
-  'companion_demo_widget',
-  false,
-);
-
-// Experiment: the horizon signup wall against the served one, measured on
-// signup completion. Remove once Freyja can serve `background: 'horizon'`
-// itself. Default MUST stay `false` — it is the control.
-export const featureSignupWallHorizon = new Feature(
-  'signup_wall_horizon',
   false,
 );
 
@@ -248,13 +185,6 @@ export const featureOnboardingChrome = new Feature<OnboardingChromeVariant>(
  */
 export const featureSponsorStrip = new Feature('sponsor_strip', isDevelopment);
 
-export const featureEngagementBarV2 = new Feature('engagement_bar_v2', false);
-
-// Experiment: grid cards show the post's TLDR under the title, clamped, with
-// "Show more" to read it inside the card. Only grid cards with a TLDR evaluate
-// it, so only readers on the grid layout are enrolled.
-export const featureGridCardTldr = new Feature('grid_card_tldr', false);
-
 export const featureHeroCards = new Feature<HeroCardsConfig>('hero_cards', {
   enabled: false,
   minSpacing: 10,
@@ -274,41 +204,6 @@ export const featureHeroCards = new Feature<HeroCardsConfig>('hero_cards', {
     [PostType.Collection]: false,
   },
 });
-
-// Experiment: a hero section above the feed — a carousel of the current
-// headlines, with the Happening Now list and a direct ad placement beside it.
-export const featureFeedHero = new Feature('feed_hero', false);
-
-// Experiment: widgets the reader places in the feed itself, each taking the
-// place of a feed card (never an ad's), from a Customize mode over the grid.
-// Supersedes `feed_hero` where it is on. Laptop grid only; relaunched from
-// `feed_widgets_v3`, the header rail, so readers enrolled in the rail start
-// fresh.
-export const featureFeedWidgets = new Feature('feed_widgets_v4', false);
-
-// Experiment: the post page's full-width signup banner against the cover
-// card pinned over the bottom of the window at the content's width.
-export const featurePostSignupStrip = new Feature('post_signup_strip', false);
-
-// Experiment: the post page and modal with the redesign's reading column and
-// discussion beside the classic right sidebar, against the classic layout.
-export const featurePostPageHybrid = new Feature('post_page_hybrid', false);
-
-// Experiments: logged-out post pages show the first three comments,
-// skeleton comments for the rest and a pinned "See all the comments" footer,
-// after X's logged-out post page. Two tests, because the ask they replace
-// differs: phones get the app footer's new title and X's app card; tablet and
-// laptop get a pinned sign-up footer instead of the full-width banner or
-// strip. A reader is only ever evaluated for their device's flag. False is
-// today's full thread.
-export const featurePostCommentsTeaserMobile = new Feature(
-  'post_comments_teaser_mobile',
-  false,
-);
-export const featurePostCommentsTeaserDesktop = new Feature(
-  'post_comments_teaser_desktop',
-  false,
-);
 
 // Who can use Looking for group at all: the board, posts, reach-outs and the
 // badge on avatars. It rides on direct messages, since an accepted reach-out
@@ -356,18 +251,6 @@ export const featureAdEntityParams = new Feature('ad_entity_params', false);
 // the control: the API only accepts batched bodies once its own change ships.
 export const featureGqlBatching = new Feature('gql_batching', false);
 
-// The widgets a reader who never customized gets in the feed, each on a
-// `slot` (the index of the feed card it takes). None by default: the feed
-// reads as it always did until the reader places a widget. Rotated from
-// `feed_widgets_default`, whose rail widgets have no slot.
-export const featureFeedWidgetsDefault = new Feature<{
-  id: string;
-  widgets: { id: string; kind: string; size: string; slot: number }[];
-}>('feed_widgets_in_feed_default', {
-  id: 'none',
-  widgets: [],
-});
-
 // Weekly picks: gates the home card, the /bookmarks button and /picks/new.
 // Only evaluated once the home card would show, so the experiment enrolls
 // just the readers it can reach; the other entry points follow that
@@ -383,14 +266,3 @@ export const featureWeeklyPicksChecks = new Feature(
   'weekly_picks_checks',
   false,
 );
-
-// Experiment: a link from the sign-up screen into agent onboarding.
-export const featureAgentOnboardingEntry = new Feature(
-  'agent_onboarding_entry',
-  false,
-);
-
-// Rollout: the first reputation moment, a modal (a drawer on phones) on the
-// next page load after a member's first reputation gain. Replaces Customer.io
-// campaign 16. Evaluated only for members the API flagged.
-export const featureFirstReputation = new Feature('first_reputation', false);

@@ -46,7 +46,6 @@ export const postWindowMessage = (
 export const checkIsExtension = (): boolean => !!process.env.TARGET_BROWSER;
 export const isExtension = !!process.env.TARGET_BROWSER;
 export const isFirefoxExtension = process.env.TARGET_BROWSER === 'firefox';
-export const isChromeExtension = process.env.TARGET_BROWSER === 'chrome';
 
 // Derives the calling platform for the `X-Daily-Client` header. The extension
 // build (new tab and companion) always reports `extension`; otherwise the

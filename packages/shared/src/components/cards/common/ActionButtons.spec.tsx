@@ -8,14 +8,9 @@ import type { AuthContextData } from '../../../contexts/AuthContext';
 import loggedUser from '../../../../__tests__/fixture/loggedUser';
 import { TestBootProvider } from '../../../../__tests__/helpers/boot';
 import { usePostImpressions } from '../../../hooks/post/usePostImpressions';
-import { useEngagementBarV2 } from '../../../hooks/useEngagementBarV2';
 
 jest.mock('../../../hooks/post/usePostImpressions', () => ({
   usePostImpressions: jest.fn(),
-}));
-
-jest.mock('../../../hooks/useEngagementBarV2', () => ({
-  useEngagementBarV2: jest.fn(),
 }));
 
 const mockImpressions = (impressions: number) =>
@@ -35,10 +30,9 @@ const renderComponent = (variant: ActionButtonsVariant) =>
 
 const variants: ActionButtonsVariant[] = ['grid', 'list'];
 
-describe.each([false, true])('ActionButtons (v2: %s)', (isV2) => {
+describe('ActionButtons', () => {
   beforeEach(() => {
     jest.clearAllMocks();
-    jest.mocked(useEngagementBarV2).mockReturnValue(isV2);
   });
 
   it.each(variants)('shows the impressions stat on a %s card', (variant) => {
@@ -68,7 +62,6 @@ describe.each([false, true])('ActionButtons (v2: %s)', (isV2) => {
 describe('ActionButtons list card', () => {
   beforeEach(() => {
     jest.clearAllMocks();
-    jest.mocked(useEngagementBarV2).mockReturnValue(false);
     mockImpressions(1000);
   });
 
