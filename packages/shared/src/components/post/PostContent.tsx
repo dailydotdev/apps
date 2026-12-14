@@ -1,5 +1,5 @@
 import classNames from 'classnames';
-import type { ComponentProps, ReactElement } from 'react';
+import type { ComponentProps, ReactElement, RefObject } from 'react';
 import React, { useRef } from 'react';
 import type { Post } from '../../graphql/posts';
 import { isVideoPost } from '../../graphql/posts';
@@ -149,7 +149,10 @@ export function PostContentRaw({
       {/* Page and modal both: a reader highlights a line wherever they are
           reading it, and the modal is where most of the reading on desktop
           happens. */}
-      <SelectionSnapshotBar containerRef={postContainerRef} post={post} />
+      <SelectionSnapshotBar
+        containerRef={postContainerRef as RefObject<HTMLElement>}
+        post={post}
+      />
       <BasePostContent
         className={{
           ...className,
