@@ -4,7 +4,6 @@ import type { NotificationIconType } from '../components/notifications/utils';
 import { NotificationType } from '../components/notifications/utils';
 import type { Connection } from './common';
 import { gqlClient } from './common';
-import { gqlBatchRequest } from './batch';
 import type { EmptyResponse } from './emptyResponse';
 import type { WithClassNameProps } from '../components/utilities';
 import { getNextPageParam } from '../lib/query';
@@ -278,7 +277,7 @@ type FetchParams = Pick<
 export const getNotificationPreferences = async (
   params: FetchParams[],
 ): Promise<NotificationPreference[]> => {
-  const res = await gqlBatchRequest<{
+  const res = await gqlClient.request<{
     notificationPreferences: NotificationPreference[];
   }>(NOTIFICATION_PREFERENCES_QUERY, { data: params });
 

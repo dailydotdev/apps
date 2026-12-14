@@ -1,6 +1,5 @@
 import { gql } from 'graphql-request';
 import { gqlClient } from '../common';
-import { gqlBatchRequest } from '../batch';
 
 export enum AchievementType {
   Instant = 'instant',
@@ -232,7 +231,7 @@ export const getAchievements = async (): Promise<Achievement[]> => {
 export const getUserAchievements = async (
   userId: string,
 ): Promise<UserAchievement[]> => {
-  const result = await gqlBatchRequest<UserAchievementsData>(
+  const result = await gqlClient.request<UserAchievementsData>(
     USER_ACHIEVEMENTS_QUERY,
     { userId },
   );
@@ -241,7 +240,7 @@ export const getUserAchievements = async (
 
 export const getTrackedAchievement =
   async (): Promise<UserAchievement | null> => {
-    const result = await gqlBatchRequest<TrackedAchievementData>(
+    const result = await gqlClient.request<TrackedAchievementData>(
       TRACKED_ACHIEVEMENT_QUERY,
     );
 

@@ -20,7 +20,7 @@ import {
 } from '../../lib/query';
 import { useAuthContext } from '../../contexts/AuthContext';
 import type { Connection } from '../../graphql/common';
-import { gqlBatchRequest } from '../../graphql/batch';
+import { gqlClient } from '../../graphql/common';
 import { SourcePermissions } from '../../graphql/sources';
 
 type UseSquadPendingPosts = UseInfiniteQueryResult<
@@ -59,14 +59,16 @@ export const useSquadPendingPosts = ({
       filter,
     ),
     queryFn: async ({ pageParam }) => {
-      return gqlBatchRequest<{
-        sourcePostModerations: Connection<SourcePostModeration[]>;
-      }>(SQUAD_PENDING_POSTS_QUERY, {
-        sourceId: squadId,
-        status,
-        filter,
-        after: pageParam,
-      }).then((res) => res.sourcePostModerations);
+      return gqlClient
+        .request<{
+          sourcePostModerations: Connection<SourcePostModeration[]>;
+        }>(SQUAD_PENDING_POSTS_QUERY, {
+          sourceId: squadId,
+          status,
+          filter,
+          after: pageParam,
+        })
+        .then((res) => res.sourcePostModerations);
     },
     initialPageParam: '',
     getNextPageParam: (lastPage) => getNextPageParam(lastPage?.pageInfo),

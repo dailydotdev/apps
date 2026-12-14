@@ -2,7 +2,7 @@ import { gql } from 'graphql-request';
 import type { Source } from './sources';
 import { SOURCE_SHORT_INFO_FRAGMENT } from './fragments';
 import { generateQueryKey, RequestKey, StaleTime } from '../lib/query';
-import { gqlBatchRequest } from './batch';
+import { gqlClient } from './common';
 
 export enum AdvancedSettingsGroup {
   Advanced = 'advanced',
@@ -186,7 +186,7 @@ export const GET_ONBOARDING_TAGS_QUERY = gql`
 export const suggestedTagsQueryOptions = () => ({
   queryKey: generateQueryKey(RequestKey.Tags, undefined, 'suggestedTags'),
   queryFn: () =>
-    gqlBatchRequest<{ onboardingTags: TagsData }>(GET_ONBOARDING_TAGS_QUERY),
+    gqlClient.request<{ onboardingTags: TagsData }>(GET_ONBOARDING_TAGS_QUERY),
   staleTime: StaleTime.OneHour,
 });
 

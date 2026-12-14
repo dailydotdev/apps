@@ -247,10 +247,6 @@ export const featureForceAd = new Feature('force_ad', false);
 
 export const featureAdEntityParams = new Feature('ad_entity_params', false);
 
-// Kill switch for the batched GraphQL transport (`graphql/batch.ts`). Off is
-// the control: the API only accepts batched bodies once its own change ships.
-export const featureGqlBatching = new Feature('gql_batching', false);
-
 // Weekly picks: gates the home card, the /bookmarks button and /picks/new.
 // Only evaluated once the home card would show, so the experiment enrolls
 // just the readers it can reach; the other entry points follow that

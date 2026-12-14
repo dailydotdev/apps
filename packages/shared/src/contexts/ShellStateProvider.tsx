@@ -21,7 +21,6 @@ import {
   onboardingCompletedActions,
 } from '../hooks/auth/useOnboardingActions';
 import { useConditionalFeature } from '../hooks/useConditionalFeature';
-import { useGqlBatchingFlag } from '../hooks/useGqlBatchingFlag';
 import { useRequestProtocol } from '../hooks/useRequestProtocol';
 import {
   dmRequestCountQueryKey,
@@ -153,7 +152,6 @@ export const ShellStateProvider = ({
   children,
 }: ShellStateProviderProps): ReactElement => {
   const { user } = useAuthContext();
-  useGqlBatchingFlag();
   const [settledUserId, setSettledUserId] = useState<string>();
   const isSettled = !user || settledUserId === user.id;
 

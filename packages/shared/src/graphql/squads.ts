@@ -27,7 +27,6 @@ import {
   SOURCE_FEED_QUERY,
   baseFeedSupportedTypes,
 } from './feed';
-import { gqlBatchRequest } from './batch';
 import type { EmptyResponse } from './emptyResponse';
 import { generateStorageKey, StorageTopic } from '../lib/storage';
 import {
@@ -423,7 +422,7 @@ export const squadPinnedPostsQueryOptions = ({
 }) => ({
   queryKey: generateQueryKey(RequestKey.Squad, user, squad?.handle, 'pinned'),
   queryFn: async (): Promise<Post[]> => {
-    const res = await gqlBatchRequest<FeedData>(SOURCE_FEED_QUERY, {
+    const res = await gqlClient.request<FeedData>(SOURCE_FEED_QUERY, {
       source: squad?.id,
       first: SQUAD_PINNED_POSTS_PAGE_SIZE,
       loggedIn: !!user,
@@ -497,7 +496,7 @@ export const similarSquadsQueryOptions = ({
 }) => ({
   queryKey: generateQueryKey(RequestKey.SimilarSquads, user, squadId, limit),
   queryFn: async (): Promise<Squad[]> => {
-    const res = await gqlBatchRequest<{ similarSquads: Squad[] }>(
+    const res = await gqlClient.request<{ similarSquads: Squad[] }>(
       SIMILAR_SQUADS_QUERY,
       { sourceId: squadId, limit },
     );
@@ -574,7 +573,7 @@ export const squadCategoryPreviewQueryOptions = (categoryId: string) => ({
     categoryId,
   ),
   queryFn: async (): Promise<Pick<Squad, 'id' | 'name' | 'image'>[]> => {
-    const res = await gqlBatchRequest<{
+    const res = await gqlClient.request<{
       sources: Connection<Pick<Squad, 'id' | 'name' | 'image'>>;
     }>(SQUAD_CATEGORY_PREVIEW_QUERY, { categoryId, first: 3 });
 
@@ -933,7 +932,7 @@ export const squadAnalyticsQueryOptions = ({
   return {
     queryKey: [RequestKey.SquadAnalytics, sourceId],
     queryFn: async () => {
-      const result = await gqlBatchRequest<{
+      const result = await gqlClient.request<{
         squadAnalytics: SquadAnalytics;
       }>(SQUAD_ANALYTICS_QUERY, { sourceId });
 

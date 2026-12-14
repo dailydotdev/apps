@@ -11,7 +11,7 @@ import AuthContext from '../contexts/AuthContext';
 import type { LoggedUser } from '../lib/user';
 import { disabledRefetch } from '../lib/func';
 import { RequestKey, StaleTime } from '../lib/query';
-import { gqlBatchRequest } from '../graphql/batch';
+import { gqlClient } from '../graphql/common';
 
 export const getFeedSettingsQueryKey = (
   user?: LoggedUser,
@@ -47,7 +47,7 @@ export default function useFeedSettings({
   const { data: feedQuery = {}, isPending } = useQuery<AllTagCategoriesData>({
     queryKey: filtersKey,
     queryFn: () =>
-      gqlBatchRequest<AllTagCategoriesData>(
+      gqlClient.request<AllTagCategoriesData>(
         FEED_SETTINGS_QUERY,
         feedId ? { feedId } : undefined,
       ),

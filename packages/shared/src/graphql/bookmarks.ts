@@ -1,7 +1,6 @@
 import { gql } from 'graphql-request';
 import type { EmptyResponse } from './emptyResponse';
 import { gqlClient } from './common';
-import { gqlBatchRequest } from './batch';
 import type { FeedData } from './feed';
 import {
   BOOKMARKS_FEED_QUERY,
@@ -157,7 +156,7 @@ export const bookmarkFacetsQueryOptions = ({
     reminderOnly,
   }),
   queryFn: async (): Promise<BookmarkFacets> => {
-    const { bookmarkFacets } = await gqlBatchRequest<{
+    const { bookmarkFacets } = await gqlClient.request<{
       bookmarkFacets: BookmarkFacets;
     }>(
       reminderOnly ? BOOKMARK_REMINDER_FACETS_QUERY : BOOKMARK_FACETS_QUERY,
@@ -225,9 +224,11 @@ export const GET_BOOKMARK_FOLDERS = gql`
 `;
 
 export const getBookmarkFolders = async (): Promise<BookmarkFolder[]> => {
-  return gqlBatchRequest<{
-    bookmarkLists: Array<BookmarkFolder>;
-  }>(GET_BOOKMARK_FOLDERS).then((data) => data.bookmarkLists);
+  return gqlClient
+    .request<{
+      bookmarkLists: Array<BookmarkFolder>;
+    }>(GET_BOOKMARK_FOLDERS)
+    .then((data) => data.bookmarkLists);
 };
 
 export const CREATE_BOOKMARK_FOLDER = gql`
@@ -308,7 +309,7 @@ export const archivedBookmarksQueryOptions = ({
     reminderOnly,
   }),
   queryFn: () =>
-    gqlBatchRequest<FeedData>(BOOKMARKS_FEED_QUERY, {
+    gqlClient.request<FeedData>(BOOKMARKS_FEED_QUERY, {
       loggedIn: true,
       first: 1,
       ...(listId && { listId }),

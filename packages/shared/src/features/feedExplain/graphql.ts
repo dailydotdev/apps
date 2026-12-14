@@ -1,6 +1,5 @@
 import { gql } from 'graphql-request';
 import { gqlClient } from '../../graphql/common';
-import { gqlBatchRequest } from '../../graphql/batch';
 import type {
   FeedAuthorMode,
   FeedControlDuration,
@@ -40,7 +39,7 @@ export const FEED_PROFILE_QUERY = gql`
 `;
 
 export const getFeedProfile = async (version: number): Promise<FeedProfile> => {
-  const { feedProfile } = await gqlBatchRequest<{
+  const { feedProfile } = await gqlClient.request<{
     feedProfile: FeedProfile;
   }>(FEED_PROFILE_QUERY, { version });
 
@@ -78,7 +77,7 @@ export const getFeedPostExplanation = async (
   postId: string,
   request: FeedPostExplanationRequest | undefined,
 ): Promise<FeedItemExplain | null> => {
-  const { feedPostExplanation } = await gqlBatchRequest<{
+  const { feedPostExplanation } = await gqlClient.request<{
     feedPostExplanation: FeedItemExplain | null;
   }>(FEED_POST_EXPLANATION_QUERY, { postId, ...request });
 
@@ -119,7 +118,7 @@ export const FEED_CONTROLS_QUERY = gql`
 `;
 
 export const getFeedControls = async (): Promise<FeedControls> => {
-  const { feedControls } = await gqlBatchRequest<{
+  const { feedControls } = await gqlClient.request<{
     feedControls: FeedControls;
   }>(FEED_CONTROLS_QUERY);
 
