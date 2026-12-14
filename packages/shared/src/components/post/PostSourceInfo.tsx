@@ -24,6 +24,8 @@ import { ButtonSize, ButtonVariant } from '../buttons/common';
 import type { Post } from '../../graphql/posts';
 import { PostHeaderActions } from './PostHeaderActions';
 import useShowFollowAction from '../../hooks/useShowFollowAction';
+import { DateFormat } from '../utilities';
+import { TimeFormatType } from '../../lib/dateFormat';
 
 interface SourceInfoProps {
   post: Post;
@@ -88,6 +90,12 @@ function PostSourceInfo({
           {showsVerifiedBadge(source) && (
             <VerifiedSquadBadge className="ml-1 size-4" />
           )}
+          {!!date && (
+            <>
+              {!isUserSource && <Separator />}
+              <DateFormat date={date} type={TimeFormatType.Post} />
+            </>
+          )}
           {showActionBtn && (
             <>
               {!isUserSource && <Separator className="flex tablet:hidden" />}
@@ -144,12 +152,6 @@ function PostSourceInfo({
           contextMenuId="post-widgets-context"
           buttonSize={ButtonSize.Small}
         />
-      )}
-      {!!date && (
-        <>
-          {!isUnknown && <Separator />}
-          <time dateTime={date}>{date}</time>
-        </>
       )}
     </span>
   );
