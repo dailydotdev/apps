@@ -3,6 +3,8 @@ import {
   getBuyCoresUrl,
   getPathnameWithQuery,
   getPostPath,
+  getRedirectNextPath,
+  getSameOriginPath,
   getShortcutIconUrl,
   getSiteIconUrl,
   withHttps,
@@ -125,5 +127,58 @@ describe('icon urls', () => {
         'https://daily.dev/a?b=c',
       )}&size=32&fallback=none`,
     );
+  });
+});
+
+describe('getSameOriginPath', () => {
+  it('should keep same-origin paths', () => {
+    expect(getSameOriginPath('/following?sort=latest')).toBe(
+      '/following?sort=latest',
+    );
+    expect(getSameOriginPath('/settings#plus')).toBe('/settings#plus');
+    expect(getSameOriginPath(`${window.location.origin}/picks/1`)).toBe(
+      '/picks/1',
+    );
+  });
+
+  it('should fall back for targets that leave the origin', () => {
+    [
+      'https://evil.com',
+      'https://evil.com/onboarding',
+      '//evil.com',
+      '/\\evil.com',
+      '\\\\evil.com',
+      '\t//evil.com',
+      '/.//evil.com',
+      '/x/..//evil.com',
+      // eslint-disable-next-line no-script-url
+      'javascript:alert(1)',
+      'data:text/html,hi',
+    ].forEach((target) => {
+      expect(getSameOriginPath(target)).toBe('/');
+    });
+  });
+
+  it('should return the fallback for an empty target', () => {
+    expect(getSameOriginPath(null)).toBe('/');
+    expect(getSameOriginPath(undefined, '')).toBe('');
+    expect(getSameOriginPath('https://evil.com', '')).toBe('');
+  });
+});
+
+describe('getRedirectNextPath', () => {
+  it('should keep the path of next and drop its origin', () => {
+    expect(
+      getRedirectNextPath(new URLSearchParams({ next: '/posts/1?a=1' })),
+    ).toBe('/posts/1?a=1');
+    expect(
+      getRedirectNextPath(new URLSearchParams({ next: 'https://evil.com/x' })),
+    ).toBe('/x');
+  });
+
+  it('should not return a protocol-relative path', () => {
+    expect(
+      getRedirectNextPath(new URLSearchParams({ next: '/.//evil.com' })),
+    ).toBe('/');
   });
 });
