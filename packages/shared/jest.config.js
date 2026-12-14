@@ -16,7 +16,7 @@ module.exports = {
     '<rootDir>/__tests__/fixture/',
   ],
   transform,
-  transformIgnorePatterns: ['/node_modules/(?!.*(@tiptap|prosemirror-))'],
+  transformIgnorePatterns: ['/node_modules/(?!.*(@tiptap|prosemirror-|uuid/))'],
   moduleFileExtensions: ['ts', 'tsx', 'js', 'jsx', 'json', 'node'],
   moduleNameMapper: {
     '^node-emoji$': '<rootDir>/node_modules/node-emoji/lib/index.cjs',
