@@ -254,44 +254,6 @@ export const reputationEventsQueryOptions = ({
   staleTime: StaleTime.Default,
 });
 
-/** The newest gain, which is what earned the first reputation moment. */
-export const FIRST_REPUTATION_GAIN_QUERY = gql`
-  query FirstReputationGain {
-    firstReputationGain {
-      id
-      reason
-      amount
-      createdAt
-      target {
-        ...ReputationTargetFragment
-      }
-    }
-  }
-  ${REPUTATION_TARGET_FRAGMENT}
-`;
-
-/** The gain the first reputation moment is about: the oldest one standing. */
-export const firstReputationGainQueryOptions = ({
-  user,
-}: {
-  user: ReputationUser;
-}) => ({
-  queryKey: generateQueryKey(
-    RequestKey.ReputationEvents,
-    user ?? undefined,
-    'first-gain',
-  ),
-  queryFn: async () => {
-    const { firstReputationGain } = await gqlClient.request<{
-      firstReputationGain: ReputationEvent | null;
-    }>(FIRST_REPUTATION_GAIN_QUERY);
-
-    return firstReputationGain;
-  },
-  enabled: !!user,
-  staleTime: StaleTime.Default,
-});
-
 export const recentReputationGainsWindowDays = 7;
 
 /**

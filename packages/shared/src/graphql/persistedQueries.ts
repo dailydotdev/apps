@@ -50,7 +50,7 @@ type ResponseError = {
   extensions?: { code?: string };
 };
 
-// A batch item the API failed before execution is the bare error itself.
+// An operation the API failed before execution can come back as the bare error.
 type ResponseBody = ({ errors?: ResponseError[] } & ResponseError) | null;
 
 type Miss = 'notFound' | 'notSupported';
@@ -125,9 +125,6 @@ const parseReference = (query: string): string | undefined => {
 
   return query.slice(REFERENCE_PREFIX.length) || undefined;
 };
-
-export const isPersistedReference = (query: string): boolean =>
-  !!parseReference(query);
 
 const toHex = (buffer: ArrayBuffer): string =>
   Array.from(new Uint8Array(buffer))
@@ -329,25 +326,20 @@ export const createPersistedFetch =
 
     const parsed = parseBody(init?.body);
 
-    if (!parsed || typeof parsed !== 'object') {
+    if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
       return getFetch()(input, init);
     }
 
-    const isBatch = Array.isArray(parsed);
-    const sources: GraphQLBody[] = isBatch ? parsed : [parsed];
-    const items = await Promise.all(sources.map(prepareItem));
+    const item = await prepareItem(parsed as GraphQLBody);
 
-    if (items.every(({ body }, index) => body === sources[index])) {
+    if (item.body === parsed) {
       return getFetch()(input, init);
     }
 
-    const send = (bodies: GraphQLBody[]) =>
-      getFetch()(input, {
-        ...init,
-        body: JSON.stringify(isBatch ? bodies : bodies[0]),
-      });
+    const send = (body: GraphQLBody) =>
+      getFetch()(input, { ...init, body: JSON.stringify(body) });
 
-    const response = await send(items.map(({ body }) => body));
+    const response = await send(item.body);
     const text = await response.text();
 
     if (!MISS_MARKERS.some((marker) => text.includes(marker))) {
@@ -356,76 +348,37 @@ export const createPersistedFetch =
       return cloneResponse(response, text);
     }
 
-    const result = safeParse(text);
-    const results = isBatch ? result : [result];
-
-    if (!Array.isArray(results) || results.length !== items.length) {
-      return cloneResponse(response, text);
-    }
-
-    const misses = items.flatMap((item, index) => {
-      const miss = item.hash
-        ? getMiss(results[index] as ResponseBody)
-        : undefined;
-
-      return miss ? [{ item, index, miss }] : [];
-    });
-
-    if (misses.length < items.filter(({ hash }) => hash).length) {
-      hasHit = true;
-    }
-
-    misses.forEach(({ item, miss }) => recordMiss(item, miss));
-
-    await Promise.all(
-      misses
-        .filter(({ item }) => item.isReference)
-        .map(async ({ item }) => {
-          const withText = await withReferenceText(
-            item.original,
-            item.hash as string,
-          );
-
-          if (withText) {
-            Object.assign(item, { original: withText, canRetry: true });
-          }
-        }),
-    );
-
-    const retries = misses.filter(({ item }) => item.canRetry);
-
-    if (!retries.length) {
-      return cloneResponse(response, text);
-    }
-
-    if (!isBatch) {
-      return send([items[0].original]);
-    }
-
-    const retryResponse = await send(retries.map(({ item }) => item.original));
-    const retryResults = retryResponse.ok
-      ? safeParse(await retryResponse.text())
+    const miss = item.hash
+      ? getMiss(safeParse(text) as ResponseBody)
       : undefined;
 
-    if (
-      !Array.isArray(retryResults) ||
-      retryResults.length !== retries.length
-    ) {
-      return send(
-        items.map((item) =>
-          item.isReference && !item.canRetry ? item.body : item.original,
-        ),
-      );
+    if (!miss) {
+      if (item.hash) {
+        hasHit = true;
+      }
+
+      return cloneResponse(response, text);
     }
 
-    const merged = [...results];
-    retries.forEach(({ index }, retryIndex) => {
-      merged[index] = retryResults[retryIndex];
-    });
+    recordMiss(item, miss);
 
-    return cloneResponse(response, JSON.stringify(merged));
+    if (item.isReference) {
+      const withText = await withReferenceText(
+        item.original,
+        item.hash as string,
+      );
+
+      if (withText) {
+        Object.assign(item, { original: withText, canRetry: true });
+      }
+    }
+
+    if (!item.canRetry) {
+      return cloneResponse(response, text);
+    }
+
+    return send(item.original);
   };
 
-// Resolves `fetch` on every call, like the batch transport and `lib/user.ts`
-// did before it.
+// Resolves `fetch` on every call, like `lib/user.ts` did before it.
 export const persistedFetch = createPersistedFetch(() => globalThis.fetch);

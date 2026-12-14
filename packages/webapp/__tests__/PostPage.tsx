@@ -4,7 +4,6 @@ import {
   act,
   fireEvent,
   queryByText,
-  within,
   render,
   screen,
   waitFor,
@@ -38,11 +37,7 @@ import type { NextRouter } from 'next/router';
 import { useRouter } from 'next/router';
 import defaultUser from '@dailydotdev/shared/__tests__/fixture/loggedUser';
 import adFixture from '@dailydotdev/shared/__tests__/fixture/ad';
-import {
-  postWithCommunitySentiment,
-  sharePost,
-} from '@dailydotdev/shared/__tests__/fixture/post';
-import { DeletedPostId } from '@dailydotdev/shared/src/lib/constants';
+import { postWithCommunitySentiment } from '@dailydotdev/shared/__tests__/fixture/post';
 import type { MockedGraphQLResponse } from '@dailydotdev/shared/__tests__/helpers/graphql';
 import {
   completeActionMock,
@@ -96,33 +91,13 @@ jest.mock('next/router', () => ({
   useRouter: jest.fn(),
 }));
 
-let mockSignupStripOn = false;
-let mockPostPageHybridOn = false;
-let mockCommentsTeaserDesktopOn = false;
-
 jest.mock('@dailydotdev/shared/src/hooks/useConditionalFeature', () => ({
   __esModule: true,
   useConditionalFeature: (args: {
     feature?: { id?: string; defaultValue?: unknown };
-    shouldEvaluate?: boolean;
   }) => {
     if (args?.feature?.id === 'reader_modal') {
       return { value: false, isLoading: false };
-    }
-    if (args?.feature?.id === 'post_signup_strip') {
-      return { value: mockSignupStripOn, isLoading: false };
-    }
-    if (args?.feature?.id === 'post_comments_teaser_desktop') {
-      return {
-        value: !!args.shouldEvaluate && mockCommentsTeaserDesktopOn,
-        isLoading: false,
-      };
-    }
-    if (args?.feature?.id === 'post_page_hybrid') {
-      return {
-        value: !!args.shouldEvaluate && mockPostPageHybridOn,
-        isLoading: false,
-      };
     }
     return { value: args?.feature?.defaultValue, isLoading: false };
   },
@@ -154,9 +129,6 @@ beforeEach(() => {
   // Spies keep their implementation across clearAllMocks; a viewport left
   // behind by one test must not leak into the next.
   jest.restoreAllMocks();
-  mockSignupStripOn = false;
-  mockPostPageHybridOn = false;
-  mockCommentsTeaserDesktopOn = false;
   mockRouter();
 });
 
@@ -1285,28 +1257,6 @@ describe('post page', () => {
       await screen.findByText('Where developers suffer together'),
     ).toBeInTheDocument();
   });
-
-  it('should swap the signup banner for the pinned card when the experiment is on', async () => {
-    const originalObserver = global.ResizeObserver;
-    global.ResizeObserver = jest.fn().mockImplementation(() => ({
-      observe: jest.fn(),
-      disconnect: jest.fn(),
-      unobserve: jest.fn(),
-    })) as unknown as typeof ResizeObserver;
-    mockSignupStripOn = true;
-    jest.spyOn(hooks, 'useViewSize').mockImplementation(() => true);
-    renderPost({}, [createPostMock(), createCommentsMock()], undefined);
-    expect(await screen.findByTestId('postContainer')).toBeInTheDocument();
-    expect(
-      await screen.findByRole('heading', {
-        name: 'Unlock the full daily.dev experience',
-      }),
-    ).toBeInTheDocument();
-    expect(
-      screen.queryByText('Where developers suffer together'),
-    ).not.toBeInTheDocument();
-    global.ResizeObserver = originalObserver;
-  });
 });
 
 describe('direct-sold post ads', () => {
@@ -1336,17 +1286,6 @@ describe('direct-sold post ads', () => {
         expect.stringMatching(/^\/v1\/a\?/),
         expect.stringMatching(/^\/v1\/a\/post/),
       ]),
-    );
-  });
-
-  it('renders the sidebar and comment ads in the hybrid layout', async () => {
-    mockPostPageHybridOn = true;
-    mockAdServer();
-    renderPost();
-
-    expect(await screen.findByTestId('post-hybrid-column')).toBeInTheDocument();
-    await waitFor(() =>
-      expect(screen.getAllByText(adFixture.description)).toHaveLength(2),
     );
   });
 
@@ -1401,89 +1340,5 @@ describe('post query failures', () => {
     ]);
 
     expect(await screen.findByTestId('notFound')).toBeInTheDocument();
-  });
-});
-
-describe('post_page_hybrid', () => {
-  it.each([
-    ['hybrid', true, '1'],
-    ['classic', false, '0'],
-  ])(
-    'remembers the %s arm and reveals the page once the flag is read',
-    async (_, isOn, storedArm) => {
-      document.documentElement.setAttribute('data-post-hybrid-pending', '');
-      mockPostPageHybridOn = isOn;
-      renderPost();
-      expect(await screen.findByText('Learn SQL')).toBeInTheDocument();
-      await waitFor(() =>
-        expect(document.documentElement).not.toHaveAttribute(
-          'data-post-hybrid-pending',
-        ),
-      );
-      expect(localStorage.getItem('post_page_hybrid:arm')).toBe(storedArm);
-    },
-  );
-
-  it('renders the hybrid column and opens the composer from its trigger', async () => {
-    mockPostPageHybridOn = true;
-    renderPost();
-    expect(await screen.findByTestId('post-hybrid-column')).toBeInTheDocument();
-    expect(screen.queryByTestId('postContainer')).not.toBeInTheDocument();
-    expect(await screen.findByText('Learn SQL')).toBeInTheDocument();
-
-    fireEvent.click(screen.getByRole('button', { name: 'Add a comment' }));
-    const [commentBox] = await screen.findAllByRole('textbox');
-    expect(commentBox).toBeInTheDocument();
-  });
-
-  const renderHybridShare = (sharedPost: Partial<Post['sharedPost']>) => {
-    mockPostPageHybridOn = true;
-    renderPost({}, [
-      createPostMock({
-        ...sharePost,
-        id: defaultPost.id,
-        sharedPost: {
-          ...sharePost.sharedPost,
-          ...sharedPost,
-        } as Post['sharedPost'],
-      }),
-      createCommentsMock(),
-    ]);
-  };
-
-  it('carries the comments teaser for a logged-out reader', async () => {
-    mockPostPageHybridOn = true;
-    mockCommentsTeaserDesktopOn = true;
-    jest.spyOn(hooks, 'useViewSize').mockImplementation(() => true);
-    renderPost({}, [createPostMock(), createCommentsMock()], undefined);
-    const column = await screen.findByTestId('post-hybrid-column');
-    await waitFor(() =>
-      expect(
-        column.querySelector('[data-comments-teaser]'),
-      ).toBeInTheDocument(),
-    );
-  });
-
-  it('shows a deleted shared post as unavailable', async () => {
-    renderHybridShare({ id: DeletedPostId });
-    const column = await screen.findByTestId('post-hybrid-column');
-    expect(
-      await within(column).findByText(/This post is no longer available/),
-    ).toBeInTheDocument();
-    expect(
-      within(column).queryByTestId('post-modal-title'),
-    ).not.toBeInTheDocument();
-  });
-
-  it('links a shared squad post to its page on daily.dev', async () => {
-    renderHybridShare({
-      type: PostType.Freeform,
-      commentsPermalink: 'https://app.daily.dev/posts/internal',
-    });
-    const title = await screen.findByTestId('post-modal-title');
-    expect(within(title).getByRole('link')).toHaveAttribute(
-      'href',
-      'https://app.daily.dev/posts/internal',
-    );
   });
 });

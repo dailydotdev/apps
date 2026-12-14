@@ -44,15 +44,12 @@ interface PostSidebarAdWidgetProps {
   className?: {
     container?: string;
   };
-  /** "Advertise here" under the copy at the start, not at the end. */
-  isAdvertiseLinkStart?: boolean;
 }
 
 export function PostSidebarAdWidget({
   postId,
   source,
   className,
-  isAdvertiseLinkStart = false,
 }: PostSidebarAdWidgetProps): ReactElement | null {
   const { user } = useAuthContext();
   const isPlusAdFree = useIsPlusAdFree();
@@ -202,10 +199,7 @@ export function PostSidebarAdWidget({
             )}
             <AdvertiseLink
               targetId={TargetId.AdSidebar}
-              className={classNames(
-                'relative z-1 whitespace-nowrap hover:underline',
-                isAdvertiseLinkStart ? 'w-fit' : 'ml-auto',
-              )}
+              className="relative z-1 ml-auto whitespace-nowrap hover:underline"
             />
           </div>
           <AdPixel ad={ad} />

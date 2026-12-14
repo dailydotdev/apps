@@ -2,7 +2,6 @@ import React from 'react';
 import type { RenderResult } from '@testing-library/react';
 import { render, screen, waitFor } from '@testing-library/react';
 import { QueryClient } from '@tanstack/react-query';
-import { GrowthBook } from '@growthbook/growthbook-react';
 import type { NextRouter } from 'next/router';
 import { useRouter } from 'next/router';
 import { sharePost } from '../../../../__tests__/fixture/post';
@@ -54,26 +53,9 @@ beforeEach(() => {
   );
 });
 
-const getGrowthBook = (isSharedPostPreviewEnabled = false): GrowthBook => {
-  const gb = new GrowthBook();
-  gb.setFeatures({
-    shared_post_preview: {
-      defaultValue: isSharedPostPreviewEnabled,
-    },
-  });
-
-  return gb;
-};
-
-const renderComponent = (
-  props: Partial<PostCardProps> = {},
-  isSharedPostPreviewEnabled = false,
-): RenderResult => {
+const renderComponent = (props: Partial<PostCardProps> = {}): RenderResult => {
   return render(
-    <TestBootProvider
-      client={new QueryClient()}
-      gb={getGrowthBook(isSharedPostPreviewEnabled)}
-    >
+    <TestBootProvider client={new QueryClient()}>
       <ShareGrid {...defaultProps} {...props} />
     </TestBootProvider>,
   );
@@ -154,21 +136,7 @@ it('should show options button on hover when in laptop size', async () => {
   );
 });
 
-it('should render shared post preview details', async () => {
-  renderComponent({}, true);
-  expect(await screen.findByTestId('shared-post-preview')).toBeInTheDocument();
-  expect(screen.getByText('TkDodo')).toBeInTheDocument();
-  expect(screen.getByText('Type-safe React Query')).toBeInTheDocument();
-});
-
-it('should keep shared post preview for video:youtube type when feature enabled', async () => {
-  renderComponent(videoPostTypeComponentProps, true);
-  expect(await screen.findByTestId('shared-post-preview')).toBeInTheDocument();
-  expect(screen.queryByTestId('playIconVideoPost')).not.toBeInTheDocument();
-});
-
-it('should keep legacy image footer for video:youtube type when feature disabled', async () => {
+it('should show the play icon for a shared video:youtube post', async () => {
   renderComponent(videoPostTypeComponentProps);
   expect(await screen.findByTestId('playIconVideoPost')).toBeInTheDocument();
-  expect(screen.queryByTestId('shared-post-preview')).not.toBeInTheDocument();
 });

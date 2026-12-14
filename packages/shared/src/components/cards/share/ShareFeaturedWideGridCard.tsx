@@ -16,21 +16,11 @@ import { DeletedPostId } from '../../../lib/constants';
 import { stripHtmlTags } from '../../../lib/strings';
 import { HighlightChip } from '../common/HighlightChip';
 import type { FeaturedWideCardProps } from '../common/featuredWide';
-import {
-  DESCRIPTION_CLASS_NAME,
-  featuredWideGridClass,
-  featuredWideTextColClass,
-  HERO_DESCRIPTION_CLASS_NAME,
-  HERO_DESCRIPTION_MAX_LINES,
-  HERO_TEXT_FIT_CLASS_NAME,
-  HERO_TITLE_CLASS_NAME,
-  TITLE_CLASS_NAME,
-} from '../common/featuredWide';
+import { INNER_GRID_COLS } from '../common/featuredWide';
 import { FeaturedWideCardShell } from '../common/FeaturedWideCardShell';
 import { FeaturedWideImageColumn } from '../common/FeaturedWideImageColumn';
 import { FeaturedWideActions } from '../common/FeaturedWideActions';
 import { FeaturedWideTextContainer } from '../common/FeaturedWideTextContainer';
-import { useFittedLineClamp } from '../../../hooks/useFittedLineClamp';
 
 export const ShareFeaturedWideGridCard = forwardRef(
   function ShareFeaturedWideGridCard(
@@ -50,8 +40,6 @@ export const ShareFeaturedWideGridCard = forwardRef(
       domProps = {},
       eagerLoadImage = false,
       wideColSpan = 2,
-      hero,
-      hideWhyFeatured,
     }: FeaturedWideCardProps,
     ref: Ref<HTMLElement>,
   ): ReactElement {
@@ -74,11 +62,9 @@ export const ShareFeaturedWideGridCard = forwardRef(
       onShare,
       hasImage: !!image,
       className: {
-        copy: { container: hero ? 'inset-2 rounded-12' : 'inset-0' },
+        copy: { container: 'inset-0' },
       },
     });
-    const hasMedia = !!image || !!overlay;
-    const textFit = useFittedLineClamp(HERO_DESCRIPTION_MAX_LINES);
 
     return (
       <FeaturedWideCardShell
@@ -91,24 +77,15 @@ export const ShareFeaturedWideGridCard = forwardRef(
         flagProps={{ pinnedAt }}
         bookmarked={post.bookmarked}
         significance={significance}
-        hideWhyFeatured={hideWhyFeatured}
       >
         <div
           className={classNames(
             'absolute inset-0 grid h-full min-h-0 gap-3 overflow-hidden laptop:gap-4',
-            featuredWideGridClass({ hasMedia, wideColSpan, hero }),
+            image || overlay ? INNER_GRID_COLS[wideColSpan] : 'grid-cols-1',
           )}
         >
-          <div
-            className={classNames(
-              'relative flex min-h-0 min-w-0 flex-col overflow-hidden',
-              featuredWideTextColClass({ hasMedia, hero }),
-            )}
-          >
-            <FeaturedWideTextContainer
-              ref={hero ? textFit.containerRef : undefined}
-              className={hero ? HERO_TEXT_FIT_CLASS_NAME : undefined}
-            >
+          <div className="relative flex min-h-0 min-w-0 flex-col overflow-hidden">
+            <FeaturedWideTextContainer>
               <PostCardHeader
                 post={post}
                 className="flex"
@@ -118,12 +95,7 @@ export const ShareFeaturedWideGridCard = forwardRef(
                 onReadArticleClick={onReadArticleClick}
               />
               {(!isSharedTweet || post.title) && (
-                <h3
-                  className={classNames(
-                    'mt-2 break-words font-bold text-text-primary',
-                    hero ? HERO_TITLE_CLASS_NAME : TITLE_CLASS_NAME,
-                  )}
-                >
+                <h3 className="mt-2 line-clamp-4 break-words font-bold text-text-primary typo-title1">
                   {title}
                 </h3>
               )}
@@ -157,16 +129,7 @@ export const ShareFeaturedWideGridCard = forwardRef(
               ) : (
                 <>
                   {!!sharedSummary && (
-                    <p
-                      ref={hero ? textFit.textRef : undefined}
-                      style={hero ? textFit.style : undefined}
-                      className={classNames(
-                        'mt-2 text-text-secondary typo-callout',
-                        hero
-                          ? HERO_DESCRIPTION_CLASS_NAME
-                          : DESCRIPTION_CLASS_NAME,
-                      )}
-                    >
+                    <p className="mt-2 line-clamp-3 text-text-secondary typo-callout">
                       {sharedSummary}
                     </p>
                   )}
@@ -187,12 +150,11 @@ export const ShareFeaturedWideGridCard = forwardRef(
               onDownvoteClick={onDownvoteClick}
             />
           </div>
-          {hasMedia && (
+          {(!!image || !!overlay) && (
             <FeaturedWideImageColumn
               image={image}
               alt={sharedTitle || post.title || ''}
               wideColSpan={wideColSpan}
-              hero={hero}
               overlay={overlay}
               shouldDimImage={shouldDimImage}
               isVideoType={isVideoType}

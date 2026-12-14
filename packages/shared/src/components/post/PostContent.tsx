@@ -1,7 +1,6 @@
 import classNames from 'classnames';
-import type { ComponentProps, ReactElement } from 'react';
+import type { ComponentProps, ReactElement, RefObject } from 'react';
 import React, { useRef } from 'react';
-import dynamic from 'next/dynamic';
 import type { Post } from '../../graphql/posts';
 import { isVideoPost } from '../../graphql/posts';
 import PostMetadata from '../cards/common/PostMetadata';
@@ -17,8 +16,6 @@ import { PostContainer } from './common';
 import YoutubeVideo from '../video/YoutubeVideo';
 import { useTrackPostView } from '../../hooks/post/useTrackPostView';
 import { TruncateText } from '../utilities';
-import { useFeature } from '../GrowthBookProvider';
-import { feature } from '../../lib/featureManagement';
 import { LazyImage } from '../LazyImage';
 import { cloudinaryPostImageCoverPlaceholder } from '../../lib/image';
 import { withPostById } from './withPostById';
@@ -39,12 +36,6 @@ import { anchorNofollowRel } from '../../lib/strings';
 type PostContentRawProps = Omit<PostContentProps, 'post'> & { post: Post };
 
 export const SCROLL_OFFSET = 80;
-
-const PostCodeSnippets = dynamic(() =>
-  import(/* webpackChunkName: "postCodeSnippets" */ './PostCodeSnippets').then(
-    (mod) => mod.PostCodeSnippets,
-  ),
-);
 
 const ArticleLink = ({
   href,
@@ -112,7 +103,6 @@ export function PostContentRaw({
     }
     onReadArticle();
   };
-  const showCodeSnippets = useFeature(feature.showCodeSnippets);
   const { title } = useSmartTitle(post);
   const communitySentimentData = post.communitySentiment
     ? mapCommunitySentimentPost(post.communitySentiment)
@@ -159,7 +149,10 @@ export function PostContentRaw({
       {/* Page and modal both: a reader highlights a line wherever they are
           reading it, and the modal is where most of the reading on desktop
           happens. */}
-      <SelectionSnapshotBar containerRef={postContainerRef} post={post} />
+      <SelectionSnapshotBar
+        containerRef={postContainerRef as RefObject<HTMLElement>}
+        post={post}
+      />
       <BasePostContent
         className={{
           ...className,
@@ -275,12 +268,6 @@ export function PostContentRaw({
             post={post}
             collapsible
             className="mb-4 flex laptop:hidden"
-          />
-        )}
-        {showCodeSnippets && (
-          <PostCodeSnippets
-            className={isCompactModalSpacing ? 'mb-4' : 'mb-6'}
-            post={post}
           />
         )}
         {showCommunitySentiment && (

@@ -12,8 +12,6 @@ import { useEventListener } from '../../hooks/useEventListener';
 import { useViewSize, ViewSize } from '../../hooks/useViewSize';
 import type { ImageOriginRect } from './imageOriginRect';
 
-export { getImageOriginRect } from './imageOriginRect';
-
 interface ImageModalProps extends ReactModal.Props {
   src: string;
   alt?: string;

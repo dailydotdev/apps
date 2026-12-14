@@ -12,7 +12,6 @@ interface FreeformCardFooterProps {
   image?: string;
   contentHtml?: string;
   onShare?: (post: Post) => void;
-  imageClassName?: string;
   contentClassName?: string;
 }
 
@@ -21,7 +20,6 @@ export const FreeformCardFooter = ({
   image,
   onShare,
   contentHtml,
-  imageClassName,
   contentClassName,
 }: FreeformCardFooterProps): ReactElement | null => {
   const { overlay } = useCardCover({
@@ -54,7 +52,7 @@ export const FreeformCardFooter = ({
           post={post}
           imageProps={{
             src: image,
-            className: classNames('mb-1 mt-2 w-full px-1', imageClassName),
+            className: 'mb-1 mt-2 w-full px-1',
             alt: 'Post Cover image',
           }}
           coverClassName={{

@@ -300,101 +300,56 @@
   }
 }
 
-@keyframes feed-hero-slide-in {
-  from {
-    opacity: 0;
-    transform: scale(0.985);
-  }
-
-  to {
-    opacity: 1;
-    transform: none;
-  }
-}
-
-@keyframes feed-hero-slide-out {
-  from {
-    opacity: 1;
-  }
-
-  to {
-    opacity: 0;
-  }
-}
-
-.feed-hero-slide-in {
-  animation: feed-hero-slide-in 420ms cubic-bezier(0.16, 1, 0.3, 1) both;
-}
-
-.feed-hero-slide-out {
-  animation: feed-hero-slide-out 320ms ease-out both;
-}
-
-/* Near-zero rather than `none`: the outgoing slide is unmounted on its own
-   `animationend`, which never arrives if the animation is removed outright. */
-@media (prefers-reduced-motion: reduce) {
-  .feed-hero-slide-in,
-  .feed-hero-slide-out {
-    animation-duration: 1ms;
-  }
-}
-
-@keyframes feed-hero-carousel-progress {
-  from {
-    transform: scaleX(0);
-  }
-
-  to {
-    transform: scaleX(1);
-  }
-}
-
-/* The slide advances on this animation's `animationend`, so pausing it also
-   pauses the rotation and reduced motion stops the carousel altogether. */
-.feed-hero-carousel-progress {
-  transform-origin: left center;
-  animation: feed-hero-carousel-progress
-    var(--feed-hero-carousel-duration, 6s) linear forwards;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .feed-hero-carousel-progress {
-    animation: none;
-    transform: scaleX(1);
-  }
-}
-
 @keyframes breaking-news-chip-mesh {
   0% {
-    background-position: 100% 0%, 80% 100%, 50% 100%, 0% 50%;
+    background-position:
+      100% 0%,
+      80% 100%,
+      50% 100%,
+      0% 50%;
   }
 
   50% {
-    background-position: 0% 100%, 15% 0%, 50% 0%, 100% 50%;
+    background-position:
+      0% 100%,
+      15% 0%,
+      50% 0%,
+      100% 50%;
   }
 
   100% {
-    background-position: 100% 0%, 80% 100%, 50% 100%, 0% 50%;
+    background-position:
+      100% 0%,
+      80% 100%,
+      50% 100%,
+      0% 50%;
   }
 }
 
 @keyframes breaking-news-chip-glow-mesh {
   0% {
-    background-position: 100% 50%, 50% 0%;
+    background-position:
+      100% 50%,
+      50% 0%;
   }
 
   50% {
-    background-position: 0% 50%, 50% 100%;
+    background-position:
+      0% 50%,
+      50% 100%;
   }
 
   100% {
-    background-position: 100% 50%, 50% 0%;
+    background-position:
+      100% 50%,
+      50% 0%;
   }
 }
 
 .breaking-news-chip-fill {
   background-color: var(--theme-accent-ketchup-default);
-  background-image: radial-gradient(
+  background-image:
+    radial-gradient(
       circle at 85% 25%,
       var(--theme-accent-bun-default) 0%,
       transparent 52%
@@ -416,14 +371,23 @@
       var(--theme-accent-bun-default),
       var(--theme-accent-ketchup-bolder)
     );
-  background-size: 220% 220%, 230% 230%, 260% 260%, 320% 320%;
-  background-position: 100% 0%, 80% 100%, 50% 100%, 0% 50%;
+  background-size:
+    220% 220%,
+    230% 230%,
+    260% 260%,
+    320% 320%;
+  background-position:
+    100% 0%,
+    80% 100%,
+    50% 100%,
+    0% 50%;
   animation: breaking-news-chip-mesh 4.5s ease-in-out infinite;
 }
 
 .breaking-news-chip-glow {
   background-color: var(--theme-accent-ketchup-default);
-  background-image: radial-gradient(
+  background-image:
+    radial-gradient(
       circle at 75% 50%,
       var(--theme-accent-bun-default) 0%,
       transparent 62%
@@ -433,8 +397,12 @@
       var(--theme-accent-bacon-default) 0%,
       transparent 68%
     );
-  background-size: 180% 180%, 210% 210%;
-  background-position: 100% 50%, 50% 0%;
+  background-size:
+    180% 180%,
+    210% 210%;
+  background-position:
+    100% 50%,
+    50% 0%;
   animation: breaking-news-chip-glow-mesh 6s ease-in-out infinite;
 }
 
@@ -445,11 +413,17 @@
   }
 
   .breaking-news-chip-fill {
-    background-position: 100% 0%, 80% 100%, 50% 100%, 0% 50%;
+    background-position:
+      100% 0%,
+      80% 100%,
+      50% 100%,
+      0% 50%;
   }
 
   .breaking-news-chip-glow {
-    background-position: 100% 50%, 50% 0%;
+    background-position:
+      100% 50%,
+      50% 0%;
   }
 }
 
@@ -691,147 +665,6 @@
   .animate-charm-press,
   .animate-charm-button-press,
   .animate-charm-ripple {
-    animation: none;
-  }
-}
-
-/* The logged-out comment teaser's footer arrives the way X's does: the fade
-   unfurls up from the bottom, the title rises out of a blur, the button
-   springs up. Reduced motion: a plain fade. */
-@keyframes teaser-unfurl-y {
-  from {
-    opacity: 0;
-    transform: scaleY(0.72);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-  }
-}
-
-@keyframes teaser-blur-rise {
-  from {
-    opacity: 0;
-    transform: translateY(1.5rem);
-    filter: blur(6px);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-    filter: none;
-  }
-}
-
-@keyframes teaser-fade {
-  from {
-    opacity: 0;
-  }
-  to {
-    opacity: 1;
-  }
-}
-
-@keyframes teaser-rise {
-  from {
-    transform: translateY(2.5rem) scale(0.97);
-  }
-  to {
-    transform: none;
-  }
-}
-
-.animate-teaser-unfurl-y {
-  transform-origin: bottom;
-  animation: teaser-unfurl-y 700ms cubic-bezier(0.16, 1, 0.3, 1) both;
-}
-
-.animate-teaser-blur-rise {
-  animation: teaser-blur-rise 600ms cubic-bezier(0.16, 1, 0.3, 1) 180ms both;
-}
-
-.animate-teaser-rise {
-  animation:
-    teaser-fade 390ms ease-out 320ms both,
-    teaser-rise 650ms cubic-bezier(0.34, 1.4, 0.64, 1) 320ms both;
-}
-
-.animate-teaser-fade {
-  animation: teaser-fade 300ms ease both;
-}
-
-/* X's tapping hand on the post app prompt's button: in at 1.1s, then a tap
-   every 1.6s. */
-@keyframes post-app-prompt-tap-in {
-  from {
-    opacity: 0;
-    transform: translate(0.875rem, 1.125rem);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-  }
-}
-
-@keyframes post-app-prompt-tap {
-  0%,
-  55%,
-  100% {
-    scale: 1;
-  }
-  70% {
-    scale: 0.82;
-  }
-}
-
-.post-app-prompt-tap {
-  animation:
-    post-app-prompt-tap-in 300ms ease 1.1s both,
-    post-app-prompt-tap 1.6s cubic-bezier(0.4, 0, 0.2, 1) 1.4s infinite;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .animate-teaser-unfurl-y,
-  .animate-teaser-blur-rise,
-  .animate-teaser-rise {
-    animation: teaser-fade 300ms ease both;
-  }
-}
-
-/* Customize mode for feed widgets: a moved or restored widget flashes, and
-   the controls fade in without moving the layout. */
-@keyframes feed-widget-flash {
-  from {
-    box-shadow: 0 0 0 0.125rem var(--theme-accent-cabbage-default);
-  }
-
-  to {
-    box-shadow: 0 0 0 0.125rem transparent;
-  }
-}
-
-@keyframes feed-widget-controls-in {
-  from {
-    opacity: 0;
-    transform: scale(0.8);
-  }
-
-  to {
-    opacity: 1;
-    transform: none;
-  }
-}
-
-.feed-widget-flash {
-  animation: feed-widget-flash 700ms cubic-bezier(0.25, 0.1, 0.25, 1) both;
-}
-
-.feed-widget-controls-in {
-  animation: feed-widget-controls-in 180ms cubic-bezier(0.2, 0, 0, 1) both;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .feed-widget-flash,
-  .feed-widget-controls-in {
     animation: none;
   }
 }

@@ -1,12 +1,65 @@
 import type { ReactElement, ReactNode } from 'react';
 import React, { useEffect, useState } from 'react';
 import { Frame } from '../startups-onboarding/frame';
+import ExtensionProviders from '../extension/_providers';
 
 /*
  * Review furniture for the All states pages: a state grid with a label and
  * a tag per case, and a row of real device frames (iframes at each width,
  * from Devices.stories.tsx).
  */
+
+export const Page = ({
+  chapter,
+  question,
+  title,
+  goal,
+  metric,
+  children,
+}: {
+  chapter: string;
+  question: string;
+  title: string;
+  goal: string;
+  metric: string;
+  children: ReactNode;
+}): ReactElement => (
+  <ExtensionProviders>
+    <div className="min-h-screen bg-background-default p-4 tablet:p-6 laptop:p-10">
+      <header className="mb-10 flex max-w-[48rem] flex-col gap-3">
+        <span className="font-bold uppercase tracking-wider text-text-tertiary typo-caption1">
+          {chapter} · {question}
+        </span>
+        <h1 className="font-bold text-text-primary typo-title1">{title}</h1>
+        <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 typo-callout">
+          <dt className="text-text-tertiary">Goal</dt>
+          <dd className="text-text-secondary">{goal}</dd>
+          <dt className="text-text-tertiary">Metric</dt>
+          <dd className="text-text-secondary">{metric}</dd>
+        </dl>
+      </header>
+      <div className="flex flex-col gap-14">{children}</div>
+    </div>
+  </ExtensionProviders>
+);
+
+export const Case = ({
+  title,
+  note,
+  children,
+}: {
+  title: string;
+  note?: string;
+  children: ReactNode;
+}): ReactElement => (
+  <section className="flex flex-col gap-3">
+    <div className="flex max-w-[56rem] flex-col gap-1">
+      <h2 className="font-bold text-text-primary typo-title3">{title}</h2>
+      {!!note && <p className="text-text-tertiary typo-callout">{note}</p>}
+    </div>
+    {children}
+  </section>
+);
 
 export type Tag = 'Production' | 'GTA VI' | 'Proposed';
 

@@ -27,7 +27,6 @@ import {
   SOURCE_FEED_QUERY,
   baseFeedSupportedTypes,
 } from './feed';
-import { gqlBatchRequest } from './batch';
 import type { EmptyResponse } from './emptyResponse';
 import { generateStorageKey, StorageTopic } from '../lib/storage';
 import {
@@ -423,7 +422,7 @@ export const squadPinnedPostsQueryOptions = ({
 }) => ({
   queryKey: generateQueryKey(RequestKey.Squad, user, squad?.handle, 'pinned'),
   queryFn: async (): Promise<Post[]> => {
-    const res = await gqlBatchRequest<FeedData>(SOURCE_FEED_QUERY, {
+    const res = await gqlClient.request<FeedData>(SOURCE_FEED_QUERY, {
       source: squad?.id,
       first: SQUAD_PINNED_POSTS_PAGE_SIZE,
       loggedIn: !!user,
@@ -436,35 +435,6 @@ export const squadPinnedPostsQueryOptions = ({
       .filter((post) => !!post.pinnedAt);
   },
   enabled: !!squad?.id,
-  staleTime: StaleTime.Default,
-});
-
-// The pins come first and are dropped, so the page has room for them and a
-// screen of the newest posts after.
-const SQUAD_LATEST_POSTS_PAGE_SIZE = 20;
-
-export const squadLatestPostsQueryOptions = ({
-  sourceId,
-  user,
-}: {
-  sourceId?: string;
-  user?: Pick<LoggedUser, 'id'>;
-}) => ({
-  queryKey: generateQueryKey(RequestKey.Squad, user, sourceId, 'latest'),
-  queryFn: async (): Promise<Post[]> => {
-    const res = await gqlBatchRequest<FeedData>(SOURCE_FEED_QUERY, {
-      source: sourceId,
-      first: SQUAD_LATEST_POSTS_PAGE_SIZE,
-      loggedIn: !!user,
-      ranking: RankingAlgorithm.Time,
-      supportedTypes: baseFeedSupportedTypes,
-    });
-
-    return res.page.edges
-      .map(({ node }) => node)
-      .filter((post) => !post.pinnedAt);
-  },
-  enabled: !!sourceId,
   staleTime: StaleTime.Default,
 });
 
@@ -494,33 +464,6 @@ export const squadReferralUrlQueryOptions = ({
   },
   enabled: !!user?.id && !!sourceId,
   staleTime: StaleTime.OneDay,
-});
-
-const SQUAD_COVER_QUERY = gql`
-  query SquadCover($id: ID!) {
-    source(id: $id) {
-      id
-      headerImage
-    }
-  }
-`;
-
-/** The squad's cover, which the reader's own squad list does not carry. */
-export const squadCoverQueryOptions = ({
-  sourceId,
-}: {
-  sourceId?: string;
-}) => ({
-  queryKey: [RequestKey.Squad, null, sourceId, 'cover'],
-  queryFn: async (): Promise<Pick<Squad, 'id' | 'headerImage'>> => {
-    const res = await gqlBatchRequest<{
-      source: Pick<Squad, 'id' | 'headerImage'>;
-    }>(SQUAD_COVER_QUERY, { id: sourceId });
-
-    return res.source;
-  },
-  enabled: !!sourceId,
-  staleTime: StaleTime.OneHour,
 });
 
 export const SIMILAR_SQUADS_QUERY = gql`
@@ -553,7 +496,7 @@ export const similarSquadsQueryOptions = ({
 }) => ({
   queryKey: generateQueryKey(RequestKey.SimilarSquads, user, squadId, limit),
   queryFn: async (): Promise<Squad[]> => {
-    const res = await gqlBatchRequest<{ similarSquads: Squad[] }>(
+    const res = await gqlClient.request<{ similarSquads: Squad[] }>(
       SIMILAR_SQUADS_QUERY,
       { sourceId: squadId, limit },
     );
@@ -630,7 +573,7 @@ export const squadCategoryPreviewQueryOptions = (categoryId: string) => ({
     categoryId,
   ),
   queryFn: async (): Promise<Pick<Squad, 'id' | 'name' | 'image'>[]> => {
-    const res = await gqlBatchRequest<{
+    const res = await gqlClient.request<{
       sources: Connection<Pick<Squad, 'id' | 'name' | 'image'>>;
     }>(SQUAD_CATEGORY_PREVIEW_QUERY, { categoryId, first: 3 });
 
@@ -989,7 +932,7 @@ export const squadAnalyticsQueryOptions = ({
   return {
     queryKey: [RequestKey.SquadAnalytics, sourceId],
     queryFn: async () => {
-      const result = await gqlBatchRequest<{
+      const result = await gqlClient.request<{
         squadAnalytics: SquadAnalytics;
       }>(SQUAD_ANALYTICS_QUERY, { sourceId });
 

@@ -93,40 +93,6 @@ it('fetches a fresh page-owned ad on every page view', async () => {
   );
 });
 
-describe('a refreshable slot', () => {
-  const renderRefreshable = () =>
-    renderHook(
-      () =>
-        useAdQuery({
-          queryKey: ['rail-ad'],
-          placement: ads.AdPlacement.Feed,
-          isRefreshable: true,
-        }),
-      { wrapper },
-    );
-
-  it('asks Skadi for the refresh policy', async () => {
-    renderRefreshable();
-
-    await waitFor(() =>
-      expect(ads.fetchAdByPlacement).toHaveBeenCalledWith(
-        expect.objectContaining({
-          refresh: expect.objectContaining({ count: 0 }),
-        }),
-      ),
-    );
-  });
-});
-
-it('asks for no refresh policy for a slot that does not refresh', async () => {
-  renderAdQuery();
-
-  await waitFor(() => expect(ads.fetchAdByPlacement).toHaveBeenCalled());
-  expect(ads.fetchAdByPlacement).toHaveBeenCalledWith(
-    expect.not.objectContaining({ refresh: expect.anything() }),
-  );
-});
-
 it('holds a slot on a post page until the features settle, then sends the post once', async () => {
   jest.mocked(useAdPageViewId).mockReturnValue('page-view-1');
   jest

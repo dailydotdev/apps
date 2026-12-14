@@ -95,8 +95,7 @@ const mockSetHasSeenTags = setHasSeenTags as jest.Mock;
 const push = jest.fn();
 const completeAction = jest.fn();
 
-const renderComponent = (quiet?: boolean) =>
-  render(<MyFeedHeading quiet={quiet} />);
+const renderComponent = () => render(<MyFeedHeading />);
 
 describe('MyFeedHeading', () => {
   beforeEach(() => {
@@ -221,24 +220,17 @@ describe('MyFeedHeading', () => {
     expect(screen.getByTestId('alert-dot')).toBeInTheDocument();
   });
 
-  it('keeps Shortcuts after Feed settings, and first under the widget rail', () => {
+  it('keeps Shortcuts after Feed settings', () => {
     mockUseShortcutsUser.mockReturnValue({
       isOldUserWithNoShortcuts: false,
       showToggleShortcuts: true,
     });
-    const names = () =>
-      screen.getAllByRole('button').map((button) => button.textContent);
 
-    const { unmount } = renderComponent();
-    expect(names()).toEqual(['Feed settings', 'Shortcuts']);
-    unmount();
+    renderComponent();
 
-    renderComponent(true);
-    expect(names()).toEqual(['Shortcuts', 'Feed settings']);
-    expect(screen.getByRole('button', { name: 'Shortcuts' })).toHaveClass(
-      'btn-tertiary',
-      'h-8',
-    );
+    expect(
+      screen.getAllByRole('button').map((button) => button.textContent),
+    ).toEqual(['Feed settings', 'Shortcuts']);
   });
 
   it('names the icon-only Shortcuts toggle', () => {
@@ -247,19 +239,10 @@ describe('MyFeedHeading', () => {
       showToggleShortcuts: true,
     });
 
-    render(<MyFeedHeading quiet iconOnly />);
+    render(<MyFeedHeading iconOnly />);
 
     const shortcuts = screen.getByRole('button', { name: 'Shortcuts' });
     expect(shortcuts).toHaveTextContent('');
-  });
-
-  it('shows the shared attention dot for the tags reminder under the widget rail', () => {
-    mockGetHasSeenTags.mockReturnValue(false);
-
-    renderComponent(true);
-
-    expect(screen.getByTestId('attention-dot')).toBeInTheDocument();
-    expect(screen.queryByTestId('alert-dot')).not.toBeInTheDocument();
   });
 
   it('does not show the tags reminder dot for custom feeds', () => {

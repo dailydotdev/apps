@@ -38,8 +38,8 @@ interface WebappShortcutsRowProps {
   className?: string;
 }
 
-// Shares `ShortcutTile` / `useShortcutsManager` with the extension hub so
-// edits and reorders stay in sync. Auto mode is ignored — we don't have
+// Built on `useShortcutsManager`, so edits and reorders stay in sync with
+// the extension's shortcuts. Auto mode is ignored: we don't have
 // topSites permission on the webapp and live browser history doesn't
 // translate across devices anyway.
 export function WebappShortcutsRow({
@@ -143,8 +143,8 @@ export function WebappShortcutsRow({
       ?.focus({ preventScroll: true });
   }, [SortableTiles]);
 
-  // Same drag-guard plumbing as `ShortcutLinksHub` — see that file for the
-  // full rationale on post-drag click + native URL-drag suppression.
+  // Same drag-guard plumbing as `ShortcutLinksList`: suppresses the click
+  // after a drag and the browser's native URL drag.
   const { armGuard: armDragSuppression, onClickCapture: suppressClickCapture } =
     useDragClickGuard();
 

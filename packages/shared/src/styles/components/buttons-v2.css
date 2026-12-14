@@ -79,8 +79,7 @@
    * because black-on-black absorbs visibly less light.
    */
   --btn-v2-shadow-hover:
-    0 1px 2px 0 rgba(0, 0, 0, 0.5),
-    0 2px 6px -2px rgba(0, 0, 0, 0.3);
+    0 1px 2px 0 rgba(0, 0, 0, 0.5), 0 2px 6px -2px rgba(0, 0, 0, 0.3);
 
   /*
    * Press-feedback inset shadow for `:active` on filled variants
@@ -105,8 +104,7 @@
    * stronger "pressed" cue without moving the click target.
    */
   --btn-v2-shadow-active:
-    inset 0 1px 0 0 rgba(0, 0, 0, 0.3),
-    inset 0 2px 3px 0 rgba(0, 0, 0, 0.2);
+    inset 0 1px 0 0 rgba(0, 0, 0, 0.3), inset 0 2px 3px 0 rgba(0, 0, 0, 0.2);
 
   /*
    * --- Type rendering ---
@@ -166,8 +164,14 @@
 
   transition: 0.15s ease-out;
   transition-property: border-color, background-color, box-shadow, color;
-  background: var(--button-v2-background, var(--button-v2-default-background, none));
-  border-color: var(--button-v2-border-color, var(--button-v2-default-border-color, transparent));
+  background: var(
+    --button-v2-background,
+    var(--button-v2-default-background, none)
+  );
+  border-color: var(
+    --button-v2-border-color,
+    var(--button-v2-default-border-color, transparent)
+  );
   color: var(--button-v2-color, var(--button-v2-default-color));
   --loader-color: var(--button-v2-color, var(--button-v2-default-color));
 
@@ -204,20 +208,24 @@
   }
 
   &:not(:focus-visible) {
-    box-shadow: var(--button-v2-box-shadow, var(--button-v2-default-box-shadow, none));
+    box-shadow: var(
+      --button-v2-box-shadow,
+      var(--button-v2-default-box-shadow, none)
+    );
   }
 
   &:focus-visible {
     outline: none;
     box-shadow:
       0 0 0 2px var(--theme-background-default),
-      0 0 0 4px var(
-        --button-v2-default-focus-ring-color,
-        var(--theme-accent-blueCheese-default)
-      );
+      0 0 0 4px
+        var(
+          --button-v2-default-focus-ring-color,
+          var(--theme-accent-blueCheese-default)
+        );
   }
 
-  &[aria-pressed="true"] {
+  &[aria-pressed='true'] {
     --button-v2-background: var(--button-v2-pressed-background);
     --button-v2-border-color: var(--button-v2-pressed-border-color);
     --button-v2-color: var(--button-v2-pressed-color);
@@ -242,7 +250,8 @@
     }
   }
 
-  &:active, &.active {
+  &:active,
+  &.active {
     --button-v2-background: var(--button-v2-active-background);
     --button-v2-border-color: var(--button-v2-active-border-color);
     --button-v2-color: var(--button-v2-active-color);
@@ -273,7 +282,7 @@
    * Visuals stay at the default state so callers can wire onClick to
    * a tooltip/toast that explains why the action isn't available.
    */
-  &[aria-disabled="true"]:not([disabled]) {
+  &[aria-disabled='true']:not([disabled]) {
     cursor: not-allowed;
   }
 }
@@ -288,47 +297,11 @@
 .light .btn-v2,
 .invert .btn-v2 {
   --btn-v2-shadow-hover:
-    0 1px 2px 0 rgba(14, 18, 23, 0.08),
-    0 2px 4px -1px rgba(14, 18, 23, 0.06);
+    0 1px 2px 0 rgba(14, 18, 23, 0.08), 0 2px 4px -1px rgba(14, 18, 23, 0.06);
 
   --btn-v2-shadow-active:
     inset 0 1px 0 0 rgba(14, 18, 23, 0.08),
     inset 0 2px 3px 0 rgba(14, 18, 23, 0.06);
-}
-
-/*
- * `CardAction` responsive collapse — square hit-target when the
- * content wrapper hides.
- *
- * Context: `CardAction` brings the counter / label INSIDE the click
- * target (Reddit / X pattern). When the post-detail bar overflows
- * its container, `usePostActionsLabelVisibility` adds `.hidden` to
- * the `.card-action-content` wrapper to shrink the button back to
- * icon-only. Without this rule, the button still ships its
- * label-mode chrome (`px-4` / `px-3`, `gap-2` / `gap-1.5`) and
- * renders as a rectangle with empty space on the right of the icon
- * (e.g. 64 × 40 instead of 40 × 40 for comfortable, 56 × 32 instead
- * of 32 × 32 for compact).
- *
- * `:has()` lets us key off the live state of the child wrapper, so
- * the same DOM the hook already mutates also drives the geometry of
- * the parent — no class to keep in sync on the button itself.
- *
- *   - `padding-inline: 0` — kill the label-mode horizontal padding
- *     (`!important` overrides ButtonV2's per-size `px-X` Tailwind
- *     utility, which has high specificity from the framework).
- *   - `aspect-ratio: 1 / 1` — width follows height (`h-10` / `h-8`),
- *     producing a true square regardless of which density the
- *     consumer picked. No fixed width literal needed.
- *
- * Browser support: `:has()` is universal across Safari 15.4+,
- * Chrome 105+, Firefox 121+ — predates daily.dev's minimum
- * supported browser matrix.
- */
-.btn-v2:has(> .card-action-content.hidden) {
-  padding-left: 0 !important;
-  padding-right: 0 !important;
-  aspect-ratio: 1 / 1;
 }
 
 /*
@@ -345,7 +318,7 @@
     @apply bg-[unset];
   }
 
-  &:is([aria-pressed="true"], [aria-checked="true"]) {
+  &:is([aria-pressed='true'], [aria-checked='true']) {
     @apply bg-brand-active;
     @apply border-brand-default;
   }

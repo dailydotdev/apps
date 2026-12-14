@@ -33,10 +33,10 @@ export interface ReadPostContentProps {
 /**
  * Post template for paid and organic landing traffic.
  *
- * Forked from the classic PostContent layout. Signup surfaces (PostAuthBanner,
- * PostSignupWidget) are deliberately absent — the header login/signup buttons
- * remain the only account entry point. Fixes to PostContent's column
- * structure must be mirrored here.
+ * Forked from the classic PostContent layout. The PostAuthBanner signup
+ * surface is deliberately absent: the header login/signup buttons remain the
+ * only account entry point. Fixes to PostContent's column structure must be
+ * mirrored here.
  */
 export function ReadPostContent({
   post,
@@ -173,14 +173,12 @@ export function ReadPostContent({
         />
       </PostContainer>
 
-      {/* The production widget column, minus the signup card and the table of
-          contents. */}
+      {/* The production widget column, minus the table of contents. */}
       <PostWidgets
         post={post}
         origin={Origin.ArticlePage}
         onCopyPostLink={onCopyPostLink}
         className="!gap-2 pb-8 pt-4 tablet:border-l tablet:border-border-subtlest-tertiary"
-        hideSignupWidget
         hideToc
         hideAdWidget
         hidePluginsWidget

@@ -1,6 +1,6 @@
 import { gql } from 'graphql-request';
 import type { Connection } from '../common';
-import { gqlBatchRequest } from '../batch';
+import { gqlClient } from '../common';
 import type { UserStack } from './userStack';
 import { MAX_STACK_ITEMS, USER_STACK_FRAGMENT } from './userStack';
 
@@ -34,7 +34,7 @@ const PROFILE_SHOWCASE_QUERY = gql`
 `;
 
 export const getProfileShowcase = (userId: string): Promise<ProfileShowcase> =>
-  gqlBatchRequest<ProfileShowcase>(PROFILE_SHOWCASE_QUERY, {
+  gqlClient.request<ProfileShowcase>(PROFILE_SHOWCASE_QUERY, {
     userId,
     stackFirst: MAX_STACK_ITEMS,
   });

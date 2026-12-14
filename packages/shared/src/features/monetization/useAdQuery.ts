@@ -8,7 +8,6 @@ import { useAuthContext } from '../../contexts/AuthContext';
 import { useAdRequestConsent } from './useAdRequestConsent';
 import { useAdPageViewId } from './useAdPageViewId';
 import { useAdEntityRef } from './useAdEntityRef';
-import { getAdRefreshPlatform } from './refresh/adRefresh';
 import { useAdSlotFetch } from './useAdSlotFetch';
 import type { AdSlotFetchTransition } from './adSlotLifecycle';
 import { useAdLifecycle } from './useAdLifecycle';
@@ -26,17 +25,10 @@ interface UseAdQueryOptions {
   /**
    * Serve a fresh ad on every page view, e.g. each time a post is opened,
    * including reopening one already seen. Only for ads that belong to the
-   * page itself. Persistent slots such as the feed widget or hero leave it
-   * off, or they refetch whenever a post modal opens over the feed.
+   * page itself. Persistent slots leave it off, or they refetch whenever a
+   * post modal opens over the feed.
    */
   refreshOnPageView?: boolean;
-  /**
-   * For a slot that refreshes its creative the way the feed's ads do. The
-   * first request then says so, as the feed's own ad requests do, and Skadi
-   * answers with the creative's refresh policy. Without it the slot has
-   * nothing to refresh by.
-   */
-  isRefreshable?: boolean;
 }
 
 export const useAdQuery = ({
@@ -49,37 +41,24 @@ export const useAdQuery = ({
   retry,
   onTransition,
   refreshOnPageView = false,
-  isRefreshable = false,
 }: UseAdQueryOptions) => {
   const consent = useAdRequestConsent(enabled);
   const { resolveAd } = useAdLifecycle(enabled);
   const onFetchTransition = useAdSlotFetch(consent, onTransition);
-  const { isAuthReady, isLoggedIn, isAndroidApp } = useAuthContext();
+  const { isAuthReady, isLoggedIn } = useAuthContext();
   const registered = isAuthReady ? isLoggedIn : undefined;
   const pageViewId = useAdPageViewId();
   const { entityRef, isPending: isEntityPending } = useAdEntityRef(enabled);
   const fetchOptions = useMemo(
-    () => ({
-      ...resolveAdFetchOptions({
+    () =>
+      resolveAdFetchOptions({
         placement,
         active,
         consent: consent ?? undefined,
         registered,
         pageViewId,
       }),
-      ...(isRefreshable && {
-        refresh: { platform: getAdRefreshPlatform(isAndroidApp), count: 0 },
-      }),
-    }),
-    [
-      placement,
-      active,
-      consent,
-      registered,
-      pageViewId,
-      isRefreshable,
-      isAndroidApp,
-    ],
+    [placement, active, consent, registered, pageViewId],
   );
 
   return useQuery<Ad | null>({

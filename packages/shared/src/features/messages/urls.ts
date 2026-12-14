@@ -15,7 +15,6 @@ export enum DmOrigin {
   Inbox = 'inbox',
   Requests = 'requests',
   Header = 'header',
-  FeedWidget = 'feed widget',
   CompanyPage = 'company page',
 }
 

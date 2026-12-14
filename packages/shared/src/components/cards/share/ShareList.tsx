@@ -30,9 +30,6 @@ import { HIGH_PRIORITY_IMAGE_PROPS } from '../../image/Image';
 import { ClickbaitShield } from '../common/ClickbaitShield';
 import { useSmartTitle } from '../../../hooks/post/useSmartTitle';
 import { isSourceUserSource } from '../../../graphql/sources';
-import { useFeature } from '../../GrowthBookProvider';
-import { sharedPostPreviewFeature } from '../../../lib/featureManagement';
-import { SharedPostPreview } from './SharedPostPreview';
 import { useHiddenFeedbackPanel } from '../../../hooks/post/useHiddenFeedbackPanel';
 import { getPostPath } from '../../../lib/links';
 
@@ -64,7 +61,6 @@ export const ShareList = forwardRef(function ShareList(
   const isFeedPreview = useFeedPreviewMode();
   const { sharedPost } = post;
   const isVideoType = isVideoPost(post);
-  const isSharedPostPreviewEnabled = useFeature(sharedPostPreviewFeature);
   const isSharedTweet = isSocialTwitterPost(sharedPost);
   const { title } = useSmartTitle(post);
   const { title: truncatedTitle } = useTruncatedSummary(title ?? '');
@@ -224,20 +220,7 @@ export const ShareList = forwardRef(function ShareList(
             {!isMobile && actionButtons}
           </div>
         )}
-        {!isSharedTweet && isSharedPostPreviewEnabled && (
-          <SharedPostPreview
-            className="mt-4 w-full mobileXL:mt-0 mobileXL:w-40 mobileXL:self-start mobileXXL:w-56"
-            post={post}
-            onShare={onShare}
-            source={sharedPost?.source}
-            title={post.title ? sharedPost?.title : undefined}
-            image={sharedPost?.image}
-            imageProps={
-              eagerLoadImage ? HIGH_PRIORITY_IMAGE_PROPS : { loading: 'lazy' }
-            }
-          />
-        )}
-        {!isSharedTweet && !isSharedPostPreviewEnabled && (
+        {!isSharedTweet && (
           <CardCoverList
             data-testid="postImage"
             isVideoType={isVideoType}

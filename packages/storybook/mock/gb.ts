@@ -6,12 +6,7 @@ export class GrowthBook {
     return this;
   }
 
-  getFeatureValue = (name: string, value: any) => {
-    if (name === 'show_error') {
-      return false;
-    }
-    return value || 'control';
-  };
+  getFeatureValue = (_name: string, value: any) => value || 'control';
 
   setAttributes = fn().mockName('setAttributes');
 

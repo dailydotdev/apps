@@ -6,21 +6,15 @@ import { useRouter } from 'next/router';
 import type { FeedProps } from './Feed';
 import MainFeedLayout from './MainFeedLayout';
 import { SharedFeedPage } from './utilities';
-import type { SettingsFlags } from '../graphql/settings';
 import { TestBootProvider } from '../../__tests__/helpers/boot';
 import defaultUser from '../../__tests__/fixture/loggedUser';
 import { useConditionalFeature } from '../hooks/useConditionalFeature';
-import {
-  feature as flags,
-  featureFeedHero,
-  featureFeedWidgets,
-} from '../lib/featureManagement';
+import { feature as flags } from '../lib/featureManagement';
 import { SearchProvider } from '../contexts/search/SearchContext';
 import { QueryStateKeys } from '../hooks/utils/useQueryState';
 import { ActiveFeedNameContext } from '../contexts/ActiveFeedNameContext';
 import { FEED_V2_EXPLAIN_QUERY, FEED_V2_QUERY } from '../graphql/feed';
 import { FeedTopicMode, FeedTuneTab } from '../features/feedExplain/types';
-import { mockDesktop, mockMatchMedia } from '../../__tests__/helpers/media';
 
 jest.mock('next/router', () => ({
   useRouter: jest.fn(),
@@ -39,30 +33,16 @@ jest.mock('./Feed', () => ({
   },
 }));
 
-jest.mock('./feeds/hero/FeedHero', () => ({
-  FeedHero: () => null,
-}));
-
 jest.mock('../features/shortcuts/components/WebappShortcutsRow', () => ({
   WebappShortcutsRow: () => null,
 }));
 
 const mockFlags = ({
-  widgets = false,
-  hero = false,
   version = flags.feedVersion.defaultValue,
 }: {
-  widgets?: boolean;
-  hero?: boolean;
   version?: number;
 }) =>
   jest.mocked(useConditionalFeature).mockImplementation(({ feature }) => {
-    if (feature.id === featureFeedWidgets.id) {
-      return { value: widgets, isLoading: false };
-    }
-    if (feature.id === featureFeedHero.id) {
-      return { value: hero, isLoading: false };
-    }
     if (feature.id === flags.feedVersion.id) {
       return { value: version, isLoading: false } as ReturnType<
         typeof useConditionalFeature
@@ -73,13 +53,9 @@ const mockFlags = ({
     >;
   });
 
-const renderLayout = (settingsFlags?: SettingsFlags) =>
+const renderLayout = () =>
   render(
-    <TestBootProvider
-      client={new QueryClient()}
-      auth={{ user: defaultUser }}
-      settings={settingsFlags ? { flags: settingsFlags } : undefined}
-    >
+    <TestBootProvider client={new QueryClient()} auth={{ user: defaultUser }}>
       <SearchProvider>
         <MainFeedLayout feedName={SharedFeedPage.MyFeed} isSearchOn={false} />
       </SearchProvider>
@@ -102,71 +78,15 @@ beforeEach(() => {
   );
 });
 
-it('lets the feed hero take the reading reminder’s place', async () => {
-  mockFlags({ hero: true });
-
-  renderLayout();
-
-  await screen.findByTestId('feed');
-  expect(lastFeedProps()).toEqual(
-    expect.objectContaining({ disableTopHero: true }),
-  );
-});
-
-it('keeps the feed as it was, and hands the grid its widgets', async () => {
-  mockDesktop();
-  mockFlags({ widgets: true });
-
-  renderLayout();
-
-  await screen.findByTestId('feed');
-  const { actionButtons, topContent, feedWidgets, skipFirstAd } =
-    lastFeedProps();
-  expect(actionButtons).toBeTruthy();
-  expect(topContent).toBeUndefined();
-  expect(skipFirstAd).toBe(false);
-  expect(feedWidgets).toEqual(
-    expect.objectContaining({ widgets: [], renderSlot: undefined }),
-  );
-});
-
-it('drops the feed’s Happening Now card once the widget is placed', async () => {
-  mockDesktop();
-  mockFlags({ widgets: true });
-  const widget = { id: 'now', kind: 'happeningNow', size: 'tall', slot: 2 };
-
-  renderLayout({
-    feedWidgets: { version: 1, widgets: [widget] },
-  } as unknown as SettingsFlags);
-
-  await screen.findByTestId('feed');
-  expect(lastFeedProps()).toEqual(
-    expect.objectContaining({ disableHighlightCards: true }),
-  );
-  expect(lastFeedProps().feedWidgets?.widgets).toEqual([widget]);
-});
-
-it('keeps a phone on the plain feed with the widgets’ flag on', async () => {
-  // No width breakpoint matches: a phone.
-  mockMatchMedia(() => false);
-  mockFlags({ widgets: true });
-
-  renderLayout();
-
-  await screen.findByTestId('feed');
-  expect(lastFeedProps().feedWidgets).toBeUndefined();
-});
-
-it('takes no widgets without the flag', async () => {
+it('renders the feed with its actions and no top content', async () => {
   mockFlags({});
 
   renderLayout();
 
   await screen.findByTestId('feed');
-  const { actionButtons, topContent, feedWidgets } = lastFeedProps();
+  const { actionButtons, topContent } = lastFeedProps();
   expect(actionButtons).toBeTruthy();
   expect(topContent).toBeUndefined();
-  expect(feedWidgets).toBeUndefined();
 });
 
 describe('Debug mode', () => {

@@ -623,12 +623,6 @@ export const SOURCE_CATEGORY_FRAGMENT = gql`
   }
 `;
 
-export const POST_CODE_SNIPPET_FRAGMENT = gql`
-  fragment PostCodeSnippet on PostCodeSnippet {
-    content
-  }
-`;
-
 export const TOP_READER_BADGE_FRAGMENT = gql`
   fragment TopReader on UserTopReader {
     id

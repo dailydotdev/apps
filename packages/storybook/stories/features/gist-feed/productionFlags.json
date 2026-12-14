@@ -20,7 +20,6 @@
   "ad_improvements_v2": true,
   "ad_improvements_v3": true,
   "profile_completion_indicator": 70,
-  "achievement_tracking_widget": true,
   "show_bookmark_count": false,
   "auth_strategy": "betterauth",
   "feed_v2_highlights": true,

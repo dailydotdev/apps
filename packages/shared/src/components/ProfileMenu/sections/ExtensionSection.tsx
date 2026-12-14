@@ -9,16 +9,11 @@ import { PauseIcon, PlayIcon, ShortcutsIcon, StoryIcon } from '../../icons';
 import { useLazyModal } from '../../../hooks/useLazyModal';
 import { LazyModal } from '../../modals/common/types';
 import { checkIsExtension } from '../../../lib/func';
-import { useIsShortcutsHubEnabled } from '../../../features/shortcuts/hooks/useIsShortcutsHubEnabled';
 
 export const ExtensionSection = (): ReactElement | null => {
   const { openModal } = useLazyModal();
   const { isActive: isDndActive, setShowDnd } = useDndContext();
   const { optOutCompanion, toggleOptOutCompanion } = useSettingsContext();
-  const hubEnabled = useIsShortcutsHubEnabled();
-  const shortcutsModal = hubEnabled
-    ? LazyModal.ShortcutsManage
-    : LazyModal.CustomLinks;
 
   if (!checkIsExtension()) {
     return null;
@@ -32,7 +27,7 @@ export const ExtensionSection = (): ReactElement | null => {
           {
             title: 'Shortcuts',
             icon: ShortcutsIcon,
-            onClick: () => openModal({ type: shortcutsModal }),
+            onClick: () => openModal({ type: LazyModal.CustomLinks }),
           },
           {
             title: `${isDndActive ? 'Resume' : 'Pause'} new tab`,

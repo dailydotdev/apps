@@ -3,7 +3,6 @@ import { TextEncoder } from 'util';
 import nock from 'nock';
 import { Response as NodeResponse } from 'node-fetch';
 import { gqlClient } from './common';
-import { gqlBatchRequest, setGqlBatchingEnabled } from './batch';
 import {
   createPersistedFetch,
   resetGqlPersistedQueries,
@@ -39,13 +38,6 @@ const notFound = {
 // What the API answers today, with no persisted query support, to a body
 // without a query.
 const unknownQuery = { errors: [{ message: 'Unknown query' }] };
-// And inside a batch, where the item is the bare error.
-const unknownBatchItem = {
-  code: 'MER_ERR_GQL_PERSISTED_QUERY_NOT_FOUND',
-  name: 'FastifyError',
-  statusCode: 400,
-  message: 'Unknown query',
-};
 
 let bodies: unknown[] = [];
 
@@ -75,11 +67,6 @@ beforeEach(() => {
   nock.cleanAll();
   bodies = [];
   resetGqlPersistedQueries();
-  setGqlBatchingEnabled(false);
-});
-
-afterEach(() => {
-  setGqlBatchingEnabled(false);
 });
 
 describe('persisted queries', () => {
@@ -138,47 +125,6 @@ describe('persisted queries', () => {
       response: { errors: forbidden.errors },
     });
     expect(bodies).toHaveLength(1);
-  });
-
-  it('retries only the batch items the API did not know', async () => {
-    setGqlBatchingEnabled(true);
-    nock(apiUrl)
-      .post('/graphql', recordBody)
-      .reply(200, [{ data: { a: 1 } }, notFound])
-      .post('/graphql', recordBody)
-      .reply(200, [{ data: { b: 2 } }]);
-
-    const [first, second] = await Promise.all([
-      gqlBatchRequest(QUERY_A),
-      gqlBatchRequest(QUERY_B),
-    ]);
-
-    expect(first).toEqual({ a: 1 });
-    expect(second).toEqual({ b: 2 });
-    expect(bodies).toEqual([
-      [
-        { operationName: 'A', ...persisted(QUERY_A) },
-        { operationName: 'B', ...persisted(QUERY_B) },
-      ],
-      [{ query: QUERY_B, operationName: 'B' }],
-    ]);
-  });
-
-  it('retries batch items the API answers with a bare error', async () => {
-    setGqlBatchingEnabled(true);
-    nock(apiUrl)
-      .post('/graphql', recordBody)
-      .reply(200, [unknownBatchItem, { data: { b: 2 } }])
-      .post('/graphql', recordBody)
-      .reply(200, [{ data: { a: 1 } }]);
-
-    const results = await Promise.all([
-      gqlBatchRequest(QUERY_A),
-      gqlBatchRequest(QUERY_B),
-    ]);
-
-    expect(results).toEqual([{ a: 1 }, { b: 2 }]);
-    expect(bodies[1]).toEqual([{ query: QUERY_A, operationName: 'A' }]);
   });
 
   it('stops hashing for the session when the API does not support it', async () => {
@@ -288,47 +234,6 @@ describe('persisted queries', () => {
         expect(bodies).toEqual([byId, { query: QUERY_A }, { query: QUERY_A }]);
       });
 
-      it('retries an unknown reference inside a batch', async () => {
-        setGqlBatchingEnabled(true);
-        nock(apiUrl)
-          .post('/graphql', recordBody)
-          .reply(200, [unknownBatchItem, { data: { b: 2 } }])
-          .get('/persisted-documents.json')
-          .reply(200, { [id]: QUERY_A })
-          .post('/graphql', recordBody)
-          .reply(200, [{ data: { a: 1 } }]);
-
-        const results = await Promise.all([
-          gqlBatchRequest(reference),
-          gqlBatchRequest(QUERY_B),
-        ]);
-
-        expect(results).toEqual([{ a: 1 }, { b: 2 }]);
-        expect(bodies[1]).toEqual([{ query: QUERY_A }]);
-      });
-
-      it('resends a known reference by hash when the batch retry fails', async () => {
-        setGqlBatchingEnabled(true);
-        const idB = sha256(QUERY_B).slice(0, 16);
-        nock(apiUrl)
-          .post('/graphql', recordBody)
-          .reply(200, [{ data: { a: 1 } }, notFound])
-          .get('/persisted-documents.json')
-          .reply(200, { [idB]: QUERY_B })
-          .post('/graphql', recordBody)
-          .reply(502)
-          .post('/graphql', recordBody)
-          .reply(200, [{ data: { a: 1 } }, { data: { b: 2 } }]);
-
-        const results = await Promise.all([
-          gqlBatchRequest(reference),
-          gqlBatchRequest(`#persisted:${idB}`),
-        ]);
-
-        expect(results).toEqual([{ a: 1 }, { b: 2 }]);
-        expect(bodies[2]).toEqual([byId, { query: QUERY_B }]);
-      });
-
       it('surfaces the error when the texts cannot be loaded', async () => {
         nock(apiUrl)
           .post('/graphql', recordBody)
@@ -396,19 +301,6 @@ describe('persisted queries', () => {
         );
         expect(send).not.toHaveBeenCalled();
       });
-    });
-
-    it('sends references by hash inside a batch', async () => {
-      setGqlBatchingEnabled(true);
-      nock(apiUrl)
-        .post('/graphql', recordBody)
-        .reply(200, [{ data: { a: 1 } }, { data: { b: 2 } }]);
-
-      await Promise.all([gqlBatchRequest(reference), gqlBatchRequest(QUERY_B)]);
-
-      expect(bodies).toEqual([
-        [byId, { operationName: 'B', ...persisted(QUERY_B) }],
-      ]);
     });
   });
 });

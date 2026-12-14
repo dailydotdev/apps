@@ -34,8 +34,6 @@ import { Tooltip } from '../tooltip/Tooltip';
 import ConditionalWrapper from '../ConditionalWrapper';
 import { useBrandSponsorship } from '../../hooks/useBrandSponsorship';
 import { UpvoteButtonIcon } from '../cards/common/UpvoteButtonIcon';
-import { useEngagementBarV2 } from '../../hooks/useEngagementBarV2';
-import { PostActions as PostActionsV2 } from './PostActions.v2';
 
 interface PostActionsProps {
   post: Post;
@@ -46,7 +44,7 @@ interface PostActionsProps {
   className?: string;
 }
 
-function PostActionsV1({
+export function PostActions({
   onCopyLinkClick,
   post,
   onComment,
@@ -351,12 +349,4 @@ function PostActionsV1({
       )}
     </div>
   );
-}
-
-export function PostActions(props: PostActionsProps): ReactElement {
-  const useV2 = useEngagementBarV2();
-  if (useV2) {
-    return <PostActionsV2 {...props} />;
-  }
-  return <PostActionsV1 {...props} />;
 }

@@ -2,7 +2,7 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 import type { ReactElement } from 'react';
 import React from 'react';
 import type { UserAchievement } from '@dailydotdev/shared/src/graphql/user/achievements';
-import { Case, Page } from '../hero-cover/parts';
+import { Case, Page } from './parts';
 import { AchievementDetail } from './production/AchievementShelfCard';
 import { Shelf } from './production/Shelf';
 import type { GtaViMoment } from './data';

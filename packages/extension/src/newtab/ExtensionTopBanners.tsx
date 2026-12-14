@@ -9,7 +9,6 @@ import { useSettingsContext } from '@dailydotdev/shared/src/contexts/SettingsCon
 import { useActions } from '@dailydotdev/shared/src/hooks';
 import { ActionType } from '@dailydotdev/shared/src/graphql/actions';
 import { useAuthContext } from '@dailydotdev/shared/src/contexts/AuthContext';
-import { useIsShortcutsHubEnabled } from '@dailydotdev/shared/src/features/shortcuts/hooks/useIsShortcutsHubEnabled';
 import { useShortcutLinks } from '@dailydotdev/shared/src/features/shortcuts/hooks/useShortcutLinks';
 import { useThemedAsset } from '@dailydotdev/shared/src/hooks/utils/useThemedAsset';
 import {
@@ -62,7 +61,6 @@ type UseShortcutsOnboardingResult = {
 };
 
 const useShortcutsOnboarding = (): UseShortcutsOnboardingResult => {
-  const hubEnabled = useIsShortcutsHubEnabled();
   const { showTopSites, toggleShowTopSites, loadedSettings } =
     useSettingsContext();
   const { openModal } = useLazyModal();
@@ -89,9 +87,7 @@ const useShortcutsOnboarding = (): UseShortcutsOnboardingResult => {
     if (!showTopSites) {
       toggleShowTopSites();
     }
-    openModal({
-      type: hubEnabled ? LazyModal.ShortcutsManage : LazyModal.CustomLinks,
-    });
+    openModal({ type: LazyModal.CustomLinks });
   };
 
   const onClose = () => completeAction(ActionType.ClosedShortcutsBanner);

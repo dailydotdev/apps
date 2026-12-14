@@ -39,9 +39,6 @@ import useCustomDefaultFeed from '../../hooks/feed/useCustomDefaultFeed';
 import { useSortedFeeds } from '../../hooks/feed/useSortedFeeds';
 import MyFeedHeading from '../filters/MyFeedHeading';
 import { SharedFeedPage } from '../utilities';
-import PlusMobileEntryBanner from '../marketing/banners/PlusMobileEntryBanner';
-import { TargetType } from '../../lib/log';
-import usePlusEntry from '../../hooks/usePlusEntry';
 import { withoutLayoutVariantPrefix } from '../../lib/layoutVariant';
 import { useFeedExplainMode } from '../../features/feedExplain/useFeedExplainMode';
 import {
@@ -120,9 +117,6 @@ function FeedNav({
   const { feeds } = useFeeds();
   const { isCustomDefaultFeed, defaultFeedId } = useCustomDefaultFeed();
   const sortedFeeds = useSortedFeeds({ edges: feeds?.edges });
-  const isForYouTab =
-    router.pathname === webappUrl || router.pathname === `${webappUrl}my-feed`;
-  const { plusEntryForYou } = usePlusEntry();
   const showFeedActions =
     isMobile &&
     ((sortingEnabled && isSortableFeed) || feedName === SharedFeedPage.Custom);
@@ -339,14 +333,6 @@ function FeedNav({
           </div>
         )}
       </div>
-      {isForYouTab && plusEntryForYou && (
-        <PlusMobileEntryBanner
-          targetType={TargetType.PlusEntryForYouTab}
-          className={inShellBlock ? undefined : '-mt-4'}
-          arrow
-          {...plusEntryForYou}
-        />
-      )}
     </div>
   );
 }

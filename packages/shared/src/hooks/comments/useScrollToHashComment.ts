@@ -30,8 +30,8 @@ const getScrollParent = (element: HTMLElement): HTMLElement | null => {
 };
 
 interface UseScrollToHashCommentProps {
-  containerRef: RefObject<HTMLElement>;
-  commentRef: RefObject<HTMLElement>;
+  containerRef: RefObject<HTMLElement | null>;
+  commentRef: RefObject<HTMLElement | null>;
   postId: string;
   enabled: boolean;
 }
