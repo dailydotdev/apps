@@ -9,7 +9,6 @@ import type {
   SetStateAction,
 } from 'react';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { useQuery } from '@tanstack/react-query';
 import { search as emojiSearch } from 'node-emoji';
 import type { GetReplacementFn } from '../../lib/textarea';
 import {
@@ -19,10 +18,7 @@ import {
   getTemporaryUploadString,
   TextareaCommand,
 } from '../../lib/textarea';
-import { useRequestProtocol } from '../useRequestProtocol';
-import { useAuthContext } from '../../contexts/AuthContext';
-import type { RecommendedMentionsData } from '../../graphql/comments';
-import { RECOMMEND_MENTIONS_QUERY } from '../../graphql/comments';
+import { useRecommendedMentions } from './useRecommendedMentions';
 import { isNullOrUndefined } from '../../lib/func';
 import {
   ArrowKey,
@@ -157,9 +153,6 @@ export const useMarkdownInput = ({
   const [offset, setOffset] = useState([0, 0]);
   const [selected, setSelected] = useState(0);
   const [selectedEmoji, setSelectedEmoji] = useState(0);
-  const { requestMethod } = useRequestProtocol();
-  const key = ['user', query, postId, sourceId];
-  const { user } = useAuthContext();
   const { displayToast } = useToastNotification();
   const saveTimeoutRef = useRef<ReturnType<typeof setTimeout>>(undefined);
 
@@ -263,24 +256,12 @@ export const useMarkdownInput = ({
     setCommand(new TextareaCommand(textareaRef));
   }, [setCommand, textareaRef]);
 
-  const { data = { recommendedMentions: [] } } =
-    useQuery<RecommendedMentionsData>({
-      queryKey: key,
-      queryFn: () => {
-        if (!requestMethod) {
-          throw new Error('requestMethod is not initialized');
-        }
-        return requestMethod(
-          RECOMMEND_MENTIONS_QUERY,
-          { postId, query, sourceId },
-          { requestKey: JSON.stringify(key) },
-        );
-      },
-      enabled: !!user && !!requestMethod && typeof query !== 'undefined',
-      refetchOnWindowFocus: false,
-      refetchOnMount: false,
-    });
-  const mentions = data?.recommendedMentions;
+  const { mentions, logSelect, logDismiss } = useRecommendedMentions({
+    enabled: !!isMentionEnabled,
+    query,
+    postId,
+    sourceId,
+  });
 
   const updateQuery = (value: string | undefined) => {
     if (!isMentionEnabled || value === query) {
@@ -289,6 +270,10 @@ export const useMarkdownInput = ({
 
     if (isNullOrUndefined(query) && !isNullOrUndefined(value)) {
       setOffset(getCaretOffset(textarea));
+    }
+
+    if (isNullOrUndefined(value)) {
+      logDismiss();
     }
 
     setQuery(value);
@@ -319,7 +304,11 @@ export const useMarkdownInput = ({
       onUpdate,
       CursorType.Adjacent,
     );
-    updateQuery(undefined);
+    logSelect(
+      mention,
+      mentions.findIndex(({ id }) => id === mention.id),
+    );
+    setQuery(undefined);
   };
 
   const onApplyEmoji = async (emoji: string) => {
@@ -605,7 +594,10 @@ export const useMarkdownInput = ({
     }
   };
 
-  const onCloseMention = useCallback(() => setQuery(undefined), []);
+  const onCloseMention = useCallback(() => {
+    logDismiss();
+    setQuery(undefined);
+  }, [logDismiss]);
   const onCloseEmoji = useCallback(() => setEmojiQuery(undefined), []);
 
   const clearDraft = useCallback(() => {
@@ -619,7 +611,6 @@ export const useMarkdownInput = ({
     ? { uploadedCount, uploadingCount: queueCount, onUploadCommand }
     : { uploadedCount: 0, uploadingCount: 0 };
 
-  const queryMentions = useMemo(() => data?.recommendedMentions ?? [], [data]);
   const mentionProps = isMentionEnabled
     ? {
         query,
@@ -629,7 +620,7 @@ export const useMarkdownInput = ({
         onCloseMention,
         onMentionCommand,
         onApplyMention,
-        mentions: queryMentions,
+        mentions,
       }
     : {};
   const emojiProps = isEmojiEnabled

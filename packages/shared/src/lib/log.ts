@@ -206,6 +206,8 @@ export enum LogEvent {
   ReportSquad = 'report squad',
   Click = 'click',
   CommentPost = 'comment post',
+  SelectMention = 'select mention',
+  DismissMention = 'dismiss mention',
   CommentsClick = 'comments click',
   ExpandTldr = 'expand tldr',
   StartSubmitArticle = 'start submit article',

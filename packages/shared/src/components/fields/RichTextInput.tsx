@@ -147,6 +147,8 @@ interface RichTextInputProps {
   enabledCommand?: Partial<Record<MarkdownCommand, boolean>>;
   editCommentId?: string;
   parentCommentId?: string;
+  // The comment being replied to, so mention suggestions rank its author first
+  replyToCommentId?: string;
   mentionSuggestions?: UserShortProfile[];
   allowBlockFormatting?: boolean;
   minHeightClassName?: string;
@@ -196,6 +198,7 @@ function RichTextInput(
     enabledCommand = {},
     editCommentId,
     parentCommentId,
+    replyToCommentId,
     mentionSuggestions,
     allowBlockFormatting = true,
     minHeightClassName = 'min-h-[8rem]',
@@ -294,6 +297,7 @@ function RichTextInput(
     enabled: isMentionEnabled ?? false,
     postId,
     sourceId,
+    commentId: replyToCommentId,
     userId: user?.id,
     onOffsetUpdate: updateOffset,
     suggestions: mentionSuggestions,
