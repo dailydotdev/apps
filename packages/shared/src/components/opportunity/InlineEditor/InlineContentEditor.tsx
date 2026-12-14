@@ -78,7 +78,7 @@ export const InlineContentEditor = ({
       opportunityEditContentSchema.extend({
         content: opportunityEditContentSchema.shape.content.pick({
           [section]: true,
-        }),
+        } as Partial<Record<ContentSection, true>>),
       }),
     ),
     defaultValues: async () => {
