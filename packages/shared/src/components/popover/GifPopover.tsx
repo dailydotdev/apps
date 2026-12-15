@@ -35,7 +35,7 @@ const searchSuggestions = [
 type GifPopoverProps = {
   buttonProps: Pick<ButtonProps<'button'>, 'size' | 'variant' | 'icon'>;
   onGifCommand: (gifUrl: string, altText: string) => Promise<void>;
-  textareaRef?: React.RefObject<HTMLTextAreaElement>;
+  textareaRef?: React.RefObject<HTMLTextAreaElement | null>;
 };
 
 type GifPickerContentProps = {

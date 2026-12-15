@@ -24,7 +24,7 @@ export const useComposerEmojiSuggestions = ({
   setValue,
   onApplied,
 }: {
-  inputRef: RefObject<HTMLTextAreaElement>;
+  inputRef: RefObject<HTMLTextAreaElement | null>;
   setValue: (value: string) => void;
   onApplied?: () => void;
 }): UseComposerEmojiSuggestions => {
