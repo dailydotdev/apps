@@ -4,7 +4,7 @@ import { useRouter } from 'next/router';
 import { Button, ButtonSize } from '../../buttons/Button';
 import { ShieldCheckIcon, ShieldIcon, ShieldWarningIcon } from '../../icons';
 import {
-  usePlusSubscription,
+  useClickbaitShieldAccess,
   useViewSize,
   ViewSize,
   useClickbaitTries,
@@ -26,16 +26,16 @@ export const ClickbaitShield = ({
   post: Post;
 }): ReactElement | null => {
   const { openModal } = useLazyModal();
-  const { isPlus } = usePlusSubscription();
+  const { hasAccess, hasTrialEnded } = useClickbaitShieldAccess();
   const { fetchSmartTitle, fetchedSmartTitle, shieldActive } =
     useSmartTitle(post);
   const isMobile = useViewSize(ViewSize.MobileL);
   const router = useRouter();
   const { user, showLogin } = useAuthContext();
   const { hasUsedFreeTrial, triesLeft } = useClickbaitTries();
-  const hasIntroQuests = useHasIntroQuests({ shouldEvaluate: !isPlus });
+  const hasIntroQuests = useHasIntroQuests({ shouldEvaluate: !hasAccess });
 
-  if (!isPlus) {
+  if (!hasAccess) {
     if (hasIntroQuests) {
       return null;
     }
@@ -52,6 +52,9 @@ export const ClickbaitShield = ({
             <>
               {!user &&
                 'This title could be clearer and more informative. Sign up to try Clickbait Shield for free.'}
+              {!!user &&
+                hasTrialEnded &&
+                'Your free Clickbait Shield period has ended. '}
               {!!user &&
                 (hasUsedFreeTrial
                   ? `Potential issues detected in this title. To get clearer, more informative titles, enable Clickbait Shield`
