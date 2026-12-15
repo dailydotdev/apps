@@ -23,10 +23,13 @@ import { Typography, TypographyType } from '../../typography/Typography';
 import { PostUpgradeToPlus } from '../../plus/PostUpgradeToPlus';
 import { TargetId } from '../../../lib/log';
 import { AuthTriggers } from '../../../lib/auth';
+import { useClickbaitShieldExposure } from '../../../hooks/useClickbaitShieldExposure';
 
 export const PostClickbaitShield = ({ post }: { post: Post }): ReactElement => {
   const { openModal } = useLazyModal();
   const { hasAccess } = useClickbaitShieldAccess();
+  // Rendered only for clickbait titles, which is where the arms differ
+  useClickbaitShieldExposure();
   const { fetchSmartTitle, fetchedSmartTitle, shieldActive } =
     useSmartTitle(post);
   const isMobile = useViewSize(ViewSize.MobileL);

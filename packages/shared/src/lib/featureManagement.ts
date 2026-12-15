@@ -262,3 +262,12 @@ export const featureWeeklyPicksChecks = new Feature(
   'weekly_picks_checks',
   false,
 );
+
+// clickbait_shield_new_users: days of Clickbait Shield a new signup gets. The
+// API decides the arm at signup without allocating; the apps only evaluate it
+// (and so enroll the user) when a clickbait title is shown inside the
+// exposure window. See useClickbaitShieldExposure.
+export const featureClickbaitShieldNewUsers = new Feature(
+  'clickbait_shield_new_users',
+  0,
+);

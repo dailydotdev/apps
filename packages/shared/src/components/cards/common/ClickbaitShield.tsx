@@ -19,6 +19,7 @@ import { webappUrl } from '../../../lib/constants';
 import { AuthTriggers } from '../../../lib/auth';
 import { Tooltip } from '../../tooltip/Tooltip';
 import { useHasIntroQuests } from '../../../hooks/useHasIntroQuests';
+import { useClickbaitShieldExposure } from '../../../hooks/useClickbaitShieldExposure';
 
 export const ClickbaitShield = ({
   post,
@@ -27,6 +28,8 @@ export const ClickbaitShield = ({
 }): ReactElement | null => {
   const { openModal } = useLazyModal();
   const { hasAccess, hasTrialEnded } = useClickbaitShieldAccess();
+  // Rendered only for clickbait titles, which is where the arms differ
+  useClickbaitShieldExposure();
   const { fetchSmartTitle, fetchedSmartTitle, shieldActive } =
     useSmartTitle(post);
   const isMobile = useViewSize(ViewSize.MobileL);
