@@ -148,7 +148,7 @@ export const PostClickbaitShield = ({ post }: { post: Post }): ReactElement => {
     >
       <Button
         className="relative mr-2 mt-4 !justify-start text-left font-normal"
-        size={ButtonSize.XSmall}
+        size={ButtonSize.Small}
         icon={
           shieldActive ? (
             <ShieldCheckIcon className="text-status-success" />
