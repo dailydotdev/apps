@@ -9,7 +9,7 @@ import Post, { sharePost } from '../../__tests__/fixture/post';
 import { AuthContextProvider } from '../contexts/AuthContext';
 import loggedUser from '../../__tests__/fixture/loggedUser';
 import { generateTestSquad } from '../../__tests__/fixture/squads';
-import { getFacebookShareLink, getTwitterShareLink } from '../lib/share';
+import { getLinkedInShareLink, getTwitterShareLink } from '../lib/share';
 import { LazyModalElement } from './modals/LazyModalElement';
 import { NotificationsContextProvider } from '../contexts/NotificationsContext';
 import SettingsContext from '../contexts/SettingsContext';
@@ -147,15 +147,36 @@ describe('ShareBar Test Suite:', () => {
     expect(screen.getByText(post.sharedPost!.title)).toBeInTheDocument();
   });
 
-  it('should render the Facebook button and navigate to correct link', async () => {
-    renderComponent();
-    const btn = await screen.findByTestId(`social-share-Facebook`);
+  it('should offer a TLDR snapshot instead of Facebook when the post has a summary', async () => {
+    renderComponent(true, squads, {
+      ...defaultPost,
+      summary: 'A short TLDR of the post',
+    });
 
+    expect(
+      await screen.findByRole('button', { name: 'Share the TLDR as an image' }),
+    ).toBeInTheDocument();
+    expect(screen.getByText('Snapshot')).toBeInTheDocument();
+    expect(
+      screen.queryByTestId('social-share-Facebook'),
+    ).not.toBeInTheDocument();
+    expect(
+      screen.queryByTestId('social-share-LinkedIn'),
+    ).not.toBeInTheDocument();
+  });
+
+  it('should render the LinkedIn button when the post has no summary and navigate to correct link', async () => {
+    renderComponent(true, squads, { ...defaultPost, summary: '' });
+    const btn = await screen.findByTestId(`social-share-LinkedIn`);
+
+    expect(
+      screen.queryByTestId('social-share-Facebook'),
+    ).not.toBeInTheDocument();
     fireEvent.click(btn);
 
     await waitFor(() => {
       expect(mockWindowOpen).toHaveBeenCalledWith(
-        getFacebookShareLink(defaultPost.commentsPermalink),
+        getLinkedInShareLink(defaultPost.commentsPermalink),
         '_blank',
       );
     });
