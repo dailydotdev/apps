@@ -12,7 +12,7 @@ import {
 } from '../icons';
 import type { IconSize, IconProps } from '../Icon';
 import { useSettingsContext } from '../../contexts/SettingsContext';
-import { usePlusSubscription, useClickbaitTries } from '../../hooks';
+import { useClickbaitShieldAccess, useClickbaitTries } from '../../hooks';
 import { SidebarSettingsFlags } from '../../graphql/settings';
 import { useLogContext } from '../../contexts/LogContext';
 import type { Origin } from '../../lib/log';
@@ -39,7 +39,13 @@ export const ToggleClickbaitShield = ({
 }): ReactElement | null => {
   const queryClient = useQueryClient();
   const { queryKey: feedQueryKey } = useActiveFeedContext();
-  const { isPlus } = usePlusSubscription();
+  const {
+    hasAccess,
+    isTrialActive,
+    hasTrialEnded,
+    trialDaysLeft,
+    source: shieldSource,
+  } = useClickbaitShieldAccess();
   const { logEvent } = useLogContext();
   const { flags, updateFlag } = useSettingsContext();
   const [loading, setLoading] = useState(false);
@@ -47,7 +53,7 @@ export const ToggleClickbaitShield = ({
   const { user, showLogin } = useAuthContext();
   const { maxTries, hasUsedFreeTrial, triesLeft } = useClickbaitTries();
   const isClickbaitShieldEnabled = flags?.clickbaitShieldEnabled ?? false;
-  const hasIntroQuests = useHasIntroQuests({ shouldEvaluate: !isPlus });
+  const hasIntroQuests = useHasIntroQuests({ shouldEvaluate: !hasAccess });
   // Laptop renders this button inside the page-header strip alongside
   // MyFeedHeading; use the consistent Medium + Tertiary
   // sizing so the whole strip reads as one button family.
@@ -63,7 +69,7 @@ export const ToggleClickbaitShield = ({
       ? React.cloneElement(icon, { size: iconSize, className })
       : React.cloneElement(icon, { className });
 
-  if (!isPlus) {
+  if (!hasAccess) {
     if (hasIntroQuests) {
       return null;
     }
@@ -71,6 +77,9 @@ export const ToggleClickbaitShield = ({
     if (!user) {
       tooltipContent =
         'Get clear, more informative titles with Clickbait Shield. Sign up to try it for free.';
+    } else if (hasTrialEnded) {
+      tooltipContent =
+        'Your free Clickbait Shield period has ended. Upgrade to Plus to keep clearer, more informative titles.';
     } else if (hasUsedFreeTrial) {
       tooltipContent =
         'Enable Clickbait Shield to get clearer more informative titles';
@@ -113,6 +122,12 @@ export const ToggleClickbaitShield = ({
       side="bottom"
       content={`Toggle Clickbait Shield ${
         isClickbaitShieldEnabled ? 'off' : 'on'
+      }${
+        isTrialActive
+          ? ` (free for ${trialDaysLeft} more ${
+              trialDaysLeft === 1 ? 'day' : 'days'
+            })`
+          : ''
       }`}
     >
       <Button
@@ -151,6 +166,7 @@ export const ToggleClickbaitShield = ({
             target_id: newState ? TargetId.On : TargetId.Off,
             extra: JSON.stringify({
               origin,
+              shieldSource,
             }),
           });
         }}

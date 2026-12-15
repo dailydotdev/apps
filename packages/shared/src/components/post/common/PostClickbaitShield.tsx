@@ -5,8 +5,8 @@ import { useRouter } from 'next/router';
 import { Button, ButtonSize, ButtonVariant } from '../../buttons/Button';
 import { ShieldCheckIcon, ShieldIcon, ShieldWarningIcon } from '../../icons';
 import {
+  useClickbaitShieldAccess,
   useClickbaitTries,
-  usePlusSubscription,
   useViewSize,
   ViewSize,
 } from '../../../hooks';
@@ -26,7 +26,7 @@ import { AuthTriggers } from '../../../lib/auth';
 
 export const PostClickbaitShield = ({ post }: { post: Post }): ReactElement => {
   const { openModal } = useLazyModal();
-  const { isPlus } = usePlusSubscription();
+  const { hasAccess } = useClickbaitShieldAccess();
   const { fetchSmartTitle, fetchedSmartTitle, shieldActive } =
     useSmartTitle(post);
   const isMobile = useViewSize(ViewSize.MobileL);
@@ -34,7 +34,7 @@ export const PostClickbaitShield = ({ post }: { post: Post }): ReactElement => {
   const { user, showLogin } = useAuthContext();
   const { hasUsedFreeTrial, triesLeft } = useClickbaitTries();
 
-  if (!isPlus) {
+  if (!hasAccess) {
     return (
       <>
         <div

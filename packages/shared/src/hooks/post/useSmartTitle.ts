@@ -5,6 +5,7 @@ import { gqlClient } from '../../graphql/common';
 import type { Post, PostSmartTitle } from '../../graphql/posts';
 import { POST_FETCH_SMART_TITLE_QUERY } from '../../graphql/posts';
 import { usePlusSubscription } from '../usePlusSubscription';
+import { useClickbaitShieldAccess } from '../useClickbaitShieldAccess';
 import { useAuthContext } from '../../contexts/AuthContext';
 import { generateQueryKey, getPostByIdKey, RequestKey } from '../../lib/query';
 import { disabledRefetch } from '../../lib/func';
@@ -34,6 +35,8 @@ export const useSmartTitle = (post: Post): UseSmartTitle => {
   const { user, updateUser, isLoggedIn } = useAuthContext();
   const { logEvent } = useLogContext();
   const { isPlus } = usePlusSubscription();
+  const { hasAccess: hasClickbaitShield, source: shieldSource } =
+    useClickbaitShieldAccess();
   const { completeAction } = useActions();
   const { flags } = useSettingsContext();
 
@@ -68,7 +71,7 @@ export const useSmartTitle = (post: Post): UseSmartTitle => {
           id: smartTitlePostId,
         });
 
-        if (!isPlus && user) {
+        if (!hasClickbaitShield && user) {
           await updateUser({
             ...user,
             clickbaitTries: (Number(user.clickbaitTries) || 0) + 1,
@@ -136,7 +139,7 @@ export const useSmartTitle = (post: Post): UseSmartTitle => {
 
     logEvent(
       postLogEvent(LogEvent.ClickbaitShieldTitle, post, {
-        extra: { isPlus },
+        extra: { isPlus, shieldSource },
       }),
     );
   }, [
@@ -147,6 +150,7 @@ export const useSmartTitle = (post: Post): UseSmartTitle => {
     logEvent,
     post,
     isPlus,
+    shieldSource,
     refetch,
     key,
     fetchTranslations,
