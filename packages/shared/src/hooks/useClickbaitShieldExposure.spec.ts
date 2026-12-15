@@ -16,7 +16,7 @@ jest.mock('./useConditionalFeature', () => ({
 
 const DAY = 24 * 60 * 60 * 1000;
 
-const render = ({
+const evaluateExposure = ({
   user = { id: 'u1', flags: {} as Record<string, unknown> },
   isPlus = false,
 }: {
@@ -36,7 +36,7 @@ describe('useClickbaitShieldExposure', () => {
   beforeEach(() => jest.clearAllMocks());
 
   it('evaluates the experiment flag inside the exposure window', () => {
-    const args = render({
+    const args = evaluateExposure({
       user: { id: 'u1', flags: { clickbaitShieldExperimentUntil: open() } },
     });
 
@@ -47,11 +47,11 @@ describe('useClickbaitShieldExposure', () => {
   });
 
   it('does not enroll users without an exposure window', () => {
-    expect(render({}).shouldEvaluate).toBe(false);
+    expect(evaluateExposure({}).shouldEvaluate).toBe(false);
   });
 
   it('does not enroll after the window closes', () => {
-    const args = render({
+    const args = evaluateExposure({
       user: {
         id: 'u1',
         flags: {
@@ -66,7 +66,7 @@ describe('useClickbaitShieldExposure', () => {
   });
 
   it('does not enroll Plus users', () => {
-    const args = render({
+    const args = evaluateExposure({
       isPlus: true,
       user: { id: 'u1', flags: { clickbaitShieldExperimentUntil: open() } },
     });
@@ -75,7 +75,7 @@ describe('useClickbaitShieldExposure', () => {
   });
 
   it('does not enroll logged-out users', () => {
-    expect(render({ user: null }).shouldEvaluate).toBe(false);
+    expect(evaluateExposure({ user: null }).shouldEvaluate).toBe(false);
   });
 
   it('reads the window end', () => {
