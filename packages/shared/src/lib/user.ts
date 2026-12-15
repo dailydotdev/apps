@@ -169,6 +169,9 @@ export type UserFlagsPublic = Partial<{
   // Until when a new user gets Clickbait Shield without Plus
   // (clickbait_shield_new_users experiment)
   clickbaitShieldTrialUntil: string | null;
+  // Until when this user can be enrolled in clickbait_shield_new_users (both
+  // arms). Set by the API at signup only while the experiment runs.
+  clickbaitShieldExperimentUntil: string | null;
 }>;
 
 export type UserSubscriptionFlags = Partial<{
