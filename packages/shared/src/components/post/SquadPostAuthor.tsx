@@ -167,7 +167,7 @@ function SquadPostAuthor({
           )}
         </div>
         <div className="flex w-full">
-          <div className="flex items-center gap-1">
+          <div className={classNames('flex gap-1', compact && 'items-center')}>
             <ReputationUserBadge user={author} />
             {compact && !!date && (
               <>
