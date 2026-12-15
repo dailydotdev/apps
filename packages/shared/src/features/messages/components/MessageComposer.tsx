@@ -305,7 +305,7 @@ export const MessageComposer = ({
             placeholder={placeholder}
             maxLength={DM_MAX_LENGTH}
             value={value}
-            className="block min-h-8 w-full min-w-0 flex-1 resize-none bg-transparent py-1.5 text-text-primary outline-none typo-body placeholder:text-text-quaternary tablet:typo-callout"
+            className="block min-h-8 w-full min-w-0 flex-1 resize-none text-ellipsis bg-transparent py-1.5 text-text-primary outline-none typo-body placeholder:truncate placeholder:text-text-quaternary tablet:typo-callout"
             onChange={(event) => {
               setValue(event.target.value);
               resize();
