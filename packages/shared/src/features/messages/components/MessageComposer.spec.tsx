@@ -2,6 +2,10 @@ import React from 'react';
 import { fireEvent, render, screen } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { MessageComposer } from './MessageComposer';
+import {
+  mockDesktop,
+  mockMatchMedia,
+} from '../../../../__tests__/helpers/media';
 
 jest.mock('../../../components/popover/GifPopover', () => ({
   __esModule: true,
@@ -92,4 +96,22 @@ it('should add a new line on Enter on touch screens and send from the button', (
   } finally {
     globalThis.matchMedia = matchMedia;
   }
+});
+
+it('should show a short placeholder on a phone and keep the full label', async () => {
+  mockMatchMedia();
+  renderComposer();
+
+  const input = await screen.findByPlaceholderText('Message');
+
+  expect(input).toHaveAccessibleName('Message @ido');
+});
+
+it('should show the username in the placeholder on larger screens', async () => {
+  mockDesktop();
+  renderComposer();
+
+  expect(
+    await screen.findByPlaceholderText('Message @ido'),
+  ).toBeInTheDocument();
 });

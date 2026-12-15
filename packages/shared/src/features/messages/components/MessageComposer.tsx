@@ -33,6 +33,7 @@ import { DM_MAX_LENGTH } from '../types';
 import { DM_MAX_ATTACHMENTS, toImageMarkdown } from '../media';
 import { useComposerEmojiSuggestions } from '../hooks/useComposerEmojiSuggestions';
 import { isSubmitEnter } from '../keyboard';
+import { useIsPhone } from '../../../hooks/useViewSize';
 
 const maxComposerHeight = 160;
 
@@ -68,6 +69,7 @@ export const MessageComposer = ({
 }): ReactElement => {
   const [value, setValue] = useState('');
   const [attachments, setAttachments] = useState<Attachment[]>([]);
+  const isPhone = useIsPhone();
   const inputRef = useRef<HTMLTextAreaElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const previewsRef = useRef<string[]>([]);
@@ -302,10 +304,10 @@ export const MessageComposer = ({
             name="dm-composer"
             rows={1}
             aria-label={placeholder}
-            placeholder={placeholder}
+            placeholder={isPhone ? 'Message' : placeholder}
             maxLength={DM_MAX_LENGTH}
             value={value}
-            className="block min-h-8 w-full min-w-0 flex-1 resize-none text-ellipsis bg-transparent py-1.5 text-text-primary outline-none typo-body placeholder:truncate placeholder:text-text-quaternary tablet:typo-callout"
+            className="block min-h-8 w-full min-w-0 flex-1 resize-none bg-transparent py-1.5 text-text-primary outline-none typo-body placeholder:text-text-quaternary tablet:typo-callout"
             onChange={(event) => {
               setValue(event.target.value);
               resize();
