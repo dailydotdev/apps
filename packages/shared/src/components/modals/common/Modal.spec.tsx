@@ -1,5 +1,5 @@
 import React from 'react';
-import { render, screen } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
 import { Modal } from './Modal';
 
 jest.mock('../../../hooks', () => ({
@@ -51,5 +51,126 @@ describe('Modal enter animation', () => {
     rerender(renderModals([{ name: 'first' }]));
 
     expect(getOverlay('first')).toHaveClass('modal-enter');
+  });
+});
+
+describe('Modal Escape', () => {
+  const pressEscape = (target: Element = document.body) =>
+    fireEvent.keyDown(target, { key: 'Escape', code: 'Escape', keyCode: 27 });
+
+  const blurAll = () => {
+    (document.activeElement as HTMLElement | null)?.blur?.();
+  };
+
+  it('should close when focus has left the modal', () => {
+    const onRequestClose = jest.fn();
+    render(
+      <Modal
+        isOpen
+        contentLabel="post"
+        ariaHideApp={false}
+        onRequestClose={onRequestClose}
+      >
+        post
+      </Modal>,
+    );
+    blurAll();
+
+    pressEscape();
+
+    expect(onRequestClose).toHaveBeenCalledTimes(1);
+  });
+
+  it('should close once when focus is inside the modal', () => {
+    const onRequestClose = jest.fn();
+    render(
+      <Modal
+        isOpen
+        contentLabel="post"
+        ariaHideApp={false}
+        onRequestClose={onRequestClose}
+      >
+        <button type="button">inside</button>
+      </Modal>,
+    );
+    const button = screen.getByRole('button', { name: 'inside' });
+    button.focus();
+
+    pressEscape(button);
+
+    expect(onRequestClose).toHaveBeenCalledTimes(1);
+  });
+
+  it('should close only the top-most modal', () => {
+    const onFirstClose = jest.fn();
+    const onSecondClose = jest.fn();
+    render(
+      <>
+        <Modal
+          isOpen
+          contentLabel="first"
+          ariaHideApp={false}
+          onRequestClose={onFirstClose}
+        >
+          first
+        </Modal>
+        <Modal
+          isOpen
+          contentLabel="second"
+          ariaHideApp={false}
+          onRequestClose={onSecondClose}
+        >
+          second
+        </Modal>
+      </>,
+    );
+    blurAll();
+
+    pressEscape();
+
+    expect(onFirstClose).not.toHaveBeenCalled();
+    expect(onSecondClose).toHaveBeenCalledTimes(1);
+  });
+
+  it('should leave Escape to an open menu', () => {
+    const onRequestClose = jest.fn();
+    render(
+      <>
+        <Modal
+          isOpen
+          contentLabel="post"
+          ariaHideApp={false}
+          onRequestClose={onRequestClose}
+        >
+          post
+        </Modal>
+        <div role="menu">menu</div>
+      </>,
+    );
+    blurAll();
+
+    pressEscape();
+
+    expect(onRequestClose).not.toHaveBeenCalled();
+  });
+
+  it('should respect shouldCloseOnEsc', () => {
+    const onRequestClose = jest.fn();
+    render(
+      <Modal
+        isOpen
+        contentLabel="post"
+        ariaHideApp={false}
+        shouldCloseOnEsc={false}
+        onRequestClose={onRequestClose}
+      >
+        post
+      </Modal>,
+    );
+    blurAll();
+
+    pressEscape();
+
+    expect(onRequestClose).not.toHaveBeenCalled();
   });
 });
