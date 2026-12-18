@@ -20,7 +20,7 @@ const getStartedYear = (item: UserStack): number | null => {
   if (!item.startedAt) {
     return null;
   }
-  const year = new Date(item.startedAt).getFullYear();
+  const year = new Date(item.startedAt).getUTCFullYear();
   return Number.isNaN(year) ? null : year;
 };
 

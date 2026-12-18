@@ -535,10 +535,14 @@ export const formatDate = ({ value, type, now }: FormatDateProps): string => {
   return postDateFormat(date);
 };
 
-export const formatMonthYearOnly = (date: Date): string =>
+export const formatMonthYearOnly = (
+  date: Date,
+  { utc = false }: { utc?: boolean } = {},
+): string =>
   new Date(date).toLocaleString('en-us', {
     month: 'short',
     year: 'numeric',
+    ...(utc && { timeZone: 'UTC' }),
   });
 
 export const formatDateRange = (

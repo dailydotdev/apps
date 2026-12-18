@@ -89,8 +89,10 @@ function UserStackItemBody({
     });
   }, [logEvent, sponsoredCreative, title]);
 
+  // startedAt is a calendar date (stored as midnight UTC), so render it in UTC
+  // to avoid showing the previous month for users west of UTC.
   const usingSince = startedAt
-    ? `Since ${formatMonthYearOnly(new Date(startedAt))}`
+    ? `Since ${formatMonthYearOnly(new Date(startedAt), { utc: true })}`
     : null;
 
   const tooltipContent = sponsoredCreative ? (
