@@ -139,12 +139,14 @@ export const AdAsComment = ({
                 fallbackSrc={cloudinaryPostImageCoverPlaceholder}
                 style={{ backgroundColor: ad?.backgroundColor }}
               />
-              <TruncateText className="commentAuthor min-w-0 font-bold text-text-primary typo-footnote">
-                {advertiserName}
-              </TruncateText>
-              <span className="shrink-0 text-text-quaternary typo-footnote">
-                · {promotedText}
-              </span>
+              <div className="flex min-w-0 flex-1 flex-wrap items-center gap-x-2">
+                <TruncateText className="commentAuthor min-w-0 font-bold text-text-primary typo-footnote">
+                  {advertiserName}
+                </TruncateText>
+                <span className="shrink-0 text-text-quaternary typo-footnote">
+                  · {promotedText}
+                </span>
+              </div>
             </div>
             {headline && (
               <p className="line-clamp-3 font-bold text-text-primary typo-callout tablet:line-clamp-2 tablet:typo-body">
