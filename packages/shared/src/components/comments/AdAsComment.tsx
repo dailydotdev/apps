@@ -126,7 +126,7 @@ export const AdAsComment = ({
               src={thumbnail}
               alt=""
               loading="lazy"
-              className="order-last aspect-video w-24 shrink-0 rounded-8 object-cover tablet:w-40 tablet:rounded-12"
+              className="order-last aspect-video w-24 shrink-0 rounded-8 object-cover tablet:w-40 tablet:max-w-[40%] tablet:rounded-12"
             />
           )}
           <div className="flex min-w-0 flex-1 flex-col gap-1.5">
@@ -156,7 +156,7 @@ export const AdAsComment = ({
                 {body}
               </p>
             )}
-            <div className="flex items-center gap-1 text-text-quaternary typo-caption2">
+            <div className="flex flex-wrap items-center gap-x-1 text-text-quaternary typo-caption2">
               <AdvertiseLink
                 targetId={TargetId.AdComment}
                 className="relative z-1 -my-1 w-fit whitespace-nowrap py-1 typo-caption2 hover:underline"
