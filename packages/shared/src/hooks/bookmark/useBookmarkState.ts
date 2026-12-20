@@ -85,10 +85,10 @@ export const useBookmarkState = (): UseBookmarkState => {
     [items, onRemovePost],
   );
 
-  const invalidateFacets = useCallback(
-    () => client.invalidateQueries({ queryKey: [RequestKey.BookmarkFacets] }),
-    [client],
-  );
+  const invalidateCounts = useCallback(() => {
+    client.invalidateQueries({ queryKey: [RequestKey.BookmarkFacets] });
+    client.invalidateQueries({ queryKey: [RequestKey.BookmarksCount] });
+  }, [client]);
 
   // Archiving moves the bookmark between lists. The others are reset, not
   // invalidated, so a stale answer never shows while they refetch
@@ -111,7 +111,7 @@ export const useBookmarkState = (): UseBookmarkState => {
     mutationFn: setBookmarkReadState,
     onSuccess: (_, { postId, read }) => {
       patchBookmark(postId, { read });
-      invalidateFacets();
+      invalidateCounts();
     },
     onError: () => displayToast('Failed to update the bookmark'),
   });
@@ -125,7 +125,7 @@ export const useBookmarkState = (): UseBookmarkState => {
           ? { archivedAt: new Date(), read: true }
           : { archivedAt: null },
       );
-      invalidateFacets();
+      invalidateCounts();
       resetOtherBookmarkLists();
     },
     onError: () => displayToast('Failed to update the bookmark'),

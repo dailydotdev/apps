@@ -19,6 +19,8 @@ export interface SidebarMenuItem {
   /** Right after the title, e.g. a verified squad's seal. */
   titleSuffix?: ReactNode;
   titleClassName?: string;
+  /** How many things the row holds, at its end, e.g. saved posts. */
+  count?: number;
   itemClassName?: string;
   rightIcon?: (active: boolean) => ReactElement;
   path?: string;
@@ -291,6 +293,11 @@ export const ItemInner = ({
           item.title
         )}
       </span>
+      {shouldShowLabel && !!item.count && (
+        <span className="ml-2 shrink-0 tabular-nums text-text-tertiary typo-footnote">
+          {item.count}
+        </span>
+      )}
       {shouldShowLabel && item.rightIcon && (
         <ItemInnerIcon
           {...item}
