@@ -21,7 +21,7 @@ const LOGO_HEIGHT = 26;
 const LOGO_GAP = 8;
 const CAPTURE_TIMEOUT_MS = 15000;
 
-export type CaptureTarget = HTMLElement | RefObject<HTMLElement>;
+export type CaptureTarget = HTMLElement | RefObject<HTMLElement | null>;
 
 export interface CaptureShareImageOptions extends Omit<
   SnapdomOptions,
