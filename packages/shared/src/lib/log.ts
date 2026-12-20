@@ -291,6 +291,7 @@ export enum LogEvent {
   CreateBookmarkFolder = 'create bookmark folder',
   RenameBookmarkFolder = 'rename bookmark folder',
   DeleteBookmarkFolder = 'delete bookmark folder',
+  RemoveAllBookmarks = 'remove all bookmarks',
   MarkBookmarkRead = 'mark bookmark read',
   MarkBookmarkUnread = 'mark bookmark unread',
   ArchiveBookmark = 'archive bookmark',

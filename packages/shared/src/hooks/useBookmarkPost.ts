@@ -153,6 +153,7 @@ const useBookmarkPost = ({
     onMutate: onMutate || defaultOnMutate,
     onSuccess: () => {
       completeAction(ActionType.BookmarkPost);
+      client.invalidateQueries({ queryKey: [RequestKey.BookmarksCount] });
     },
     onError: (err, _, rollback?: () => void) => rollback?.(),
   });

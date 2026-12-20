@@ -1,5 +1,6 @@
 import type { ReactElement } from 'react';
 import React from 'react';
+import { useQuery } from '@tanstack/react-query';
 import type { SidebarMenuItem } from '../common';
 import {
   createSidebarAddItem,
@@ -18,6 +19,8 @@ import { useViewSize, ViewSize } from '../../../hooks';
 import { FolderIcon } from '../../icons/Folder';
 import { briefUIFeature } from '../../../lib/featureManagement';
 import { useFeature } from '../../GrowthBookProvider';
+import { useAuthContext } from '../../../contexts/AuthContext';
+import { bookmarksCountQueryOptions } from '../../../graphql/bookmarks';
 
 export const BookmarkSection = ({
   isItemsButton,
@@ -25,6 +28,11 @@ export const BookmarkSection = ({
 }: SidebarSectionProps): ReactElement => {
   const briefUIFeatureValue = useFeature(briefUIFeature);
   const { folders } = useBookmarkFolderList();
+  const { user } = useAuthContext();
+  const { data: quickSavesCount } = useQuery({
+    ...bookmarksCountQueryOptions({ user }),
+    enabled: !!user,
+  });
   const handleAddFolder = useAddBookmarkFolder();
   // The v2 panels also expose the add action as a bottom row.
   const { isV2Panel } = defaultRenderSectionProps;
@@ -40,6 +48,7 @@ export const BookmarkSection = ({
         <ListIcon Icon={() => <BookmarkIcon secondary={active} />} />
       ),
       title: 'Quick saves',
+      count: quickSavesCount,
       path: `${webappUrl}bookmarks`,
       isForcedLink: true,
       requiresLogin: true,

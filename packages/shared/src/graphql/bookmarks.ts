@@ -168,6 +168,76 @@ export const bookmarkFacetsQueryOptions = ({
   staleTime: StaleTime.Default,
 });
 
+export const BOOKMARKS_COUNT_QUERY = gql`
+  query BookmarksCount(
+    $listId: ID
+    $status: BookmarkStatus
+    $reminderOnly: Boolean
+  ) {
+    bookmarksCount(
+      listId: $listId
+      status: $status
+      reminderOnly: $reminderOnly
+    )
+  }
+`;
+
+interface BookmarksScope {
+  listId?: string;
+  status?: BookmarkStatus;
+  reminderOnly?: boolean;
+}
+
+// Counts the folder and read status like the facets, not the tag or source
+// filters, so it is what "Unbookmark all" removes.
+export const bookmarksCountQueryOptions = ({
+  user,
+  listId,
+  status = BookmarkStatus.All,
+  reminderOnly = false,
+}: BookmarksScope & { user?: Pick<LoggedUser, 'id'> }) => ({
+  queryKey: generateQueryKey(RequestKey.BookmarksCount, user, {
+    listId: listId ?? null,
+    status,
+    reminderOnly,
+  }),
+  queryFn: async (): Promise<number> => {
+    const { bookmarksCount } = await gqlClient.request<{
+      bookmarksCount: number;
+    }>(BOOKMARKS_COUNT_QUERY, { listId, status, reminderOnly });
+
+    return bookmarksCount;
+  },
+  staleTime: StaleTime.Default,
+});
+
+export const REMOVE_BOOKMARKS_MUTATION = gql`
+  mutation RemoveBookmarks(
+    $listId: ID
+    $status: BookmarkStatus
+    $reminderOnly: Boolean
+  ) {
+    removeBookmarks(
+      listId: $listId
+      status: $status
+      reminderOnly: $reminderOnly
+    ) {
+      _
+    }
+  }
+`;
+
+export const removeBookmarks = ({
+  listId,
+  status = BookmarkStatus.All,
+  reminderOnly = false,
+}: BookmarksScope): Promise<EmptyResponse> =>
+  gqlClient.request(REMOVE_BOOKMARKS_MUTATION, {
+    listId,
+    status,
+    reminderOnly,
+  });
+
 export interface BookmarkFolder {
   id: string;
   name: string;
