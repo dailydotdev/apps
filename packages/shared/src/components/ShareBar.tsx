@@ -128,18 +128,19 @@ export default function ShareBar({ post }: ShareBarProps): ReactElement {
               size={ButtonSize.Medium}
               text={post.summary}
               variant={ButtonVariant.Tertiary}
-            />
-            <ShareText
-              aria-hidden
-              className="mt-1.5 max-w-16 text-center transition-colors typo-caption1 group-hover:text-text-primary"
-              onClick={(event) =>
-                event.currentTarget.parentElement
-                  ?.querySelector('button')
-                  ?.click()
-              }
             >
-              Snapshot
-            </ShareText>
+              <ShareText
+                aria-hidden
+                className="mt-1.5 max-w-16 text-center transition-colors typo-caption1 group-hover:text-text-primary"
+                onClick={(event) =>
+                  event.currentTarget.parentElement
+                    ?.querySelector('button')
+                    ?.click()
+                }
+              >
+                Snapshot
+              </ShareText>
+            </TextSnapshotButton>
           </div>
         ) : (
           <SocialShareButton

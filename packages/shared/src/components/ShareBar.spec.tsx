@@ -165,6 +165,21 @@ describe('ShareBar Test Suite:', () => {
     ).not.toBeInTheDocument();
   });
 
+  it.each([
+    ['hover', (el: HTMLElement) => fireEvent.pointerEnter(el)],
+    ['touch', (el: HTMLElement) => fireEvent.pointerDown(el)],
+  ])(
+    'should mount the snapshot card on %s of the Snapshot label',
+    async (_, arm) => {
+      const summary = 'A short TLDR of the post';
+      renderComponent(true, squads, { ...defaultPost, summary });
+
+      arm(await screen.findByText('Snapshot'));
+
+      expect(screen.getByText(summary)).toBeInTheDocument();
+    },
+  );
+
   it('should render the LinkedIn button when the post has no summary and navigate to correct link', async () => {
     renderComponent(true, squads, { ...defaultPost, summary: '' });
     const btn = await screen.findByTestId(`social-share-LinkedIn`);
