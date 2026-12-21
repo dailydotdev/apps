@@ -532,6 +532,23 @@ function RichTextInput(
 
   useEffect(() => {
     editorRef.current = editor;
+
+    if (!editor || editor.isDestroyed) {
+      return;
+    }
+
+    // An editor created with content hasn't run a transaction yet, so plugins
+    // like the trailing node after an image still owe the doc a change. On
+    // Android and iOS tiptap's focus command focuses the DOM synchronously, and
+    // that focus transaction applies the change before the command dispatches
+    // its own, which then throws "Applying a mismatched transaction". Settle
+    // the doc once up front so every later focus starts from a stable state.
+    const { doc } = editor.state;
+    isSyncingRef.current = true;
+    editor.view.dispatch(editor.state.tr.setMeta('addToHistory', false));
+    if (editor.state.doc === doc) {
+      isSyncingRef.current = false;
+    }
   }, [editor]);
 
   const upload = useImageUpload({
