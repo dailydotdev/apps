@@ -38,6 +38,8 @@ import { useAuthContext } from '@dailydotdev/shared/src/contexts/AuthContext';
 import { AuthTriggers } from '@dailydotdev/shared/src/lib/auth';
 import { useLogContext } from '@dailydotdev/shared/src/contexts/LogContext';
 import { LogEvent, TargetType } from '@dailydotdev/shared/src/lib/log';
+import { termsOfService } from '@dailydotdev/shared/src/lib/constants';
+import { anchorDefaultRel } from '@dailydotdev/shared/src/lib/strings';
 
 interface PluginSubmitFormProps {
   plugin?: Plugin;
@@ -224,6 +226,32 @@ export const PluginSubmitForm = ({
           {errorMessage}
         </Typography>
       )}
+      <Typography
+        type={TypographyType.Footnote}
+        color={TypographyColor.Tertiary}
+      >
+        By submitting, you license your plugin under the{' '}
+        <a
+          href="https://opensource.org/license/mit"
+          target="_blank"
+          rel={anchorDefaultRel}
+          className="underline hover:no-underline"
+        >
+          MIT License
+        </a>{' '}
+        and confirm you have the right to do so. Approved plugins with a
+        SKILL.md are also published in our community marketplace on GitHub. See
+        our{' '}
+        <a
+          href={termsOfService}
+          target="_blank"
+          rel={anchorDefaultRel}
+          className="underline hover:no-underline"
+        >
+          Terms of Service
+        </a>
+        .
+      </Typography>
       <Button
         type="submit"
         variant={ButtonVariant.Primary}
