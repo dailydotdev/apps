@@ -14,7 +14,12 @@ const applyInlineTextFormatting = (value: string): string => {
   result = result.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
   result = result.replace(/~~(.+?)~~/g, '<s>$1</s>');
   result = result.replace(/\*(?!\*)([^*]+)\*(?!\*)/g, '<em>$1</em>');
-  result = result.replace(/_(.+?)_/g, '<em>$1</em>');
+  // Underscore emphasis can't start or end inside a word (CommonMark), so
+  // usernames and identifiers like @nick_go_flinks or snake_case stay intact.
+  result = result.replace(
+    /(^|[^\p{L}\p{N}_])_(?!\s)(.+?)(?<!\s)_(?![\p{L}\p{N}_])/gu,
+    '$1<em>$2</em>',
+  );
   result = result.replace(/`([^`]+)`/g, '<code>$1</code>');
 
   return result;

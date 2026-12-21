@@ -15,6 +15,30 @@ describe('markdownConversion', () => {
     expect(html).toBe('<p><s>gone</s></p>');
   });
 
+  it('should not treat intraword underscores as italic', () => {
+    expect(markdownToHtmlBasic('@nick_go_flinks well done')).toBe(
+      '<p>@nick_go_flinks well done</p>',
+    );
+    expect(markdownToHtmlBasic('rename snake_case_name')).toBe(
+      '<p>rename snake_case_name</p>',
+    );
+  });
+
+  it('should still convert underscore italic at word boundaries', () => {
+    expect(markdownToHtmlBasic('an _italic_ word, (_this_) too')).toBe(
+      '<p>an <em>italic</em> word, (<em>this</em>) too</p>',
+    );
+    expect(markdownToHtmlBasic('**_both_**')).toBe(
+      '<p><strong><em>both</em></strong></p>',
+    );
+  });
+
+  it('should keep mentions with underscores intact in a round-trip', () => {
+    const markdown = '@nick_go_flinks well i merge';
+
+    expect(htmlToMarkdownBasic(markdownToHtmlBasic(markdown))).toBe(markdown);
+  });
+
   it('should convert fenced code blocks to html', () => {
     const html = markdownToHtmlBasic('```js\nconst a = 1;\n```');
 
