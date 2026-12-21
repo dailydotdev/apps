@@ -33,6 +33,22 @@ describe('markdownConversion', () => {
     );
   });
 
+  it('should not apply emphasis inside inline code', () => {
+    expect(markdownToHtmlBasic('`**kwargs and **args` and `_x_`')).toBe(
+      '<p><code>**kwargs and **args</code> and <code>_x_</code></p>',
+    );
+    expect(markdownToHtmlBasic('**use `a*b*c` here**')).toBe(
+      '<p><strong>use <code>a*b*c</code> here</strong></p>',
+    );
+  });
+
+  it('should not treat whitespace-wrapped asterisks as emphasis', () => {
+    const markdown = 'price is 5 * 2 * 3 and a ** b ** c';
+
+    expect(markdownToHtmlBasic(markdown)).toBe(`<p>${markdown}</p>`);
+    expect(htmlToMarkdownBasic(markdownToHtmlBasic(markdown))).toBe(markdown);
+  });
+
   it('should keep mentions with underscores intact in a round-trip', () => {
     const markdown = '@nick_go_flinks well i merge';
 

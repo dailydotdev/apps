@@ -8,21 +8,33 @@ const escapeAttribute = (value: string): string =>
 
 const normalizeText = (value: string): string => value.replace(/\u00a0/g, ' ');
 
-const applyInlineTextFormatting = (value: string): string => {
-  let result = value;
+const codePlaceholderRegex = /\uE000(\d+)\uE001/g;
 
-  result = result.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
-  result = result.replace(/~~(.+?)~~/g, '<s>$1</s>');
-  result = result.replace(/\*(?!\*)([^*]+)\*(?!\*)/g, '<em>$1</em>');
+const applyInlineTextFormatting = (value: string): string => {
+  // Code spans are literal, so pull them out before applying emphasis.
+  const codeSpans: string[] = [];
+  let result = value.replace(/`([^`]+)`/g, (_, code: string) => {
+    codeSpans.push(code);
+    return `\uE000${codeSpans.length - 1}\uE001`;
+  });
+
+  // Delimiters must hug the text they wrap (CommonMark flanking), so
+  // "5 * 2 * 3" or "a ** b" stay plain text.
+  result = result.replace(/\*\*(?!\s)(.+?)(?<!\s)\*\*/g, '<strong>$1</strong>');
+  result = result.replace(/~~(?!\s)(.+?)(?<!\s)~~/g, '<s>$1</s>');
+  result = result.replace(/\*(?![*\s])([^*]*[^*\s])\*(?!\*)/g, '<em>$1</em>');
   // Underscore emphasis can't start or end inside a word (CommonMark), so
   // usernames and identifiers like @nick_go_flinks or snake_case stay intact.
   result = result.replace(
     /(^|[^\p{L}\p{N}_])_(?!\s)(.+?)(?<!\s)_(?![\p{L}\p{N}_])/gu,
     '$1<em>$2</em>',
   );
-  result = result.replace(/`([^`]+)`/g, '<code>$1</code>');
 
-  return result;
+  return result.replace(codePlaceholderRegex, (match, index: string) => {
+    const code = codeSpans[Number(index)];
+
+    return code === undefined ? match : `<code>${code}</code>`;
+  });
 };
 
 const inlineMarkdownToHtml = (value: string): string => {
