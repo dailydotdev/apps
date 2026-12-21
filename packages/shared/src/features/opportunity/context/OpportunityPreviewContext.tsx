@@ -1,7 +1,7 @@
-import { createContextProvider } from '@kickass-coderz/react';
 import { useQuery } from '@tanstack/react-query';
 import type { PropsWithChildren } from 'react';
 import { useRouter } from 'next/router';
+import { createContextProvider } from '../../../lib/createContextProvider';
 import {
   opportunityByIdOptions,
   opportunityPreviewQueryOptions,
@@ -78,9 +78,9 @@ const [OpportunityPreviewProvider, useOpportunityPreviewContext] =
           query.state.fetchFailureCount,
         );
 
-        const state = query.state.data?.state;
+        const current = query.state.data;
 
-        if (state !== OpportunityState.PARSING) {
+        if (current?.state !== OpportunityState.PARSING) {
           return false;
         }
 
@@ -88,7 +88,7 @@ const [OpportunityPreviewProvider, useOpportunityPreviewContext] =
 
         if (retries > maxRetries) {
           updateOpportunity({
-            ...query.state.data,
+            ...current,
             state: OpportunityState.ERROR,
           });
 
@@ -144,6 +144,9 @@ const [OpportunityPreviewProvider, useOpportunityPreviewContext] =
           setOpportunityPreview({
             ...query.state.data,
             result: {
+              tags: [],
+              companies: [],
+              squads: [],
               ...query.state.data?.result,
               status: OpportunityPreviewStatus.ERROR,
             },

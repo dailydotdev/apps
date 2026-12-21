@@ -1,6 +1,6 @@
 import type { Attributes, FC } from 'react';
 import React, { useMemo } from 'react';
-import { createContextProvider } from '@kickass-coderz/react';
+import { createContextProvider } from '../../../lib/createContextProvider';
 import type { Post } from '../../../graphql/posts';
 import { usePersistentState } from '../../../hooks';
 import { useAuthContext } from '../../../contexts/AuthContext';

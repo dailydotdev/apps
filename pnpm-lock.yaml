@@ -122,9 +122,6 @@ importers:
       '@dnd-kit/utilities':
         specifier: ^3.2.2
         version: 3.2.2(react@19.3.1)
-      '@kickass-coderz/react':
-        specifier: ^0.0.5
-        version: 0.0.5(@types/react-dom@19.3.0(@types/react@19.3.0))(@types/react@19.3.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@tanstack/react-query':
         specifier: ^5.82.0
         version: 5.82.0(react@19.3.1)
@@ -343,9 +340,6 @@ importers:
       '@hookform/resolvers':
         specifier: 5.2.2
         version: 5.2.2(react-hook-form@7.54.2(react@19.3.1))
-      '@kickass-coderz/react':
-        specifier: ^0.0.5
-        version: 0.0.5(@types/react-dom@19.3.0(@types/react@19.3.0))(@types/react@19.3.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@marsidev/react-turnstile':
         specifier: ^1.5.2
         version: 1.5.2(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
@@ -747,9 +741,6 @@ importers:
       '@intercom/messenger-js-sdk':
         specifier: ^0.0.18
         version: 0.0.18
-      '@kickass-coderz/react':
-        specifier: ^0.0.5
-        version: 0.0.5(@types/react-dom@19.3.0(@types/react@19.3.0))(@types/react@19.3.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@marsidev/react-turnstile':
         specifier: 1.5.2
         version: 1.5.2(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
@@ -2388,17 +2379,6 @@ packages:
     engines: {node: '>=10.0'}
     peerDependencies:
       tslib: '2'
-
-  '@kickass-coderz/react@0.0.5':
-    resolution: {integrity: sha512-crTOFGW7B1ugkSy57ntcp0CDtWFkVpghny/p9qb9/bIGUczgyEVIsPoafCDiAzTTLxq6sJTw0Yn5rEeLGNSsIA==}
-    peerDependencies:
-      '@types/react': '>= 18.0.0'
-      '@types/react-dom': '>= 18.0.0'
-      react: '>= 18.0.0'
-      react-dom: '>= 18.0.0'
-
-  '@kickass-coderz/utils@0.0.4':
-    resolution: {integrity: sha512-g8h7Ee1qKmV/Dj3KQt99T4iBZ7D4aEG2FsFlwr+ERe3EaLmDc74iEpowngvCSTD5D4XiO4klWNOiwPFyvJoCkA==}
 
   '@leichtgewicht/ip-codec@2.0.5':
     resolution: {integrity: sha512-Vo+PSpZG2/fmgmiNzYK9qWRh8h/CHrwD0mo1h1DzL4yzHNSfWYujGTYsWGreD000gcgmZ7K4Ys6Tx9TxtsKdDw==}
@@ -11959,16 +11939,6 @@ snapshots:
       '@jsonjoy.com/buffers': 17.67.0(tslib@2.8.1)
       '@jsonjoy.com/codegen': 17.67.0(tslib@2.8.1)
       tslib: 2.8.1
-
-  '@kickass-coderz/react@0.0.5(@types/react-dom@19.3.0(@types/react@19.3.0))(@types/react@19.3.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
-    dependencies:
-      '@kickass-coderz/utils': 0.0.4
-      '@types/react': 19.3.0
-      '@types/react-dom': 19.3.0(@types/react@19.3.0)
-      react: 19.3.1
-      react-dom: 19.3.1(react@19.3.1)
-
-  '@kickass-coderz/utils@0.0.4': {}
 
   '@leichtgewicht/ip-codec@2.0.5': {}
 

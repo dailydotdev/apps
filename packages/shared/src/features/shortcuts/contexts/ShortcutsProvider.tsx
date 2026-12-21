@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { createContextProvider } from '@kickass-coderz/react';
+import { createContextProvider } from '../../../lib/createContextProvider';
 import { useTopSites } from '../hooks/useTopSites';
 import { useLogContext } from '../../../contexts/LogContext';
 import { LogEvent, TargetType } from '../../../lib/log';

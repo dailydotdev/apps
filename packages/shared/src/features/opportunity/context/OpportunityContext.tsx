@@ -1,6 +1,6 @@
-import { createContextProvider } from '@kickass-coderz/react';
 import { useQuery } from '@tanstack/react-query';
 import type { PropsWithChildren } from 'react';
+import { createContextProvider } from '../../../lib/createContextProvider';
 import { opportunityByIdOptions } from '../queries';
 
 type UseOpportunityProps = PropsWithChildren & {

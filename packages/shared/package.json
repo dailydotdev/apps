@@ -88,7 +88,6 @@
     "@growthbook/growthbook": "1.6.2",
     "@growthbook/growthbook-react": "1.6.2",
     "@hookform/resolvers": "5.2.2",
-    "@kickass-coderz/react": "^0.0.5",
     "@marsidev/react-turnstile": "^1.5.2",
     "@paddle/paddle-js": "1.6.4",
     "@radix-ui/react-accordion": "^1.2.12",

@@ -1,6 +1,6 @@
-import { createContextProvider } from '@kickass-coderz/react';
 import type { MutableRefObject, ReactNode } from 'react';
 import { useMemo, useRef } from 'react';
+import { createContextProvider } from '../lib/createContextProvider';
 import { mergeContextExtra, safeContextHookExport } from '../lib/func';
 import type { LogEvent } from '../hooks/log/useLogQueue';
 

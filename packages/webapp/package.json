@@ -26,7 +26,6 @@
     "@growthbook/growthbook": "1.6.2",
     "@hookform/resolvers": "5.2.2",
     "@intercom/messenger-js-sdk": "^0.0.18",
-    "@kickass-coderz/react": "^0.0.5",
     "@marsidev/react-turnstile": "1.5.2",
     "@paddle/paddle-js": "1.6.4",
     "@serwist/turbopack": "9.5.7",
