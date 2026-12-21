@@ -1,6 +1,6 @@
-import { createContextProvider } from '@kickass-coderz/react';
 import type { ReactNode } from 'react';
 import { useCallback, useMemo, useState } from 'react';
+import { createContextProvider } from '../../lib/createContextProvider';
 import type { Squad } from '../../graphql/sources';
 import type { Post } from '../../graphql/posts';
 import type { SquadProduct } from '../../graphql/squadProducts';

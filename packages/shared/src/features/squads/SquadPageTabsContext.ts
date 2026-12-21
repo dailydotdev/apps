@@ -1,5 +1,5 @@
-import { createContextProvider } from '@kickass-coderz/react';
 import type { ReactNode } from 'react';
+import { createContextProvider } from '../../lib/createContextProvider';
 import { safeContextHookExport } from '../../lib/func';
 
 export interface SquadPageTabs {
