@@ -143,7 +143,14 @@ export interface RegistrationParameters {
 }
 
 export type ErrorMessages<T extends string | number> = { [key in T]?: string };
-export type RegistrationError = ErrorMessages<keyof RegistrationParameters>;
+// `form` holds errors that belong to no single field, like a rate limit
+export type RegistrationError = ErrorMessages<
+  keyof RegistrationParameters | 'form'
+>;
+
+// daily-api's Better Auth minimum, and the maximum the app has always allowed
+export const PASSWORD_MIN_LENGTH = 8;
+export const PASSWORD_MAX_LENGTH = 72;
 
 export interface SocialRegistrationParameters {
   email?: string;

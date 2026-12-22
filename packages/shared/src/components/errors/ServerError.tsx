@@ -6,34 +6,41 @@ import {
   TypographyType,
 } from '../typography/Typography';
 import { Button, ButtonVariant } from '../buttons/Button';
-import { TerminalIcon, TwitterIcon } from '../icons';
-import { statusPage, twitter } from '../../lib/constants';
+import { RefreshIcon, TerminalIcon } from '../icons';
+import { statusPage } from '../../lib/constants';
 import { anchorDefaultRel } from '../../lib/strings';
 import { cloudinaryCharmSomethingWentWrong } from '../../lib/image';
 import { Image } from '../image/Image';
 
-function ServerError(): ReactElement {
+function ServerError({ onRetry }: { onRetry?: () => void }): ReactElement {
   return (
     <div className="flex max-h-full w-full flex-col items-center justify-center gap-4 self-center text-center laptop:w-[21.25rem] laptop:max-w-[21.25rem]">
       <Image
         className="h-40 w-40 object-contain"
         src={cloudinaryCharmSomethingWentWrong}
-        alt="daily.dev charm — something went wrong"
+        alt="daily.dev charm, something went wrong"
         loading="lazy"
       />
       <Typography type={TypographyType.LargeTitle} bold>
-        Production is down
-        <br />
-        (FML)
+        Something went wrong
       </Typography>
       <Typography
         type={TypographyType.Body}
         bold
         color={TypographyColor.Tertiary}
       >
-        Our team&apos;s on it! Try refreshing the page and cross your fingers,
-        or send our engineers some good vibes on X (Twitter).
+        We couldn&apos;t load your feed. Try again in a moment.
       </Typography>
+      {onRetry && (
+        <Button
+          variant={ButtonVariant.Primary}
+          className="w-full"
+          icon={<RefreshIcon />}
+          onClick={onRetry}
+        >
+          Try again
+        </Button>
+      )}
       <Button
         variant={ButtonVariant.Subtle}
         className="w-full"
@@ -44,17 +51,6 @@ function ServerError(): ReactElement {
         tag="a"
       >
         Check system status
-      </Button>
-      <Button
-        variant={ButtonVariant.Subtle}
-        className="w-full"
-        icon={<TwitterIcon />}
-        href={twitter}
-        target="_blank"
-        rel={anchorDefaultRel}
-        tag="a"
-      >
-        Cheer our engineers
       </Button>
     </div>
   );

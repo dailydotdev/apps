@@ -21,13 +21,22 @@ import {
 import { CodeField } from '../fields/CodeField';
 import { useAuthData } from '../../contexts/AuthDataContext';
 import useTimer from '../../hooks/useTimer';
+import {
+  authErrorMessage,
+  getAuthRequestErrorMessage,
+  getEmailCodeErrorMessage,
+  shouldRequestNewCode,
+} from '../../lib/authErrors';
 
 interface EmailCodeVerificationProps extends AuthFormProps {
   code?: string;
   onSubmit?: () => void;
   className?: string;
   onVerifyCode?: (code: string) => Promise<void>;
+  // Throws when the new code couldn't be sent
   onResendCode?: () => Promise<void>;
+  // No code was sent on the way here, so don't make the reader wait for one
+  canResendImmediately?: boolean;
   isOnboardingFunnel?: boolean;
   onChangeEmail?: () => void;
   isStartups?: boolean;
@@ -36,6 +45,7 @@ interface EmailCodeVerificationProps extends AuthFormProps {
 const noop = (): void => undefined;
 
 const CODE_LENGTH = 6;
+const RESEND_WAIT_SECONDS = 60;
 
 function EmailCodeVerification({
   code: codeProp,
@@ -46,6 +56,7 @@ function EmailCodeVerification({
   isOnboardingFunnel,
   onChangeEmail,
   isStartups,
+  canResendImmediately,
 }: EmailCodeVerificationProps): ReactElement {
   const { email } = useAuthData();
   const { logEvent } = useLogContext();
@@ -53,13 +64,23 @@ function EmailCodeVerification({
   const linkedCode = (codeProp ?? '').replace(/\D/g, '').slice(0, CODE_LENGTH);
   const [code, setCode] = useState(linkedCode);
   const [isVerifying, setIsVerifying] = useState(false);
+  const [isResending, setIsResending] = useState(false);
+  const [resendNotice, setResendNotice] = useState('');
   const verifyingRef = useRef(false);
-  const { timer, setTimer, runTimer } = useTimer(noop, 60);
+  const { timer, setTimer, runTimer, clearTimer } = useTimer(
+    noop,
+    canResendImmediately ? 0 : RESEND_WAIT_SECONDS,
+  );
   const resendTimer = timer ?? 0;
 
   const resetResendTimer = () => {
-    setTimer(60);
+    setTimer(RESEND_WAIT_SECONDS);
     runTimer();
+  };
+
+  const showHint = (message: string) => {
+    setResendNotice('');
+    setHint(message);
   };
 
   const handleVerify = async (verifyCodeValue: string) => {
@@ -76,10 +97,11 @@ function EmailCodeVerification({
       onSubmit?.();
     } catch (err) {
       verifyingRef.current = false;
-      if (isStartups) {
-        setHint("That code didn't match. Check it and try again.");
-      } else {
-        setHint(err instanceof Error ? err.message : 'Verification failed');
+      const message = getEmailCodeErrorMessage(err);
+      showHint(message);
+      if (shouldRequestNewCode(message)) {
+        clearTimer();
+        setTimer(0);
       }
     } finally {
       setIsVerifying(false);
@@ -171,9 +193,22 @@ function EmailCodeVerification({
       event_name: LogEvent.Click,
       target_type: TargetType.ResendVerificationCode,
     });
-    if (onResendCode) {
+    if (!onResendCode || isResending) {
+      return;
+    }
+
+    setIsResending(true);
+    try {
       await onResendCode();
+      setHint('');
+      setResendNotice(`We sent a new code to ${email}`);
       resetResendTimer();
+    } catch (err) {
+      showHint(
+        getAuthRequestErrorMessage(err) ?? authErrorMessage.resendCodeFailed,
+      );
+    } finally {
+      setIsResending(false);
     }
   };
 
@@ -243,16 +278,19 @@ function EmailCodeVerification({
           <p>Didn&apos;t get a verification code?</p>
           <button
             type="button"
-            disabled={resendTimer > 0}
+            disabled={resendTimer > 0 || isResending}
             onClick={onSendCode}
             className={classNames(
               'tabular-nums',
-              resendTimer === 0 ? 'text-text-link' : 'text-text-disabled',
+              resendTimer === 0 && !isResending
+                ? 'text-text-link'
+                : 'text-text-disabled',
             )}
           >
             Resend code
             {resendTimer > 0 && ` ${resendTimer}s`}
           </button>
+          {resendNotice && <p role="status">{resendNotice}</p>}
           {onChangeEmail && (
             <p className="pt-1">
               Wrong email?{' '}
@@ -339,16 +377,28 @@ function EmailCodeVerification({
           Didn&#39;t get a verification code?
           <button
             type="button"
-            disabled={resendTimer > 0}
+            disabled={resendTimer > 0 || isResending}
             onClick={onSendCode}
             className={
-              resendTimer === 0 ? 'text-text-link' : 'text-text-disabled'
+              resendTimer === 0 && !isResending
+                ? 'text-text-link'
+                : 'text-text-disabled'
             }
           >
             Resend code
             {resendTimer > 0 && ` ${resendTimer}s`}
           </button>
         </span>
+        {resendNotice && (
+          <Typography
+            type={TypographyType.Footnote}
+            color={TypographyColor.StatusSuccess}
+            className="px-4 text-center"
+            role="status"
+          >
+            {resendNotice}
+          </Typography>
+        )}
         {onChangeEmail && (
           <span className="-mt-2 text-text-tertiary">
             Wrong email?{' '}
