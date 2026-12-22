@@ -241,6 +241,12 @@ describe('CallbackPage', () => {
     expect(mockReplace).not.toHaveBeenCalled();
   });
 
+  it('should use the sign-in copy for a canceled sign-in', () => {
+    renderCallback('?error=access_denied');
+
+    expect(screen.getByText('Sign-in canceled.')).toBeInTheDocument();
+  });
+
   it('should handle Instagram webview case', () => {
     const search = '?login=true&token=insta';
     // Mock user agent to Instagram

@@ -30,7 +30,6 @@ const seo: NextSeoProps = { ...noindexSeoProps };
 const DEFAULT_ERROR_MESSAGE = 'Please go back and try again.';
 
 const errorMessages: Record<string, string> = {
-  access_denied: 'The sign-in was canceled. Please go back and try again.',
   client_disabled:
     'This app has been disabled and can no longer connect to daily.dev.',
   invalid_client:
