@@ -31,6 +31,7 @@ import { onValidateHandles } from '../../hooks/useProfileForm';
 import { ClickableText } from '../buttons/ClickableText';
 import { LogoutReason } from '../../lib/user';
 import SignupDisclaimer from './SignupDisclaimer';
+import Alert, { AlertType } from '../widgets/Alert';
 import {
   FunnelGlassBar,
   funnelGlassBarCta,
@@ -76,6 +77,7 @@ export const SocialRegistrationForm = ({
   const [nameHint, setNameHint] = useState<string>(null);
   const [usernameHint, setUsernameHint] = useState<string>(null);
   const [experienceLevelHint, setExperienceLevelHint] = useState<string>(null);
+  const [emailHint, setEmailHint] = useState<string>();
   const [name, setName] = useState(user?.name);
   const [email, setEmail] = useState(user?.email);
   const currentName = name || user?.name;
@@ -134,6 +136,7 @@ export const SocialRegistrationForm = ({
 
     if (!submittedEmail) {
       logError('Email not provided');
+      setEmailHint('Enter your email');
       return;
     }
 
@@ -260,6 +263,9 @@ export const SocialRegistrationForm = ({
           readOnly={!isAppleRegistration}
           rightIcon={!isAppleRegistration ? <LockIcon /> : undefined}
           onBlur={(e) => setEmail(e.target.value)}
+          valid={!emailHint}
+          hint={emailHint}
+          valueChanged={() => emailHint && setEmailHint(undefined)}
         />
       )}
       {!isAppleRegistration && (
@@ -336,6 +342,9 @@ export const SocialRegistrationForm = ({
       <Checkbox name="optOutMarketing" className="font-normal">
         I don’t want to receive updates and promotions via email
       </Checkbox>
+      {hints?.form && !isLoading && (
+        <Alert className="w-full" type={AlertType.Error} title={hints.form} />
+      )}
     </>
   );
 

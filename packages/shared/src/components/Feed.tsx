@@ -652,7 +652,7 @@ export default function Feed<T>({
   };
 
   if (isError) {
-    return <FeedErrorScreen error={feedError} />;
+    return <FeedErrorScreen error={feedError} feedQueryKey={feedQueryKey} />;
   }
 
   if (emptyScreen && emptyFeed && !isSearchPageLaptop) {

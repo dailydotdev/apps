@@ -1121,7 +1121,7 @@ function AuthOptionsInner({
             onExistingEmailLoginClick={onExistingEmailLogin}
             onSignup={(params) => {
               setEmail(params['traits.email']);
-              onRegister(params);
+              return onRegister(params);
             }}
             onUpdateHints={setRegistrationHints}
             trigger={trigger}
@@ -1262,8 +1262,15 @@ function AuthOptionsInner({
               }
             }}
             onResendCode={async () => {
-              await betterAuthSendVerificationOTP(email);
+              const res = await betterAuthSendVerificationOTP(email);
+              if (res.error) {
+                throw new Error(res.error);
+              }
             }}
+            // An unverified login lands here without a code on its way
+            canResendImmediately={
+              emailVerificationReturn === AuthDisplay.Default
+            }
           />
           {emailVerificationReturn === AuthDisplay.Registration &&
             !isStartups && (

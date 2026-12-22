@@ -13,6 +13,8 @@ import {
   AuthEventNames,
   AuthTriggers,
   isStartupsAuthTrigger,
+  PASSWORD_MAX_LENGTH,
+  PASSWORD_MIN_LENGTH,
 } from '../../lib/auth';
 import { formToJson } from '../../lib/form';
 import { Button, ButtonVariant, ButtonSize } from '../buttons/Button';
@@ -64,13 +66,14 @@ import {
 } from '../../features/onboarding/shared/FunnelGlassBar';
 import { Loader } from '../Loader';
 import { labels } from '../../lib';
+import { getEmailSuggestion } from '../../lib/emailSuggestion';
 
 export interface RegistrationFormProps extends AuthFormProps {
   formRef?: MutableRefObject<HTMLFormElement>;
   onBack?: CloseModalFunc;
   hints?: RegistrationError;
   onUpdateHints?: (errors: RegistrationError) => void;
-  onSignup?: (params: RegistrationFormValues) => void;
+  onSignup?: (params: RegistrationFormValues) => void | Promise<void>;
   token?: string;
   trigger: AuthTriggersType;
   onExistingEmailLoginClick?: (existingEmail?: string) => void;
@@ -119,8 +122,8 @@ const getStartupsFieldErrors = (form: FormData): RegistrationError => {
   if (!String(form.get('traits.name') ?? '').trim()) {
     errors['traits.name'] = 'Add your name so your team recognizes you.';
   }
-  if (password.length < 8) {
-    errors.password = 'Use at least 8 characters.';
+  if (password.length < PASSWORD_MIN_LENGTH) {
+    errors.password = `Use at least ${PASSWORD_MIN_LENGTH} characters.`;
   }
 
   return errors;
@@ -147,12 +150,16 @@ const RegistrationForm = ({
   const { email } = useAuthData();
   const { logEvent } = useLogContext();
   const [turnstileError, setTurnstileError] = useState<boolean>(false);
+  const [isTurnstileInteractive, setIsTurnstileInteractive] = useState(false);
   const [turnstileLoaded, setTurnstileLoaded] = useState<boolean>(false);
   const [turnstileErrorLoading, setTurnstileErrorLoading] =
     useState<boolean>(false);
   const [isSubmitted, setIsSubmitted] = useState<boolean>(false);
+  const [isSigningUp, setIsSigningUp] = useState(false);
   const [name, setName] = useState('');
   const [isEmailFilled, setIsEmailFilled] = useState(!!email?.length);
+  const [emailSuggestion, setEmailSuggestion] = useState<string>();
+  const emailInputRef = useRef<HTMLInputElement>(null);
   const isRecruiterOnboarding = trigger === AuthTriggers.RecruiterSelfServe;
   const hideExperienceLevel =
     isRecruiterOnboarding || isStartupsAuthTrigger(trigger);
@@ -279,20 +286,19 @@ const RegistrationForm = ({
       if (!values['traits.name']?.length) {
         setHints['traits.name'] = isStartups
           ? 'Add your name so your team recognizes you.'
-          : 'Please provide name.';
+          : 'Enter your name';
       }
       if (!values['traits.username']?.length) {
-        setHints['traits.username'] = 'Please provide username.';
+        setHints['traits.username'] = 'Enter a username';
       }
       if (
         requiresExperienceLevel &&
         !values['traits.experienceLevel']?.length
       ) {
-        setHints['traits.experienceLevel'] = 'Please provide experience level.';
+        setHints['traits.experienceLevel'] = 'Pick your experience level';
       }
       if (requiresCloudProvider && !values['traits.cloudProvider']?.length) {
-        setHints['traits.cloudProvider'] =
-          'Please provide your cloud provider.';
+        setHints['traits.cloudProvider'] = 'Pick your cloud provider';
       }
 
       onUpdateHints(setHints);
@@ -333,6 +339,10 @@ const RegistrationForm = ({
           outcome: turnstileWaitExtra.outcome,
         }),
       });
+      // An open challenge needs the user; otherwise run it again for them
+      if (!isTurnstileInteractiveRef.current) {
+        turnstileRef.current?.reset();
+      }
       setTurnstileError(true);
       return;
     }
@@ -357,18 +367,28 @@ const RegistrationForm = ({
 
     const shouldSendTurnstileToken = !(isDevelopment && !isProductionAPI);
 
-    onSignup({
-      ...values,
-      'traits.acceptedMarketing': !optOutMarketing,
-      // Set experience level to "not an engineer" for recruiters
-      ...(isRecruiterOnboarding && {
-        'traits.experienceLevel': 'NOT_ENGINEER',
-      }),
-      ...(shouldSendTurnstileToken && { turnstileToken: turnstileResponse }),
-    });
+    setIsSigningUp(true);
+    try {
+      await onSignup({
+        ...values,
+        'traits.acceptedMarketing': !optOutMarketing,
+        // Set experience level to "not an engineer" for recruiters
+        ...(isRecruiterOnboarding && {
+          'traits.experienceLevel': 'NOT_ENGINEER',
+        }),
+        ...(shouldSendTurnstileToken && { turnstileToken: turnstileResponse }),
+      });
+    } finally {
+      setIsSigningUp(false);
+    }
   };
 
   const handleFormSubmit = async (e: React.FormEvent) => {
+    if (isSigningUp) {
+      e.preventDefault();
+      return;
+    }
+
     if (isStartups) {
       e.preventDefault();
       const errors = getStartupsFieldErrors(
@@ -382,9 +402,24 @@ const RegistrationForm = ({
     }
 
     const emailCheck = await onEmailCheck(e);
-    if (!!emailCheck && emailCheck.emailValue && !emailCheck.emailExists) {
+    if (!emailCheck?.emailValue) {
+      onUpdateHints({ ...hints, 'traits.email': 'Enter your email' });
+      return;
+    }
+    if (!emailCheck.emailExists) {
       await onSubmit(e);
     }
+  };
+
+  const applyEmailSuggestion = () => {
+    const input = emailInputRef.current;
+    if (!input || !emailSuggestion) {
+      return;
+    }
+
+    input.value = emailSuggestion;
+    setIsEmailFilled(input.validity.valid);
+    setEmailSuggestion(undefined);
   };
 
   const isNameValid = !hints?.['traits.name'];
@@ -495,22 +530,42 @@ const RegistrationForm = ({
             leftIcon={<MailIcon aria-hidden role="presentation" />}
             name="traits.email"
             inputId="email"
-            label={isStartups ? 'Work email' : 'Email'}
+            inputRef={(input) => {
+              emailInputRef.current = input;
+            }}
+            label={isStartups ? 'Work email' : 'Email*'}
             type="email"
             value={email}
             onChange={(e) => {
               if (!e.target.value || !e.target.validity.valid) {
                 setIsEmailFilled(false);
               }
-              if (isStartups && hints?.['traits.email']) {
+              if (emailSuggestion) {
+                setEmailSuggestion(undefined);
+              }
+              if (hints?.['traits.email']) {
                 onUpdateHints({ ...hints, 'traits.email': '' });
               }
             }}
-            onBlur={(e) =>
-              setIsEmailFilled(!!e.target.value && e.target.validity.valid)
-            }
+            onBlur={(e) => {
+              setIsEmailFilled(!!e.target.value && e.target.validity.valid);
+              setEmailSuggestion(getEmailSuggestion(e.target.value));
+            }}
             rightIcon={isEmailFilled && !isStartups ? successIcon : undefined}
           />
+          {emailSuggestion && !hints?.['traits.email'] && !isEmailTaken && (
+            <p className="-mt-5 w-full px-2 text-text-tertiary typo-caption1">
+              Did you mean{' '}
+              <button
+                type="button"
+                className="font-bold text-text-link"
+                onClick={applyEmailSuggestion}
+              >
+                {emailSuggestion}
+              </button>
+              ?
+            </p>
+          )}
           {!isStartups && hints?.['traits.email'] && !isEmailTaken && (
             <Alert
               className="-mt-4 mb-3 min-w-full"
@@ -552,7 +607,7 @@ const RegistrationForm = ({
             leftIcon={<UserIcon aria-hidden role="presentation" />}
             name="traits.name"
             inputId="traits.name"
-            label={isStartups ? 'Your name' : 'Name'}
+            label={isStartups ? 'Your name' : 'Name*'}
             hint={hints?.['traits.name']}
             value={name}
             onBlur={(e) => setName(e.target.value)}
@@ -568,15 +623,16 @@ const RegistrationForm = ({
           />
           <PasswordField
             required
-            minLength={8}
-            maxLength={72}
+            minLength={PASSWORD_MIN_LENGTH}
+            maxLength={PASSWORD_MAX_LENGTH}
             showMaxLength={!isStartups}
             saveHintSpace
             className={{ container: 'w-full' }}
             name="password"
             inputId="password"
-            label="Create a password"
+            label={isStartups ? 'Create a password' : 'Create a password*'}
             autoComplete="new-password"
+            helperText={`At least ${PASSWORD_MIN_LENGTH} characters`}
             hint={hints?.password}
             valueChanged={() =>
               hints?.password && onUpdateHints({ ...hints, password: '' })
@@ -594,7 +650,7 @@ const RegistrationForm = ({
               leftIcon={<AtIcon aria-hidden role="presentation" />}
               name="traits.username"
               inputId="traits.username"
-              label="Enter a username"
+              label="Enter a username*"
               value={username}
               onBlur={(e) => setUsername(e.target.value)}
               hint={
@@ -612,6 +668,7 @@ const RegistrationForm = ({
           {!hideExperienceLevel && (
             <ExperienceLevelDropdown
               className={{ container: 'w-full' }}
+              placeholder="Experience level*"
               name="traits.experienceLevel"
               valid={isExperienceLevelValid}
               hint={hints?.['traits.experienceLevel']}
@@ -689,16 +746,26 @@ const RegistrationForm = ({
               }}
               onBeforeInteractive={() => {
                 isTurnstileInteractiveRef.current = true;
+                setIsTurnstileInteractive(true);
               }}
               onAfterInteractive={() => {
                 isTurnstileInteractiveRef.current = false;
+                setIsTurnstileInteractive(false);
               }}
+              onSuccess={() => setTurnstileError(false)}
             />
             {turnstileError && (
               <Alert
                 type={AlertType.Error}
-                title="Please complete the security check."
+                title={
+                  isTurnstileInteractive
+                    ? 'Complete the security check above.'
+                    : "Still checking you're human. Try again in a moment."
+                }
               />
+            )}
+            {hints?.form && !isSigningUp && (
+              <Alert type={AlertType.Error} title={hints.form} />
             )}
             {turnstileErrorLoading && (
               <Alert
@@ -715,7 +782,7 @@ const RegistrationForm = ({
                 data-funnel-track={FunnelTargetId.StepCta}
                 disabled={isCheckPending || isTurnstilePending}
                 form="auth-form"
-                loading={isVerifyingTurnstile}
+                loading={isVerifyingTurnstile || isSigningUp}
                 type="submit"
               >
                 Sign up
@@ -732,7 +799,7 @@ const RegistrationForm = ({
                   data-funnel-track={FunnelTargetId.StepCta}
                   disabled={isCheckPending || isTurnstilePending}
                   form="auth-form"
-                  loading={isVerifyingTurnstile}
+                  loading={isVerifyingTurnstile || isSigningUp}
                   size={hasGlassBar ? ButtonSize.Medium : ButtonSize.Large}
                   type="submit"
                   variant={ButtonVariant.Primary}

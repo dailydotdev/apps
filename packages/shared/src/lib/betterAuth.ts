@@ -468,7 +468,7 @@ export const betterAuthForgetPassword = async (
 export const betterAuthResetPassword = async (
   newPassword: string,
   token: string,
-): Promise<{ status?: boolean; error?: string }> => {
+): Promise<{ status?: boolean; error?: string; code?: string }> => {
   return betterAuthPost(
     'reset-password',
     { newPassword, token },

@@ -37,6 +37,8 @@ export const isConnectionError = (error: Error | unknown): boolean => {
   // Network-related error patterns
   const connectionErrorPatterns = [
     'Failed to fetch',
+    // Safari's message for a fetch that never got a response
+    'Load failed',
     'Network request failed',
     'NetworkError',
     'Network Error',
