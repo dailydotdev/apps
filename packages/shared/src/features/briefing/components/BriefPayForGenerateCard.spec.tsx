@@ -104,6 +104,8 @@ describe('BriefPayForGenerateCard', () => {
     mockUseActions.mockReturnValue({
       checkHasCompleted: mockCheckHasCompleted,
       isActionsFetched: true,
+      isActionsError: false,
+      refetchActions: jest.fn(),
       completeAction: mockCompleteAction,
       actions: [],
     });
@@ -275,6 +277,8 @@ describe('BriefPayForGenerateCard', () => {
       mockUseActions.mockReturnValue({
         checkHasCompleted: mockCheckHasCompleted,
         isActionsFetched: false, // Not fetched yet
+        isActionsError: false,
+        refetchActions: jest.fn(),
         completeAction: mockCompleteAction,
         actions: [],
       });

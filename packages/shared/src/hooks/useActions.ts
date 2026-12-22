@@ -23,6 +23,8 @@ interface UseActions {
     options?: CompleteActionOptions,
   ) => Promise<void>;
   isActionsFetched: boolean;
+  isActionsError: boolean;
+  refetchActions: () => Promise<unknown>;
 }
 
 interface ActionQueryData {
@@ -36,7 +38,7 @@ export const useActions = (): UseActions => {
   const { isSettled } = useShellState();
   const actionsKey = generateQueryKey(RequestKey.Actions, user);
 
-  const { data, isPending } = useQuery({
+  const { data, isPending, isError, refetch } = useQuery({
     queryKey: actionsKey,
     queryFn: async () => {
       const serverData = await getUserActions();
@@ -146,6 +148,15 @@ export const useActions = (): UseActions => {
       },
       checkHasCompleted,
       isActionsFetched,
+      isActionsError: isError,
+      refetchActions: refetch,
     };
-  }, [actions, completeAction, checkHasCompleted, isActionsFetched]);
+  }, [
+    actions,
+    completeAction,
+    checkHasCompleted,
+    isActionsFetched,
+    isError,
+    refetch,
+  ]);
 };

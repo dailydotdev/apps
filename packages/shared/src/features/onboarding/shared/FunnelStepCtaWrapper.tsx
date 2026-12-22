@@ -1,5 +1,5 @@
 import type { ReactElement, ReactNode } from 'react';
-import React, { useMemo } from 'react';
+import React, { useContext, useMemo } from 'react';
 import classNames from 'classnames';
 import type { ButtonProps } from '../../../components/buttons/Button';
 import {
@@ -16,7 +16,7 @@ import {
   TypographyType,
 } from '../../../components/typography/Typography';
 import { sanitizeMessage } from '../lib/utils';
-import { FunnelStepDots, useIsOnboardingFunnel } from './FunnelStepDots';
+import { FunnelProgressContext, FunnelStepDots } from './FunnelStepDots';
 import { FunnelStepTopBar } from './FunnelStepTopBar';
 import { FunnelGlassBar, funnelGlassBarCta } from './FunnelGlassBar';
 
@@ -65,7 +65,8 @@ export function FunnelStepCtaWrapper({
   const { cta: skipLabel, ...skipProps } = skip ?? {};
   // Gated here rather than per caller: the glass bar brings its own logo and
   // skip, which would double the stepper Header's on the paid funnel.
-  const isOnboarding = useIsOnboardingFunnel();
+  const progress = useContext(FunnelProgressContext);
+  const isOnboarding = !!progress?.isOnboarding;
   const hasGlass = isGlass && isOnboarding;
   const note = useMemo(() => {
     if (!cta?.note) {
@@ -121,7 +122,7 @@ export function FunnelStepCtaWrapper({
 
   return (
     <div className="relative flex flex-1 flex-col gap-4">
-      <FunnelStepTopBar skip={skip} />
+      <FunnelStepTopBar skip={skip} onBack={progress?.onBack} />
       <div
         className={classNames(
           'flex-1',

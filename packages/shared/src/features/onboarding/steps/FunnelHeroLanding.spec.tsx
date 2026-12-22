@@ -124,6 +124,8 @@ const setOnboardingActions = ({
     isOnboardingComplete,
     shouldShowAuthBanner: false,
     completeStep: jest.fn(),
+    isOnboardingActionsError: false,
+    retryOnboardingActions: jest.fn(),
   });
 };
 

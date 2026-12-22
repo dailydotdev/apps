@@ -133,6 +133,8 @@ jest.spyOn(actionHook, 'useActions').mockReturnValue({
   completeAction,
   checkHasCompleted,
   isActionsFetched: true,
+  isActionsError: false,
+  refetchActions: jest.fn(),
   actions: [],
 });
 jest.spyOn(libFuncs, 'checkIsExtension').mockReturnValue(true);

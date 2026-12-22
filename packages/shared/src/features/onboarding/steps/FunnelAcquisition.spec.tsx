@@ -30,6 +30,7 @@ const renderStep = (
 ) => {
   (useAuthContext as jest.Mock).mockReturnValue({
     user: { id: 'u1', ...user },
+    updateUser: jest.fn(),
   });
   (useLogContext as jest.Mock).mockReturnValue({ logEvent: jest.fn() });
 
@@ -282,5 +283,46 @@ describe('FunnelAcquisition', () => {
       FunnelStepType.Acquisition,
       true,
     );
+  });
+
+  it('should show the saved answer when the user comes back to it', () => {
+    const { rerender } = renderStep({ shuffle: false });
+    const step = {
+      id: 'acquisition',
+      type: FunnelStepType.Acquisition,
+      parameters: { shuffle: false },
+      transitions: [],
+      onTransition,
+      onRegisterStepToSkip,
+    } as unknown as FunnelStepAcquisition;
+    const tree = (isActive: boolean) => (
+      <QueryClientProvider client={new QueryClient()}>
+        <FunnelProgressContext.Provider
+          value={{
+            chapters: [{ steps: 1 }],
+            position: { chapter: 0, step: 0 },
+            isOnboarding: false,
+          }}
+        >
+          <FunnelAcquisition {...step} isActive={isActive} />
+        </FunnelProgressContext.Provider>
+      </QueryClientProvider>
+    );
+    rerender(tree(false));
+
+    (useAuthContext as jest.Mock).mockReturnValue({
+      user: { id: 'u1', acquisitionChannel: 'other:A podcast' },
+      updateUser: jest.fn(),
+    });
+    rerender(tree(true));
+
+    expect(screen.getByRole('textbox')).toHaveValue('A podcast');
+    fireEvent.click(screen.getByRole('button', { name: 'Next' }));
+
+    expect(updateUserAcquisition).not.toHaveBeenCalled();
+    expect(onTransition).toHaveBeenCalledWith({
+      type: FunnelStepTransitionType.Complete,
+      details: { acquisitionChannel: AcquisitionChannel.Other },
+    });
   });
 });

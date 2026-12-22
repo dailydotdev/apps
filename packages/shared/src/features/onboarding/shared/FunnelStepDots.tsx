@@ -9,6 +9,8 @@ export interface FunnelProgressValue {
   position: FunnelPosition;
   /** True only inside `/onboarding`; shared steps read it to opt in. */
   isOnboarding?: boolean;
+  /** Set when there is a step to go back to, for the step's top bar. */
+  onBack?: () => void;
 }
 
 /** `null` means no funnel around me — a step rendered alone shows no dots. */
