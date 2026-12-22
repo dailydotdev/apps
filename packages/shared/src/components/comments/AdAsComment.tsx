@@ -126,7 +126,7 @@ export const AdAsComment = ({
               src={thumbnail}
               alt=""
               loading="lazy"
-              className="order-last aspect-video w-24 shrink-0 rounded-8 object-cover tablet:w-40 tablet:rounded-12"
+              className="order-last aspect-video w-24 shrink-0 rounded-8 object-cover tablet:w-40 tablet:max-w-[40%] tablet:rounded-12"
             />
           )}
           <div className="flex min-w-0 flex-1 flex-col gap-1.5">
@@ -139,12 +139,14 @@ export const AdAsComment = ({
                 fallbackSrc={cloudinaryPostImageCoverPlaceholder}
                 style={{ backgroundColor: ad?.backgroundColor }}
               />
-              <TruncateText className="commentAuthor min-w-0 font-bold text-text-primary typo-footnote">
-                {advertiserName}
-              </TruncateText>
-              <span className="shrink-0 text-text-quaternary typo-footnote">
-                · {promotedText}
-              </span>
+              <div className="flex min-w-0 flex-1 flex-wrap items-center gap-x-2">
+                <TruncateText className="commentAuthor min-w-0 font-bold text-text-primary typo-footnote">
+                  {advertiserName}
+                </TruncateText>
+                <span className="shrink-0 text-text-quaternary typo-footnote">
+                  · {promotedText}
+                </span>
+              </div>
             </div>
             {headline && (
               <p className="line-clamp-3 font-bold text-text-primary typo-callout tablet:line-clamp-2 tablet:typo-body">
@@ -156,7 +158,7 @@ export const AdAsComment = ({
                 {body}
               </p>
             )}
-            <div className="flex items-center gap-1 text-text-quaternary typo-caption2">
+            <div className="flex flex-wrap items-center gap-x-1 text-text-quaternary typo-caption2">
               <AdvertiseLink
                 targetId={TargetId.AdComment}
                 className="relative z-1 -my-1 w-fit whitespace-nowrap py-1 typo-caption2 hover:underline"
