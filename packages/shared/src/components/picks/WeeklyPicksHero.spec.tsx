@@ -137,8 +137,11 @@ const renderHero = ({
   checks = true,
   user = loggedUser,
   waitMs,
+  reminderDelayMs = 0,
 }: {
   enabled?: boolean;
+  /** How long the reading reminder's data takes */
+  reminderDelayMs?: number;
   /** The switch for the background checks, on unless a test turns it off */
   checks?: boolean;
   user?: LoggedUser | null;
@@ -151,10 +154,13 @@ const renderHero = ({
   });
   if (user) {
     // The reading reminder's data, which the card waits for before landing
-    mockGraphQL({
-      request: { query: GET_PERSONALIZED_DIGEST_SETTINGS, variables: {} },
-      result: { data: { personalizedDigest: [] } },
-    });
+    nock('http://localhost:3000')
+      .post('/graphql', {
+        query: GET_PERSONALIZED_DIGEST_SETTINGS,
+        variables: {},
+      })
+      .delay(reminderDelayMs)
+      .reply(200, { data: { personalizedDigest: [] } });
   }
 
   return render(
@@ -167,6 +173,12 @@ const renderHero = ({
       <Harness waitMs={waitMs} />
     </TestBootProvider>,
   );
+};
+
+// Readers who signed up today never get the reading reminder.
+const longTimeReader = {
+  ...loggedUser,
+  createdAt: '2020-01-01T00:00:00.000Z',
 };
 
 const nudgeSignals: PicksWeekSignals = {
@@ -604,6 +616,27 @@ describe('experiment exposure', () => {
     await waitFor(() => expect(nock.isDone()).toBe(true));
     expect(trackingCallback).not.toHaveBeenCalled();
   });
+});
+
+it('should hold the feed until the reading reminder is decided', async () => {
+  mockCurrentPicks(null);
+  mockSignals(nudgeSignals);
+  renderHero({ user: longTimeReader, reminderDelayMs: 400 });
+
+  await waitFor(async () => expect((await getSnapshot())?.state).toBe('nudge'));
+  expect(screen.queryByTestId('settled')).not.toBeInTheDocument();
+  expect(await screen.findByTestId('settled')).toBeInTheDocument();
+});
+
+it('should not hold the feed for a reading reminder already dismissed', async () => {
+  await set(PersistentContextKeys.ReadingReminderLastSeen, 'dismissed');
+  mockCurrentPicks(null);
+  mockSignals(nudgeSignals);
+  renderHero({ user: longTimeReader, reminderDelayMs: 5000 });
+
+  expect(
+    await screen.findByTestId('settled', undefined, { timeout: 500 }),
+  ).toBeInTheDocument();
 });
 
 it('should settle at once for a visitor who is not signed in', async () => {

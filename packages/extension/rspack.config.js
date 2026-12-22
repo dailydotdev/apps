@@ -79,7 +79,6 @@ const baseConfig = {
               svgProps: {
                 className: 'icon',
               },
-              spriteUrl: `/${iconSpritePath}?v=${iconSprite.version}`,
             },
           },
         ],
@@ -152,6 +151,9 @@ const baseConfig = {
     new rspack.EnvironmentPlugin(['NODE_ENV', 'TARGET_BROWSER']),
     new rspack.DefinePlugin({
       'process.env.CURRENT_VERSION': `'${version}'`,
+      'process.env.ICON_SPRITE_URL': JSON.stringify(
+        `/${iconSpritePath}?v=${iconSprite.version}`,
+      ),
       ...Object.fromEntries(
         Object.entries(
           dotenv.config({

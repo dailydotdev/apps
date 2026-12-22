@@ -11,6 +11,7 @@ import { deleteAccount, logout as dispatchLogout } from '../lib/user';
 import { clearSlackShareSnapshot } from '../hooks/integrations/slack/slackShareSnapshot';
 import { markSignedOut } from '../lib/signedOut';
 import type { AccessToken, Boot, Visit } from '../lib/boot';
+import { useStableCallback } from '../hooks/useStableCallback';
 import { isCompanionActivated } from '../lib/element';
 import type { AuthTriggersType } from '../lib/auth';
 import type { AuthDisplay } from '../components/auth/common';
@@ -20,6 +21,7 @@ import { checkIsExtension, isIOSNative, isNullOrUndefined } from '../lib/func';
 import { AFTER_AUTH_PARAM } from '../components/auth/common';
 import { Continent, outsideGdpr } from '../lib/geo';
 import { invalidPlusRegions, onboardingUrl } from '../lib/constants';
+import { isRouteSettled } from '../lib/routeSettled';
 
 export interface LoginState {
   trigger: AuthTriggersType;
@@ -185,32 +187,32 @@ export const AuthContextProvider = ({
   // Before boot, wait until the flags and route params that feed query keys
   // are built from have settled, or the feed would be requested twice
   const isCachedSessionReady =
-    !!hasValidCachedToken && !!growthbook?.ready && !!router?.isReady;
+    !!hasValidCachedToken && !!growthbook?.ready && isRouteSettled(router);
   const isTokenValid = tokenRefreshed || isCachedSessionReady;
   const isAuthReady = !isNullOrUndefined(firstLoad);
 
-  const showLogin = useCallback(
-    ({ trigger, options = {} }) => {
-      const hasCompanion = !!isCompanionActivated();
-      if (hasCompanion) {
-        const signup = `${process.env.NEXT_PUBLIC_WEBAPP_URL}signup?close=true`;
-        window.open(signup);
-        return;
-      }
+  const showLogin = useStableCallback<
+    Parameters<AuthContextData['showLogin']>,
+    void
+  >(({ trigger, options = {} }) => {
+    const hasCompanion = !!isCompanionActivated();
+    if (hasCompanion) {
+      const signup = `${process.env.NEXT_PUBLIC_WEBAPP_URL}signup?close=true`;
+      window.open(signup);
+      return;
+    }
 
-      setLoginState({ ...options, trigger });
+    setLoginState({ ...options, trigger });
 
-      if (!isExtension) {
-        return;
-      }
+    if (!isExtension) {
+      return;
+    }
 
-      const params = new URLSearchParams(globalThis?.location.search);
-      params.delete(AFTER_AUTH_PARAM);
+    const params = new URLSearchParams(globalThis?.location.search);
+    params.delete(AFTER_AUTH_PARAM);
 
-      router.push(`${onboardingUrl}?${params.toString()}`);
-    },
-    [router],
-  );
+    router.push(`${onboardingUrl}?${params.toString()}`);
+  });
 
   const closeLogin = useCallback(() => setLoginState(null), []);
 

@@ -267,7 +267,7 @@ const Page = (): ReactElement => {
               fetchNextPage={feedQuery.fetchPage}
             >
               <ActiveFeedContext.Provider
-                value={{ queryKey: feedQueryKey, items }}
+                value={{ queryKey: feedQueryKey, getItems: () => items }}
               >
                 {showBriefCard && (
                   <div className="tablet:max-w-80">

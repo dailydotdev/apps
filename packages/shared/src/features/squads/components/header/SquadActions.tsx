@@ -21,7 +21,7 @@ import {
 import { Tooltip } from '../../../../components/tooltip/Tooltip';
 import { SquadActionButton } from '../../../../components/squads/SquadActionButton';
 import { BoostSourceButton } from '../../../boost/BoostSourceButton';
-import { useLazyModal } from '../../../../hooks/useLazyModal';
+import { useActiveModal, useLazyModal } from '../../../../hooks/useLazyModal';
 import { LazyModal } from '../../../../components/modals/common/types';
 import { useShareOrCopyLink } from '../../../../hooks/useShareOrCopyLink';
 import { useSpotlight } from '../../../../components/spotlight/SpotlightContext';
@@ -178,7 +178,8 @@ const canBoost = (
 export const SquadActions = (): ReactElement => {
   const router = useRouter();
   const { squad, viewer } = useSquadPageContext();
-  const { openModal, modal } = useLazyModal();
+  const { openModal } = useLazyModal();
+  const modal = useActiveModal();
   const { openWithSource } = useSpotlight();
   const [, onShare] = useSquadShare();
   const isAdminView = viewer === SquadViewer.Admin;

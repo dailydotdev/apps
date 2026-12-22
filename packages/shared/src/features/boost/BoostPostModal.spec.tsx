@@ -116,7 +116,6 @@ describe('BoostPostModal', () => {
     mockUseLazyModal.mockReturnValue({
       openModal: jest.fn(),
       closeModal: jest.fn(),
-      modal: undefined as unknown as ReturnType<typeof useLazyModal>['modal'],
     });
     mockUseFeedbackModal.mockReturnValue({
       closeModal: jest.fn(),

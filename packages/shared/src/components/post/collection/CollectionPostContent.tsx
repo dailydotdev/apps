@@ -1,8 +1,8 @@
 import classNames from 'classnames';
-import type { ReactElement } from 'react';
+import type { ReactElement, RefObject } from 'react';
 import React, { useRef } from 'react';
 import Link from '../../utilities/Link';
-import { ToastSubject, useToastNotification } from '../../../hooks';
+import { ToastSubject, useToastSubject } from '../../../hooks';
 import PostContentContainer from '../PostContentContainer';
 import usePostContent from '../../../hooks/usePostContent';
 import { BasePostContent } from '../BasePostContent';
@@ -55,7 +55,7 @@ export const CollectionPostContentRaw = ({
   isPostPage,
   shouldTrackView,
 }: CollectionPostContentRawProps): ReactElement => {
-  const { subject } = useToastNotification();
+  const subject = useToastSubject();
   const engagementActions = usePostContent({
     origin,
     post,
@@ -118,7 +118,10 @@ export const CollectionPostContentRaw = ({
         className={classNames('relative', className?.content)}
         data-testid="postContainer"
       >
-        <SelectionSnapshotBar containerRef={postContainerRef} post={post} />
+        <SelectionSnapshotBar
+          containerRef={postContainerRef as RefObject<HTMLElement>}
+          post={post}
+        />
         <BasePostContent
           className={{
             ...className,

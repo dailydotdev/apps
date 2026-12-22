@@ -46,7 +46,7 @@ export const useBookmarkState = (): UseBookmarkState => {
   const { user } = useAuthContext();
   const {
     queryKey: feedQueryKey,
-    items,
+    getItems,
     onRemovePost,
     logOpts,
   } = useActiveFeedContext();
@@ -60,7 +60,7 @@ export const useBookmarkState = (): UseBookmarkState => {
         client,
         postId,
         feedQueryKey,
-        items,
+        items: getItems(),
         mutate: (post) => ({
           bookmarked: true,
           bookmark: {
@@ -69,12 +69,12 @@ export const useBookmarkState = (): UseBookmarkState => {
           },
         }),
       }),
-    [client, feedQueryKey, items],
+    [client, feedQueryKey, getItems],
   );
 
   const removeFromFeed = useCallback(
     (postId: string) => {
-      const index = items.findIndex(
+      const index = getItems().findIndex(
         (item) => item.type === 'post' && item.post.id === postId,
       );
 
@@ -82,7 +82,7 @@ export const useBookmarkState = (): UseBookmarkState => {
         onRemovePost?.(index);
       }
     },
-    [items, onRemovePost],
+    [getItems, onRemovePost],
   );
 
   const invalidateCounts = useCallback(() => {

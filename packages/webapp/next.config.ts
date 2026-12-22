@@ -52,7 +52,6 @@ const iconLoader = {
     svgProps: {
       className: 'icon',
     },
-    spriteUrl: iconSpriteUrl,
   },
 };
 

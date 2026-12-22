@@ -9,7 +9,7 @@ import type { FeedPagesWithMobileLayoutType } from '../../hooks';
 import {
   useFeedLayout,
   ToastSubject,
-  useToastNotification,
+  useToastSubject,
   useViewSize,
   ViewSize,
   useBoot,
@@ -137,7 +137,7 @@ export const FeedContainer = ({
   disableListFrame = false,
 }: FeedContainerProps): ReactElement => {
   const currentSettings = useContext(FeedContext);
-  const { subject } = useToastNotification();
+  const subject = useToastSubject();
   const { loadedSettings } = useContext(SettingsContext);
   const { shouldUseListFeedLayout, isListMode } = useFeedLayout();
   const isLaptop = useViewSize(ViewSize.Laptop);

@@ -12,12 +12,11 @@ import {
 import { useActiveFeedNameContext } from '../../contexts';
 import useActiveNav from '../../hooks/useActiveNav';
 import { useFeeds, useViewSize, ViewSize } from '../../hooks';
-import usePersistentContext from '../../hooks/usePersistentContext';
 import {
-  algorithmsList,
   DEFAULT_ALGORITHM_INDEX,
-  DEFAULT_ALGORITHM_KEY,
-} from '../layout/common';
+  useFeedAlgorithm,
+} from '../../hooks/feed/useFeedAlgorithm';
+import { algorithmsList } from '../layout/common';
 import { useFeedName } from '../../hooks/feed/useFeedName';
 import { HomeSegments } from '../shell/HomeSegments';
 import { MobileFeedActions } from './MobileFeedActions';
@@ -99,12 +98,7 @@ function FeedNav({
     shouldEvaluate: isBelowLaptop && !inShellBlock,
   });
   const isFeedChipsEnabled = feedChipsVariant !== FeedChipsVariant.None;
-  const [selectedAlgo, setSelectedAlgo] = usePersistentContext(
-    DEFAULT_ALGORITHM_KEY,
-    DEFAULT_ALGORITHM_INDEX,
-    [0, 1],
-    DEFAULT_ALGORITHM_INDEX,
-  );
+  const [selectedAlgo, setSelectedAlgo] = useFeedAlgorithm();
   const forYouSort = useForYouSort();
   // Phones keep Debug in the For you sheet, opened from the lit For you tab,
   // so the row has no switch to crowd out the tabs.

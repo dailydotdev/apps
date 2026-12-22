@@ -14,7 +14,8 @@ let mockHasAccessToCores = true;
 let mockLastReset: { at: string } | null = null;
 
 jest.mock('../../hooks/useLazyModal', () => ({
-  useLazyModal: () => ({ openModal: mockOpenModal, modal: undefined }),
+  useLazyModal: () => ({ openModal: mockOpenModal }),
+  useActiveModal: () => undefined,
 }));
 
 jest.mock('../../hooks/useActions', () => ({

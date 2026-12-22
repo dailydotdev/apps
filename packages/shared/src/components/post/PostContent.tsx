@@ -6,7 +6,7 @@ import { isVideoPost } from '../../graphql/posts';
 import PostMetadata from '../cards/common/PostMetadata';
 import { PostWidgets } from './PostWidgets';
 import PostToc from '../widgets/PostToc';
-import { ToastSubject, useToastNotification } from '../../hooks';
+import { ToastSubject, useToastSubject } from '../../hooks';
 import PostContentContainer from './PostContentContainer';
 import usePostContent from '../../hooks/usePostContent';
 import { BasePostContent } from './BasePostContent';
@@ -82,7 +82,7 @@ export function PostContentRaw({
   isPostPage,
   shouldTrackView,
 }: PostContentRawProps): ReactElement {
-  const { subject } = useToastNotification();
+  const subject = useToastSubject();
   const postContainerRef = useRef<HTMLElement>(null);
   const engagementActions = usePostContent({
     origin,

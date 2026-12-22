@@ -16,7 +16,7 @@ import { useMutationSubscription, useVotePost } from '../../hooks';
 import { usePostActions } from '../../hooks/post/usePostActions';
 import { Origin } from '../../lib/log';
 import { PostTagsPanel } from './block/PostTagsPanel';
-import { useBlockPostPanel } from '../../hooks/post/useBlockPostPanel';
+import { useBlockPanelVisibility } from '../../hooks/post/useBlockPostPanel';
 import { useBookmarkPost } from '../../hooks/useBookmarkPost';
 import { ButtonColor, ButtonVariant } from '../buttons/Button';
 import { BookmarkButton } from '../buttons';
@@ -53,7 +53,7 @@ export function PostActions({
 }: PostActionsProps): ReactElement {
   const { showLogin, user } = useAuthContext();
   const { openModal } = useLazyModal();
-  const { data, onShowPanel, onClose } = useBlockPostPanel(post);
+  const { data, onShowPanel, onClose } = useBlockPanelVisibility(post);
   const { showTagsPanel } = data;
   const actionsRef = useRef<HTMLDivElement>(null);
   const canAward = useCanAwardUser({

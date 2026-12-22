@@ -18,7 +18,7 @@ import { postLogEvent } from '../../lib/feed';
 import { ShareProvider } from '../../lib/share';
 import { ReferralCampaignKey } from '../../lib/referral';
 import { useBookmarkState } from '../../hooks/bookmark/useBookmarkState';
-import { useBookmarkReminder } from '../../hooks/notifications/useBookmarkReminder';
+import { useRemoveBookmarkReminder } from '../../hooks/notifications/useBookmarkReminder';
 import { useSharePost } from '../../hooks/useSharePost';
 import { useCopyPostLink } from '../../hooks/useCopyPostLink';
 import { usePlusSubscription } from '../../hooks/usePlusSubscription';
@@ -65,7 +65,7 @@ export const useBookmarkActions = ({
   const { openModal } = useLazyModal();
   const { logEvent } = useLogContext();
   const { onToggleRead, onToggleArchived } = useBookmarkState();
-  const { onRemoveReminder } = useBookmarkReminder({ post });
+  const onRemoveReminder = useRemoveBookmarkReminder({ post });
   const { openSharePost } = useSharePost(origin);
   const [, copyLink] = useCopyPostLink();
 

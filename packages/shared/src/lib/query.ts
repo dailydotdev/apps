@@ -415,7 +415,9 @@ export const updateCachedPage = (
   feedQueryKey: QueryKey,
   queryClient: QueryClient,
   pageIndex: number,
-  manipulate: (page: AnyFeedConnection) => AnyFeedConnection,
+  manipulateEdges: (
+    edges: AnyFeedConnection['edges'],
+  ) => AnyFeedConnection['edges'],
 ): void => {
   queryClient.setQueryData<InfiniteData<AnyFeedData>>(
     feedQueryKey,
@@ -430,13 +432,15 @@ export const updateCachedPage = (
       }
 
       const { pages } = currentData;
-      const currentPage = structuredClone(currentPageData);
-      currentPage.page = manipulate(
-        currentPage.page as AnyFeedConnection,
-      ) as typeof currentPage.page;
       const newPages = [
         ...pages.slice(0, pageIndex),
-        currentPage,
+        {
+          ...currentPageData,
+          page: {
+            ...currentPageData.page,
+            edges: manipulateEdges(currentPageData.page.edges),
+          },
+        } as AnyFeedData,
         ...pages.slice(pageIndex + 1),
       ];
       return { pages: newPages, pageParams: currentData.pageParams };
@@ -447,8 +451,8 @@ export const updateCachedPage = (
 export const updateCachedPagePost =
   (feedQueryKey: QueryKey, queryClient: QueryClient) =>
   (pageIndex: number, index: number, post: Post): void => {
-    updateCachedPage(feedQueryKey, queryClient, pageIndex, (page) => {
-      const edge = page.edges[index];
+    updateCachedPage(feedQueryKey, queryClient, pageIndex, (edges) => {
+      const edge = edges[index];
 
       if (!edge) {
         throw new Error(
@@ -456,30 +460,18 @@ export const updateCachedPagePost =
         );
       }
 
-      if (isFeedApiPostItem(edge.node)) {
-        // eslint-disable-next-line no-param-reassign
-        edge.node = {
-          ...edge.node,
-          post,
-        };
+      const node = isFeedApiPostItem(edge.node) ? { ...edge.node, post } : post;
 
-        return page;
-      }
-
-      // eslint-disable-next-line no-param-reassign
-      edge.node = post;
-      return page;
+      return edges.map((item) => (item === edge ? { ...edge, node } : item));
     });
   };
 
 export const removeCachedPagePost =
   (feedQueryKey: QueryKey, queryClient: QueryClient) =>
   (pageIndex: number, index: number): void => {
-    updateCachedPage(feedQueryKey, queryClient, pageIndex, (page) => {
-      // eslint-disable-next-line no-param-reassign
-      page.edges.splice(index, 1);
-      return page;
-    });
+    updateCachedPage(feedQueryKey, queryClient, pageIndex, (edges) =>
+      edges.filter((_, edgeIndex) => edgeIndex !== index),
+    );
   };
 
 export const updateAuthorContentPreference = ({

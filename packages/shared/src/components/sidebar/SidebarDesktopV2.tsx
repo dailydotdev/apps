@@ -148,7 +148,7 @@ import { ProfileSection as ProfileMenuSection } from '../ProfileMenu/ProfileSect
 import type { ProfileSectionItemProps } from '../ProfileMenu/ProfileSectionItem';
 import { ThemeSection } from '../ProfileMenu/sections/ThemeSection';
 import { LogoutReason } from '../../lib/user';
-import { useLazyModal } from '../../hooks/useLazyModal';
+import { useActiveModal, useLazyModal } from '../../hooks/useLazyModal';
 import { LazyModal } from '../modals/common/types';
 import { useCanPurchaseCores } from '../../hooks/useCoresFeature';
 import useCustomDefaultFeed from '../../hooks/feed/useCustomDefaultFeed';
@@ -822,7 +822,8 @@ export const SidebarDesktopV2 = ({
   const { logEvent } = useLogContext();
   const { isAvailable: isBannerAvailable } = useBanner();
   const { open: openSpotlight, prefetch: prefetchSpotlight } = useSpotlight();
-  const { openModal, modal } = useLazyModal();
+  const { openModal } = useLazyModal();
+  const modal = useActiveModal();
   const { isCustomDefaultFeed } = useCustomDefaultFeed();
   // The brand mark targets the "For You" feed. On extension there's no router,
   // so it always uses the explicit my-feed path — absolute, so opening it in a

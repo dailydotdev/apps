@@ -15,6 +15,7 @@ import {
   isPicksNudgeDay,
   PICKS_HERO_MIN_SIGNALS,
   PICKS_HERO_WAIT_MS,
+  READING_REMINDER_WAIT_MS,
 } from '../../lib/picks';
 import {
   featureWeeklyPicks,
@@ -203,6 +204,7 @@ export const useWeeklyPicksHero = ({
     WeeklyPicksHeroState | null | undefined
   >(undefined);
   const [isOutOfTime, setIsOutOfTime] = useState(false);
+  const [isStripReleased, setIsStripReleased] = useState(false);
   const canDecide =
     enabled &&
     ((isAuthReadyOrCached && !isLoggedIn) ||
@@ -237,12 +239,31 @@ export const useWeeklyPicksHero = ({
     if (!enabled) {
       setSavedState(undefined);
       setIsOutOfTime(false);
+      setIsStripReleased(false);
     }
   }, [enabled]);
 
   // The reading reminder shares the strip and splits it in two when both
   // show, so this card lands only once that one has decided too.
   const isStripSettled = useReadingReminderHeroSettled();
+
+  // Without this card the feed still waits for the reminder, which would push
+  // it down, but for less time and once per home visit.
+  const isStripAwaited = savedState === null && !isStripReleased;
+  useEffect(() => {
+    if (!isStripAwaited) {
+      return undefined;
+    }
+    if (isStripSettled) {
+      setIsStripReleased(true);
+      return undefined;
+    }
+    const timer = setTimeout(
+      () => setIsStripReleased(true),
+      READING_REMINDER_WAIT_MS,
+    );
+    return () => clearTimeout(timer);
+  }, [isStripAwaited, isStripSettled]);
 
   const isEligible =
     canEvaluate && !isOutOfTime && !!savedState && isStripSettled;
@@ -252,7 +273,9 @@ export const useWeeklyPicksHero = ({
   });
   const isDecided =
     savedState !== undefined &&
-    (!savedState || (isStripSettled && !isFlagLoading));
+    (savedState
+      ? isStripSettled && !isFlagLoading
+      : isStripSettled || isStripReleased);
 
   // Holding the feed now waits on the device and the strip only, but still
   // not forever.

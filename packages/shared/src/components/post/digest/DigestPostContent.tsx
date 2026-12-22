@@ -13,7 +13,7 @@ import PostContentContainer from '../PostContentContainer';
 import { BasePostContent } from '../BasePostContent';
 import type { PostContentProps, PostNavigationProps } from '../common';
 import { PostContainer } from '../common';
-import { ToastSubject, useToastNotification } from '../../../hooks';
+import { ToastSubject, useToastSubject } from '../../../hooks';
 import {
   Typography,
   TypographyColor,
@@ -60,7 +60,7 @@ const DigestPostContentRaw = ({
 }: PostContentProps): ReactElement | null => {
   const { user, isLoggedIn, isTokenValid } = useAuthContext();
   const { isPlus } = usePlusSubscription();
-  const { subject } = useToastNotification();
+  const subject = useToastSubject();
   const settingsContext = useSettingsContext();
   // ensure digest feed renders list mode
   const digestSettings = useMemo(

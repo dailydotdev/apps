@@ -52,7 +52,7 @@ export interface SidebarMenuItem {
 }
 
 interface ListIconProps {
-  Icon: React.ComponentType<{ className?: string }>;
+  Icon: (props: { className?: string }) => ReactElement;
 }
 
 export interface ItemInnerProps {
@@ -193,9 +193,10 @@ const RawNavItem = classed(
   'flex items-center typo-callout relative transition-colors duration-150',
 );
 
-export const ListIcon = ({ Icon }: ListIconProps): ReactElement => (
-  <Icon className="pointer-events-none h-5 w-5" />
-);
+// Called, not rendered as a component: callers pass a new arrow function on
+// every render, which React would take for a new component and remount.
+export const ListIcon = ({ Icon }: ListIconProps): ReactElement =>
+  Icon({ className: 'pointer-events-none h-5 w-5' });
 
 // A Slack-style "add" row that leads a v2 panel list to encourage creating the
 // next squad / folder / feed. Pass either an `onClick` (button row, e.g. opens
