@@ -50,6 +50,7 @@ import { isExtension } from '../lib/func';
 import { useLaptopLayout } from '../hooks/layout/useLaptopLayout';
 import { useLayoutVariantCookie } from '../hooks/layout/useLayoutVariantCookie';
 import { LayoutVariantContext } from '../contexts/LayoutVariantContext';
+import { isRouteSettled } from '../lib/routeSettled';
 import type { LayoutVariant } from '../lib/layoutVariant';
 import { LAYOUT_FRAME_CLASS } from '../lib/layoutVariant';
 import { SignInStrip } from './auth/SignInStrip';
@@ -185,7 +186,8 @@ function MainLayoutComponent({
   // A still-valid cached session paints the page before boot; the onboarding
   // and login decisions below still wait for boot.
   const isPaintReady =
-    (growthbook?.ready && router?.isReady && isAuthReadyOrCached) || isTesting;
+    (growthbook?.ready && isRouteSettled(router) && isAuthReadyOrCached) ||
+    isTesting;
 
   // Everything that isn't feed-shaped (post, tag, source, profile) prerenders
   // real data through `getStaticProps`, but `isPaintReady` can never be true on
