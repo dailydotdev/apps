@@ -52,13 +52,14 @@ import {
 import type { RequestKey } from '../lib/query';
 import { generateQueryKey, OtherFeedPage } from '../lib/query';
 import SettingsContext from '../contexts/SettingsContext';
-import usePersistentContext from '../hooks/usePersistentContext';
+import {
+  DEFAULT_ALGORITHM_INDEX,
+  useFeedAlgorithm,
+} from '../hooks/feed/useFeedAlgorithm';
 import AlertContext from '../contexts/AlertContext';
 import { useFeature } from './GrowthBookProvider';
 import {
   algorithms,
-  DEFAULT_ALGORITHM_INDEX,
-  DEFAULT_ALGORITHM_KEY,
   LayoutHeader,
   periods,
   SearchControlHeader,
@@ -527,12 +528,7 @@ export default function MainFeedLayout({
     feedVersion,
   ]);
 
-  const [selectedAlgo, setSelectedAlgo, loadedAlgo] = usePersistentContext(
-    DEFAULT_ALGORITHM_KEY,
-    DEFAULT_ALGORITHM_INDEX,
-    [0, 1],
-    DEFAULT_ALGORITHM_INDEX,
-  );
+  const [selectedAlgo, setSelectedAlgo, loadedAlgo] = useFeedAlgorithm();
 
   const [selectedPeriod] = useQueryState({
     key: [QueryStateKeys.FeedPeriod],

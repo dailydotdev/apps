@@ -1,4 +1,5 @@
-import { BootApp, getBootData } from './boot';
+import { BootApp, getBootData, getEarlyBootScript } from './boot';
+import { BOOT_LOCAL_KEY } from '../contexts/common';
 import { decrypt } from '../components/crypto';
 
 jest.mock('../components/crypto', () => ({
@@ -106,5 +107,80 @@ describe('getBootData', () => {
     expect(
       new URL(fetchMock.mock.calls[0][0]).searchParams.get('engagement'),
     ).toEqual('lazy');
+  });
+});
+
+describe('getEarlyBootScript', () => {
+  const originalFetch = global.fetch;
+  const cachedExp = {
+    // Base64 characters are the ones the two encodings could disagree on
+    fv: 'a+b/c=',
+    e: [],
+    a: [],
+    features: cachedFeatures,
+  };
+
+  const runEarlyBoot = () => {
+    // eslint-disable-next-line no-eval
+    window.eval(getEarlyBootScript());
+  };
+
+  afterEach(() => {
+    global.fetch = originalFetch;
+    delete window.earlyBoot;
+    localStorage.clear();
+    document.cookie = 'euconsent-v2=; max-age=0';
+    window.history.replaceState({}, '', '/');
+  });
+
+  it.each([
+    ['a first visit', '/', undefined],
+    ['cached features', '/', cachedExp],
+    ['a recruiter page', '/recruiter/dashboard', cachedExp],
+  ])('should send the request boot sends on %s', async (_, path, exp) => {
+    window.history.replaceState({}, '', path);
+    document.cookie = 'euconsent-v2=CPc.f_gAA';
+    if (exp) {
+      localStorage.setItem(BOOT_LOCAL_KEY, JSON.stringify({ exp }));
+    }
+
+    const fetchMock = mockBootResponses({ user: { id: 'u1' } });
+    await getBootData({
+      app: BootApp.Webapp,
+      pathname: path,
+      cachedExp: exp,
+    });
+
+    const earlyFetchMock = mockBootResponses({ user: { id: 'u1' } });
+    runEarlyBoot();
+    const result = await getBootData({
+      app: BootApp.Webapp,
+      pathname: path,
+      cachedExp: exp,
+    });
+
+    expect(earlyFetchMock.mock.calls).toEqual(fetchMock.mock.calls);
+    expect(result).toEqual({ user: { id: 'u1' } });
+  });
+
+  it('should serve only the first boot', async () => {
+    const fetchMock = mockBootResponses({ first: true }, { second: true });
+    runEarlyBoot();
+
+    expect(await getBootData({ app: BootApp.Webapp })).toEqual({ first: true });
+    expect(await getBootData({ app: BootApp.Webapp })).toEqual({
+      second: true,
+    });
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+  });
+
+  it('should request boot again when the early request does not match', async () => {
+    const fetchMock = mockBootResponses({ first: true }, { second: true });
+    runEarlyBoot();
+
+    expect(await getBootData({ app: BootApp.Webapp, cachedExp })).toEqual({
+      second: true,
+    });
+    expect(fetchMock).toHaveBeenCalledTimes(2);
   });
 });

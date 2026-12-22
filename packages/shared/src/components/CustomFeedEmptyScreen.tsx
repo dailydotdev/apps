@@ -4,12 +4,8 @@ import { useRouter } from 'next/router';
 import { SharedFeedPage } from './utilities/common';
 import { cloudinaryCharmNotEnoughTags } from '../lib/image';
 import { webappUrl } from '../lib/constants';
-import {
-  DEFAULT_ALGORITHM_INDEX,
-  DEFAULT_ALGORITHM_KEY,
-  SearchControlHeader,
-} from './layout/common';
-import usePersistentContext from '../hooks/usePersistentContext';
+import { SearchControlHeader } from './layout/common';
+import { useFeedAlgorithm } from '../hooks/feed/useFeedAlgorithm';
 import { useLaptopLayout } from '../hooks/layout/useLaptopLayout';
 import { useAuthContext } from '../contexts/AuthContext';
 import {
@@ -20,12 +16,7 @@ import {
 export const CustomFeedEmptyScreen = (): ReactElement => {
   const router = useRouter();
   const { user } = useAuthContext();
-  const [selectedAlgo, setSelectedAlgo] = usePersistentContext(
-    DEFAULT_ALGORITHM_KEY,
-    DEFAULT_ALGORITHM_INDEX,
-    [0, 1],
-    DEFAULT_ALGORITHM_INDEX,
-  );
+  const [selectedAlgo, setSelectedAlgo] = useFeedAlgorithm();
   const setSelectedAlgoState: Dispatch<SetStateAction<number>> = (value) => {
     const nextValue = typeof value === 'function' ? value(selectedAlgo) : value;
     return setSelectedAlgo(nextValue);

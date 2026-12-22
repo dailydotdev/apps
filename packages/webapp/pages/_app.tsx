@@ -1,5 +1,5 @@
 import type { ReactElement, ReactNode } from 'react';
-import React, { useCallback, useEffect, useRef, useState } from 'react';
+import React, { memo, useCallback, useEffect, useRef, useState } from 'react';
 import type { AppProps } from 'next/app';
 import dynamic from 'next/dynamic';
 import Head from 'next/head';
@@ -67,9 +67,11 @@ import Seo, { defaultSeo, defaultSeoTitle, robotsProps } from '../next-seo';
 import useWebappVersion from '../hooks/useWebappVersion';
 import { getAppOrigin, getSiteOrigin, toJsonLd } from '../lib/seo';
 import { getOnboardingRedirect } from '../lib/onboardingRedirect';
+import { isBareEmbedRoute } from '../lib/bareEmbedRoute';
 import { PixelsProvider } from '../context/PixelsContext';
 import { redactSensitivePath } from '../lib/sensitivePages';
 import { Iubenda } from '../components/Iubenda';
+import { FeedAlgorithmPreload } from '../components/FeedAlgorithmPreload';
 
 structuredCloneJsonPolyfill();
 installDomMutationGuard();
@@ -141,6 +143,135 @@ const GLOBAL_SEO_JSON_LD = toJsonLd({
       },
     },
   ],
+});
+
+interface PageLayoutProps extends Pick<AppProps, 'Component' | 'pageProps'> {
+  canonical: string;
+  isLightTheme: boolean;
+  isStandaloneApp: boolean;
+  themeColor: string;
+  unreadText?: string;
+}
+
+// Memoized so the page and its layout render for what they read themselves,
+// not for every update of the app around them. The app's head tags render here
+// because the page's own must follow them on every update to win over them.
+const PageLayout = memo(function PageLayout({
+  Component,
+  pageProps,
+  canonical,
+  isLightTheme,
+  isStandaloneApp,
+  themeColor,
+  unreadText,
+}: PageLayoutProps): ReactElement {
+  const { getLayout, layoutProps = {} } = Component as ComponentGetLayout;
+  const seo = (pageProps?.seo || layoutProps.seo) as Record<string, unknown>;
+  const page = <Component {...pageProps} />;
+
+  return (
+    <>
+      <Head>
+        <meta
+          name="viewport"
+          // Pinch-zoom is kept in the browser for accessibility (WCAG 1.4.4)
+          // and only disabled when installed, to match native app behaviour.
+          content={
+            isStandaloneApp
+              ? 'initial-scale=1.0, width=device-width, viewport-fit=cover, maximum-scale=1.0, user-scalable=no'
+              : 'initial-scale=1.0, width=device-width, viewport-fit=cover'
+          }
+        />
+        <meta name="theme-color" content={themeColor} />
+        <meta
+          name="apple-mobile-web-app-status-bar-style"
+          content={isLightTheme ? 'default' : 'black'}
+        />
+
+        <meta name="application-name" content="daily.dev" />
+        <meta name="apple-mobile-web-app-capable" content="yes" />
+        <meta name="apple-mobile-web-app-title" content="daily.dev" />
+        <meta name="format-detection" content="telephone=no" />
+        <meta name="mobile-web-app-capable" content="yes" />
+        <meta name="slack-app-id" content="A07AM7XC529" />
+        <meta
+          name="apple-itunes-app"
+          content={`app-id=6740634400, app-argument=${canonical}`}
+        />
+        <meta
+          name="facebook-domain-verification"
+          content="78sk2yqe8k6z8uznxwj6q82gklhy42"
+        />
+
+        <link
+          rel="apple-touch-icon"
+          sizes="180x180"
+          href={fromCDN('/apple-touch-icon.png')}
+        />
+        <link
+          rel="icon"
+          type="image/png"
+          sizes="32x32"
+          href={fromCDN('/favicon-32x32.png')}
+        />
+        <link
+          rel="icon"
+          type="image/png"
+          sizes="16x16"
+          href={fromCDN('/favicon-16x16.png')}
+        />
+        <link rel="manifest" href="/manifest.json" />
+        <link
+          rel="sitemap"
+          type="application/xml"
+          title="Sitemap"
+          href="/sitemap.xml"
+        />
+        <link rel="llms-txt" href="/llms.txt" />
+        <link
+          rel="alternate"
+          type="text/plain"
+          href="/llms.txt"
+          title="LLM-friendly site directory"
+        />
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: GLOBAL_SEO_JSON_LD }}
+        />
+
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `window.addEventListener('load', () => { window.windowLoaded = true; }, {
+      once: true,
+    });`,
+          }}
+        />
+
+        <link rel="preconnect" href="https://api.daily.dev" />
+        <link rel="preconnect" href="https://media.daily.dev" />
+        <link rel="dns-prefetch" href="https://connect.facebook.net" />
+        <link rel="dns-prefetch" href="https://www.googletagmanager.com" />
+        <link rel="dns-prefetch" href="https://static.hotjar.com" />
+        <link rel="dns-prefetch" href="https://static.ads-twitter.com" />
+        <link rel="dns-prefetch" href="https://www.redditstatic.com" />
+        <link rel="dns-prefetch" href="https://analytics.tiktok.com" />
+      </Head>
+      <DefaultSeo
+        {...Seo}
+        {...defaultSeo}
+        title={defaultSeoTitle}
+        canonical={canonical}
+        openGraph={{
+          ...Seo.openGraph,
+          url: canonical,
+        }}
+        titleTemplate={unreadText ? `(${unreadText}) %s` : '%s'}
+        robotsProps={robotsProps}
+      />
+      {!!seo && <NextSeo robotsProps={robotsProps} {...seo} />}
+      {getLayout ? getLayout(page, pageProps, layoutProps) : page}
+    </>
+  );
 });
 
 function InternalApp({ Component, pageProps, router }: AppProps): ReactElement {
@@ -267,14 +398,9 @@ function InternalApp({ Component, pageProps, router }: AppProps): ReactElement {
     };
   }, [feedbackModal, closeFeedbackModal, router.events]);
 
-  const getLayout =
-    (Component as ComponentGetLayout).getLayout || ((page) => page);
-  const { layoutProps } = Component as ComponentGetLayout;
-
   const { themeColor } = useThemedAsset();
   const isLightTheme = useIsLightTheme();
   const isStandaloneApp = useIsStandaloneApp();
-  const seo = (pageProps?.seo || layoutProps?.seo) as Record<string, unknown>;
 
   const isImageGenerator = router.pathname.startsWith('/image-generator');
   const canonical = canonicalFromRouter(router);
@@ -287,107 +413,18 @@ function InternalApp({ Component, pageProps, router }: AppProps): ReactElement {
       reloadOnOnline={false}
     >
       <>
-        <Head>
-          <meta
-            name="viewport"
-            // Pinch-zoom is kept in the browser for accessibility (WCAG 1.4.4)
-            // and only disabled when installed, to match native app behaviour.
-            content={
-              isStandaloneApp
-                ? 'initial-scale=1.0, width=device-width, viewport-fit=cover, maximum-scale=1.0, user-scalable=no'
-                : 'initial-scale=1.0, width=device-width, viewport-fit=cover'
-            }
-          />
-          <meta name="theme-color" content={themeColor} />
-          <meta
-            name="apple-mobile-web-app-status-bar-style"
-            content={isLightTheme ? 'default' : 'black'}
-          />
-
-          <meta name="application-name" content="daily.dev" />
-          <meta name="apple-mobile-web-app-capable" content="yes" />
-          <meta name="apple-mobile-web-app-title" content="daily.dev" />
-          <meta name="format-detection" content="telephone=no" />
-          <meta name="mobile-web-app-capable" content="yes" />
-          <meta name="slack-app-id" content="A07AM7XC529" />
-          <meta
-            name="apple-itunes-app"
-            content={`app-id=6740634400, app-argument=${canonical}`}
-          />
-          <meta
-            name="facebook-domain-verification"
-            content="78sk2yqe8k6z8uznxwj6q82gklhy42"
-          />
-
-          <link
-            rel="apple-touch-icon"
-            sizes="180x180"
-            href={fromCDN('/apple-touch-icon.png')}
-          />
-          <link
-            rel="icon"
-            type="image/png"
-            sizes="32x32"
-            href={fromCDN('/favicon-32x32.png')}
-          />
-          <link
-            rel="icon"
-            type="image/png"
-            sizes="16x16"
-            href={fromCDN('/favicon-16x16.png')}
-          />
-          <link rel="manifest" href="/manifest.json" />
-          <link
-            rel="sitemap"
-            type="application/xml"
-            title="Sitemap"
-            href="/sitemap.xml"
-          />
-          <link rel="llms-txt" href="/llms.txt" />
-          <link
-            rel="alternate"
-            type="text/plain"
-            href="/llms.txt"
-            title="LLM-friendly site directory"
-          />
-          <script
-            type="application/ld+json"
-            dangerouslySetInnerHTML={{ __html: GLOBAL_SEO_JSON_LD }}
-          />
-
-          <script
-            dangerouslySetInnerHTML={{
-              __html: `window.addEventListener('load', () => { window.windowLoaded = true; }, {
-      once: true,
-    });`,
-            }}
-          />
-
-          <link rel="preconnect" href="https://api.daily.dev" />
-          <link rel="preconnect" href="https://media.daily.dev" />
-          <link rel="dns-prefetch" href="https://connect.facebook.net" />
-          <link rel="dns-prefetch" href="https://www.googletagmanager.com" />
-          <link rel="dns-prefetch" href="https://static.hotjar.com" />
-          <link rel="dns-prefetch" href="https://static.ads-twitter.com" />
-          <link rel="dns-prefetch" href="https://www.redditstatic.com" />
-          <link rel="dns-prefetch" href="https://analytics.tiktok.com" />
-        </Head>
-        <DefaultSeo
-          {...Seo}
-          {...defaultSeo}
-          title={defaultSeoTitle}
-          canonical={canonical}
-          openGraph={{
-            ...Seo.openGraph,
-            url: canonical,
-          }}
-          titleTemplate={unreadCount ? `(${unreadText}) %s` : '%s'}
-          robotsProps={robotsProps}
-        />
-        {!!seo && <NextSeo robotsProps={robotsProps} {...seo} />}
+        <FeedAlgorithmPreload />
         <LazyModalElement />
         <DndContextProvider>
-          {getLayout(<Component {...pageProps} />, pageProps, layoutProps)}
+          <PageLayout
+            Component={Component}
+            pageProps={pageProps}
+            canonical={canonical}
+            isLightTheme={isLightTheme}
+            isStandaloneApp={isStandaloneApp}
+            themeColor={themeColor}
+            unreadText={unreadCount ? unreadText : undefined}
+          />
         </DndContextProvider>
         {shouldShowLogin && (
           <AuthModal
@@ -403,26 +440,6 @@ function InternalApp({ Component, pageProps, router }: AppProps): ReactElement {
     </SerwistProvider>
   );
 }
-
-/**
- * Pages under `/dev/*` are internal review surfaces that don't need the
- * full app shell (BootDataProvider, Serwist offline page, auth, etc.).
- * They hit production APIs that won't accept localhost cookies, so we
- * short-circuit to a minimal QueryClient-only tree.
- */
-const isDevReviewRoute = (pathname: string | undefined): boolean =>
-  !!pathname && pathname.startsWith('/dev/');
-
-/**
- * `/embed/mf` is loaded as an iframe by the extension and
- * must load as fast as possible, and `/embed/chatgpt/post` renders inside
- * ChatGPT. They need none of the app shell (boot, auth,
- * providers), so they share the minimal short-circuit tree.
- */
-const isBareEmbedRoute = (pathname: string | undefined): boolean =>
-  isDevReviewRoute(pathname) ||
-  pathname === '/embed/mf' ||
-  pathname === '/embed/chatgpt/post';
 
 export default function App(
   props: AppProps<{ dehydratedState: DehydratedState }>,

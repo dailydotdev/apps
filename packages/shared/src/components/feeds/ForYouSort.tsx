@@ -1,13 +1,12 @@
 import type { ReactElement, ReactNode } from 'react';
 import React, { useCallback } from 'react';
 import classNames from 'classnames';
-import usePersistentContext from '../../hooks/usePersistentContext';
-import { useSettingsContext } from '../../contexts/SettingsContext';
 import {
-  algorithms,
   DEFAULT_ALGORITHM_INDEX,
-  DEFAULT_ALGORITHM_KEY,
-} from '../layout/common';
+  useFeedAlgorithm,
+} from '../../hooks/feed/useFeedAlgorithm';
+import { useSettingsContext } from '../../contexts/SettingsContext';
+import { algorithms } from '../layout/common';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -33,12 +32,7 @@ export interface ForYouSort {
 /** The feed's sort, held where the sort dropdown has always kept it. */
 export const useForYouSort = (onChange?: () => void): ForYouSort => {
   const { sortingEnabled } = useSettingsContext();
-  const [selectedAlgo, setSelectedAlgo] = usePersistentContext(
-    DEFAULT_ALGORITHM_KEY,
-    DEFAULT_ALGORITHM_INDEX,
-    [0, 1],
-    DEFAULT_ALGORITHM_INDEX,
-  );
+  const [selectedAlgo, setSelectedAlgo] = useFeedAlgorithm();
   const onSelect = useCallback(
     (index: number) => {
       if (index !== selectedAlgo) {
