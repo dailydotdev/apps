@@ -95,11 +95,14 @@ export const isWebView = (): boolean => {
   return isInAppBrowser || advancedInAppDetection();
 };
 
+// Google blocks its sign-in inside in-app browsers, so those only get GitHub.
+const isGoogleBlocked = (): boolean => !isIOSNative() && isWebView();
+
 const getSignupProviders = (preferGithub: boolean) => {
   if (isIOSNative()) {
     return [providerMap.google, providerMap.apple];
   }
-  if (isWebView()) {
+  if (isGoogleBlocked()) {
     return [providerMap.github];
   }
   // Developer-first audiences convert better when GitHub leads the OAuth list.
@@ -347,6 +350,11 @@ export const OnboardingRegistrationForm = ({
           </li>
         ))}
       </ul>
+      {isGoogleBlocked() && (
+        <p className="text-center text-text-tertiary typo-footnote">
+          Using Google? Open this page in your browser to sign in.
+        </p>
+      )}
       {!isSinglePrimary && (
         <OrDivider
           className={{

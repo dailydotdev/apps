@@ -238,6 +238,8 @@ const RegistrationForm = ({
       }
     },
   });
+  const isEmailTaken =
+    alreadyExists || /already exists/i.test(hints?.['traits.email'] ?? '');
 
   const onSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -551,7 +553,7 @@ const RegistrationForm = ({
             }}
             rightIcon={isEmailFilled && !isStartups ? successIcon : undefined}
           />
-          {emailSuggestion && !hints?.['traits.email'] && !alreadyExists && (
+          {emailSuggestion && !hints?.['traits.email'] && !isEmailTaken && (
             <p className="-mt-5 w-full px-2 text-text-tertiary typo-caption1">
               Did you mean{' '}
               <button
@@ -564,21 +566,21 @@ const RegistrationForm = ({
               ?
             </p>
           )}
-          {!isStartups && hints?.['traits.email'] && !alreadyExists && (
+          {!isStartups && hints?.['traits.email'] && !isEmailTaken && (
             <Alert
               className="-mt-4 mb-3 min-w-full"
               type={AlertType.Error}
               title={hints['traits.email']}
             />
           )}
-          {!isStartups && alreadyExists && (
+          {!isStartups && isEmailTaken && (
             <Alert
               className="-mt-4 mb-3 min-w-full"
               type={AlertType.Error}
               flexDirection="flex-row"
             >
               <AlertParagraph className="!mt-0 flex-1">
-                Email is taken. Existing user?{' '}
+                This email already has an account.{' '}
                 <button
                   type="button"
                   onClick={(e) =>

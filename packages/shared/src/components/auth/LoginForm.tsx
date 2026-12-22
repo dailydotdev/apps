@@ -105,6 +105,7 @@ function LoginForm({
   const [turnstileError, setTurnstileError] = useState(false);
   const [isVerifyingTurnstile, setIsVerifyingTurnstile] = useState(false);
   const isTurnstileInteractiveRef = useRef(false);
+  const [isTurnstileInteractive, setIsTurnstileInteractive] = useState(false);
   const [turnstileErrorLoading, setTurnstileErrorLoading] = useState(false);
   const turnstileTheme = useTurnstileTheme();
   const [hasEngaged, setHasEngaged] = useState(false);
@@ -116,6 +117,10 @@ function LoginForm({
   };
   const [fieldErrors, setFieldErrors] = useState<LoginFieldErrors>({});
   const turnstileSiteKey = process.env.NEXT_PUBLIC_TURNSTILE_KEY ?? '';
+  const hintText =
+    hint === labels.auth.error.generic
+      ? 'Something went wrong on our end. Please try again.'
+      : hint;
   const logRef = useRef(logEvent);
   logRef.current = logEvent;
 
@@ -194,6 +199,9 @@ function LoginForm({
             outcome: waitExtra.outcome,
           }),
         });
+        if (!isTurnstileInteractiveRef.current) {
+          turnstileRef.current?.reset();
+        }
         setTurnstileError(true);
         return;
       }
@@ -288,10 +296,13 @@ function LoginForm({
           }}
           onBeforeInteractive={() => {
             isTurnstileInteractiveRef.current = true;
+            setIsTurnstileInteractive(true);
           }}
           onAfterInteractive={() => {
             isTurnstileInteractiveRef.current = false;
+            setIsTurnstileInteractive(false);
           }}
+          onSuccess={() => setTurnstileError(false)}
         />
       )}
       {turnstileErrorLoading && hasEngaged && (
@@ -305,7 +316,11 @@ function LoginForm({
         <Alert
           className="mt-3"
           type={AlertType.Error}
-          title="Please complete the security check."
+          title={
+            isTurnstileInteractive
+              ? 'Complete the security check above.'
+              : "Still checking you're human. Try again in a moment."
+          }
         />
       )}
       {hint && !isStartups && (
@@ -313,8 +328,8 @@ function LoginForm({
           <AlertParagraph className="!mt-0 flex-1">
             {hint === labels.auth.error.invalidEmailOrPassword ? (
               <>
-                The email or password you entered doesn&apos;t match our
-                records. Please try again or{' '}
+                Wrong email or password. Used Google or GitHub before? Sign in
+                with that, or{' '}
                 <ClickableText
                   onClick={onSignup}
                   className="font-bold !text-text-primary underline hover:no-underline"
@@ -323,7 +338,7 @@ function LoginForm({
                 </ClickableText>
               </>
             ) : (
-              'Something went wrong on our end. Please try again.'
+              hintText
             )}
           </AlertParagraph>
         </Alert>

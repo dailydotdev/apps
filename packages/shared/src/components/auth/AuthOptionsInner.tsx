@@ -26,7 +26,7 @@ import {
 } from '../../lib/betterAuth';
 import {
   getSocialAuthCallbackError,
-  GITHUB_EMAIL_NOT_VERIFIED_ERROR,
+  getSocialAuthErrorMessage,
   hasSocialAuthBootUser,
   IN_APP_BROWSER_AUTH_MESSAGE,
   refetchSocialAuthBoot,
@@ -74,6 +74,7 @@ import { useAuthData } from '../../contexts/AuthDataContext';
 import { getUserActions } from '../../graphql/actions';
 import { optOutGamification } from '../../graphql/settings';
 import { redirectToApp } from '../../features/onboarding/lib/utils';
+import { ClickableText } from '../buttons/ClickableText';
 import {
   DATE_SINCE_ACTIONS_REQUIRED,
   onboardingCompletedActions,
@@ -591,10 +592,7 @@ function AuthOptionsInner({
     const callbackError = getSocialAuthCallbackError(e?.data);
     const callbackData =
       typeof e?.data === 'object' ? JSON.stringify(e.data) : undefined;
-    const socialErrorMessage =
-      callbackError === GITHUB_EMAIL_NOT_VERIFIED_ERROR
-        ? labels.auth.error.githubEmailNotVerified
-        : SOCIAL_AUTH_RETRY_MESSAGE;
+    const socialErrorMessage = getSocialAuthErrorMessage(callbackError);
 
     let boot;
     try {
@@ -1006,6 +1004,19 @@ function AuthOptionsInner({
     onSetActiveDisplay(defaultDisplay);
   };
 
+  const onExistingEmailLogin = (existingEmail?: string) => {
+    if (existingEmail) {
+      setEmail(existingEmail);
+      setIsEmailLogin(true);
+    }
+    onAuthStateUpdate?.({
+      isLoginFlow: true,
+      defaultDisplay: AuthDisplay.Default,
+      ...(existingEmail && { email: existingEmail }),
+    });
+    setActiveDisplay(AuthDisplay.Default);
+  };
+
   const onEmailLogin: typeof onPasswordLogin = (params) => {
     setEmail(params.identifier);
     onPasswordLogin(params);
@@ -1107,18 +1118,7 @@ function AuthOptionsInner({
                   }
                 : undefined
             }
-            onExistingEmailLoginClick={(existingEmail) => {
-              if (existingEmail) {
-                setEmail(existingEmail);
-                setIsEmailLogin(true);
-              }
-              onAuthStateUpdate?.({
-                isLoginFlow: true,
-                defaultDisplay: AuthDisplay.Default,
-                ...(existingEmail && { email: existingEmail }),
-              });
-              setActiveDisplay(AuthDisplay.Default);
-            }}
+            onExistingEmailLoginClick={onExistingEmailLogin}
             onSignup={(params) => {
               setEmail(params['traits.email']);
               return onRegister(params);
@@ -1272,6 +1272,21 @@ function AuthOptionsInner({
               emailVerificationReturn === AuthDisplay.Default
             }
           />
+          {emailVerificationReturn === AuthDisplay.Registration &&
+            !isStartups && (
+              // Signing up with an email that already has an account lands
+              // here too, since the API won't say the account exists, and no
+              // code is ever sent.
+              <p className="mt-4 text-center text-text-tertiary typo-callout">
+                Already have an account?{' '}
+                <ClickableText
+                  className="inline-flex font-bold !text-text-primary underline hover:no-underline"
+                  onClick={() => onExistingEmailLogin(email)}
+                >
+                  Log in
+                </ClickableText>
+              </p>
+            )}
         </Tab>
       </TabContainer>
     </div>
