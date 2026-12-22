@@ -28,6 +28,7 @@ import { ToggleClickbaitShield } from '../buttons/ToggleClickbaitShield';
 import { Origin } from '../../lib/log';
 import { IntroQuestButton } from '../filters/IntroQuestButton';
 import { useLaptopLayout } from '../../hooks/layout/useLaptopLayout';
+import { DEFAULT_ALGORITHM_INDEX } from '../../hooks/feed/useFeedAlgorithm';
 import { FeedExplainSwitch } from '../../features/feedExplain/components/FeedExplainSwitch';
 
 type State<T> = [T, Dispatch<SetStateAction<T>>];
@@ -54,9 +55,6 @@ export const periods = [
   { value: 365, text: 'Last year' },
 ];
 export const periodTexts = periods.map((period) => period.text);
-
-export const DEFAULT_ALGORITHM_KEY = 'feed:algorithm';
-export const DEFAULT_ALGORITHM_INDEX = 0;
 
 export const SearchControlHeader = ({
   feedName,

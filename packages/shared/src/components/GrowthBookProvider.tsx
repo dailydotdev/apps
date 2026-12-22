@@ -6,17 +6,14 @@ import React, {
   useState,
   createContext,
   useCallback,
+  useMemo,
 } from 'react';
 import { useMutation } from '@tanstack/react-query';
 import type {
   Context,
   GrowthBookContextValue,
 } from '@growthbook/growthbook-react';
-import {
-  GrowthBook,
-  GrowthBookContext,
-  GrowthBookProvider as Provider,
-} from '@growthbook/growthbook-react';
+import { GrowthBook, GrowthBookContext } from '@growthbook/growthbook-react';
 import type { WidenPrimitives, JSONValue } from '@growthbook/growthbook';
 import { isGBDevMode, isProduction } from '../lib/constants';
 import type { BootApp, BootCacheData } from '../lib/boot';
@@ -102,6 +99,17 @@ export const GrowthBookProvider = ({
       }),
   );
 
+  // The library's own provider hands out a new context value whenever its
+  // parent renders. This one changes only when GrowthBook reports a change.
+  const [growthBookContext, setGrowthBookContext] =
+    useState<GrowthBookContextValue>({ growthbook: gb });
+
+  useEffect(() => {
+    gb.setRenderer(() => setGrowthBookContext({ growthbook: gb }));
+
+    return () => gb.setRenderer(() => {});
+  }, [gb]);
+
   useEffect(() => {
     if (gb && experimentation?.features) {
       const currentFeats = gb.getFeatures?.();
@@ -169,25 +177,33 @@ export const GrowthBookProvider = ({
         firstVisit: user.firstVisit,
       };
     }
-    gb.setAttributes(atts);
+
+    // Every update re-renders all that reads a flag, and boot brings the same
+    // user again as a new object.
+    if (JSON.stringify(atts) !== JSON.stringify(gb.getAttributes())) {
+      gb.setAttributes(atts);
+    }
   }, [app, user, deviceId, gb, version, experimentation?.a, isMobile]);
 
-  const featuresReadyContext: FeaturesReadyContextValue = {
-    ready,
-    // Fails open: a boot that answered without features, or failed, has
-    // nothing left to wait for.
-    settled:
-      ready ||
-      ((isBootSettled || !!experimentation) && !experimentation?.features),
-    getFeatureValue: useCallback(
-      (feature) => gb.getFeatureValue(feature.id, feature.defaultValue),
-      [gb],
-    ),
-  };
+  // Fails open: a boot that answered without features, or failed, has
+  // nothing left to wait for.
+  const settled =
+    ready ||
+    ((isBootSettled || !!experimentation) && !experimentation?.features);
+  const getFeatureValue: GetFeatureValue = useCallback(
+    (feature) => gb.getFeatureValue(feature.id, feature.defaultValue),
+    [gb],
+  );
+  const featuresReadyContext = useMemo<FeaturesReadyContextValue>(
+    () => ({ ready, settled, getFeatureValue }),
+    [ready, settled, getFeatureValue],
+  );
 
   return (
     <FeaturesReadyContext.Provider value={featuresReadyContext}>
-      <Provider growthbook={gb}>{children}</Provider>
+      <GrowthBookContext.Provider value={growthBookContext}>
+        {children}
+      </GrowthBookContext.Provider>
     </FeaturesReadyContext.Provider>
   );
 };

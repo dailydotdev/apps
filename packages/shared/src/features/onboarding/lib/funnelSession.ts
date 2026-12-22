@@ -56,14 +56,18 @@ const hasStep = (funnel: FunnelJSON, stepId: FunnelStep['id']): boolean =>
  * Picks up the visitor's funnel session if it is recent, belongs to the same
  * user and funnel version, and otherwise starts a new one. A signup changes
  * the user, so it starts a new session, as the server-side sessions did.
+ * A step from the URL wins over the stored one: it is the step the visitor
+ * last saw, after going back or once the session expired too.
  */
 export const getOrCreateFunnelSession = ({
   funnel,
   userKey,
+  urlStepId,
   now = Date.now(),
 }: {
   funnel: FunnelJSON;
   userKey: string | undefined;
+  urlStepId?: FunnelStep['id'] | null;
   now?: number;
 }): FunnelSession => {
   const stored = readSession();
@@ -89,7 +93,9 @@ export const getOrCreateFunnelSession = ({
 
   writeSession(session);
 
-  return { id: session.id, initialStepId: session.currentStep };
+  const urlStep = urlStepId && hasStep(funnel, urlStepId) ? urlStepId : null;
+
+  return { id: session.id, initialStepId: urlStep ?? session.currentStep };
 };
 
 export const saveFunnelSessionStep = (

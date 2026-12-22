@@ -1,7 +1,7 @@
-import { createContextProvider } from '@kickass-coderz/react';
 import { useRouter } from 'next/router';
 import type { Dispatch, SetStateAction } from 'react';
 import { useCallback, useEffect, useState } from 'react';
+import { createContextProvider } from '../lib/createContextProvider';
 import type { Post } from '../graphql/posts';
 import type { Origin } from '../lib/log';
 import { safeContextHookExport } from '../lib/func';

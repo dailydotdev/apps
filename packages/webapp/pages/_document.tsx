@@ -7,6 +7,9 @@ import type {
 } from 'next/document';
 import NextDocument, { Html, Head, Main, NextScript } from 'next/document';
 import { ServerIconsProvider } from '@dailydotdev/shared/src/components/SpriteIcon';
+import { getEarlyBootScript } from '@dailydotdev/shared/src/lib/boot';
+import { isLocalhost } from '@dailydotdev/shared/src/lib/config';
+import { isBareEmbedRoute } from '../lib/bareEmbedRoute';
 
 const CHATGPT_EMBED_PAGES = ['/embed/chatgpt/post'];
 
@@ -22,15 +25,23 @@ const spriteStarterId = iconSymbols.keys().next().value;
 
 type Props = DocumentProps & {
   isChatGptEmbed?: boolean;
+  shouldBootEarly?: boolean;
   serverIcons?: string;
 };
 
-const Document = ({ isChatGptEmbed, serverIcons }: Props): ReactElement => (
+const Document = ({
+  isChatGptEmbed,
+  shouldBootEarly,
+  serverIcons,
+}: Props): ReactElement => (
   <Html>
     <Head>
       {isChatGptEmbed && (
         // eslint-disable-next-line @next/next/no-sync-scripts
         <script src="/embed/chatgpt/bootstrap.js" />
+      )}
+      {shouldBootEarly && (
+        <script dangerouslySetInnerHTML={{ __html: getEarlyBootScript() }} />
       )}
     </Head>
     <body>
@@ -57,7 +68,8 @@ const Document = ({ isChatGptEmbed, serverIcons }: Props): ReactElement => (
 Document.getInitialProps = async (
   ctx: DocumentContext,
 ): Promise<
-  DocumentInitialProps & { isChatGptEmbed: boolean; serverIcons: string }
+  DocumentInitialProps &
+    Required<Pick<Props, 'isChatGptEmbed' | 'shouldBootEarly' | 'serverIcons'>>
 > => {
   const icons = new Set<string>();
   const { renderPage } = ctx;
@@ -78,6 +90,8 @@ Document.getInitialProps = async (
   return {
     ...initialProps,
     isChatGptEmbed: CHATGPT_EMBED_PAGES.includes(ctx.pathname),
+    // Localhost calls the API through a rewrite the server doesn't know of.
+    shouldBootEarly: !isLocalhost && !isBareEmbedRoute(ctx.pathname),
     serverIcons: [...icons].map((id) => iconSymbols.get(id) ?? '').join(''),
   };
 };

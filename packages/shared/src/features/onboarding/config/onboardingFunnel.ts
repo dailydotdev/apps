@@ -1,5 +1,6 @@
 import type { FunnelJSON } from '../types/funnel';
 import { ThemeMode } from '../../../contexts/SettingsContext';
+import { REQUIRED_TAGS_THRESHOLD } from '../../../components/onboarding/common';
 import {
   COMPLETED_STEP_ID,
   FunnelStepTransitionType,
@@ -87,7 +88,7 @@ export const ONBOARDING_FUNNEL = {
           parameters: {
             headline: 'Pick tags that are relevant to you',
             cta: '',
-            minimumRequirement: 5,
+            minimumRequirement: REQUIRED_TAGS_THRESHOLD,
           },
           transitions: [
             {

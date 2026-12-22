@@ -41,6 +41,12 @@ interface SquadPostAuthorProps {
   date?: string;
   isUserSource?: boolean;
   showSkeletonWhenMissing?: boolean;
+  /**
+   * For narrow lists (e.g. the post sidebar): drops the @handle and moves the
+   * date next to the reputation badge, so the name gets the whole first row
+   * instead of name, handle and date all truncating against each other.
+   */
+  compact?: boolean;
 }
 
 const SquadPostAuthorSkeleton = ({
@@ -68,6 +74,7 @@ function SquadPostAuthor({
   date,
   isUserSource = false,
   showSkeletonWhenMissing = true,
+  compact = false,
 }: SquadPostAuthorProps): ReactElement | null {
   const isMobile = useViewSize(ViewSize.MobileXL);
   const authorId = author?.id || '';
@@ -149,15 +156,29 @@ function SquadPostAuthor({
               clickable={false}
             />
           )}
-          <TruncateText title={`@${author.username}`} translate="no">
-            @{author.username}
-          </TruncateText>
-          {!!date && <Separator className="!mx-0" />}
-          {!!date && <DateFormat date={date} type={TimeFormatType.Post} />}
+          {!compact && (
+            <TruncateText title={`@${author.username}`} translate="no">
+              @{author.username}
+            </TruncateText>
+          )}
+          {!compact && !!date && <Separator className="!mx-0" />}
+          {!compact && !!date && (
+            <DateFormat date={date} type={TimeFormatType.Post} />
+          )}
         </div>
         <div className="flex w-full">
-          <div className="flex gap-1">
+          <div className={classNames('flex gap-1', compact && 'items-center')}>
             <ReputationUserBadge user={author} />
+            {compact && !!date && (
+              <>
+                <Separator className="!mx-0 text-text-quaternary" />
+                <DateFormat
+                  className="shrink-0 text-text-quaternary typo-footnote"
+                  date={date}
+                  type={TimeFormatType.Post}
+                />
+              </>
+            )}
             {!!author.companies?.length && (
               <VerifiedCompanyUserBadge user={author} />
             )}

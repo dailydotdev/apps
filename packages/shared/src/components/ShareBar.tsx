@@ -1,6 +1,6 @@
 import type { ReactElement } from 'react';
 import React, { useContext, useMemo, useState } from 'react';
-import { CopyIcon, FacebookIcon, TwitterIcon, WhatsappIcon } from './icons';
+import { CopyIcon, LinkedInIcon, TwitterIcon, WhatsappIcon } from './icons';
 import type { Post } from '../graphql/posts';
 import { getPostToShare } from '../graphql/posts';
 import { useCopyPostLink } from '../hooks/useCopyPostLink';
@@ -13,7 +13,8 @@ import { LogEvent, Origin } from '../lib/log';
 import { LazyModal } from './modals/common/types';
 import { useLazyModal } from '../hooks/useLazyModal';
 import type { Squad } from '../graphql/sources';
-import { SocialShareButton } from './widgets/SocialShareButton';
+import { ShareText, SocialShareButton } from './widgets/SocialShareButton';
+import { TextSnapshotButton } from '../features/snapshot/TextSnapshotButton';
 import { SlackShareButton } from './widgets/SlackShareButton';
 import { getShareableSquads, SquadsToShare } from './squads/SquadsToShare';
 import { Button } from './buttons/Button';
@@ -98,6 +99,9 @@ export default function ShareBar({ post }: ShareBarProps): ReactElement {
         Would you recommend this post?
       </h4>
       <div className="grid grid-cols-4 gap-2 gap-y-4">
+        {/* Ordered by how many people complete a share from each option
+            (last 90 days). Slack goes after the fold: most clicks hit
+            "connect a workspace" and only a few go on to share. */}
         <SocialShareButton
           size={ButtonSize.Medium}
           variant={ButtonVariant.Tertiary}
@@ -111,11 +115,48 @@ export default function ShareBar({ post }: ShareBarProps): ReactElement {
           }
           label={copying ? 'Copied!' : 'Copy link'}
         />
-        <SlackShareButton
-          post={post}
-          origin={Origin.ShareBar}
+        {post.summary ? (
+          // Image snapshots are the most used share after copy link, and the
+          // card credits daily.dev wherever it is pasted (LinkedIn, X, Slack).
+          <div className="group flex w-16 flex-col items-center">
+            <TextSnapshotButton
+              ariaLabel="Share the TLDR as an image"
+              className=""
+              filename={`daily-summary-${post.id}`}
+              origin={Origin.ShareBar}
+              post={post}
+              size={ButtonSize.Medium}
+              text={post.summary}
+              variant={ButtonVariant.Tertiary}
+            >
+              <ShareText
+                aria-hidden
+                className="mt-1.5 max-w-16 text-center transition-colors typo-caption1 group-hover:text-text-primary"
+                onClick={(event) =>
+                  event.currentTarget.parentElement
+                    ?.querySelector('button')
+                    ?.click()
+                }
+              >
+                Snapshot
+              </ShareText>
+            </TextSnapshotButton>
+          </div>
+        ) : (
+          <SocialShareButton
+            size={ButtonSize.Medium}
+            variant={ButtonVariant.Tertiary}
+            icon={<LinkedInIcon />}
+            onClick={() => onClick(ShareProvider.LinkedIn)}
+            label="LinkedIn"
+          />
+        )}
+        <SocialShareButton
           size={ButtonSize.Medium}
           variant={ButtonVariant.Tertiary}
+          icon={<TwitterIcon />}
+          onClick={() => onClick(ShareProvider.Twitter)}
+          label="X"
         />
         <SocialShareButton
           size={ButtonSize.Medium}
@@ -125,19 +166,11 @@ export default function ShareBar({ post }: ShareBarProps): ReactElement {
           onClick={() => onClick(ShareProvider.WhatsApp)}
           label="WhatsApp"
         />
-        <SocialShareButton
+        <SlackShareButton
+          post={post}
+          origin={Origin.ShareBar}
           size={ButtonSize.Medium}
           variant={ButtonVariant.Tertiary}
-          icon={<FacebookIcon secondary />}
-          onClick={() => onClick(ShareProvider.Facebook)}
-          label="Facebook"
-        />
-        <SocialShareButton
-          size={ButtonSize.Medium}
-          variant={ButtonVariant.Tertiary}
-          icon={<TwitterIcon />}
-          onClick={() => onClick(ShareProvider.Twitter)}
-          label="X"
         />
         <SquadsToShare
           size={ButtonSize.Medium}

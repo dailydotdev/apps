@@ -2,7 +2,11 @@ import type { ReactElement } from 'react';
 import React, { useState } from 'react';
 import classNames from 'classnames';
 import { FeedPreviewControls } from '../feeds';
-import { OnboardingHeadline, REQUIRED_TAGS_THRESHOLD } from './common';
+import {
+  OnboardingHeadline,
+  OnboardingSubheadline,
+  REQUIRED_TAGS_THRESHOLD,
+} from './common';
 import { Origin } from '../../lib/log';
 import Feed from '../Feed';
 import { OtherFeedPage, RequestKey } from '../../lib/query';
@@ -57,15 +61,20 @@ export const EditTag = ({
   const searchTags = searchResult?.searchTags.tags || [];
 
   const resolvedHeadline = headline || 'Pick tags that are relevant to you';
+  const minimumCopy = `Pick at least ${requiredTags} to personalize your feed.`;
 
   return (
     <>
       {isOnboarding ? (
-        <OnboardingHeadline>{resolvedHeadline}</OnboardingHeadline>
+        <div className="flex w-full flex-col items-center gap-3">
+          <OnboardingHeadline>{resolvedHeadline}</OnboardingHeadline>
+          <OnboardingSubheadline>{minimumCopy}</OnboardingSubheadline>
+        </div>
       ) : (
-        <h2 className="text-center font-bold typo-large-title">
-          {resolvedHeadline}
-        </h2>
+        <div className="flex flex-col items-center gap-2 text-center">
+          <h2 className="font-bold typo-large-title">{resolvedHeadline}</h2>
+          <p className="text-text-secondary typo-body">{minimumCopy}</p>
+        </div>
       )}
       <div className="flex w-full flex-col items-center">
         <TagSelection

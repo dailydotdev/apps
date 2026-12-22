@@ -1,6 +1,5 @@
-import { useTimeout } from '@kickass-coderz/react';
 import classNames from 'classnames';
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import type { Product } from '../graphql/njord';
 import { Image } from './image/Image';
 import { Portal } from './tooltips/Portal';
@@ -18,9 +17,14 @@ export const AnimatedAward = ({
   alt,
   onDone,
 }: AnimatedAwardProps) => {
-  useTimeout(() => {
-    onDone?.();
-  }, 1000);
+  const onDoneRef = useRef(onDone);
+  onDoneRef.current = onDone;
+
+  useEffect(() => {
+    const timeout = setTimeout(() => onDoneRef.current?.(), 1000);
+
+    return () => clearTimeout(timeout);
+  }, []);
 
   if (!src) {
     return null;

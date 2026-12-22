@@ -1,4 +1,4 @@
-import type { ReactElement } from 'react';
+import type { Dispatch, ReactElement, SetStateAction } from 'react';
 import React, { useContext, useEffect, useRef, useState } from 'react';
 import classNames from 'classnames';
 import {
@@ -29,7 +29,10 @@ import { postLogEvent } from '@dailydotdev/shared/src/lib/feed';
 import { useKeyboardNavigation } from '@dailydotdev/shared/src/hooks/useKeyboardNavigation';
 import { useSharePost } from '@dailydotdev/shared/src/hooks/useSharePost';
 import { LazyModal } from '@dailydotdev/shared/src/components/modals/common/types';
-import { useLazyModal } from '@dailydotdev/shared/src/hooks/useLazyModal';
+import {
+  useActiveModal,
+  useLazyModal,
+} from '@dailydotdev/shared/src/hooks/useLazyModal';
 import { useEventListener } from '@dailydotdev/shared/src/hooks/useEventListener';
 import { UserVote } from '@dailydotdev/shared/src/graphql/posts';
 import {
@@ -65,10 +68,10 @@ if (!isTesting) {
 type CompanionMenuProps = {
   post: PostBootData;
   companionHelper: boolean;
-  setPost: (T) => void;
+  setPost: (post: PostBootData) => void;
   companionState: boolean;
   onOptOut: () => void;
-  setCompanionState: (T) => void;
+  setCompanionState: Dispatch<SetStateAction<boolean>>;
   verticalPosition: number;
   setVerticalPosition: (position: number) => void;
   isDragging: boolean;
@@ -88,11 +91,12 @@ export default function CompanionMenu({
   isDragging,
   setIsDragging,
 }: CompanionMenuProps): ReactElement {
-  const { modal, closeModal } = useLazyModal();
+  const modal = useActiveModal();
+  const { closeModal } = useLazyModal();
   const { logEvent } = useLogContext();
   const { user } = useContext(AuthContext);
   const { showPrompt } = usePrompt();
-  const [reportModal, setReportModal] = useState<boolean>();
+  const [reportModal, setReportModal] = useState(false);
   const { displayToast } = useToastNotification();
   const dragStartRef = useRef({ y: 0, initialY: 0 });
 
@@ -100,7 +104,13 @@ export default function CompanionMenu({
     'companion_helper',
     companionHelper,
   );
-  const updatePost = async ({ update, event }) => {
+  const updatePost = async ({
+    update,
+    event,
+  }: {
+    update: Partial<PostBootData>;
+    event: LogEvent;
+  }) => {
     const oldPost = post;
     setPost({
       ...post,
@@ -254,8 +264,9 @@ export default function CompanionMenu({
         <WrapperMenuIcon
           Icon={DownvoteIcon}
           className={
-            post?.userState?.vote === UserVote.Down &&
-            'text-accent-ketchup-default'
+            post?.userState?.vote === UserVote.Down
+              ? 'text-accent-ketchup-default'
+              : undefined
           }
           secondary={post?.userState?.vote === UserVote.Down}
         />
@@ -436,17 +447,17 @@ export default function CompanionMenu({
         {modal?.type === LazyModal.Share && (
           <ShareModal
             isOpen
-            parentSelector={getCompanionWrapper}
+            parentSelector={getCompanionWrapper as () => HTMLElement}
             onRequestClose={closeModal}
             {...(modal.props as ShareProps)}
           />
         )}
         {modal?.type === LazyModal.UpvotedPopup && (
           <UpvotedPopupModal
-            isOpen
-            parentSelector={getCompanionWrapper}
+            parentSelector={getCompanionWrapper as () => HTMLElement}
             onRequestClose={closeModal}
             {...(modal.props as UpvotedPopupModalProps)}
+            isOpen
           />
         )}
       </div>
@@ -454,12 +465,12 @@ export default function CompanionMenu({
         <ReportPostModal
           className="z-rank"
           post={post}
-          parentSelector={getCompanionWrapper}
+          parentSelector={getCompanionWrapper as () => HTMLElement}
           isOpen={!!reportModal}
           index={1}
           origin={Origin.CompanionContextMenu}
           onReported={onReportPost}
-          onRequestClose={() => setReportModal(null)}
+          onRequestClose={() => setReportModal(false)}
         />
       )}
     </>

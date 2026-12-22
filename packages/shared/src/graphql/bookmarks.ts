@@ -168,6 +168,107 @@ export const bookmarkFacetsQueryOptions = ({
   staleTime: StaleTime.Default,
 });
 
+export const BOOKMARKS_COUNT_QUERY = gql`
+  query BookmarksCount(
+    $listId: ID
+    $status: BookmarkStatus
+    $reminderOnly: Boolean
+    $tags: [String!]
+    $sources: [ID!]
+    $query: String
+  ) {
+    bookmarksCount(
+      listId: $listId
+      status: $status
+      reminderOnly: $reminderOnly
+      tags: $tags
+      sources: $sources
+      query: $query
+    )
+  }
+`;
+
+export interface BookmarksScope {
+  listId?: string;
+  status?: BookmarkStatus;
+  reminderOnly?: boolean;
+  tags?: string[];
+  sources?: string[];
+  // A search spans every folder on the API, like the search results do
+  query?: string;
+}
+
+// The variables for one view: filters that are off are left out, so the
+// unfiltered view keeps one cache entry and one request shape
+const getBookmarksScopeVariables = ({
+  listId,
+  status = BookmarkStatus.All,
+  reminderOnly = false,
+  tags,
+  sources,
+  query,
+}: BookmarksScope) => ({
+  listId,
+  status,
+  reminderOnly,
+  ...(tags?.length && { tags }),
+  ...(sources?.length && { sources }),
+  ...(query && { query }),
+});
+
+// The same posts the view lists, so it is what "Unbookmark all" removes
+export const bookmarksCountQueryOptions = ({
+  user,
+  ...scope
+}: BookmarksScope & { user?: Pick<LoggedUser, 'id'> }) => {
+  const variables = getBookmarksScopeVariables(scope);
+
+  return {
+    queryKey: generateQueryKey(RequestKey.BookmarksCount, user, {
+      ...variables,
+      listId: variables.listId ?? null,
+    }),
+    queryFn: async (): Promise<number> => {
+      const { bookmarksCount } = await gqlClient.request<{
+        bookmarksCount: number;
+      }>(BOOKMARKS_COUNT_QUERY, variables);
+
+      return bookmarksCount;
+    },
+    staleTime: StaleTime.Default,
+  };
+};
+
+export const REMOVE_BOOKMARKS_MUTATION = gql`
+  mutation RemoveBookmarks(
+    $listId: ID
+    $status: BookmarkStatus
+    $reminderOnly: Boolean
+    $tags: [String!]
+    $sources: [ID!]
+    $query: String
+  ) {
+    removeBookmarks(
+      listId: $listId
+      status: $status
+      reminderOnly: $reminderOnly
+      tags: $tags
+      sources: $sources
+      query: $query
+    ) {
+      _
+    }
+  }
+`;
+
+export const removeBookmarks = (
+  scope: BookmarksScope,
+): Promise<EmptyResponse> =>
+  gqlClient.request(
+    REMOVE_BOOKMARKS_MUTATION,
+    getBookmarksScopeVariables(scope),
+  );
+
 export interface BookmarkFolder {
   id: string;
   name: string;

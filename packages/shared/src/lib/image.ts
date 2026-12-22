@@ -222,6 +222,11 @@ export const cloudinaryAuthBannerBackground1920w =
 
 export const cloudinaryAuthBannerBackground1440w =
   'https://media.daily.dev/image/upload/s--lf8LUJjq--/c_auto,g_center,w_1440/f_auto//v1732012913/login-popover-dailydev_mxb7lw';
+export const authBannerArt = {
+  src: cloudinaryAuthBannerBackground,
+  srcSet: `${cloudinaryAuthBannerBackground1440w} 1440w, ${cloudinaryAuthBannerBackground1920w} 1920w, ${cloudinaryAuthBannerBackground} 2880w`,
+  sizes: '(max-width: 1440px) 100vw, (max-width: 1920px) 1920px, 100vw',
+};
 
 export const cloudinaryPWA =
   'https://media.daily.dev/image/upload/s--_kFKAft3--/f_auto/v1735045791/web_-_safari_j52hcx';

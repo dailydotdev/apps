@@ -5,8 +5,8 @@ import { useRouter } from 'next/router';
 import { Button, ButtonSize, ButtonVariant } from '../../buttons/Button';
 import { ShieldCheckIcon, ShieldIcon, ShieldWarningIcon } from '../../icons';
 import {
+  useClickbaitShieldAccess,
   useClickbaitTries,
-  usePlusSubscription,
   useViewSize,
   ViewSize,
 } from '../../../hooks';
@@ -23,10 +23,13 @@ import { Typography, TypographyType } from '../../typography/Typography';
 import { PostUpgradeToPlus } from '../../plus/PostUpgradeToPlus';
 import { TargetId } from '../../../lib/log';
 import { AuthTriggers } from '../../../lib/auth';
+import { useClickbaitShieldExposure } from '../../../hooks/useClickbaitShieldExposure';
 
 export const PostClickbaitShield = ({ post }: { post: Post }): ReactElement => {
   const { openModal } = useLazyModal();
-  const { isPlus } = usePlusSubscription();
+  const { hasAccess } = useClickbaitShieldAccess();
+  // Rendered only for clickbait titles, which is where the arms differ
+  useClickbaitShieldExposure();
   const { fetchSmartTitle, fetchedSmartTitle, shieldActive } =
     useSmartTitle(post);
   const isMobile = useViewSize(ViewSize.MobileL);
@@ -34,7 +37,7 @@ export const PostClickbaitShield = ({ post }: { post: Post }): ReactElement => {
   const { user, showLogin } = useAuthContext();
   const { hasUsedFreeTrial, triesLeft } = useClickbaitTries();
 
-  if (!isPlus) {
+  if (!hasAccess) {
     return (
       <>
         <div
@@ -148,7 +151,7 @@ export const PostClickbaitShield = ({ post }: { post: Post }): ReactElement => {
     >
       <Button
         className="relative mr-2 mt-4 !justify-start text-left font-normal"
-        size={ButtonSize.XSmall}
+        size={ButtonSize.Small}
         icon={
           shieldActive ? (
             <ShieldCheckIcon className="text-status-success" />

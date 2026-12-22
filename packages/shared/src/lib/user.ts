@@ -166,6 +166,12 @@ export type UserFlagsPublic = Partial<{
   // Set once the API has seeded the user's tag chip feeds, so asking for them
   // is side-effect free even before the onboarding actions land.
   tagChipFeedsSeededAt: string | null;
+  // Until when a new user gets Clickbait Shield without Plus
+  // (clickbait_shield_new_users experiment)
+  clickbaitShieldTrialUntil: string | null;
+  // Until when this user can be enrolled in clickbait_shield_new_users (both
+  // arms). Set by the API at signup only while the experiment runs.
+  clickbaitShieldExperimentUntil: string | null;
 }>;
 
 export type UserSubscriptionFlags = Partial<{

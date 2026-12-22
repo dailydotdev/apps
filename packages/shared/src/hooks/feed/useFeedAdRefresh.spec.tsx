@@ -61,7 +61,9 @@ let client: QueryClient;
 const renderFeedAdRefresh = () => {
   const wrapper = ({ children }: { children: ReactNode }) => (
     <QueryClientProvider client={client}>
-      <ActiveFeedContext.Provider value={{ queryKey: feedQueryKey, items: [] }}>
+      <ActiveFeedContext.Provider
+        value={{ queryKey: feedQueryKey, getItems: () => [] }}
+      >
         {children}
       </ActiveFeedContext.Provider>
     </QueryClientProvider>

@@ -8,6 +8,7 @@ import { opportunityByIdOptions } from '../../../features/opportunity/queries';
 import {
   ToastSubject,
   useToastNotification,
+  useToastSubject,
 } from '../../../hooks/useToastNotification';
 import { opportunityEditStep1Schema } from '../../../lib/schema/opportunity';
 import type { OpportunityStepsProps } from './OpportunitySteps';
@@ -23,7 +24,8 @@ export const OpportunityStepsInfo = (
 ): ReactElement => {
   const router = useRouter();
   const opportunityId = router?.query?.id as string;
-  const { displayToast, dismissToast, subject } = useToastNotification();
+  const { displayToast, dismissToast } = useToastNotification();
+  const subject = useToastSubject();
 
   const [, updateOpportunity] = useUpdateQuery(
     opportunityByIdOptions({

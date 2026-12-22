@@ -72,6 +72,8 @@ describe('BriefCardDefault', () => {
       completeAction,
       checkHasCompleted,
       isActionsFetched: true,
+      isActionsError: false,
+      refetchActions: jest.fn(),
       actions: [],
     });
 

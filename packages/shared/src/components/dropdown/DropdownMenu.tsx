@@ -4,6 +4,7 @@ import React, {
   useCallback,
   isValidElement,
   useContext,
+  useMemo,
   useRef,
   useState,
 } from 'react';
@@ -32,6 +33,7 @@ import { useRequestProtocol } from '../../hooks/useRequestProtocol';
 import { getCompanionWrapper } from '../../lib/extension';
 import { useScrollFade } from '../../hooks/useScrollFade';
 import { useIsPhone } from '../../hooks/useViewSize';
+import { useStableCallback } from '../../hooks/useStableCallback';
 import { attachSheetDrag } from '../shell/sheetDrag';
 
 export const DropdownMenuItem = classed(
@@ -157,21 +159,25 @@ export const DropdownMenu = React.forwardRef<HTMLDivElement, DropdownMenuProps>(
       setOpen(false);
     });
 
-    const close = () => {
+    const close = useStableCallback(() => {
       props.onOpenChange?.(false);
       setOpen(false);
-    };
+    });
 
     // A controlled root's open prop wins over the local state, as it does
     // in Radix below.
-    const toggle = () => {
+    const toggle = useStableCallback(() => {
       const next = !(props.open ?? open);
       props.onOpenChange?.(next);
       setOpen(next);
-    };
+    });
+    const rootContext = useMemo(
+      () => ({ close, toggle, isPhone }),
+      [close, toggle, isPhone],
+    );
 
     return (
-      <DropdownMenuRootContext.Provider value={{ close, toggle, isPhone }}>
+      <DropdownMenuRootContext.Provider value={rootContext}>
         <DropdownMenuRoot
           open={props.open || open}
           onOpenChange={(value) => {

@@ -1,5 +1,11 @@
 import type { ReactElement } from 'react';
-import React, { useEffect, useMemo, useState } from 'react';
+import React, {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
 import ReactModal from 'react-modal';
 import classNames from 'classnames';
 import { ModalHeader } from './ModalHeader';
@@ -85,6 +91,37 @@ export const modalSizeToClassName: Record<ModalSize, string> = {
 
 let openModalCount = 0;
 
+// Menus, popovers and drawers standing over a modal own Escape while open.
+const escapeLayerSelector =
+  '[role="menu"], [data-radix-popper-content-wrapper], [role="dialog"]:not(.ReactModal__Content)';
+
+/**
+ * react-modal only closes on Escape while focus is inside its content. Clicking
+ * the overlay's empty space, moving to the next post or a blur leaves focus on
+ * the body, and Escape then did nothing. Close the top-most modal on Escape
+ * when focus is outside every modal; inside one, react-modal still handles it.
+ */
+export const shouldCloseOnDocumentEscape = (
+  event: KeyboardEvent,
+  content: HTMLElement | null,
+): boolean => {
+  if (event.key !== 'Escape' || event.defaultPrevented || !content) {
+    return false;
+  }
+
+  const active = document.activeElement;
+  if (active?.closest?.('.ReactModal__Content')) {
+    return false;
+  }
+
+  if (document.querySelector(escapeLayerSelector)) {
+    return false;
+  }
+
+  const modals = document.querySelectorAll('.ReactModal__Content');
+  return modals[modals.length - 1] === content;
+};
+
 export function Modal({
   defaultView,
   className,
@@ -102,6 +139,8 @@ export function Modal({
   drawerProps,
   shouldCloseOnOverlayClick,
   formProps,
+  shouldCloseOnEsc = true,
+  contentRef,
   ...props
 }: ModalProps): ReactElement | null {
   if (!isExtension) {
@@ -134,6 +173,33 @@ export function Modal({
       openModalCount -= 1;
     };
   }, [props.isOpen]);
+
+  const contentElement = useRef<HTMLDivElement | null>(null);
+  const setContentRef = useCallback(
+    (node: HTMLDivElement) => {
+      contentElement.current = node;
+      contentRef?.(node);
+    },
+    [contentRef],
+  );
+
+  useEffect(() => {
+    if (!props.isOpen || !shouldCloseOnEsc || !onRequestClose || isDrawerOpen) {
+      return undefined;
+    }
+
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (!shouldCloseOnDocumentEscape(event, contentElement.current)) {
+        return;
+      }
+
+      event.preventDefault();
+      onRequestClose(event as unknown as React.KeyboardEvent);
+    };
+
+    document.addEventListener('keydown', onKeyDown);
+    return () => document.removeEventListener('keydown', onKeyDown);
+  }, [props.isOpen, shouldCloseOnEsc, onRequestClose, isDrawerOpen]);
 
   const setActiveView = (view?: string) => {
     if (onViewChange && view) {
@@ -227,6 +293,8 @@ export function Modal({
       onRequestClose={onRequestClose}
       className={modalClassName}
       shouldCloseOnOverlayClick={shouldCloseOnOverlayClick}
+      shouldCloseOnEsc={shouldCloseOnEsc}
+      contentRef={setContentRef}
       {...props}
     >
       {content}

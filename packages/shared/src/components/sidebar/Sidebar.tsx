@@ -1,5 +1,5 @@
 import type { ReactElement } from 'react';
-import React from 'react';
+import React, { memo } from 'react';
 import dynamic from 'next/dynamic';
 import { useViewSize, ViewSize } from '../../hooks';
 import { useFeatureTheme } from '../../hooks/utils/useFeatureTheme';
@@ -40,13 +40,13 @@ interface SidebarProps {
   onLogoClick?: (e: React.MouseEvent) => unknown;
 }
 
-export const Sidebar = ({
+export const Sidebar = memo(function Sidebar({
   isNavButtons,
   showFeedbackWidget,
   onNavTabClick,
   onLogoClick,
   activePage,
-}: SidebarProps): ReactElement | null => {
+}: SidebarProps): ReactElement | null {
   const isLaptop = useViewSize(ViewSize.Laptop);
   const isTablet = useViewSize(ViewSize.Tablet);
   const featureTheme = useFeatureTheme();
@@ -75,4 +75,4 @@ export const Sidebar = ({
   }
 
   return null;
-};
+});

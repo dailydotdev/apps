@@ -51,6 +51,9 @@ export const isPicksNudgeDay = (now: Date = new Date()): boolean => {
  */
 export const PICKS_HERO_WAIT_MS = 2000;
 
+/** How long the feed waits to learn whether the reading reminder shows. */
+export const READING_REMINDER_WAIT_MS = 1000;
+
 /** Campaign id on post links from a picks page, so clicks can be attributed. */
 export const PICKS_CAMPAIGN_ID = 'share_picks';
 

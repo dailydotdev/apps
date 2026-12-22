@@ -1,7 +1,7 @@
-import { createContextProvider } from '@kickass-coderz/react';
 import type { ReactElement, ReactNode } from 'react';
 import { useMemo, useState } from 'react';
 import { createPortal } from 'react-dom';
+import { createContextProvider } from '../lib/createContextProvider';
 import { safeContextHookExport } from '../lib/func';
 
 type TopHeroSlot = {

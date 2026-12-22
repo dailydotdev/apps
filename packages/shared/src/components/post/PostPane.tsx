@@ -1,7 +1,7 @@
 import type { ReactElement, ReactNode } from 'react';
 import React, { useEffect, useMemo, useState } from 'react';
-import { createContextProvider } from '@kickass-coderz/react';
 import { useQueryClient } from '@tanstack/react-query';
+import { createContextProvider } from '../../lib/createContextProvider';
 import { usePostById } from '../../hooks/usePostById';
 import type { PostOrigin } from '../../hooks/log/useLogContextData';
 import type { Post } from '../../graphql/posts';

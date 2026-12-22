@@ -1,6 +1,6 @@
-import { createContextProvider } from '@kickass-coderz/react';
 import type { ReactNode } from 'react';
 import { useMemo, useRef } from 'react';
+import { createContextProvider } from '../lib/createContextProvider';
 import type { Post } from '../graphql/posts';
 import type { Origin } from '../lib/log';
 import { safeContextHookExport } from '../lib/func';

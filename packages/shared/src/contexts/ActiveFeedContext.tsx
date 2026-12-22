@@ -6,7 +6,11 @@ import type { FeedPostExplanationRequest } from '../features/feedExplain/graphql
 
 export type ActiveFeedContextValue = {
   queryKey?: QueryKey;
-  items: FeedReturnType['items'];
+  /**
+   * The feed's items at the time of the call. Cards read them in handlers only,
+   * so the context stays the same when a page or an ad loads.
+   */
+  getItems: () => FeedReturnType['items'];
   logOpts?: {
     columns: number;
     row?: number;
@@ -23,7 +27,7 @@ export type ActiveFeedContextValue = {
 };
 
 export const ActiveFeedContext = createContext<ActiveFeedContextValue>({
-  items: [],
+  getItems: () => [],
 });
 
 export const useActiveFeedContext = (): ActiveFeedContextValue =>

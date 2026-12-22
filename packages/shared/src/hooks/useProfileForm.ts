@@ -11,6 +11,7 @@ import {
 import type { LoggedUser, UserFlagsPublic, UserProfile } from '../lib/user';
 import type { ResponseError } from '../graphql/common';
 import { errorMessage, gqlClient } from '../graphql/common';
+import { getAuthRequestErrorMessage } from '../lib/authErrors';
 
 export interface UpdateProfileParameters extends Partial<UserProfile> {
   upload?: File;
@@ -34,6 +35,8 @@ interface UseProfileFormProps {
   onSuccess?: () => void;
   onError?: (error: ResponseError) => void;
 }
+
+const profileFormErrorMessage = "Couldn't save your details. Try again.";
 
 type Handles = Pick<UserProfile, 'username'>;
 const minUsernameLength = 3;
@@ -109,17 +112,14 @@ const useProfileForm = ({
     onError: (err) => {
       onError?.(err);
 
-      if (!err?.response?.errors?.length) {
-        return;
-      }
+      const data = parseProfileFormHint(err?.response?.errors?.[0]?.message);
 
-      const data = parseProfileFormHint(err.response.errors[0]?.message);
-
-      if (!data) {
-        return;
-      }
-
-      setHint(data);
+      // No field to point at (network, server), so the form says it instead
+      setHint(
+        data ?? {
+          form: getAuthRequestErrorMessage(err) ?? profileFormErrorMessage,
+        },
+      );
     },
   });
 

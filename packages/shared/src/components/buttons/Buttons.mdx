@@ -16,12 +16,12 @@ from the four products our team consistently calls out as North Stars.
 
 ## Design DNA
 
-| Inspired by | Lesson | How we adopted it |
-| --- | --- | --- |
-| **Linear** | Crisp 6 px radius, 12 px padding, hover = subtle border lift, not a transform. | We don't go this tight (felt too SaaS), but we matched their padding ratio (1:2 v/h) and the no-transform hover. |
-| **Notion** | Hover = warm color shift, no scale. Disabled looks visually distinct without being depressing. | Removed `transform: scale` on press. Disabled drops bg opacity and routes label to `text-disabled`. |
-| **ChatGPT** | Quiet ghost defaults, semibold (600) Primary label, near-black fill. | We borrow the restraint and the weight for Primary. We deliberately **drop ChatGPT's pill**: house rule is rectangle-only. |
-| **Claude** | 12 px radius + 16 px padding (Anthropic's design playground literally documents this combination) and a sequential 1-step color ladder. | Medium button = `h-10 px-4 rounded-12`. Light: 60 → 70 → 80. Dark: 40 → 30 → 20. Per-variant focus ring color. |
+| Inspired by | Lesson                                                                                                                                  | How we adopted it                                                                                                          |
+| ----------- | --------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
+| **Linear**  | Crisp 6 px radius, 12 px padding, hover = subtle border lift, not a transform.                                                          | We don't go this tight (felt too SaaS), but we matched their padding ratio (1:2 v/h) and the no-transform hover.           |
+| **Notion**  | Hover = warm color shift, no scale. Disabled looks visually distinct without being depressing.                                          | Removed `transform: scale` on press. Disabled drops bg opacity and routes label to `text-disabled`.                        |
+| **ChatGPT** | Quiet ghost defaults, semibold (600) Primary label, near-black fill.                                                                    | We borrow the restraint and the weight for Primary. We deliberately **drop ChatGPT's pill**: house rule is rectangle-only. |
+| **Claude**  | 12 px radius + 16 px padding (Anthropic's design playground literally documents this combination) and a sequential 1-step color ladder. | Medium button = `h-10 px-4 rounded-12`. Light: 60 → 70 → 80. Dark: 40 → 30 → 20. Per-variant focus ring color.             |
 
 ### Per-variant inspiration mapping
 
@@ -29,15 +29,15 @@ Each variant in our system maps to its closest-feeling reference. The
 dev page (`/dev/buttons`) renders these alongside our buttons in the
 third column so you can read OLD → NEW → reference at a glance.
 
-| Variant | Closest reference | Why |
-| --- | --- | --- |
-| Primary | **ChatGPT** | Cushy radius, semibold label, dark fill — same energy. |
-| Secondary | **Linear** | Outlined neutral, crisp 6 px radius, subtle border lift on hover. |
-| Tertiary | **Notion** | Quietest possible default, paper-colored text, ~6 % overlay on hover. |
-| Float | **Claude** | Sandy fill on a light surface, cushy 12 px radius. |
-| Subtle | **Linear** | Outlined "tag" feel — same job. |
-| Option | **ChatGPT** | List-row picker; secondary text default, primary on hover. |
-| Quiz | **Linear** | Segmented selector aesthetic. |
+| Variant   | Closest reference | Why                                                                   |
+| --------- | ----------------- | --------------------------------------------------------------------- |
+| Primary   | **ChatGPT**       | Cushy radius, semibold label, dark fill — same energy.                |
+| Secondary | **Linear**        | Outlined neutral, crisp 6 px radius, subtle border lift on hover.     |
+| Tertiary  | **Notion**        | Quietest possible default, paper-colored text, ~6 % overlay on hover. |
+| Float     | **Claude**        | Sandy fill on a light surface, cushy 12 px radius.                    |
+| Subtle    | **Linear**        | Outlined "tag" feel — same job.                                       |
+| Option    | **ChatGPT**       | List-row picker; secondary text default, primary on hover.            |
+| Quiz      | **Linear**        | Segmented selector aesthetic.                                         |
 
 ---
 
@@ -50,9 +50,9 @@ The system encodes hierarchy through **fill density**, not weight:
 3. **Tertiary** — ghost. Toolbar, card row, low-noise actions.
 4. **Float** — `surface-float` fill plus a **15 % hairline border**.
    The hairline is half the weight of Subtle's so the two variants
-   stay distinct: Float is the *filled chip with a defined edge*
+   stay distinct: Float is the _filled chip with a defined edge_
    (Linear / Vercel / Notion / Stripe pattern), Subtle is the
-   *outlined chip with no fill* (Material 3 outlined pattern).
+   _outlined chip with no fill_ (Material 3 outlined pattern).
    Floating actions, FABs, sticky toolbars.
 5. **Subtle** — ghost with a defined border at **30 % opacity** of
    `border-subtlest-primary`. Sits between v1's tertiary (20 %, too
@@ -69,17 +69,17 @@ The system encodes hierarchy through **fill density**, not weight:
 
 ## Anatomy
 
-| Token | Default | Notes |
-| --- | --- | --- |
-| Height per size | `h-6 / h-8 / h-10 / h-12 / h-14` | xs / sm / md / lg / xl (24 / 32 / 40 / 48 / 56 px). Industry-standard, unchanged. |
-| Radius per size | `rounded-8 / 10 / 12 / 14 / 16` | Slightly cushier than v1 across the band, materially softer than the earlier v2 proposal (6 → 12). Medium = Claude default. **One scale, no exceptions** — chips and tags reuse it. |
-| Padding per size | `px-2 / 3 / 4 / 6 / 7` (8 / 12 / 16 / 24 / 28 px) | Stable 0.5 pad-to-height ratio at Large + XLarge. v1's 20 / 20 made big buttons feel proportionally tight — see Type scale below. Medium = Claude / GitHub Primer's 16 px. |
-| Type per size | `typo-caption1 → typo-title3` | **Type scales with size.** v1 used 15 px everywhere. See Type scale section. |
-| Icon gap | `0.25rem` (4 px) | Tightened from v1's 1 rem so the label sits closer to its icon. |
-| Border | 1 px transparent default | Used for Secondary / Subtle / Float / pressed flips. **Two-tier hairline contract:** Float = 15 %, Subtle = 30 % opacity of `border-subtlest-primary`. The 2× spacing keeps the variants visibly distinct (Float reads as "filled chip with edge," Subtle as "outlined chip"). v1 had no Float border at all and only a dark-mode border on Subtle at 20 % — both undershot the modern reference cluster. |
-| Transition | 0.15 s ease-out | Was 0.2 s. Matches Primer / Linear. |
-| Focus ring | 2 px, 2 px offset, per-variant color | WCAG 2.4.13 enhanced. |
-| Letter spacing | `-0.01em` on Large + XLarge | Inter / SF Pro recommend a slight tracking pull at display sizes (17 / 20 px). Smaller sizes use default tracking. |
+| Token            | Default                                           | Notes                                                                                                                                                                                                                                                                                                                                                                                                     |
+| ---------------- | ------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Height per size  | `h-6 / h-8 / h-10 / h-12 / h-14`                  | xs / sm / md / lg / xl (24 / 32 / 40 / 48 / 56 px). Industry-standard, unchanged.                                                                                                                                                                                                                                                                                                                         |
+| Radius per size  | `rounded-8 / 10 / 12 / 14 / 16`                   | Slightly cushier than v1 across the band, materially softer than the earlier v2 proposal (6 → 12). Medium = Claude default. **One scale, no exceptions** — chips and tags reuse it.                                                                                                                                                                                                                       |
+| Padding per size | `px-2 / 3 / 4 / 6 / 7` (8 / 12 / 16 / 24 / 28 px) | Stable 0.5 pad-to-height ratio at Large + XLarge. v1's 20 / 20 made big buttons feel proportionally tight — see Type scale below. Medium = Claude / GitHub Primer's 16 px.                                                                                                                                                                                                                                |
+| Type per size    | `typo-caption1 → typo-title3`                     | **Type scales with size.** v1 used 15 px everywhere. See Type scale section.                                                                                                                                                                                                                                                                                                                              |
+| Icon gap         | `0.25rem` (4 px)                                  | Tightened from v1's 1 rem so the label sits closer to its icon.                                                                                                                                                                                                                                                                                                                                           |
+| Border           | 1 px transparent default                          | Used for Secondary / Subtle / Float / pressed flips. **Two-tier hairline contract:** Float = 15 %, Subtle = 30 % opacity of `border-subtlest-primary`. The 2× spacing keeps the variants visibly distinct (Float reads as "filled chip with edge," Subtle as "outlined chip"). v1 had no Float border at all and only a dark-mode border on Subtle at 20 % — both undershot the modern reference cluster. |
+| Transition       | 0.15 s ease-out                                   | Was 0.2 s. Matches Primer / Linear.                                                                                                                                                                                                                                                                                                                                                                       |
+| Focus ring       | 2 px, 2 px offset, per-variant color              | WCAG 2.4.13 enhanced.                                                                                                                                                                                                                                                                                                                                                                                     |
+| Letter spacing   | `-0.01em` on Large + XLarge                       | Inter / SF Pro recommend a slight tracking pull at display sizes (17 / 20 px). Smaller sizes use default tracking.                                                                                                                                                                                                                                                                                        |
 
 ---
 
@@ -89,28 +89,28 @@ The system encodes hierarchy through **fill density**, not weight:
 > v1 used `typo-callout` (15 px) for **every** button — chips read as
 > jammed, hero CTAs read as lost. Both bugs.
 
-| Size | Height | v1 font | **v2 font** | Token | Use |
-| --- | --- | --- | --- | --- | --- |
-| XSmall | 24 px | 15 px | **12 px** | `typo-caption1` | **Chips and tags only** — WCAG 2.5.5 minimum (24 × 24 CSS px). Don't use as a regular button; reach for Small (32 px) instead. Linear / Notion / Vercel / Claude all reserve 24 px for chips. |
-| Small | 32 px | 15 px | **13 px** | `typo-footnote` | Card-row actions, secondary toolbars. Linear default. |
-| Medium | 40 px | 15 px | **15 px** | `typo-callout` | Standard CTA. Apple HIG / Claude default. **Unchanged from v1.** |
-| Large | 48 px | 15 px | **17 px** | `typo-body` | Emphasis CTA, primary action in modals. Apple HIG body. |
-| XLarge | 56 px | 15 px | **20 px** | `typo-title3` | Hero / marketing CTA only. Material 3 XL band. |
+| Size   | Height | v1 font | **v2 font** | Token           | Use                                                                                                                                                                                           |
+| ------ | ------ | ------- | ----------- | --------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| XSmall | 24 px  | 15 px   | **12 px**   | `typo-caption1` | **Chips and tags only** — WCAG 2.5.5 minimum (24 × 24 CSS px). Don't use as a regular button; reach for Small (32 px) instead. Linear / Notion / Vercel / Claude all reserve 24 px for chips. |
+| Small  | 32 px  | 15 px   | **13 px**   | `typo-footnote` | Card-row actions, secondary toolbars. Linear default.                                                                                                                                         |
+| Medium | 40 px  | 15 px   | **15 px**   | `typo-callout`  | Standard CTA. Apple HIG / Claude default. **Unchanged from v1.**                                                                                                                              |
+| Large  | 48 px  | 15 px   | **17 px**   | `typo-body`     | Emphasis CTA, primary action in modals. Apple HIG body.                                                                                                                                       |
+| XLarge | 56 px  | 15 px   | **20 px**   | `typo-title3`   | Hero / marketing CTA only. Material 3 XL band.                                                                                                                                                |
 
 ### Where the numbers come from
 
 Cross-referenced size scales from the four North Stars + the three
 big platform houses:
 
-| System | XS | S | M | L | XL |
-| --- | --- | --- | --- | --- | --- |
-| Apple HIG | 11 pt | 13 pt | 15 pt | 17 pt | 17 pt heavy |
-| Material 3 | 11 sp | 12 sp | 14 sp | 16 sp | 18 – 22 sp |
-| GitHub Primer | 12 px | 12 px | 14 px | 16 px | — |
-| ChatGPT | — | 14 px | 14 px | 16 px | 16 – 18 px |
-| Claude playground | — | 13 px | 14 – 15 px | — | — |
-| Linear | — | 13 px (single size) | — | — | — |
-| **Our v2 ButtonV2** | **12 px** | **13 px** | **15 px** | **17 px** | **20 px** |
+| System              | XS        | S                   | M          | L         | XL          |
+| ------------------- | --------- | ------------------- | ---------- | --------- | ----------- |
+| Apple HIG           | 11 pt     | 13 pt               | 15 pt      | 17 pt     | 17 pt heavy |
+| Material 3          | 11 sp     | 12 sp               | 14 sp      | 16 sp     | 18 – 22 sp  |
+| GitHub Primer       | 12 px     | 12 px               | 14 px      | 16 px     | —           |
+| ChatGPT             | —         | 14 px               | 14 px      | 16 px     | 16 – 18 px  |
+| Claude playground   | —         | 13 px               | 14 – 15 px | —         | —           |
+| Linear              | —         | 13 px (single size) | —          | —         | —           |
+| **Our v2 ButtonV2** | **12 px** | **13 px**           | **15 px**  | **17 px** | **20 px**   |
 
 We sit one notch denser than Apple at the top end (which makes sense
 for a feed/dev product) and almost identical to Apple in the middle
@@ -122,18 +122,18 @@ The other v1 bug: padding was identical at Large and XLarge (20 px each),
 giving falling pad-to-height ratios as the button grew. Big buttons
 read as proportionally tight. v2 fixes this:
 
-| Size | Height | H pad | Ratio |
-| --- | --- | --- | --- |
-| XSmall | 24 px | 8 px | 0.33 |
-| Small | 32 px | 12 px | 0.375 |
-| Medium | 40 px | 16 px | 0.40 |
-| Large | 48 px | 24 px | **0.50** |
-| XLarge | 56 px | 28 px | **0.50** |
+| Size   | Height | H pad | Ratio    |
+| ------ | ------ | ----- | -------- |
+| XSmall | 24 px  | 8 px  | 0.33     |
+| Small  | 32 px  | 12 px | 0.375    |
+| Medium | 40 px  | 16 px | 0.40     |
+| Large  | 48 px  | 24 px | **0.50** |
+| XLarge | 56 px  | 28 px | **0.50** |
 
 Top tier holds a stable 0.5 ratio (Primer / Material / Apple hero CTA
 convention).
 
-### What we explicitly *don't* scale per size
+### What we explicitly _don't_ scale per size
 
 - **Width.** Stays content-driven (HIG / Material). For very short
   labels ("OK") consumers can opt-in by setting `min-w-` to the button
@@ -150,15 +150,15 @@ convention).
 
 ## States
 
-| State | Trigger | What changes |
-| --- | --- | --- |
-| Default | — | Variant base values. |
-| Hover | `:hover`, `.hover` | Two steps on the color ladder + neutral lift `box-shadow` on Primary. (One step where AA contrast forces it; see Contrast section.) |
-| Focus-visible | `:focus-visible` | 2 px ring + 2 px offset, accent-blueCheese (or branded color). |
-| Active / pressed | `:active`, `.active`, `aria-pressed` | Three steps on the ladder + inset press-feedback shadow. **No transform.** |
-| Disabled | `disabled` | Routes label to `text-disabled`, drops bg opacity, `pointer-events: none`, `cursor: not-allowed`. |
-| Inactive | `inactive` prop | Default visuals + `aria-disabled="true"` + `cursor: not-allowed`. **Stays focusable and clickable** so callers can show a tooltip / toast that explains why. |
-| Loading | `loading` | Hides label, swaps in `Loader`. Sets `aria-busy="true"`. |
+| State            | Trigger                              | What changes                                                                                                                                                 |
+| ---------------- | ------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Default          | —                                    | Variant base values.                                                                                                                                         |
+| Hover            | `:hover`, `.hover`                   | Two steps on the color ladder + neutral lift `box-shadow` on Primary. (One step where AA contrast forces it; see Contrast section.)                          |
+| Focus-visible    | `:focus-visible`                     | 2 px ring + 2 px offset, accent-blueCheese (or branded color).                                                                                               |
+| Active / pressed | `:active`, `.active`, `aria-pressed` | Three steps on the ladder + inset press-feedback shadow. **No transform.**                                                                                   |
+| Disabled         | `disabled`                           | Routes label to `text-disabled`, drops bg opacity, `pointer-events: none`, `cursor: not-allowed`.                                                            |
+| Inactive         | `inactive` prop                      | Default visuals + `aria-disabled="true"` + `cursor: not-allowed`. **Stays focusable and clickable** so callers can show a tooltip / toast that explains why. |
+| Loading          | `loading`                            | Hides label, swaps in `Loader`. Sets `aria-busy="true"`.                                                                                                     |
 
 ---
 
@@ -171,7 +171,7 @@ This is the most common source of bugs. Use the right one.
   the dimmed disabled palette, blocks clicks, removes from tab order.
 - **`inactive`** — the action **is reachable** but should not fire yet
   (e.g. form is invalid, free user trying a paid action). Keep the visuals
-  bright, surface a tooltip / toast on click that explains *why*.
+  bright, surface a tooltip / toast on click that explains _why_.
 
 ```tsx
 <ButtonV2 inactive onClick={() => toast.show('Fill all required fields')}>
@@ -186,14 +186,14 @@ This is the most common source of bugs. Use the right one.
 Branded colors come from our food palette. Map them onto ChatGPT-style
 semantic intents:
 
-| Intent | Color | Example |
-| --- | --- | --- |
-| Default brand | Cabbage | Sign-up, save. |
-| Confirm / success | Avocado | "Looks good", "Confirm". |
-| Discovery / system | BlueCheese | "Open AI", "Search". |
-| Warm / tag | Bun, Cheese | Earned states, awards. |
-| Destructive | Ketchup | Delete, sign-out. |
-| Social | Bacon, Telegram, etc. | Provider sign-ins. |
+| Intent             | Color                 | Example                  |
+| ------------------ | --------------------- | ------------------------ |
+| Default brand      | Cabbage               | Sign-up, save.           |
+| Confirm / success  | Avocado               | "Looks good", "Confirm". |
+| Discovery / system | BlueCheese            | "Open AI", "Search".     |
+| Warm / tag         | Bun, Cheese           | Earned states, awards.   |
+| Destructive        | Ketchup               | Delete, sign-out.        |
+| Social             | Bacon, Telegram, etc. | Provider sign-ins.       |
 
 > **Rule of thumb**: a screen should have **at most two color identities**.
 > Mixing four tones in one toolbar = noise.
@@ -256,24 +256,24 @@ Two coordinated changes:
    default) step `default.color` from `text-primary` →
    `text-secondary`. Hover / active / pressed states still climb
    the brand-tinted `ghostText` ladder, so the resting → hover
-   delta becomes *more* pronounced rather than less.
+   delta becomes _more_ pronounced rather than less.
 
 ### Reference systems that softened the same way
 
-| System | Filled-CTA label | Ghost default |
-| --- | --- | --- |
-| Claude | rgba(255,255,255,~0.92) | text-secondary tier |
-| ChatGPT | rgba(255,255,255,~0.90) | text-secondary tier |
-| Vercel / Geist | white on near-black, off-white on color | secondary tier |
-| Linear | varies; ghost uses muted | muted |
-| daily.dev v2 final | **rgba(255,255,255,0.92) / rgba(14,18,23,0.88)** | **text-secondary** |
+| System             | Filled-CTA label                                 | Ghost default       |
+| ------------------ | ------------------------------------------------ | ------------------- |
+| Claude             | rgba(255,255,255,~0.92)                          | text-secondary tier |
+| ChatGPT            | rgba(255,255,255,~0.90)                          | text-secondary tier |
+| Vercel / Geist     | white on near-black, off-white on color          | secondary tier      |
+| Linear             | varies; ghost uses muted                         | muted               |
+| daily.dev v2 final | **rgba(255,255,255,0.92) / rgba(14,18,23,0.88)** | **text-secondary**  |
 
 ---
 
 ## Contrast & visibility — text vs fill (Primary scalar background)
 
 > **Headline change vs v1 and the first v2 pass:** Primary now picks
-> *both* its label color **and its shade ladder** per color, per
+> _both_ its label color **and its shade ladder** per color, per
 > theme. The default ladder also moved by one full slot to land hover
 > visibility in the industry band, while every override still clears
 > WCAG AA at every state. As of the soft-label refinement above, the
@@ -308,19 +308,19 @@ v1 routed every branded fill through `surface-invert`, which left
 The first v2 pass fixed contrast but kept a one-shade hover ladder.
 Measured ΔL (relative luminance shift between default and hover):
 
-| Color | LIGHT first-v2 ΔL | DARK first-v2 ΔL |
-| --- | --- | --- |
-| BlueCheese | 5.1 % | 6.0 % |
-| Avocado | 4.5 % | 4.9 % |
-| Lettuce | 4.9 % | 4.1 % |
-| Cheese | 4.5 % | 3.7 % |
-| Bun | 3.3 % | 4.9 % |
-| Burger | 2.3 % | 3.7 % |
-| Ketchup | 1.7 % | 4.4 % |
-| Bacon | 3.1 % | 3.1 % |
-| Cabbage | **2.4 %** | 3.3 % |
-| Onion | **1.6 %** | 3.1 % |
-| Water | 2.4 % | 4.5 % |
+| Color      | LIGHT first-v2 ΔL | DARK first-v2 ΔL |
+| ---------- | ----------------- | ---------------- |
+| BlueCheese | 5.1 %             | 6.0 %            |
+| Avocado    | 4.5 %             | 4.9 %            |
+| Lettuce    | 4.9 %             | 4.1 %            |
+| Cheese     | 4.5 %             | 3.7 %            |
+| Bun        | 3.3 %             | 4.9 %            |
+| Burger     | 2.3 %             | 3.7 %            |
+| Ketchup    | 1.7 %             | 4.4 %            |
+| Bacon      | 3.1 %             | 3.1 %            |
+| Cabbage    | **2.4 %**         | 3.3 %            |
+| Onion      | **1.6 %**         | 3.1 %            |
+| Water      | 2.4 %             | 4.5 %            |
 
 Reference platforms target **8 – 12 %** for filled-button hover
 (Material 3 state-layer ~8 %, Apple HIG `tertiarySystemFill` shift
@@ -334,19 +334,19 @@ CTA, so this was the worst offender.
 Default convention (most colors stay here):
 
 - **light** = bg shades **60 → 80 → 90** (default → hover → active gets darker)
-- **dark**  = bg shades **40 → 20 → 10** (default → hover → active gets brighter)
+- **dark** = bg shades **40 → 20 → 10** (default → hover → active gets brighter)
 
 Per-color overrides:
 
-| Color × theme | New ladder | Reason | Hover ΔL | Verdict |
-| --- | --- | --- | --- | --- |
-| **bacon** LIGHT | `40 → 60 → 70` | dark text on bright pinks; 60→80 fails | 6.7 % | AA-large |
-| **bacon** DARK | `40 → 30 → 20` | every shade < 3 : 1 vs white; 2-shade worsens | 3.1 % | constrained |
-| **burger** DARK | `30 → 10 → 10` | active collapsed onto hover (shade 10 is brightest tier) | 7.7 % | AA-large |
-| **ketchup** DARK | `30 → 20 → 10` | hover at AA-large, active fails (pre-existing) | 4.4 % | constrained |
-| **cabbage** DARK | `40 → 30 → 20` | 2-shade pushes hover/active < 3 : 1 vs white | 3.3 % | constrained |
-| **onion** DARK | `50 → 30 → 20` | label flipped to white (dark text fails strict at every shade) | 6.3 % | AA at default & hover |
-| **water** DARK | `40 → 30 → 20` | 2-shade pushes hover < 3 : 1 vs white | 4.5 % | constrained |
+| Color × theme    | New ladder     | Reason                                                         | Hover ΔL | Verdict               |
+| ---------------- | -------------- | -------------------------------------------------------------- | -------- | --------------------- |
+| **bacon** LIGHT  | `40 → 60 → 70` | dark text on bright pinks; 60→80 fails                         | 6.7 %    | AA-large              |
+| **bacon** DARK   | `40 → 30 → 20` | every shade < 3 : 1 vs white; 2-shade worsens                  | 3.1 %    | constrained           |
+| **burger** DARK  | `30 → 10 → 10` | active collapsed onto hover (shade 10 is brightest tier)       | 7.7 %    | AA-large              |
+| **ketchup** DARK | `30 → 20 → 10` | hover at AA-large, active fails (pre-existing)                 | 4.4 %    | constrained           |
+| **cabbage** DARK | `40 → 30 → 20` | 2-shade pushes hover/active < 3 : 1 vs white                   | 3.3 %    | constrained           |
+| **onion** DARK   | `50 → 30 → 20` | label flipped to white (dark text fails strict at every shade) | 6.3 %    | AA at default & hover |
+| **water** DARK   | `40 → 30 → 20` | 2-shade pushes hover < 3 : 1 vs white                          | 4.5 %    | constrained           |
 
 "Constrained" colors keep the smaller one-shade jump because the
 saturated bright end of the ladder doesn't have an AA-clean home for
@@ -368,19 +368,19 @@ SC 1.4.11 non-text contrast (≥ 3 : 1) for the default state. Hover
 and active states track within ± 1 : 1 of default and never drop
 below the floor flagged in the table.
 
-| Color | Light ladder | Light label | Light default | Dark ladder | Dark label | Dark default |
-| --- | --- | --- | --- | --- | --- | --- |
-| BlueCheese | 60→80→90 | dark | 8.45 | 40→20→10 | dark | 11.17 |
-| Avocado | 60→80→90 | dark | 8.96 | 40→20→10 | dark | 11.42 |
-| Lettuce | 60→80→90 | dark | 12.11 | 40→20→10 | dark | 14.20 |
-| Cheese | 60→80→90 | dark | 13.03 | 40→20→10 | dark | 15.15 |
-| Bun | 60→80→90 | dark | 6.25 | 40→20→10 | dark | 8.22 |
-| Burger | 60→80→90 | white | 6.45 | **30→10→10** | dark | 3.87 (AAlg) |
-| Ketchup | 60→80→90 | white | 5.76 | **30→20→10** | dark | 3.58 (AAlg) |
-| Bacon | **40→60→70** | dark | 3.11 (AAlg) | 40→30→20 | dark | 3.11 (AAlg) |
-| Cabbage | 60→80→90 | white | 5.18 | 40→30→20 | dark | 3.76 (AAlg) |
-| Onion | 60→80→90 | white | 7.88 | **50→30→20** | **white** | 6.54 |
-| Water | 60→80→90 | white | 5.78 | 40→30→20 | dark | 3.78 (AAlg) |
+| Color      | Light ladder | Light label | Light default | Dark ladder  | Dark label | Dark default |
+| ---------- | ------------ | ----------- | ------------- | ------------ | ---------- | ------------ |
+| BlueCheese | 60→80→90     | dark        | 8.45          | 40→20→10     | dark       | 11.17        |
+| Avocado    | 60→80→90     | dark        | 8.96          | 40→20→10     | dark       | 11.42        |
+| Lettuce    | 60→80→90     | dark        | 12.11         | 40→20→10     | dark       | 14.20        |
+| Cheese     | 60→80→90     | dark        | 13.03         | 40→20→10     | dark       | 15.15        |
+| Bun        | 60→80→90     | dark        | 6.25          | 40→20→10     | dark       | 8.22         |
+| Burger     | 60→80→90     | white       | 6.45          | **30→10→10** | dark       | 3.87 (AAlg)  |
+| Ketchup    | 60→80→90     | white       | 5.76          | **30→20→10** | dark       | 3.58 (AAlg)  |
+| Bacon      | **40→60→70** | dark        | 3.11 (AAlg)   | 40→30→20     | dark       | 3.11 (AAlg)  |
+| Cabbage    | 60→80→90     | white       | 5.18          | 40→30→20     | dark       | 3.76 (AAlg)  |
+| Onion      | 60→80→90     | white       | 7.88          | **50→30→20** | **white**  | 6.54         |
+| Water      | 60→80→90     | white       | 5.78          | 40→30→20     | dark       | 3.78 (AAlg)  |
 
 > **Reading the table.** "AAlg" = the cell only meets AA-large (3 : 1),
 > not strict 4.5 : 1. WCAG accepts AA-large for text ≥ 18 px (24 px
@@ -390,19 +390,19 @@ below the floor flagged in the table.
 
 ### Hover delta after the fix
 
-| Color | LIGHT ΔL (was → now) | DARK ΔL (was → now) |
-| --- | --- | --- |
-| BlueCheese | 5.1 → **9.8 %** | 6.0 → **11.2 %** |
-| Avocado | 4.5 → **8.2 %** | 4.9 → **9.9 %** |
-| Lettuce | 4.9 → **9.4 %** | 4.1 → **8.3 %** |
-| Cheese | 4.5 → **8.7 %** | 3.7 → **6.4 %** |
-| Bun | 3.3 → **6.2 %** | 4.9 → **9.7 %** |
-| Burger | 2.3 → **4.0 %** | 3.7 → **7.7 %** |
-| Ketchup | 1.7 → **3.2 %** | 4.4 % (held) |
-| Bacon | 3.1 → **6.7 %** | 3.1 % (held) |
-| Cabbage | 2.4 → **4.5 %** | 3.3 % (held) |
-| Onion | 1.6 → **2.9 %** | 3.1 → **6.3 %** |
-| Water | 2.4 → **4.4 %** | 4.5 % (held) |
+| Color      | LIGHT ΔL (was → now) | DARK ΔL (was → now) |
+| ---------- | -------------------- | ------------------- |
+| BlueCheese | 5.1 → **9.8 %**      | 6.0 → **11.2 %**    |
+| Avocado    | 4.5 → **8.2 %**      | 4.9 → **9.9 %**     |
+| Lettuce    | 4.9 → **9.4 %**      | 4.1 → **8.3 %**     |
+| Cheese     | 4.5 → **8.7 %**      | 3.7 → **6.4 %**     |
+| Bun        | 3.3 → **6.2 %**      | 4.9 → **9.7 %**     |
+| Burger     | 2.3 → **4.0 %**      | 3.7 → **7.7 %**     |
+| Ketchup    | 1.7 → **3.2 %**      | 4.4 % (held)        |
+| Bacon      | 3.1 → **6.7 %**      | 3.1 % (held)        |
+| Cabbage    | 2.4 → **4.5 %**      | 3.3 % (held)        |
+| Onion      | 1.6 → **2.9 %**      | 3.1 → **6.3 %**     |
+| Water      | 2.4 → **4.4 %**      | 4.5 % (held)        |
 
 Bold values land in the 6 – 11 % band, matching the modern reference
 target. The four "held" cells are the AA-bound ones discussed above.
@@ -426,17 +426,17 @@ That's a second contrast contract — separate from Primary's contract
 against its own fill — and the universal `palette[color][40]` (dark) /
 `palette[color][60]` (light) ladder fails on seven colors:
 
-| Color | LIGHT (text on white) | DARK (text on pepper.90) |
-| --- | --- | --- |
-| blueCheese | **2.22** ✗ | 11.17 ✓ |
-| avocado | **2.10** ✗ | 11.42 ✓ |
-| lettuce | **1.55** ✗ | 14.20 ✓ |
-| cheese | **1.44** ✗ | 15.15 ✓ |
-| bun | 3.01 (AA-large only) | 8.22 ✓ |
-| bacon | 3.87 (AA-large only) | 6.05 ✓ |
-| burger | 6.45 ✓ | **4.27** (AA-large only) |
-| onion | 7.88 ✓ | **3.42** ✗ |
-| ketchup / cabbage / water | ✓ | ✓ |
+| Color                     | LIGHT (text on white) | DARK (text on pepper.90) |
+| ------------------------- | --------------------- | ------------------------ |
+| blueCheese                | **2.22** ✗            | 11.17 ✓                  |
+| avocado                   | **2.10** ✗            | 11.42 ✓                  |
+| lettuce                   | **1.55** ✗            | 14.20 ✓                  |
+| cheese                    | **1.44** ✗            | 15.15 ✓                  |
+| bun                       | 3.01 (AA-large only)  | 8.22 ✓                   |
+| bacon                     | 3.87 (AA-large only)  | 6.05 ✓                   |
+| burger                    | 6.45 ✓                | **4.27** (AA-large only) |
+| onion                     | 7.88 ✓                | **3.42** ✗               |
+| ketchup / cabbage / water | ✓                     | ✓                        |
 
 #### v2 first cut: drop bright labels to `text-primary` on white
 
@@ -461,21 +461,21 @@ palette offers (shade 80 → 90), and the design relies on the **bg
 tint** (`${shade}1F` = 12 % alpha) plus motion-on-hover to carry
 the brand cue:
 
-| Color | LIGHT hover → active | hover-vs-white | active-vs-white |
-| --- | --- | --- | --- |
-| blueCheese | shade 80 → 90 | 2.80 | **3.18** ≥ AAlg |
-| bun | shade 80 → 90 | **3.65** ≥ AAlg | **4.00** ≥ AAlg |
-| bacon | shade 80 → 90 | **4.67** AA | **5.13** AA |
-| avocado | shade 80 → 90 | 2.51 | 2.77 |
-| lettuce | shade 80 → 90 | 1.80 | 1.94 |
-| cheese | shade 80 → 90 | 1.64 | 1.75 |
-| ketchup / cabbage / water / burger / onion | shade 60 → 70 | ≥ 5 : 1 | ≥ 5 : 1 |
+| Color                                      | LIGHT hover → active | hover-vs-white  | active-vs-white |
+| ------------------------------------------ | -------------------- | --------------- | --------------- |
+| blueCheese                                 | shade 80 → 90        | 2.80            | **3.18** ≥ AAlg |
+| bun                                        | shade 80 → 90        | **3.65** ≥ AAlg | **4.00** ≥ AAlg |
+| bacon                                      | shade 80 → 90        | **4.67** AA     | **5.13** AA     |
+| avocado                                    | shade 80 → 90        | 2.51            | 2.77            |
+| lettuce                                    | shade 80 → 90        | 1.80            | 1.94            |
+| cheese                                     | shade 80 → 90        | 1.64            | 1.75            |
+| ketchup / cabbage / water / burger / onion | shade 60 → 70        | ≥ 5 : 1         | ≥ 5 : 1         |
 
-| Color | DARK hover → active | hover-vs-pepper.90 | active-vs-pepper.90 |
-| --- | --- | --- | --- |
-| burger | shade 30 → 20 | **4.86** AA | **5.53** AA |
-| onion | shade 20 → 10 | **4.64** AA | **5.46** AA |
-| All others | shade 40 → 30 | varies, all ≥ AA-large | varies, all ≥ AA-large |
+| Color      | DARK hover → active | hover-vs-pepper.90     | active-vs-pepper.90    |
+| ---------- | ------------------- | ---------------------- | ---------------------- |
+| burger     | shade 30 → 20       | **4.86** AA            | **5.53** AA            |
+| onion      | shade 20 → 10       | **4.64** AA            | **5.46** AA            |
+| All others | shade 40 → 30       | varies, all ≥ AA-large | varies, all ≥ AA-large |
 
 #### Why ship sub-AA hover text on `avocado` / `lettuce` / `cheese`?
 
@@ -490,7 +490,7 @@ anyway:
    the green button?" The v1 first-cut fix was solving a problem
    that the bg already addresses.
 2. **Hover is transient.** WCAG SC 1.4.3 protects readability of
-   *body content* — text the reader has to dwell on. Hover
+   _body content_ — text the reader has to dwell on. Hover
    labels live for the moment a cursor crosses the button. The
    resting state (Tertiary default) uses `text-primary` and sits
    solidly above AA strict.
@@ -510,17 +510,17 @@ flips to it with one line and the trade-off dissolves.
 Focus rings sit on the **page background** (white in light
 mode, with a 2 px transparent offset), so they have no bg tint
 to lean on and need ≥ 3 : 1 by SC 2.4.13 — the keyboard user
-has to *see* them. `focusRing{Light,Dark}` is therefore
+has to _see_ them. `focusRing{Light,Dark}` is therefore
 deliberately decoupled from `ghostText{Light,Dark}`:
 
-| Color | LIGHT focus ring | DARK focus ring |
-| --- | --- | --- |
-| `avocado` / `lettuce` / `cheese` | **`accent-blueCheese-default`** (universal fallback) | shade 40 |
-| `blueCheese` | shade 90 (3.18) | shade 40 |
-| `bun` | shade 90 (4.00) | shade 40 |
-| `bacon` | shade 80 (4.67) | shade 40 |
-| `burger` / `onion` | shade 60 | **shade 20** |
-| All others | shade 60 | shade 40 |
+| Color                            | LIGHT focus ring                                     | DARK focus ring |
+| -------------------------------- | ---------------------------------------------------- | --------------- |
+| `avocado` / `lettuce` / `cheese` | **`accent-blueCheese-default`** (universal fallback) | shade 40        |
+| `blueCheese`                     | shade 90 (3.18)                                      | shade 40        |
+| `bun`                            | shade 90 (4.00)                                      | shade 40        |
+| `bacon`                          | shade 80 (4.67)                                      | shade 40        |
+| `burger` / `onion`               | shade 60                                             | **shade 20**    |
+| All others                       | shade 60                                             | shade 40        |
 
 The universal `accent-blueCheese-default` fallback for
 `avocado` / `lettuce` / `cheese` follows the
@@ -535,17 +535,17 @@ Float / Subtle / Option button **brand-tints on hover in both
 themes**, with focus rings always passing SC 2.4.13. The state
 matrix:
 
-| State | LIGHT (white bg) | DARK (pepper.90 bg) | Notes |
-| --- | --- | --- | --- |
-| Tertiary `ketchup` hover label | shade 60 (5.76) AA ✓ | shade 40 (4.50) AA ✓ | reference: passes both |
-| Tertiary `avocado` hover label | shade 80 (2.51) | shade 40 (11.42) AA ✓ | sub-AA on white, accepted |
-| Tertiary `cheese` hover label | shade 80 (1.64) | shade 40 (15.15) AA ✓ | sub-AA on white, accepted |
-| Tertiary `bun` hover label | shade 80 (3.65) AAlg ✓ | shade 40 (8.22) AA ✓ | clean |
-| Tertiary `blueCheese` active label | shade 90 (3.18) AAlg ✓ | shade 30 (12.24) AA ✓ | clean |
-| Tertiary `burger` hover label | shade 60 (6.45) AA ✓ | shade 30 (4.86) AA ✓ | dark fixed via shade shift |
-| Tertiary `onion` hover label | shade 60 (7.88) AA ✓ | shade 20 (4.64) AA ✓ | dark fixed via shade shift |
+| State                              | LIGHT (white bg)            | DARK (pepper.90 bg)         | Notes                       |
+| ---------------------------------- | --------------------------- | --------------------------- | --------------------------- |
+| Tertiary `ketchup` hover label     | shade 60 (5.76) AA ✓        | shade 40 (4.50) AA ✓        | reference: passes both      |
+| Tertiary `avocado` hover label     | shade 80 (2.51)             | shade 40 (11.42) AA ✓       | sub-AA on white, accepted   |
+| Tertiary `cheese` hover label      | shade 80 (1.64)             | shade 40 (15.15) AA ✓       | sub-AA on white, accepted   |
+| Tertiary `bun` hover label         | shade 80 (3.65) AAlg ✓      | shade 40 (8.22) AA ✓        | clean                       |
+| Tertiary `blueCheese` active label | shade 90 (3.18) AAlg ✓      | shade 30 (12.24) AA ✓       | clean                       |
+| Tertiary `burger` hover label      | shade 60 (6.45) AA ✓        | shade 30 (4.86) AA ✓        | dark fixed via shade shift  |
+| Tertiary `onion` hover label       | shade 60 (7.88) AA ✓        | shade 20 (4.64) AA ✓        | dark fixed via shade shift  |
 | Secondary border hover (any color) | inherits ghost ladder above | inherits ghost ladder above | brand-tinted in both themes |
-| Focus ring (any color) | ≥ 3 : 1 on white | ≥ 3 : 1 on pepper.90 | SC 2.4.13 universal |
+| Focus ring (any color)             | ≥ 3 : 1 on white            | ≥ 3 : 1 on pepper.90        | SC 2.4.13 universal         |
 
 ---
 
@@ -560,13 +560,13 @@ matrix:
 
 ### Size scale (matches v1)
 
-| Button size | Button height | **Icon size** | Ratio |
-| --- | --- | --- | --- |
-| XSmall | 24 px | **20 px** (`XSmall`) | 83 % — chip / edit pen |
-| Small | 32 px | **24 px** (`Small`) | 75 % — toolbar / card row |
-| Medium | 40 px | **28 px** (`Medium`) | 70 % — standard CTA |
-| Large | 48 px | **32 px** (`Large`) | 67 % — emphasis CTA |
-| XLarge | 56 px | **40 px** (`XLarge`) | 71 % — hero |
+| Button size | Button height | **Icon size**        | Ratio                     |
+| ----------- | ------------- | -------------------- | ------------------------- |
+| XSmall      | 24 px         | **20 px** (`XSmall`) | 83 % — chip / edit pen    |
+| Small       | 32 px         | **24 px** (`Small`)  | 75 % — toolbar / card row |
+| Medium      | 40 px         | **28 px** (`Medium`) | 70 % — standard CTA       |
+| Large       | 48 px         | **32 px** (`Large`)  | 67 % — emphasis CTA       |
+| XLarge      | 56 px         | **40 px** (`XLarge`) | 71 % — hero               |
 
 The 67 – 83 % ratio is higher than the modern reference cluster
 (~50 %), but it matches the visual scale every v1 surface was tuned
@@ -607,13 +607,13 @@ buttons in a row visibly spread out compared to the v1 surfaces the
 call sites were tuned for. Restored v1's flat 4 px gap on the most-
 common sizes and kept the slight bump on hero CTAs:
 
-| Button size | Side padding | **Gap** | Notes |
-| --- | --- | --- | --- |
-| XSmall | px-2 (8) | `gap-1` (4) | matches v1 |
-| Small | px-3 (12) | `gap-1` (4) | matches v1 |
-| Medium | px-4 (16) | `gap-1` (4) | matches v1 |
-| Large | px-6 (24) | `gap-1.5` (6) | slight bump for emphasis CTA |
-| XLarge | px-7 (28) | `gap-2` (8) | slight bump for hero CTA |
+| Button size | Side padding | **Gap**       | Notes                        |
+| ----------- | ------------ | ------------- | ---------------------------- |
+| XSmall      | px-2 (8)     | `gap-1` (4)   | matches v1                   |
+| Small       | px-3 (12)    | `gap-1` (4)   | matches v1                   |
+| Medium      | px-4 (16)    | `gap-1` (4)   | matches v1                   |
+| Large       | px-6 (24)    | `gap-1.5` (6) | slight bump for emphasis CTA |
+| XLarge      | px-7 (28)    | `gap-2` (8)   | slight bump for hero CTA     |
 
 ### Asymmetric icon-side padding (1 : 2 ratio)
 
@@ -624,13 +624,13 @@ left-heavy. Reference platforms (Material 3, Apple HIG, GitHub
 Primer, Linear, Notion) all converge on an icon-side : label-side
 padding ratio of about **1 : 2**:
 
-| Size | Default (symmetric) | Icon-left | Icon-right |
-| --- | --- | --- | --- |
-| XSmall | `px-2` | `pl-1 pr-2` (4 / 8 px) | `pl-2 pr-1` |
-| Small | `px-3` | `pl-1.5 pr-3` (6 / 12 px) | `pl-3 pr-1.5` |
-| Medium | `px-4` | `pl-2 pr-4` (8 / 16 px) | `pl-4 pr-2` |
-| Large | `px-6` | `pl-4 pr-6` (16 / 24 px) | `pl-6 pr-4` |
-| XLarge | `px-7` | `pl-5 pr-7` (20 / 28 px) | `pl-7 pr-5` |
+| Size   | Default (symmetric) | Icon-left                 | Icon-right    |
+| ------ | ------------------- | ------------------------- | ------------- |
+| XSmall | `px-2`              | `pl-1 pr-2` (4 / 8 px)    | `pl-2 pr-1`   |
+| Small  | `px-3`              | `pl-1.5 pr-3` (6 / 12 px) | `pl-3 pr-1.5` |
+| Medium | `px-4`              | `pl-2 pr-4` (8 / 16 px)   | `pl-4 pr-2`   |
+| Large  | `px-6`              | `pl-4 pr-6` (16 / 24 px)  | `pl-6 pr-4`   |
+| XLarge | `px-7`              | `pl-5 pr-7` (20 / 28 px)  | `pl-7 pr-5`   |
 
 Implemented in `ButtonV2.tsx` as separate `HorizontalPaddingV2`
 (symmetric, label-only) and `IconSidePaddingV2` (asymmetric,
@@ -671,10 +671,10 @@ out of the box — vertically centered, horizontally centered for every
 variant except `Option` and `Quiz` (which are left-aligned because
 they render as menu rows).
 
-| Variant | `justify` | Why |
-| --- | --- | --- |
-| Primary / Secondary / Tertiary / Float / Subtle | `center` | CTAs read as a centered unit |
-| Option / Quiz | `start` | Menu rows; checkmark / radio sits left, label flows naturally |
+| Variant                                         | `justify` | Why                                                           |
+| ----------------------------------------------- | --------- | ------------------------------------------------------------- |
+| Primary / Secondary / Tertiary / Float / Subtle | `center`  | CTAs read as a centered unit                                  |
+| Option / Quiz                                   | `start`   | Menu rows; checkmark / radio sits left, label flows naturally |
 
 ### Going full-width
 
@@ -683,10 +683,7 @@ automatically truncates with an ellipsis if the copy overflows
 (`btn-label` ships with `truncate` + `min-w-0`).
 
 ```tsx
-<ButtonV2
-  variant={ButtonVariant.Primary}
-  className="w-full"
->
+<ButtonV2 variant={ButtonVariant.Primary} className="w-full">
   Continue with very long marketing copy here
 </ButtonV2>
 ```
@@ -726,17 +723,17 @@ edge.
 
 ### What we ship on `.btn-v2`
 
-| Property | What it does | Reference set |
-| --- | --- | --- |
-| `-webkit-font-smoothing: antialiased` | Renders ~½ px thinner on macOS Chrome / Safari / Edge. THE single biggest polish lever for white text on saturated fills (bun / cheese / water Primary). Without it labels look "fat" and lose the brand. | Linear, Notion, Vercel, ChatGPT, Claude, Cursor, GitHub, Stripe |
-| `-moz-osx-font-smoothing: grayscale` | Firefox / macOS twin of the above. | Same set |
-| `font-variant-numeric: tabular-nums` | Holds button width stable when a digit ticks (`Loading 9/10` → `Loading 10/10`, `Like 999` → `Like 1.0K`). Default proportional digits make `1` narrower than `0`, so the button visibly jumps. | Linear, Vercel, Stripe, Notion |
-| `touch-action: manipulation` | Opts out of mobile's legacy 300 ms click delay and the double-tap-to-zoom gesture. On a chat / feed surface that 300 ms feels broken. | Twitter, Notion, Linear, ChatGPT |
-| `-webkit-tap-highlight-color: transparent` | Removes the gray iOS flash on tap. Our `:active` state owns the press feedback; the OS flash was just visual noise on top of it. | Universal |
-| `appearance: none` + `-webkit-appearance: none` | Strips Safari / iOS's native `<button>` bevel. Classic "looks subtly disabled on iPhone" bug source. | Universal |
-| `user-select: none` | Click-and-drag on a button shouldn't text-select its label. Common with mis-aimed double-clicks. | Universal |
-| `background-clip: padding-box` | Stops translucent fills (we use `${color}33` for color-tinted hover states) bleeding into the corner antialiasing under transparent borders. | Vercel, Linear |
-| `isolation: isolate` | Gives each button its own stacking context so absolutely-positioned children (loader, badge, notification dot) can't render OVER a neighboring button's focus ring. | Linear, Material 3 |
+| Property                                        | What it does                                                                                                                                                                                              | Reference set                                                   |
+| ----------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------- |
+| `-webkit-font-smoothing: antialiased`           | Renders ~½ px thinner on macOS Chrome / Safari / Edge. THE single biggest polish lever for white text on saturated fills (bun / cheese / water Primary). Without it labels look "fat" and lose the brand. | Linear, Notion, Vercel, ChatGPT, Claude, Cursor, GitHub, Stripe |
+| `-moz-osx-font-smoothing: grayscale`            | Firefox / macOS twin of the above.                                                                                                                                                                        | Same set                                                        |
+| `font-variant-numeric: tabular-nums`            | Holds button width stable when a digit ticks (`Loading 9/10` → `Loading 10/10`, `Like 999` → `Like 1.0K`). Default proportional digits make `1` narrower than `0`, so the button visibly jumps.           | Linear, Vercel, Stripe, Notion                                  |
+| `touch-action: manipulation`                    | Opts out of mobile's legacy 300 ms click delay and the double-tap-to-zoom gesture. On a chat / feed surface that 300 ms feels broken.                                                                     | Twitter, Notion, Linear, ChatGPT                                |
+| `-webkit-tap-highlight-color: transparent`      | Removes the gray iOS flash on tap. Our `:active` state owns the press feedback; the OS flash was just visual noise on top of it.                                                                          | Universal                                                       |
+| `appearance: none` + `-webkit-appearance: none` | Strips Safari / iOS's native `<button>` bevel. Classic "looks subtly disabled on iPhone" bug source.                                                                                                      | Universal                                                       |
+| `user-select: none`                             | Click-and-drag on a button shouldn't text-select its label. Common with mis-aimed double-clicks.                                                                                                          | Universal                                                       |
+| `background-clip: padding-box`                  | Stops translucent fills (we use `${color}33` for color-tinted hover states) bleeding into the corner antialiasing under transparent borders.                                                              | Vercel, Linear                                                  |
+| `isolation: isolate`                            | Gives each button its own stacking context so absolutely-positioned children (loader, badge, notification dot) can't render OVER a neighboring button's focus ring.                                       | Linear, Material 3                                              |
 
 ### Windows High Contrast Mode
 
@@ -750,7 +747,7 @@ authored focus ring in favor of `outline: 2px solid Highlight`, and use
 `GrayText` for disabled. This tracks Material 3, GitHub Primer, and
 Microsoft Fluent's HCM specs.
 
-### What we deliberately *don't* do
+### What we deliberately _don't_ do
 
 - **No `transform: scale` on press.** The visible "shrink" feels gimmicky on
   desktop, fights inertial scrolling on mobile, and triggers vestibular
@@ -777,24 +774,24 @@ Microsoft Fluent's HCM specs.
 
 ### State-by-state reference comparison
 
-| Behavior | Ours | Linear | Vercel | Notion | ChatGPT | Claude | Apple HIG | GitHub Primer | Material 3 |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| **Default — bg** | variant-driven | variant | variant | variant | variant | variant | variant | variant | variant |
-| **Default — outline** | transparent border + (filled = no inset) | sometimes inset | inset hairline | none | sometimes ring | none | inset highlight | inset hairline | none |
-| **Hover — bg** | shift (alpha or shade) | shift | shift | shift | shift | shift | shift | shift | shift + state layer |
-| **Hover — shadow** | outer 2-layer (neutral) | inset highlight + ring | none + brightness | none | brightness | 1 px shadow | none | outer | level 1 elevation |
-| **Hover — text/icon** | brand color where readable, else text-primary | same | same | none | same | none | mixed | brand | mixed |
-| **Hover — cursor** | `pointer` | pointer | pointer | pointer | pointer | pointer | pointer (HIG: default) | pointer | pointer |
-| **Active — bg** | shift further | shift | shift | shift | shift | shift | shift | shift | shift |
-| **Active — shadow** | **inset 2-layer (neutral)** ← v2 final | inset 1-2 px | inset hairline | none | inset on pills | none | inset on filled | inset + brightness | level 2 + state layer |
-| **Active — transform** | none (pure shadow) | none | none | none | none | none | none | none | none |
-| **Pressed (`aria-pressed`)** | full filled (= idle Primary) | filled | filled | filled | filled | filled | filled | filled | filled |
-| **Focus-visible** | 2 px ring + 2 px offset, per-color | 2 px ring | 2 px ring | 2 px ring | 2 px ring | 2 px ring | 2 px ring | 2 px ring | 2 px outline |
-| **Disabled** | 33 % alpha + text-disabled + `not-allowed` cursor | same | same | same | same | same | same (but `default` cursor on macOS) | same | same |
-| **Loading** | `aria-busy="true"` + spinner + hidden children | same | same | same | same | same | n/a | same | same |
-| **Inactive** | default visuals + `aria-disabled` (clickable) | n/a | n/a | n/a | similar | n/a | similar | similar | similar |
-| **Reduced motion** | `transition-duration: 0` | same | same | same | same | same | same | same | same |
-| **Forced colors** | system palette, `CanvasText` border | mixed | partial | partial | partial | partial | full | full | full |
+| Behavior                     | Ours                                              | Linear                 | Vercel            | Notion    | ChatGPT        | Claude      | Apple HIG                            | GitHub Primer      | Material 3            |
+| ---------------------------- | ------------------------------------------------- | ---------------------- | ----------------- | --------- | -------------- | ----------- | ------------------------------------ | ------------------ | --------------------- |
+| **Default — bg**             | variant-driven                                    | variant                | variant           | variant   | variant        | variant     | variant                              | variant            | variant               |
+| **Default — outline**        | transparent border + (filled = no inset)          | sometimes inset        | inset hairline    | none      | sometimes ring | none        | inset highlight                      | inset hairline     | none                  |
+| **Hover — bg**               | shift (alpha or shade)                            | shift                  | shift             | shift     | shift          | shift       | shift                                | shift              | shift + state layer   |
+| **Hover — shadow**           | outer 2-layer (neutral)                           | inset highlight + ring | none + brightness | none      | brightness     | 1 px shadow | none                                 | outer              | level 1 elevation     |
+| **Hover — text/icon**        | brand color where readable, else text-primary     | same                   | same              | none      | same           | none        | mixed                                | brand              | mixed                 |
+| **Hover — cursor**           | `pointer`                                         | pointer                | pointer           | pointer   | pointer        | pointer     | pointer (HIG: default)               | pointer            | pointer               |
+| **Active — bg**              | shift further                                     | shift                  | shift             | shift     | shift          | shift       | shift                                | shift              | shift                 |
+| **Active — shadow**          | **inset 2-layer (neutral)** ← v2 final            | inset 1-2 px           | inset hairline    | none      | inset on pills | none        | inset on filled                      | inset + brightness | level 2 + state layer |
+| **Active — transform**       | none (pure shadow)                                | none                   | none              | none      | none           | none        | none                                 | none               | none                  |
+| **Pressed (`aria-pressed`)** | full filled (= idle Primary)                      | filled                 | filled            | filled    | filled         | filled      | filled                               | filled             | filled                |
+| **Focus-visible**            | 2 px ring + 2 px offset, per-color                | 2 px ring              | 2 px ring         | 2 px ring | 2 px ring      | 2 px ring   | 2 px ring                            | 2 px ring          | 2 px outline          |
+| **Disabled**                 | 33 % alpha + text-disabled + `not-allowed` cursor | same                   | same              | same      | same           | same        | same (but `default` cursor on macOS) | same               | same                  |
+| **Loading**                  | `aria-busy="true"` + spinner + hidden children    | same                   | same              | same      | same           | same        | n/a                                  | same               | same                  |
+| **Inactive**                 | default visuals + `aria-disabled` (clickable)     | n/a                    | n/a               | n/a       | similar        | n/a         | similar                              | similar            | similar               |
+| **Reduced motion**           | `transition-duration: 0`                          | same                   | same              | same      | same           | same        | same                                 | same               | same                  |
+| **Forced colors**            | system palette, `CanvasText` border               | mixed                  | partial           | partial   | partial        | partial     | full                                 | full               | full                  |
 
 ### How each state actually feels
 
@@ -806,7 +803,7 @@ Microsoft Fluent's HCM specs.
   color (where it reaches AA); the cursor flips to `pointer`. Four
   AA-bound colors (bacon/cabbage/water dark, ketchup/burger active)
   fall back to a single-shade jump — see Contrast section.
-- **Hover → Active.** The outer lift collapses *and* an inset 2-layer
+- **Hover → Active.** The outer lift collapses _and_ an inset 2-layer
   shadow appears — the button visually presses into the surface. Bg
   steps **one more** shade (cabbage `80 → 90` light, `20 → 10` dark)
   so the press cue stacks: deeper color + inset shadow. No motion,
@@ -834,12 +831,12 @@ Microsoft Fluent's HCM specs.
   still in tab order so screen readers announce its disabled state
   correctly.
 - **Inactive (`aria-disabled` only).** Default visuals kept, cursor is
-  `not-allowed`, but the element is *still* keyboard-focusable and
+  `not-allowed`, but the element is _still_ keyboard-focusable and
   click-firing. Used when an action is provisionally unavailable but
   we want to surface a tooltip / toast explaining why instead of
   silently disabling.
 - **Loading.** `aria-busy="true"`, children hidden via `visibility:
-  hidden` (so width doesn't jump), spinner positioned absolutely in
+hidden` (so width doesn't jump), spinner positioned absolutely in
   the center. The spinner color inherits `--button-v2-color` so it
   always matches the variant's label.
 
@@ -901,28 +898,28 @@ Five reasons a dedicated component earns its weight:
 
 ### Sizing audit (vs reference platforms)
 
-| Surface / system | Tap target (desktop) | Icon | Tap target (mobile) | Notes |
-| --- | --- | --- | --- | --- |
-| **v1 `ActionButtons`** | **32 px** | 24 px | **32 px** | below modern band; icon ratio 75 % felt cramped |
-| **v2 `CardAction` comfortable** | **40 px** | **24 px** | **40 px** | new default — 60 % ratio (M3 default) |
-| **v2 `CardAction` compact** | 32 px | **20 px** | 32 px | dense rows — 62 % ratio (M3 small icon button) |
-| Twitter / X | 32 – 36 px | 18 – 20 px | 44 px | 50 – 62 % ratio, counter inside |
-| Reddit (post action) | 36 px | 20 px | 40 px | 56 % ratio, counter inside |
-| Reddit (comment action) | 32 px | 16 px | 36 px | 50 % ratio — secondary toolbar, smaller |
-| Facebook (engagement) | 36 px | 18 – 20 px | 44 px | 50 – 56 % ratio |
-| Instagram (post bar) | 40 px | 24 px | 44 px | 60 % ratio, icon-only |
-| YouTube (video bar) | 36 px | 20 px | 48 px | 56 % ratio, label below icon |
-| LinkedIn (post bar) | 40 px | 20 px | 44 px | 50 % ratio, with text label |
-| dev.to | 40 px | 18 px | 40 px | label hidden < `md` |
-| Substack | 32 – 36 px | 18 px | 36 px | counter inside |
-| ChatGPT (message bar) | 32 px | 16 px | 40 px | 50 % ratio — hover-only, accepts smaller |
-| Claude (message bar) | 32 – 36 px | 18 – 20 px | 40 px | 56 % ratio |
-| Hacker News | text only | n/a | text only | not comparable |
-| Apple HIG | 44 pt min | n/a | 44 pt min | recommendation |
-| Material 3 default | 40 dp | **24 dp** | 48 dp | 60 % ratio (current M3 expressive spec) |
-| Material 3 small | 32 dp | 20 – 24 dp | 32 dp | 62 – 75 % ratio |
-| WCAG 2.5.5 AAA | 44 px | n/a | 44 px | AAA only |
-| WCAG 2.5.8 AA | 24 px | n/a | 24 px | newer SC, low bar |
+| Surface / system                | Tap target (desktop) | Icon       | Tap target (mobile) | Notes                                           |
+| ------------------------------- | -------------------- | ---------- | ------------------- | ----------------------------------------------- |
+| **v1 `ActionButtons`**          | **32 px**            | 24 px      | **32 px**           | below modern band; icon ratio 75 % felt cramped |
+| **v2 `CardAction` comfortable** | **40 px**            | **24 px**  | **40 px**           | new default — 60 % ratio (M3 default)           |
+| **v2 `CardAction` compact**     | 32 px                | **20 px**  | 32 px               | dense rows — 62 % ratio (M3 small icon button)  |
+| Twitter / X                     | 32 – 36 px           | 18 – 20 px | 44 px               | 50 – 62 % ratio, counter inside                 |
+| Reddit (post action)            | 36 px                | 20 px      | 40 px               | 56 % ratio, counter inside                      |
+| Reddit (comment action)         | 32 px                | 16 px      | 36 px               | 50 % ratio — secondary toolbar, smaller         |
+| Facebook (engagement)           | 36 px                | 18 – 20 px | 44 px               | 50 – 56 % ratio                                 |
+| Instagram (post bar)            | 40 px                | 24 px      | 44 px               | 60 % ratio, icon-only                           |
+| YouTube (video bar)             | 36 px                | 20 px      | 48 px               | 56 % ratio, label below icon                    |
+| LinkedIn (post bar)             | 40 px                | 20 px      | 44 px               | 50 % ratio, with text label                     |
+| dev.to                          | 40 px                | 18 px      | 40 px               | label hidden < `md`                             |
+| Substack                        | 32 – 36 px           | 18 px      | 36 px               | counter inside                                  |
+| ChatGPT (message bar)           | 32 px                | 16 px      | 40 px               | 50 % ratio — hover-only, accepts smaller        |
+| Claude (message bar)            | 32 – 36 px           | 18 – 20 px | 40 px               | 56 % ratio                                      |
+| Hacker News                     | text only            | n/a        | text only           | not comparable                                  |
+| Apple HIG                       | 44 pt min            | n/a        | 44 pt min           | recommendation                                  |
+| Material 3 default              | 40 dp                | **24 dp**  | 48 dp               | 60 % ratio (current M3 expressive spec)         |
+| Material 3 small                | 32 dp                | 20 – 24 dp | 32 dp               | 62 – 75 % ratio                                 |
+| WCAG 2.5.5 AAA                  | 44 px                | n/a        | 44 px               | AAA only                                        |
+| WCAG 2.5.8 AA                   | 24 px                | n/a        | 24 px               | newer SC, low bar                               |
 
 40 px clears WCAG 2.5.8 AA, sits at the center of the reference
 platform band, and aligns with our `Medium` button size — no need
@@ -933,10 +930,10 @@ for a card-action-only size token.
 `CardAction` ships its own `densityToIconSize` map that **overrides
 the default `buttonSizeToIconSizeV2`** for the underlying ButtonV2:
 
-| Density | Button size | Default ButtonV2 icon | **CardAction icon** | Ratio | Reference |
-| --- | --- | --- | --- | --- | --- |
-| `comfortable` | 40 px (Medium) | XSmall = 20 px | **Small = 24 px** | 60 % | M3 default, Instagram, YouTube label-bar |
-| `compact` | 32 px (Small) | Size16 = 16 px | **XSmall = 20 px** | 62 % | M3 small icon button, X mobile, Claude message bar |
+| Density       | Button size    | Default ButtonV2 icon | **CardAction icon** | Ratio | Reference                                          |
+| ------------- | -------------- | --------------------- | ------------------- | ----- | -------------------------------------------------- |
+| `comfortable` | 40 px (Medium) | XSmall = 20 px        | **Small = 24 px**   | 60 %  | M3 default, Instagram, YouTube label-bar           |
+| `compact`     | 32 px (Small)  | Size16 = 16 px        | **XSmall = 20 px**  | 62 %  | M3 small icon button, X mobile, Claude message bar |
 
 Why bigger than the default ButtonV2 ratio:
 
@@ -950,7 +947,7 @@ Why bigger than the default ButtonV2 ratio:
   reason.
 - The first-cut v2 (16 px in 32 px compact) sat at the same size as
   ChatGPT's hover-only message bar — but our engagement bar is
-  *always visible*, so the smaller icons read as anaemic in the
+  _always visible_, so the smaller icons read as anaemic in the
   feed scroll. Bumping to 20 / 24 lifts both densities one step,
   staying within the reference cluster while addressing the
   "icons feel a little small" signal.
@@ -964,7 +961,7 @@ for that instance:
 
 ```tsx
 <CardAction
-  icon={<DailyIcon size={IconSize.Medium} />}  // honored as-is
+  icon={<DailyIcon size={IconSize.Medium} />} // honored as-is
   label="Daily"
   density="compact"
 />
@@ -977,10 +974,10 @@ for that instance:
   <CardAction
     icon={<UpvoteIcon />}
     iconPressed={<UpvoteIcon secondary />}
-    label="Upvote"           // a11y label, also the visible label when labelVisible
-    color="avocado"           // hover / active / pressed tint
-    count={post.upvotes}      // 0 / null / undefined → counter hidden
-    pressed={post.upvoted}    // swaps to iconPressed + deeper bg + inset shadow
+    label="Upvote" // a11y label, also the visible label when labelVisible
+    color="avocado" // hover / active / pressed tint
+    count={post.upvotes} // 0 / null / undefined → counter hidden
+    pressed={post.upvoted} // swaps to iconPressed + deeper bg + inset shadow
     onClick={onUpvote}
   />
   <CardAction
@@ -988,7 +985,7 @@ for that instance:
     label="Comment"
     color="blueCheese"
     count={post.comments}
-    href={post.commentsPermalink}    // renders as <a>
+    href={post.commentsPermalink} // renders as <a>
   />
   <CardAction
     icon={<BookmarkIcon />}
@@ -1001,27 +998,27 @@ for that instance:
 </CardActionBar>
 ```
 
-| Prop | Type | Notes |
-| --- | --- | --- |
-| `icon` | `ReactElement` | Idle icon. Auto-sized via `useGetIconWithSizeV2`. |
-| `iconPressed` | `ReactElement?` | Swapped in when `pressed=true`. Falls back to `icon`. |
-| `label` | `string` | **Required.** `aria-label` always; visible label when `labelVisible`. |
-| `count` | `number? \| null?` | `InteractionCounter` rendered when > 0 (Reddit / X convention). |
-| `color` | `ColorName?` | Brand tint for hover / active / pressed. |
-| `pressed` | `boolean?` | Maps to `aria-pressed`, deeper bg, inset shadow. |
-| `density` | `'comfortable' \| 'compact'` | `Medium` (40 px) / `Small` (32 px). Default `comfortable`. |
-| `labelVisible` | `boolean?` | Render label inline (post-detail strip pattern). |
-| `loading` / `disabled` | `boolean?` | Pass-through to `ButtonV2`. |
-| `onClick` / `href` | | Standard `ButtonV2` interaction. |
+| Prop                   | Type                         | Notes                                                                 |
+| ---------------------- | ---------------------------- | --------------------------------------------------------------------- |
+| `icon`                 | `ReactElement`               | Idle icon. Auto-sized via `useGetIconWithSizeV2`.                     |
+| `iconPressed`          | `ReactElement?`              | Swapped in when `pressed=true`. Falls back to `icon`.                 |
+| `label`                | `string`                     | **Required.** `aria-label` always; visible label when `labelVisible`. |
+| `count`                | `number? \| null?`           | `InteractionCounter` rendered when > 0 (Reddit / X convention).       |
+| `color`                | `ColorName?`                 | Brand tint for hover / active / pressed.                              |
+| `pressed`              | `boolean?`                   | Maps to `aria-pressed`, deeper bg, inset shadow.                      |
+| `density`              | `'comfortable' \| 'compact'` | `Medium` (40 px) / `Small` (32 px). Default `comfortable`.            |
+| `labelVisible`         | `boolean?`                   | Render label inline (post-detail strip pattern).                      |
+| `loading` / `disabled` | `boolean?`                   | Pass-through to `ButtonV2`.                                           |
+| `onClick` / `href`     |                              | Standard `ButtonV2` interaction.                                      |
 
 ### Bar layouts
 
-| Layout | Tailwind classes | Use |
-| --- | --- | --- |
-| `default` | `flex items-center gap-1` | Sticky bottom bar, modal footer — content-width left-aligned row. |
+| Layout     | Tailwind classes                                         | Use                                                                                                                                                              |
+| ---------- | -------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `default`  | `flex items-center gap-1`                                | Sticky bottom bar, modal footer — content-width left-aligned row.                                                                                                |
 | `feedCard` | `flex items-center flex-1 min-w-0 gap-1 justify-between` | **Feed grid / list post cards.** Fills the card's grid track and distributes children evenly without ever pushing the card wider. Pair with `density="compact"`. |
-| `between` | `flex items-center gap-1 justify-between w-full` | Post-detail strip; sticky bottom bar with labels — distributes labels across full width. |
-| `compact` | `flex items-center gap-0.5` | Comment rows; dense modal toolbars. |
+| `between`  | `flex items-center gap-1 justify-between w-full`         | Post-detail strip; sticky bottom bar with labels — distributes labels across full width.                                                                         |
+| `compact`  | `flex items-center gap-0.5`                              | Comment rows; dense modal toolbars.                                                                                                                              |
 
 The bar deliberately ships **without** background / border. A sticky
 variant is the consumer's job — wrap in `sticky bottom-0
@@ -1068,15 +1065,15 @@ viewport, with each card sized as
 `(container_width − sidebar − gaps) / num-cards` and clamped at
 `21.25 rem` (340 px) on `desktopL+`:
 
-| Tailwind breakpoint | Viewport range | Cols (eco) | Card width |
-| --- | --- | --- | --- |
-| (default — mobile) | < 656 px | 1 | full viewport − 32 px padding (~288 – 620 px) |
-| `tablet` | 656 – 1019 px | **2** | **272 – 470 px** (272 px is the production MIN) |
-| `laptop` | 1020 – 1359 px | 3 | 290 – 410 px |
-| `laptopL` | 1360 – 1667 px | 4 | 305 – 390 px |
-| `laptopXL` | 1668 – 1975 px | 5 | 299 – 375 px |
-| `desktop` | 1976 – 2155 px | 6 | 295 – 340 px |
-| `desktopL` | 2156 px+ | 6 | **340 px MAX** (21.25 rem clamp) |
+| Tailwind breakpoint | Viewport range | Cols (eco) | Card width                                      |
+| ------------------- | -------------- | ---------- | ----------------------------------------------- |
+| (default — mobile)  | < 656 px       | 1          | full viewport − 32 px padding (~288 – 620 px)   |
+| `tablet`            | 656 – 1019 px  | **2**      | **272 – 470 px** (272 px is the production MIN) |
+| `laptop`            | 1020 – 1359 px | 3          | 290 – 410 px                                    |
+| `laptopL`           | 1360 – 1667 px | 4          | 305 – 390 px                                    |
+| `laptopXL`          | 1668 – 1975 px | 5          | 299 – 375 px                                    |
+| `desktop`           | 1976 – 2155 px | 6          | 295 – 340 px                                    |
+| `desktopL`          | 2156 px+       | 6          | **340 px MAX** (21.25 rem clamp)                |
 
 So the practical bar-width envelope is **272 px MIN → 340 px MAX**
 on grid cards, plus mobile single-col (~360 px on a typical phone)
@@ -1084,14 +1081,14 @@ and list-view single column (700 – 900 px on wide desktop).
 
 #### Bar-width worst case at every breakpoint
 
-| Card width | Surface | v1 `ActionButtons` (Small / 32 px / flex-1 justify-between) | v2 `comfortable` (40 px × 5 + counters) | v2 **`compact + feedCard`** |
-| --- | --- | --- | --- | --- |
-| 272 px | tablet 2-col MIN | fits | **overflows** | fits |
-| 300 px | laptop / laptopL 3 – 4 col | fits | **overflows** | fits |
-| 340 px | desktopL+ MAX | fits | tight (overflows w/ long counters) | fits |
-| 360 px | mobile 1-col | fits | fits | fits |
-| 700 px | list view standard desktop | fits | fits | fits |
-| 900 px | list view wide desktop | fits | fits | fits |
+| Card width | Surface                    | v1 `ActionButtons` (Small / 32 px / flex-1 justify-between) | v2 `comfortable` (40 px × 5 + counters) | v2 **`compact + feedCard`** |
+| ---------- | -------------------------- | ----------------------------------------------------------- | --------------------------------------- | --------------------------- |
+| 272 px     | tablet 2-col MIN           | fits                                                        | **overflows**                           | fits                        |
+| 300 px     | laptop / laptopL 3 – 4 col | fits                                                        | **overflows**                           | fits                        |
+| 340 px     | desktopL+ MAX              | fits                                                        | tight (overflows w/ long counters)      | fits                        |
+| 360 px     | mobile 1-col               | fits                                                        | fits                                    | fits                        |
+| 700 px     | list view standard desktop | fits                                                        | fits                                    | fits                        |
+| 900 px     | list view wide desktop     | fits                                                        | fits                                    | fits                        |
 
 The `compact + feedCard` combination ships exactly the same physical
 width as v1, so swapping the engagement bar from `QuaternaryButton`
@@ -1100,14 +1097,14 @@ including the production MIN at 272 px.
 
 ### Pressed states — one-glance map
 
-| Action | Idle icon | Pressed icon | Pressed bg | Counter behavior |
-| --- | --- | --- | --- | --- |
-| Upvote | `UpvoteIcon` outline | `UpvoteIcon secondary` (filled) | avocado tint | counter increments inline (the `InteractionCounter` ticks) |
-| Downvote | `DownvoteIcon` outline | `DownvoteIcon secondary` (filled) | ketchup tint | no counter |
-| Comment | `DiscussIcon` outline | (no pressed) | blueCheese tint | counter shows comment count |
-| Award | `StarIcon` outline | `StarIcon secondary` (filled) | cabbage tint | counter shows total awards |
-| Bookmark | `BookmarkIcon` outline | `BookmarkIcon secondary` (filled) | bun tint | no counter |
-| Share | `ShareIcon` outline | (no pressed; opens menu) | neutral | no counter |
+| Action   | Idle icon              | Pressed icon                      | Pressed bg      | Counter behavior                                           |
+| -------- | ---------------------- | --------------------------------- | --------------- | ---------------------------------------------------------- |
+| Upvote   | `UpvoteIcon` outline   | `UpvoteIcon secondary` (filled)   | avocado tint    | counter increments inline (the `InteractionCounter` ticks) |
+| Downvote | `DownvoteIcon` outline | `DownvoteIcon secondary` (filled) | ketchup tint    | no counter                                                 |
+| Comment  | `DiscussIcon` outline  | (no pressed)                      | blueCheese tint | counter shows comment count                                |
+| Award    | `StarIcon` outline     | `StarIcon secondary` (filled)     | cabbage tint    | counter shows total awards                                 |
+| Bookmark | `BookmarkIcon` outline | `BookmarkIcon secondary` (filled) | bun tint        | no counter                                                 |
+| Share    | `ShareIcon` outline    | (no pressed; opens menu)          | neutral         | no counter                                                 |
 
 ### Counter rules
 
@@ -1123,12 +1120,12 @@ including the production MIN at 272 px.
 
 - **No mobile-only label collapse.** If you want a label hidden below
   `md`, do `<CardAction labelVisible className="hidden md:inline-flex">`
-  + a sibling icon-only `<CardAction className="md:hidden">`. The
-  primitive deliberately doesn't bake responsive prefixes — too many
-  ways to get it wrong (container-query vs viewport, where the
-  breakpoint sits, what the fallback row looks like). Two
-  one-line `CardAction`s are simpler than one with five responsive
-  props.
+  - a sibling icon-only `<CardAction className="md:hidden">`. The
+    primitive deliberately doesn't bake responsive prefixes — too many
+    ways to get it wrong (container-query vs viewport, where the
+    breakpoint sits, what the fallback row looks like). Two
+    one-line `CardAction`s are simpler than one with five responsive
+    props.
 - **No tooltip.** Wrap in `SimpleTooltip` if you need one — the
   consumer often wants placement / delay / interactivity tweaks the
   primitive can't anticipate.
@@ -1162,13 +1159,13 @@ Sites to migrate, in order of impact:
 
 ### Per-state contract
 
-| State | v1 / v2 first pass | **v2 final** |
-| --- | --- | --- |
-| Default | none | **none** |
-| Hover | `shadow-3-{color}` (14 px blur, 64 % brand-tinted) | **`var(--btn-v2-shadow-hover)`** (neutral 2-layer outer, 8 / 50 % per theme) |
-| Active | `shadow-2-{color}` (6 px blur, 40 % brand-tinted) | **`var(--btn-v2-shadow-active)`** (neutral 2-layer **inset** press feedback) |
-| Pressed | inherits default | **none** (settled fill, no double-shadow) |
-| Disabled | none | none |
+| State    | v1 / v2 first pass                                 | **v2 final**                                                                 |
+| -------- | -------------------------------------------------- | ---------------------------------------------------------------------------- |
+| Default  | none                                               | **none**                                                                     |
+| Hover    | `shadow-3-{color}` (14 px blur, 64 % brand-tinted) | **`var(--btn-v2-shadow-hover)`** (neutral 2-layer outer, 8 / 50 % per theme) |
+| Active   | `shadow-2-{color}` (6 px blur, 40 % brand-tinted)  | **`var(--btn-v2-shadow-active)`** (neutral 2-layer **inset** press feedback) |
+| Pressed  | inherits default                                   | **none** (settled fill, no double-shadow)                                    |
+| Disabled | none                                               | none                                                                         |
 
 Three explicit rules:
 
@@ -1189,24 +1186,24 @@ runs 6–8 %.
 
 /* dark theme — black absorbs visibly into dark surfaces */
 --btn-v2-shadow-hover:
-  0 1px 2px 0    rgba(0, 0, 0, 0.50),    /* 1 px rule — defines edge */
-  0 2px 6px -2px rgba(0, 0, 0, 0.30);    /* soft ambient body */
+  0 1px 2px 0 rgba(0, 0, 0, 0.5),
+  /* 1 px rule — defines edge */ 0 2px 6px -2px rgba(0, 0, 0, 0.3); /* soft ambient body */
 
 /* light theme — pepper.90 tint, much lower opacity */
 --btn-v2-shadow-hover:
-  0 1px 2px 0    rgba(14, 18, 23, 0.08),
-  0 2px 4px -1px rgba(14, 18, 23, 0.06);
+  0 1px 2px 0 rgba(14, 18, 23, 0.08), 0 2px 4px -1px rgba(14, 18, 23, 0.06);
 
 /* ACTIVE — inset two-layer press */
 
 /* dark theme */
 --btn-v2-shadow-active:
-  inset 0 1px 0 0  rgba(0, 0, 0, 0.30),  /* 1 px hairline — defines "into-page" edge */
-  inset 0 2px 3px 0 rgba(0, 0, 0, 0.20); /* ambient inset body */
+  inset 0 1px 0 0 rgba(0, 0, 0, 0.3),
+  /* 1 px hairline — defines "into-page" edge */ inset 0 2px 3px 0
+    rgba(0, 0, 0, 0.2); /* ambient inset body */
 
 /* light theme */
 --btn-v2-shadow-active:
-  inset 0 1px 0 0  rgba(14, 18, 23, 0.08),
+  inset 0 1px 0 0 rgba(14, 18, 23, 0.08),
   inset 0 2px 3px 0 rgba(14, 18, 23, 0.06);
 ```
 
@@ -1214,25 +1211,25 @@ Both modes give the same perceptual depth (~2 dp on hover, ~1 dp inset on press)
 
 ### Where the numbers come from
 
-| System | Default | Hover | **Active** |
-| --- | --- | --- | --- |
-| Apple HIG | sometimes inset highlight | none | **inset shadow on filled** |
-| Material 3 | none | level 1 (15-30 % @ 1-3 px) | level 2 + state layer |
-| Tailwind UI | none | shadow-sm (5 %) | none (uses brightness) |
-| Vercel / Geist | inset hairline | none + brightness | **inset 1 px hairline at low opacity** |
-| **Linear** | sometimes inset highlight | inset 1 px highlight + ring | **inset 1-2 px shadow** |
-| **Notion** | 1 px @ 6 % | same | none |
-| **ChatGPT** | 1 px ring @ 10 % | brightness shift | **inset shadow on pill CTAs** |
-| **Claude** | none | 1 px shadow @ 6 % | none |
-| **GitHub Primer** | 1 px inset hairline | outer | **inset shadow + brightness** |
-| **Our v2** | **none** | **outer 1 + 2 px @ 8/6 % light, 50/30 % dark** | **inset 1 + 2-3 px @ 8/6 % light, 30/20 % dark** |
+| System            | Default                   | Hover                                          | **Active**                                       |
+| ----------------- | ------------------------- | ---------------------------------------------- | ------------------------------------------------ |
+| Apple HIG         | sometimes inset highlight | none                                           | **inset shadow on filled**                       |
+| Material 3        | none                      | level 1 (15-30 % @ 1-3 px)                     | level 2 + state layer                            |
+| Tailwind UI       | none                      | shadow-sm (5 %)                                | none (uses brightness)                           |
+| Vercel / Geist    | inset hairline            | none + brightness                              | **inset 1 px hairline at low opacity**           |
+| **Linear**        | sometimes inset highlight | inset 1 px highlight + ring                    | **inset 1-2 px shadow**                          |
+| **Notion**        | 1 px @ 6 %                | same                                           | none                                             |
+| **ChatGPT**       | 1 px ring @ 10 %          | brightness shift                               | **inset shadow on pill CTAs**                    |
+| **Claude**        | none                      | 1 px shadow @ 6 %                              | none                                             |
+| **GitHub Primer** | 1 px inset hairline       | outer                                          | **inset shadow + brightness**                    |
+| **Our v2**        | **none**                  | **outer 1 + 2 px @ 8/6 % light, 50/30 % dark** | **inset 1 + 2-3 px @ 8/6 % light, 30/20 % dark** |
 
 We're now in the center of the modern band on every state.
 
 ### Future polish — default-state inset hairline (not shipping)
 
 Linear / Vercel / GitHub Primer all add a 1 px inset hairline at low
-opacity to *default* (not just active) Primary buttons. It gives
+opacity to _default_ (not just active) Primary buttons. It gives
 "edge definition" to bright fills on light backgrounds (yellow cheese
 Primary on white can look soft at the edges without it).
 
@@ -1249,10 +1246,8 @@ If feedback shows that cheese / lettuce / blueCheese Primary buttons
 on white look "floaty", the implementation is one CSS variable:
 
 ```css
---btn-v2-shadow-default:
-  inset 0 0 0 1px rgba(14, 18, 23, 0.06); /* light */
---btn-v2-shadow-default:
-  inset 0 0 0 1px rgba(255, 255, 255, 0.08); /* dark */
+--btn-v2-shadow-default: inset 0 0 0 1px rgba(14, 18, 23, 0.06); /* light */
+--btn-v2-shadow-default: inset 0 0 0 1px rgba(255, 255, 255, 0.08); /* dark */
 ```
 
 …wired into Primary's default state alongside the existing transparent
@@ -1265,7 +1260,7 @@ Three problems:
 
 - **It glows, doesn't lift.** A blue-cheese halo under a blue-cheese
   button looks like ambient light, not Z-axis depth. The brain reads
-  it as a hover *effect*, not as the button rising.
+  it as a hover _effect_, not as the button rising.
 - **It fights the fill.** A 64 %-opacity colored shadow is almost as
   saturated as the button itself, so the eye sees two competing
   shapes rather than one rising chip.
@@ -1300,7 +1295,7 @@ hitting milestone N), that's a separate, opt-in token (`btn-glow-*`)
   fill (no blueCheese ring on a Cabbage Primary).
 - Targets: 32 × 32 px (Small) is the WCAG 2.5.8 minimum. **Use Medium
   (40 × 40) on touch surfaces.**
-- Always pair an icon-only button with a meaningful `aria-label` *or*
+- Always pair an icon-only button with a meaningful `aria-label` _or_
   visually-hidden label. Storybook will fail the a11y addon otherwise.
 - `pressed` maps to `aria-pressed`; `loading` maps to `aria-busy`;
   `inactive` maps to `aria-disabled`.
@@ -1328,7 +1323,7 @@ hitting milestone N), that's a separate, opt-in token (`btn-glow-*`)
 - ❌ Don't override the icon size with a `<Icon size>` smaller than
   the size map prescribes. The 50 % ratio is the perceptual sweet
   spot — going smaller makes the icon read as decorative rather than
-  meaningful. Going *larger* is fine for emphasis (e.g. plus-icon CTA).
+  meaningful. Going _larger_ is fine for emphasis (e.g. plus-icon CTA).
 - ❌ Don't use XSmall as a primary CTA. It's the WCAG minimum target
   size and Linear / Notion / Vercel all reserve it for chips and tags.
   Reach for Small (32 px) for the smallest "real" button.
@@ -1349,7 +1344,7 @@ hitting milestone N), that's a separate, opt-in token (`btn-glow-*`)
 - Phase 2 will direct-wrap `BookmarkButton`, `UploadButton`,
   `ToggleClickbaitShield`, and similar feature buttons.
 - Phase 3 will codemod raw `btn-*` call sites and promote `ButtonV2 →
-  Button`.
+Button`.
 
 ---
 

@@ -12,6 +12,10 @@ import AccountDangerZone from '@dailydotdev/shared/src/components/profile/Accoun
 import { useAuthContext } from '@dailydotdev/shared/src/contexts/AuthContext';
 import { PasswordField } from '@dailydotdev/shared/src/components/fields/PasswordField';
 import { formToJson } from '@dailydotdev/shared/src/lib/form';
+import {
+  PASSWORD_MAX_LENGTH,
+  PASSWORD_MIN_LENGTH,
+} from '@dailydotdev/shared/src/lib/auth';
 import type { PromptOptions } from '@dailydotdev/shared/src/hooks/usePrompt';
 import { usePrompt } from '@dailydotdev/shared/src/hooks/usePrompt';
 import { useSignBack } from '@dailydotdev/shared/src/hooks/auth/useSignBack';
@@ -222,7 +226,9 @@ function AccountSecurityDefault({
         >
           <PasswordField
             required
-            minLength={6}
+            minLength={PASSWORD_MIN_LENGTH}
+            maxLength={PASSWORD_MAX_LENGTH}
+            helperText={`At least ${PASSWORD_MIN_LENGTH} characters`}
             className={{ container: 'mt-6 max-w-sm' }}
             inputId="new_password"
             label="Password"

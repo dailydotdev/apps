@@ -57,7 +57,9 @@ const renderListComponent = (
   const client = new QueryClient();
   return render(
     <TestBootProvider client={client} {...boot}>
-      <ActiveFeedContext.Provider value={{ items: [], queryKey: ['test'] }}>
+      <ActiveFeedContext.Provider
+        value={{ getItems: () => [], queryKey: ['test'] }}
+      >
         <AdList {...defaultProps} {...props} />
       </ActiveFeedContext.Provider>
     </TestBootProvider>,
@@ -82,7 +84,9 @@ const renderGridComponent = (
 
   return render(
     <TestBootProvider client={client} {...boot}>
-      <ActiveFeedContext.Provider value={{ items: [], queryKey: ['test'] }}>
+      <ActiveFeedContext.Provider
+        value={{ getItems: () => [], queryKey: ['test'] }}
+      >
         <AdGrid {...defaultProps} {...props} />
       </ActiveFeedContext.Provider>
     </TestBootProvider>,
@@ -165,7 +169,9 @@ it('should keep the pixel cachebuster stable across re-renders', async () => {
 
   rerender(
     <TestBootProvider client={new QueryClient()}>
-      <ActiveFeedContext.Provider value={{ items: [], queryKey: ['test'] }}>
+      <ActiveFeedContext.Provider
+        value={{ getItems: () => [], queryKey: ['test'] }}
+      >
         <AdGrid {...defaultProps} ad={adWithMacroPixel} />
       </ActiveFeedContext.Provider>
     </TestBootProvider>,

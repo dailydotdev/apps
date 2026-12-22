@@ -52,17 +52,22 @@ const getIsRegisteredToday = (createdAt?: string | Date): boolean => {
 /**
  * Whether the hero has what it decides on, the digest subscriptions and the
  * last-seen stamp, so a card sharing the top strip can land in the same
- * commit instead of being squeezed aside when this one arrives.
+ * commit instead of being squeezed aside when this one arrives. The stamp and
+ * the sign-up date can rule the hero out before the subscriptions load.
  */
 export const useReadingReminderHeroSettled = (): boolean => {
-  const { isLoggedIn } = useAuthContext();
+  const { isLoggedIn, user } = useAuthContext();
   const { isSettled } = usePersonalizedDigest();
-  const [, , isFetched] = usePersistentContext<string | null>(
+  const [lastSeen, , isFetched] = usePersistentContext<string | null>(
     PersistentContextKeys.ReadingReminderLastSeen,
     null,
   );
+  const isRuledOut =
+    isDismissedValue(lastSeen) ||
+    getHasSeenToday(lastSeen) ||
+    getIsRegisteredToday(user?.createdAt);
 
-  return !isLoggedIn || (isSettled && isFetched);
+  return !isLoggedIn || (isFetched && (isSettled || isRuledOut));
 };
 
 export const useReadingReminderHero = ({

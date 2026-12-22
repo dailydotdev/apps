@@ -8,7 +8,6 @@ type AnyFunction = (() => Promise<unknown>) | (() => unknown);
 interface UseToastNotification {
   displayToast: (message: ReactNode, params?: NotifyOptionalProps) => void;
   dismissToast: () => void;
-  subject?: ToastSubject;
 }
 
 export enum ToastSubject {
@@ -65,6 +64,38 @@ export type NotifyOptionalProps = Partial<
 
 export const useToastNotification = (): UseToastNotification => {
   const client = useQueryClient();
+
+  return useMemo(
+    () => ({
+      displayToast: (message, { timer = 5000, ...props } = {}) => {
+        client.setQueryData<ToastNotification>(TOAST_NOTIF_KEY, {
+          message,
+          timer,
+          ...props,
+        });
+      },
+      dismissToast: () => {
+        const toast = client.getQueryData<ToastNotification | null>(
+          TOAST_NOTIF_KEY,
+        );
+
+        if (!toast) {
+          return;
+        }
+
+        client.setQueryData<ToastNotification>(TOAST_NOTIF_KEY, {
+          ...toast,
+          timer: 0,
+        });
+      },
+    }),
+    [client],
+  );
+};
+
+// Re-renders the component each time a toast shows or goes away
+export const useToastSubject = (): ToastSubject | undefined => {
+  const client = useQueryClient();
   const { data: toast } = useQuery<ToastNotification | null>({
     queryKey: TOAST_NOTIF_KEY,
     queryFn: () =>
@@ -72,28 +103,6 @@ export const useToastNotification = (): UseToastNotification => {
     initialData: () =>
       client.getQueryData<ToastNotification | null>(TOAST_NOTIF_KEY) ?? null,
   });
-  const setToastNotification = (data: ToastNotification) =>
-    client.setQueryData(TOAST_NOTIF_KEY, data);
 
-  const displayToast = (
-    message: ReactNode,
-    { timer = 5000, ...props }: NotifyOptionalProps = {},
-  ) => setToastNotification({ message, timer, ...props });
-
-  return useMemo(
-    () => ({
-      displayToast,
-      subject: toast?.subject,
-      dismissToast: () => {
-        if (!toast) {
-          return;
-        }
-
-        setToastNotification({ ...toast, timer: 0 });
-      },
-    }),
-    // @NOTE see https://dailydotdev.atlassian.net/l/cp/dK9h1zoM
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    [toast],
-  );
+  return toast?.subject;
 };

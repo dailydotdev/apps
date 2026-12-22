@@ -1,5 +1,5 @@
-import type { ReactElement } from 'react';
-import React from 'react';
+import type { ReactElement, Ref } from 'react';
+import React, { memo, useCallback, useImperativeHandle, useRef } from 'react';
 import dynamic from 'next/dynamic';
 import type { AdSquadItem, FeedItem } from '../hooks/useFeed';
 import { isBoostedPostAd, isBoostedSquadAd } from '../hooks/useFeed';
@@ -8,6 +8,7 @@ import { PlaceholderList } from './cards/placeholder/PlaceholderList';
 import type { Ad, Post, PostItem } from '../graphql/posts';
 import { isSocialTwitterPost, PostType } from '../graphql/posts';
 import type { LoggedUser } from '../lib/user';
+import type { UseLogImpressionProps } from '../hooks/feed/useLogImpression';
 import useLogImpression from '../hooks/feed/useLogImpression';
 import type { FeedPostClick } from '../hooks/feed/useFeedOnPostClick';
 import { LogEvent, Origin, TargetType } from '../lib/log';
@@ -73,7 +74,7 @@ export type FeedItemComponentProps = {
   column: number;
   columns: number;
   openNewTab: boolean;
-  postMenuIndex: number | undefined;
+  menuOpened: boolean;
   user: LoggedUser | undefined;
   feedName: string;
   ranking?: string;
@@ -232,14 +233,18 @@ export const withFeedLogExtraContext = (
   return WithFeedLogExtraContext;
 };
 
-function FeedItemComponent({
+type InViewRef = (node?: Element | null) => void;
+
+type FeedItemContentProps = FeedItemComponentProps & { inViewRef: InViewRef };
+
+function FeedItemContent({
   item,
   index,
   row,
   column,
   columns,
   openNewTab,
-  postMenuIndex,
+  menuOpened,
   user,
   feedName,
   ranking,
@@ -256,21 +261,9 @@ function FeedItemComponent({
   wideColSpan,
   searchLogExtra,
   isExplaining = false,
-}: FeedItemComponentProps): ReactElement | null {
+  inViewRef,
+}: FeedItemContentProps): ReactElement | null {
   const { logEvent } = useLogContext();
-  const inViewRef = useLogImpression({
-    item,
-    index,
-    columns,
-    column,
-    row,
-    feedName,
-    ranking,
-    highlightColSpan: wideColSpan,
-    searchLogExtra,
-    isExplaining,
-  });
-
   const { shouldUseListFeedLayout, shouldUseListMode } = useFeedLayout();
   const { boostedBy } = useFeedCardContext();
 
@@ -432,7 +425,7 @@ function FeedItemComponent({
         onMenuClick(event, index, row, column),
       onCopyLinkClick: (event: React.MouseEvent, post: Post) =>
         onCopyLinkClick(event, post, index, row, column),
-      menuOpened: postMenuIndex === index,
+      menuOpened,
       onCommentClick: (post: Post) =>
         onCommentClick(post, index, row, column, !!boostedBy),
       onTldrExpand: (post: Post) =>
@@ -516,4 +509,84 @@ function FeedItemComponent({
   }
 }
 
-export default withFeedLogExtraContext(FeedItemComponent);
+type FeedItemImpressionProps = UseLogImpressionProps & {
+  trackerRef: Ref<InViewRef>;
+};
+
+// Renders nothing, so a card scrolling in or out of view updates this instead
+// of the whole card.
+const FeedItemImpression = ({
+  trackerRef,
+  ...props
+}: FeedItemImpressionProps): null => {
+  const inViewRef = useLogImpression(props);
+  useImperativeHandle(trackerRef, () => inViewRef, [inViewRef]);
+
+  return null;
+};
+
+const FeedItemComponent = (
+  props: FeedItemComponentProps,
+): ReactElement | null => {
+  const {
+    item,
+    index,
+    columns,
+    column,
+    row,
+    feedName,
+    ranking,
+    wideColSpan,
+    searchLogExtra,
+    isExplaining,
+  } = props;
+  const trackerRef = useRef<InViewRef>(null);
+  const inViewRef = useCallback<InViewRef>(
+    (node) => trackerRef.current?.(node),
+    [],
+  );
+
+  return (
+    <>
+      {/* First, so it is there when the card attaches its ref. */}
+      <FeedItemImpression
+        trackerRef={trackerRef}
+        item={item}
+        index={index}
+        columns={columns}
+        column={column}
+        row={row}
+        feedName={feedName}
+        ranking={ranking}
+        highlightColSpan={wideColSpan}
+        searchLogExtra={searchLogExtra}
+        isExplaining={isExplaining}
+      />
+      <FeedItemContent {...props} inViewRef={inViewRef} />
+    </>
+  );
+};
+
+// The feed rebuilds every item whenever a page or an ad lands, so a card
+// compares what its item holds rather than the item itself.
+const isSameItem = (prev: FeedItem, next: FeedItem): boolean => {
+  if (prev.type === FeedItemType.Post && next.type === FeedItemType.Post) {
+    return (
+      prev.post === next.post &&
+      prev.page === next.page &&
+      prev.index === next.index
+    );
+  }
+
+  if (prev.type === FeedItemType.Ad && next.type === FeedItemType.Ad) {
+    return prev.ad === next.ad && prev.index === next.index;
+  }
+
+  return prev === next;
+};
+
+export default memo(withFeedLogExtraContext(FeedItemComponent), (prev, next) =>
+  (Object.keys(next) as (keyof FeedItemComponentProps)[]).every((key) =>
+    key === 'item' ? isSameItem(prev.item, next.item) : prev[key] === next[key],
+  ),
+);

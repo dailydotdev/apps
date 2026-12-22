@@ -1,6 +1,6 @@
-import { createContextProvider } from '@kickass-coderz/react';
 import { useMemo } from 'react';
 import { useRouter } from 'next/router';
+import { createContextProvider } from '../../../lib/createContextProvider';
 import { useAuthContext } from '../../../contexts/AuthContext';
 import { safeContextHookExport } from '../../../lib/func';
 import { withoutLayoutVariantPrefix } from '../../../lib/layoutVariant';

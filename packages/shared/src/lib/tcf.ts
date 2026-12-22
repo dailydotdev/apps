@@ -33,7 +33,7 @@ declare global {
   }
 }
 
-const TCF_COOKIE = 'euconsent-v2';
+export const TCF_COOKIE = 'euconsent-v2';
 
 let snapshot: TcfConsent | undefined;
 let subscribed = false;

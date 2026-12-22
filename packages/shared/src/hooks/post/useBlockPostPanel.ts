@@ -34,12 +34,19 @@ interface ShowPanelOptions {
   mode?: BlockPanelMode;
 }
 
-interface UseBlockPost {
+interface UseBlockPanelVisibility {
   data: BlockData;
-  blockedTags: number;
+  setShowTagsPanel(params: BlockData): void;
   onClose(forceClose?: boolean): void;
   onShowPanel(options?: ShowPanelOptions): void;
   onDismissPermanently(): void;
+}
+
+interface UseBlockPost extends Omit<
+  UseBlockPanelVisibility,
+  'setShowTagsPanel'
+> {
+  blockedTags: number;
   onReport(): void;
   onUndo(): void;
   onBlock(tags: BlockTagSelection, shouldBlockSource: boolean): void;
@@ -97,19 +104,15 @@ export const setPostHiddenPanel = (
   );
 };
 
-export const useBlockPostPanel = (
+/**
+ * Whether the post's block panel shows, and the way to show or close it. Cards
+ * use this one: `useBlockPostPanel` also sets up the block mutations, which only
+ * the panel itself needs.
+ */
+export const useBlockPanelVisibility = (
   post: Post | ReadHistoryPost,
-  { toastOnSuccess, blockedSource, feedId }: UseBlockPostProps = {},
-): UseBlockPost => {
-  const { openModal } = useLazyModal();
+): UseBlockPanelVisibility => {
   const { displayToast } = useToastNotification();
-  const { onBlockTags, onBlockSource, onUnblockTags, onUnblockSource } =
-    useTagAndSource({
-      origin: Origin.TagsFilter,
-      postId: post?.id,
-      shouldInvalidateQueries: false,
-      feedId,
-    });
   const client = useQueryClient();
   const { user } = useAuthContext();
   const { checkHasCompleted, completeAction } = useActions();
@@ -138,6 +141,63 @@ export const useBlockPostPanel = (
     }),
     [data, checkHasCompleted],
   );
+
+  const onDismissPermanently = useCallback(() => {
+    completeAction(ActionType.HideBlockPanel);
+    setShowTagsPanel({ showTagsPanel: undefined });
+  }, [completeAction, setShowTagsPanel]);
+
+  const onClose = useCallback(
+    (forceClose?: boolean) => {
+      const isRemovingDownvote = typeof forceClose === 'boolean';
+
+      if (!isRemovingDownvote) {
+        displayToast(getBlockedMessage(0, false), {
+          action: {
+            copy: `Don't ask again`,
+            onClick: onDismissPermanently,
+          },
+        });
+      }
+
+      setShowTagsPanel({ showTagsPanel: forceClose ? undefined : false });
+    },
+    [displayToast, onDismissPermanently, setShowTagsPanel],
+  );
+
+  const onShowPanel = useCallback(
+    (options?: ShowPanelOptions) =>
+      setShowTagsPanel({
+        showTagsPanel: true,
+        mode: options?.mode ?? 'downvote',
+      }),
+    [setShowTagsPanel],
+  );
+
+  return {
+    data: value,
+    setShowTagsPanel,
+    onClose,
+    onShowPanel,
+    onDismissPermanently,
+  };
+};
+
+export const useBlockPostPanel = (
+  post: Post | ReadHistoryPost,
+  { toastOnSuccess, blockedSource, feedId }: UseBlockPostProps = {},
+): UseBlockPost => {
+  const { openModal } = useLazyModal();
+  const { displayToast } = useToastNotification();
+  const { onBlockTags, onBlockSource, onUnblockTags, onUnblockSource } =
+    useTagAndSource({
+      origin: Origin.TagsFilter,
+      postId: post?.id,
+      shouldInvalidateQueries: false,
+      feedId,
+    });
+  const { data, setShowTagsPanel, onClose, onShowPanel, onDismissPermanently } =
+    useBlockPanelVisibility(post);
 
   const updateFeedPreferences = useCallback(
     async (
@@ -180,38 +240,6 @@ export const useBlockPostPanel = (
       });
     },
     [setShowTagsPanel, updateFeedPreferences],
-  );
-
-  const onDismissPermanently = useCallback(() => {
-    completeAction(ActionType.HideBlockPanel);
-    setShowTagsPanel({ showTagsPanel: undefined });
-  }, [completeAction, setShowTagsPanel]);
-
-  const onClose = useCallback(
-    (forceClose?: boolean) => {
-      const isRemovingDownvote = typeof forceClose === 'boolean';
-
-      if (!isRemovingDownvote) {
-        displayToast(getBlockedMessage(0, false), {
-          action: {
-            copy: `Don't ask again`,
-            onClick: onDismissPermanently,
-          },
-        });
-      }
-
-      setShowTagsPanel({ showTagsPanel: forceClose ? undefined : false });
-    },
-    [displayToast, onDismissPermanently, setShowTagsPanel],
-  );
-
-  const onShowPanel = useCallback(
-    (options?: ShowPanelOptions) =>
-      setShowTagsPanel({
-        showTagsPanel: true,
-        mode: options?.mode ?? 'downvote',
-      }),
-    [setShowTagsPanel],
   );
 
   const onReport = useCallback(() => {
@@ -276,7 +304,7 @@ export const useBlockPostPanel = (
   );
 
   const onUndoPanel = useCallback(() => {
-    const { blocked = {} } = value;
+    const { blocked = {} } = data;
     const { blocks } = getParams(blocked.tags);
 
     return onUndo(
@@ -285,11 +313,11 @@ export const useBlockPostPanel = (
         ? undefined
         : !blocked.sourceIncluded,
     );
-  }, [value, blockedSource, onUndo]);
+  }, [data, blockedSource, onUndo]);
 
   return {
-    data: value,
-    blockedTags: getBlockedLength(value?.blocked),
+    data,
+    blockedTags: getBlockedLength(data?.blocked),
     onClose,
     onShowPanel,
     onDismissPermanently,

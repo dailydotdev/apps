@@ -387,10 +387,10 @@ html .invert,
   /**
     * Current old colors, these should all be changed to one of the above matching ones.
    */
-  --theme-active: var(--dark-off, theme('colors.raw.salt.90') 33)
-    var(--light-off, theme('colors.raw.pepper.10') 33);
+  --theme-active: var(--dark-off, theme('colors.raw.salt.90 / 20%'))
+    var(--light-off, theme('colors.raw.pepper.10 / 20%'));
 
-  --theme-post-disabled: var(--dark-off, theme('colors.raw.pepper.70') 66)
+  --theme-post-disabled: var(--dark-off, theme('colors.raw.pepper.70 / 40%'))
     var(--light-off, #ffffff66);
   --theme-overlay-quaternary: var(
       --dark-off,
@@ -850,8 +850,8 @@ html .invert,
    */
   --theme-overlay-water: theme('colors.overlay.quaternary.water');
   --theme-overlay-cabbage: theme('colors.overlay.quaternary.cabbage');
-  --theme-overlay-from: theme('colors.raw.onion.40') 30;
-  --theme-overlay-to: theme('colors.raw.cabbage.40') 30;
+  --theme-overlay-from: theme('colors.raw.onion.40 / 18.8%');
+  --theme-overlay-to: theme('colors.raw.cabbage.40 / 18.8%');
 
   --theme-overlay-float-bun: theme('colors.overlay.float.bun');
   --theme-overlay-float-blueCheese: theme('colors.overlay.float.blueCheese');
@@ -863,8 +863,8 @@ html .invert,
   --theme-overlay-active-onion: theme('colors.overlay.active.onion');
   --theme-overlay-active-salt: theme('colors.overlay.active.salt');
 
-  --theme-gradient-cabbage: theme('colors.raw.cabbage.10') 66;
-  --theme-gradient-onion: theme('colors.raw.onion.10') 66;
+  --theme-gradient-cabbage: theme('colors.raw.cabbage.10 / 40%');
+  --theme-gradient-onion: theme('colors.raw.onion.10 / 40%');
 
   --theme-rank-highlight: theme('colors.raw.salt.10');
 }

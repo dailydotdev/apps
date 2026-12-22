@@ -1,4 +1,4 @@
-import type { ReactElement } from 'react';
+import type { ReactElement, ReactNode } from 'react';
 import React, { useRef } from 'react';
 import { createPortal } from 'react-dom';
 import type { ButtonVariant } from '../../components/buttons/common';
@@ -38,6 +38,7 @@ export function TextSnapshotButton({
   size = ButtonSize.XSmall,
   variant,
   ariaLabel,
+  children,
 }: {
   post: Post;
   text: string;
@@ -50,6 +51,8 @@ export function TextSnapshotButton({
   size?: ButtonSize;
   variant?: ButtonVariant;
   ariaLabel?: string;
+  /** A visible label beside the button, armed along with it. */
+  children?: ReactNode;
 }): ReactElement {
   const cardRef = useRef<HTMLDivElement>(null);
   const { isArmed, armProps } = useArmedCard();
@@ -73,6 +76,7 @@ export function TextSnapshotButton({
           target={cardRef}
           variant={variant}
         />
+        {children}
       </span>
       {isArmed &&
         typeof document !== 'undefined' &&

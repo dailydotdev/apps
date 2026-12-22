@@ -9,6 +9,8 @@ import {
 import {
   archivedBookmarksQueryOptions,
   BOOKMARK_FACETS_QUERY,
+  BOOKMARKS_COUNT_QUERY,
+  REMOVE_BOOKMARKS_MUTATION,
   SET_BOOKMARK_ARCHIVED,
   SET_BOOKMARK_READ_STATE,
 } from '@dailydotdev/shared/src/graphql/bookmarks';
@@ -227,6 +229,105 @@ it('should show empty screen when feed is empty', async () => {
     const elements = screen.queryAllByTestId('bookmarkRow');
     expect(elements.length).toBeFalsy();
   });
+});
+
+it('should unbookmark every post in the view once confirmed', async () => {
+  useTablet();
+  const countVariables = {
+    status: BookmarkStatus.All,
+    reminderOnly: false,
+  };
+  renderComponent([
+    createFeedMock(),
+    createFacetsMock(),
+    {
+      request: { query: BOOKMARKS_COUNT_QUERY, variables: countVariables },
+      result: { data: { bookmarksCount: 2 } },
+    },
+  ]);
+  await waitForNock();
+  expect(await screen.findByText('2 posts')).toBeInTheDocument();
+
+  let removed = false;
+  mockGraphQL({
+    request: { query: REMOVE_BOOKMARKS_MUTATION, variables: countVariables },
+    result: () => {
+      removed = true;
+      return { data: { removeBookmarks: { _: true } } };
+    },
+  });
+  mockGraphQL(createFeedMock(emptyPage));
+  mockGraphQL(createArchivedMock());
+  mockGraphQL({
+    request: { query: BOOKMARKS_COUNT_QUERY, variables: countVariables },
+    result: { data: { bookmarksCount: 0 } },
+  });
+  fireEvent.keyDown(screen.getByRole('button', { name: 'Options' }), {
+    key: 'Enter',
+  });
+  fireEvent.click(await screen.findByText('Unbookmark all'));
+  expect(
+    await screen.findByText('Unbookmark all 2 posts?'),
+  ).toBeInTheDocument();
+  fireEvent.click(screen.getByRole('button', { name: 'Unbookmark all' }));
+
+  await waitFor(() => expect(removed).toBe(true));
+  await screen.findByText('Your bookmark list is empty.');
+});
+
+it('should count and unbookmark only the posts a tag filter keeps', async () => {
+  useTablet();
+  const countVariables = {
+    status: BookmarkStatus.All,
+    reminderOnly: false,
+  };
+  const filteredVariables = { ...countVariables, tags: ['webdev'] };
+  renderComponent([
+    createFeedMock(),
+    createFacetsMock(),
+    {
+      request: { query: BOOKMARKS_COUNT_QUERY, variables: countVariables },
+      result: { data: { bookmarksCount: 2 } },
+    },
+  ]);
+  await waitForNock();
+  expect(await screen.findByText('2 posts')).toBeInTheDocument();
+
+  mockGraphQL(
+    createFeedMock(defaultFeedPage, BOOKMARKS_FEED_QUERY, {
+      ...feedVariables,
+      tags: ['webdev'],
+    }),
+  );
+  mockGraphQL({
+    request: { query: BOOKMARKS_COUNT_QUERY, variables: filteredVariables },
+    result: { data: { bookmarksCount: 1 } },
+  });
+  fireEvent.click(
+    await screen.findByRole('button', { name: 'Filter bookmarks' }),
+  );
+  fireEvent.click(await screen.findByRole('button', { name: '#webdev 2' }));
+  await waitForNock();
+  expect(await screen.findByText('1 post')).toBeInTheDocument();
+
+  let removed = false;
+  mockGraphQL({
+    request: { query: REMOVE_BOOKMARKS_MUTATION, variables: filteredVariables },
+    result: () => {
+      removed = true;
+      return { data: { removeBookmarks: { _: true } } };
+    },
+  });
+  // The page's menu, not a row's
+  const [pageMenu] = screen
+    .getAllByRole('button', { name: 'Options' })
+    .filter((button) => !button.dataset.testid?.startsWith('bookmark-'));
+  fireEvent.keyDown(pageMenu, { key: 'Enter' });
+  fireEvent.click(await screen.findByText('Unbookmark all'));
+  expect(await screen.findByText('Unbookmark 1 post?')).toBeInTheDocument();
+  fireEvent.click(screen.getByRole('button', { name: 'Unbookmark all' }));
+
+  await waitFor(() => expect(removed).toBe(true));
 });
 
 describe('weekly picks entry point', () => {

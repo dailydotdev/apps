@@ -133,6 +133,16 @@ const getBlockLabel = (
   ];
 };
 
+const getPostFromItem = (item: FeedItem) => {
+  if (item?.type === 'post') {
+    return item.post;
+  }
+  if (isBoostedPostAd(item)) {
+    return item.ad.data.post;
+  }
+  return null;
+};
+
 const PostOptionButtonContent = ({
   post: initialPost,
   origin: initialOrigin,
@@ -149,36 +159,21 @@ const PostOptionButtonContent = ({
     queryKey: feedQueryKey,
     logOpts,
     allowPin,
-    items,
+    getItems,
     origin: feedOrigin,
     onRemovePost,
     getExplainRequest,
   } = feedContextData;
   const origin = initialOrigin || feedOrigin || Origin.Feed;
 
-  const { postIndex, prevPost, nextPost } = useMemo(() => {
-    const postIndexSelect = items.findIndex(
-      (item) =>
-        (item.type === 'post' && item.post.id === initialPost.id) ||
-        (item.type === 'ad' && item.ad.data?.post?.id === initialPost.id),
-    );
-
-    const getPostFromItem = (item: FeedItem) => {
-      if (item?.type === 'post') {
-        return item.post;
-      }
-      if (isBoostedPostAd(item)) {
-        return item.ad.data.post;
-      }
-      return null;
-    };
-
-    return {
-      postIndex: postIndexSelect,
-      prevPost: getPostFromItem(items[postIndexSelect - 1]),
-      nextPost: getPostFromItem(items[postIndexSelect + 1]),
-    };
-  }, [items, initialPost.id]);
+  const items = getItems();
+  const postIndex = items.findIndex(
+    (item) =>
+      (item.type === 'post' && item.post.id === initialPost.id) ||
+      (item.type === 'ad' && item.ad.data?.post?.id === initialPost.id),
+  );
+  const prevPost = getPostFromItem(items[postIndex - 1]);
+  const nextPost = getPostFromItem(items[postIndex + 1]);
 
   const isModerator = user?.roles?.includes(Roles.Moderator);
   const isCustomFeed = feedQueryKey?.[0] === 'custom';
