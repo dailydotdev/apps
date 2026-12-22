@@ -28,6 +28,8 @@ import { Loader } from '../Loader';
 import { labels } from '../../lib';
 import { generateNameFromEmail } from '../../lib/strings';
 import { onValidateHandles } from '../../hooks/useProfileForm';
+import { ClickableText } from '../buttons/ClickableText';
+import { LogoutReason } from '../../lib/user';
 import SignupDisclaimer from './SignupDisclaimer';
 import {
   FunnelGlassBar,
@@ -68,7 +70,7 @@ export const SocialRegistrationForm = ({
   isOnboardingFunnel,
 }: SocialRegistrationFormProps): ReactElement => {
   const { logEvent } = useLogContext();
-  const { user } = useContext(AuthContext);
+  const { user, logout } = useContext(AuthContext);
   const isAppleRegistration = provider === SocialProvider.Apple;
   const shouldShowAppleEmail = isAppleRegistration && !user?.email;
   const [nameHint, setNameHint] = useState<string>(null);
@@ -259,6 +261,17 @@ export const SocialRegistrationForm = ({
           rightIcon={!isAppleRegistration ? <LockIcon /> : undefined}
           onBlur={(e) => setEmail(e.target.value)}
         />
+      )}
+      {!isAppleRegistration && (
+        <p className="-mt-2 mb-2 w-full text-text-tertiary typo-footnote">
+          Not you?{' '}
+          <ClickableText
+            className="inline-flex font-bold !text-text-primary underline hover:no-underline"
+            onClick={() => logout(LogoutReason.IncomleteOnboarding)}
+          >
+            Use another account
+          </ClickableText>
+        </p>
       )}
       {!isAppleRegistration && (
         <TextField

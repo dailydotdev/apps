@@ -12,12 +12,13 @@ import {
   isNativeAuthSupported,
 } from '../lib/auth';
 import {
+  betterAuthSendVerificationOTP,
   betterAuthSignIn,
   betterAuthSignInWithIdToken,
   getBetterAuthErrorMessage,
   getBetterAuthSocialRedirectData,
 } from '../lib/betterAuth';
-import type { SignupIntent } from '../lib/betterAuth';
+import type { BetterAuthResponse, SignupIntent } from '../lib/betterAuth';
 import { useLogContext } from '../contexts/LogContext';
 import { useToastNotification } from './useToastNotification';
 import type { SignBackProvider } from './auth/useSignBack';
@@ -28,6 +29,29 @@ import { Origin } from '../lib/log';
 import { useEventListener } from './useEventListener';
 import { broadcastChannel, webappUrl } from '../lib/constants';
 import { shouldUseSocialAuthPopup } from '../lib/func';
+
+const CAPTCHA_ERROR_CODES = ['VERIFICATION_FAILED', 'MISSING_RESPONSE'];
+
+// Better Auth answers a wrong password and an account that has no password
+// (Google, GitHub) the same way, so only the other failures get their own copy.
+const getLoginErrorHint = ({
+  code,
+  error,
+}: Pick<BetterAuthResponse, 'code' | 'error'>): string => {
+  if (code && CAPTCHA_ERROR_CODES.includes(code)) {
+    return labels.auth.error.securityCheck;
+  }
+
+  if (/too many requests/i.test(error ?? '')) {
+    return labels.auth.error.tooManyAttempts;
+  }
+
+  if (!code && /failed to fetch|network|load failed/i.test(error ?? '')) {
+    return labels.auth.error.network;
+  }
+
+  return labels.auth.error.invalidEmailOrPassword;
+};
 
 interface UseLogin {
   isPasswordLoginLoading?: boolean;
@@ -77,19 +101,28 @@ const useLogin = ({
         turnstileToken: form.turnstileToken,
       });
     },
-    onSuccess: async (res) => {
+    onSuccess: async (res, form) => {
+      // The password was right, the email was never verified: send a fresh
+      // code and take them to the code screen instead of a dead end.
+      if (res.code === 'EMAIL_NOT_VERIFIED') {
+        await betterAuthSendVerificationOTP(form.identifier);
+        onSuccessfulLogin?.(true);
+        return;
+      }
+
       if (res.error) {
+        const displayedError = getLoginErrorHint(res);
         logEvent({
           event_name: AuthEventNames.LoginError,
           extra: JSON.stringify({
             provider: 'password',
             error: res.error,
-            displayedError: labels.auth.error.invalidEmailOrPassword,
+            displayedError,
             origin: Origin.BetterAuthEmailLogin,
             userAgent: navigator.userAgent,
           }),
         });
-        setHint(labels.auth.error.invalidEmailOrPassword);
+        setHint(displayedError);
         return;
       }
 
