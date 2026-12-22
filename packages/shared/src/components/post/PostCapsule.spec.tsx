@@ -33,7 +33,10 @@ jest.mock('../../hooks/useBookmarkPost', () => ({
 }));
 
 jest.mock('../../hooks/post/useBlockPostPanel', () => ({
-  useBlockPostPanel: () => ({ onClose: jest.fn(), onShowPanel: jest.fn() }),
+  useBlockPanelVisibility: () => ({
+    onClose: jest.fn(),
+    onShowPanel: jest.fn(),
+  }),
 }));
 
 jest.mock('../../hooks/useBrandSponsorship', () => ({

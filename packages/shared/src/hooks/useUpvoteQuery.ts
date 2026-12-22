@@ -3,7 +3,7 @@ import type { QueryKey } from '@tanstack/react-query';
 import { LazyModal } from '../components/modals/common/types';
 import { COMMENT_UPVOTES_BY_ID_QUERY } from '../graphql/comments';
 import { POST_UPVOTES_BY_ID_QUERY } from '../graphql/posts';
-import { useLazyModal } from './useLazyModal';
+import { useActiveModal, useLazyModal } from './useLazyModal';
 
 type UpvoteType = 'post' | 'comment';
 
@@ -25,7 +25,8 @@ const QUERY_MAP = {
 };
 
 export const useUpvoteQuery = (): UseUpvoteQuery => {
-  const { modal, openModal } = useLazyModal<LazyModal.UpvotedPopup>();
+  const { openModal } = useLazyModal();
+  const modal = useActiveModal<LazyModal.UpvotedPopup>();
   const onShowUpvoted = (
     id: string,
     upvotes: number,

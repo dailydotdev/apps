@@ -15,7 +15,7 @@ import { UpvoteButtonIcon } from '../cards/common/UpvoteButtonIcon';
 import { LazyModal } from '../modals/common/types';
 import { useVotePost } from '../../hooks/vote/useVotePost';
 import { useBookmarkPost } from '../../hooks/useBookmarkPost';
-import { useBlockPostPanel } from '../../hooks/post/useBlockPostPanel';
+import { useBlockPanelVisibility } from '../../hooks/post/useBlockPostPanel';
 import { usePostActions } from '../../hooks/post/usePostActions';
 import { useCopyPostLink } from '../../hooks/useCopyPostLink';
 import { useGetShortUrl } from '../../hooks/utils/useGetShortUrl';
@@ -109,7 +109,7 @@ export function PostCapsule({
 
   const { user, showLogin } = useAuthContext();
   const { openModal } = useLazyModal();
-  const { onClose, onShowPanel } = useBlockPostPanel(post);
+  const { onClose, onShowPanel } = useBlockPanelVisibility(post);
   const { toggleUpvote, toggleDownvote } = useVotePost();
   const { toggleBookmark } = useBookmarkPost();
   const { onInteract } = usePostActions({ post });

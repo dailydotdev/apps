@@ -70,15 +70,9 @@ interface UseBookmarkReminderProps {
   post: Post;
 }
 
-export const useBookmarkReminder = ({
-  post,
-}: UseBookmarkReminderProps): UseBookmarkReminder => {
+const useUpdateReminder = () => {
   const client = useQueryClient();
   const { queryKey: feedQueryKey, getItems } = useActiveFeedContext();
-  const { displayToast } = useToastNotification();
-  const { logEvent } = useLogContext();
-  const { isPushSupported, isSubscribed } = usePushNotificationContext();
-  const { onEnablePush } = usePushNotificationMutation();
 
   const onUpdateCache = (postId: string, remindAt?: Date) =>
     patchBookmarkInCaches({
@@ -101,6 +95,35 @@ export const useBookmarkReminder = ({
       onUpdateCache(postId, remindAt ?? undefined);
     },
   });
+
+  return { onUpdateCache, onUndoReminder };
+};
+
+export const useRemoveBookmarkReminder = ({
+  post,
+}: UseBookmarkReminderProps): UseBookmarkReminder['onRemoveReminder'] => {
+  const { logEvent } = useLogContext();
+  const { onUndoReminder } = useUpdateReminder();
+
+  return useCallback(
+    (postId) => {
+      logEvent(postLogEvent(LogEvent.RemoveBookmarkReminder, post));
+
+      return onUndoReminder({ postId, remindAt: null });
+    },
+    [logEvent, onUndoReminder, post],
+  );
+};
+
+export const useBookmarkReminder = ({
+  post,
+}: UseBookmarkReminderProps): UseBookmarkReminder => {
+  const { displayToast } = useToastNotification();
+  const { logEvent } = useLogContext();
+  const { isPushSupported, isSubscribed } = usePushNotificationContext();
+  const { onEnablePush } = usePushNotificationMutation();
+  const { onUpdateCache, onUndoReminder } = useUpdateReminder();
+  const onRemoveReminder = useRemoveBookmarkReminder({ post });
   const { mutateAsync: onSetBookmarkReminder } = useMutation({
     mutationFn: ({ postId, remindAt }: MutateBookmarkProps) =>
       setBookmarkReminder({ postId, remindAt }),
@@ -170,15 +193,5 @@ export const useBookmarkReminder = ({
     [logEvent, onSetBookmarkReminder, post],
   );
 
-  return {
-    onBookmarkReminder,
-    onRemoveReminder: useCallback(
-      (postId) => {
-        logEvent(postLogEvent(LogEvent.RemoveBookmarkReminder, post));
-
-        return onUndoReminder({ postId, remindAt: null });
-      },
-      [logEvent, onUndoReminder, post],
-    ),
-  };
+  return { onBookmarkReminder, onRemoveReminder };
 };

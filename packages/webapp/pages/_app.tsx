@@ -34,6 +34,7 @@ import { useNotificationContext } from '@dailydotdev/shared/src/contexts/Notific
 import { getUnreadText } from '@dailydotdev/shared/src/components/notifications/utils';
 import {
   useFeedbackModal,
+  useActiveModal,
   useLazyModal,
 } from '@dailydotdev/shared/src/hooks/useLazyModal';
 import { defaultQueryClientConfig } from '@dailydotdev/shared/src/lib/query';
@@ -288,7 +289,8 @@ function InternalApp({ Component, pageProps, router }: AppProps): ReactElement {
   useIubendaConsentMirror();
   useWebVitals();
   useLogPageView();
-  const { modal, closeModal } = useLazyModal();
+  const modal = useActiveModal();
+  const { closeModal } = useLazyModal();
   const { modal: feedbackModal, closeModal: closeFeedbackModal } =
     useFeedbackModal();
   useConsoleLogo();

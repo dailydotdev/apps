@@ -2,7 +2,7 @@ import { useCallback, useContext } from 'react';
 import type { Post } from '../../graphql/posts';
 import type { Source } from '../../graphql/sources';
 import useReportPost from '../useReportPost';
-import { useBlockPostPanel } from './useBlockPostPanel';
+import { useBlockPanelVisibility } from './useBlockPostPanel';
 import useTagAndSource from '../useTagAndSource';
 import { useCustomFeed } from '../feed/useCustomFeed';
 import { ActiveFeedContext } from '../../contexts/ActiveFeedContext';
@@ -66,7 +66,7 @@ export const useHidePost = ({
   origin = Origin.PostContextMenu,
 }: UseHidePostProps): UseHidePost => {
   const { hidePost, unhidePost } = useReportPost();
-  const { onShowPanel, onClose } = useBlockPostPanel(post);
+  const { onShowPanel, onClose } = useBlockPanelVisibility(post);
   const { logEvent } = useLogContext();
   const postLogEvent = usePostLogEvent();
   const { displayToast } = useToastNotification();
