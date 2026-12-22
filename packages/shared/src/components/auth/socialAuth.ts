@@ -1,4 +1,5 @@
 import type { Boot } from '../../lib/boot';
+import { labels } from '../../lib/labels';
 
 export const SOCIAL_AUTH_RETRY_MESSAGE =
   "We couldn't complete your social sign-in. Please try again.";
@@ -7,6 +8,31 @@ export const IN_APP_BROWSER_AUTH_MESSAGE =
   "Sign-in doesn't work inside this app. Tap the menu and choose Open in browser to continue.";
 
 export const GITHUB_EMAIL_NOT_VERIFIED_ERROR = 'github_email_not_verified';
+
+const SOCIAL_AUTH_RESTART_MESSAGE = 'Your sign-in expired. Try again.';
+
+// Better Auth reports OAuth callback failures as snake_case codes. A retry
+// fixes most of them, but not the ones where the account itself is the
+// problem, so those say what to do instead.
+const socialAuthErrorMessages: Record<string, string> = {
+  [GITHUB_EMAIL_NOT_VERIFIED_ERROR]: labels.auth.error.githubEmailNotVerified,
+  access_denied: 'Sign-in canceled.',
+  account_not_linked: labels.auth.error.existingEmail,
+  unable_to_link_account: labels.auth.error.existingEmail,
+  email_not_found:
+    "We didn't get an email from that account. Sign up with email instead.",
+  email_not_verified: 'Verify your email with that provider, then try again.',
+  state_mismatch: SOCIAL_AUTH_RESTART_MESSAGE,
+  state_not_found: SOCIAL_AUTH_RESTART_MESSAGE,
+  please_restart_the_process: SOCIAL_AUTH_RESTART_MESSAGE,
+  invalid_code: SOCIAL_AUTH_RESTART_MESSAGE,
+  no_code: SOCIAL_AUTH_RESTART_MESSAGE,
+};
+
+export const getSocialAuthErrorMessage = (
+  error?: string,
+  fallback = SOCIAL_AUTH_RETRY_MESSAGE,
+): string => (error && socialAuthErrorMessages[error]) || fallback;
 
 export const SOCIAL_AUTH_POPUP_CLOSED_ERROR =
   'Social auth popup closed without completing';

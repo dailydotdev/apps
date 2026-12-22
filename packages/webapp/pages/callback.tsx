@@ -20,6 +20,9 @@ import {
   shouldRedirectAuth,
 } from '@dailydotdev/shared/src/features/onboarding/shared';
 import { AUTH_RETURN_PATH_KEY } from '@dailydotdev/shared/src/features/onboarding/lib/utils';
+import { getSocialAuthErrorMessage } from '@dailydotdev/shared/src/components/auth/socialAuth';
+import { Button } from '@dailydotdev/shared/src/components/buttons/Button';
+import { ButtonVariant } from '@dailydotdev/shared/src/components/buttons/common';
 import { noindexSeoProps } from '../next-seo';
 
 const seo: NextSeoProps = { ...noindexSeoProps };
@@ -153,7 +156,8 @@ function CallbackPage(): ReactElement | null {
           type={TypographyType.Callout}
           color={TypographyColor.Secondary}
         >
-          {errorMessages[errorCode] ?? DEFAULT_ERROR_MESSAGE}
+          {errorMessages[errorCode] ??
+            getSocialAuthErrorMessage(errorCode, DEFAULT_ERROR_MESSAGE)}
         </Typography>
         {errorCode && (
           <Typography
@@ -163,6 +167,13 @@ function CallbackPage(): ReactElement | null {
             Error code: {errorCode}
           </Typography>
         )}
+        <Button
+          className="self-start"
+          variant={ButtonVariant.Primary}
+          onClick={() => window.location.replace(getAuthReturnPath())}
+        >
+          Back to daily.dev
+        </Button>
       </div>
     </main>
   );
