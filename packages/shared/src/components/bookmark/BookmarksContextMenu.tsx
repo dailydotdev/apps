@@ -1,6 +1,6 @@
 import type { ReactElement } from 'react';
 import React from 'react';
-import type { BookmarkStatus } from '../../graphql/feed';
+import type { BookmarksScope } from '../../graphql/bookmarks';
 import type { Post } from '../../graphql/posts';
 import { usePrompt } from '../../hooks/usePrompt';
 import { useRemoveAllBookmarks } from '../../hooks/bookmark/useRemoveAllBookmarks';
@@ -17,11 +17,9 @@ import { Button } from '../buttons/Button';
 import type { ButtonProps } from '../buttons/Button';
 import type { MenuItemProps } from '../dropdown/common';
 
-interface UseUnbookmarkAllOptionProps {
+interface UseUnbookmarkAllOptionProps extends BookmarksScope {
+  // Counted with the same scope and filters, so it matches what is removed
   count?: number;
-  listId?: string;
-  status: BookmarkStatus;
-  reminderOnly: boolean;
   posts: Post[];
 }
 

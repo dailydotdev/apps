@@ -216,17 +216,19 @@ export default function BookmarkFeedLayout({
     }),
     enabled: !!user && canFilter,
   });
-  // Tag and source filters narrow the list but not the count, so it shows
-  // only while they are off
-  const isCountable = canFilter && !hasFilters;
+  // Counts with the view's filters and search, so the count and "Unbookmark
+  // all" cover exactly the posts listed
+  const bookmarksScope = {
+    listId,
+    status,
+    reminderOnly: !!isReminderOnly,
+    tags: activeTags,
+    sources: activeSources,
+    query: searchQuery,
+  };
   const { data: count } = useQuery({
-    ...bookmarksCountQueryOptions({
-      user,
-      listId,
-      status,
-      reminderOnly: !!isReminderOnly,
-    }),
-    enabled: !!user && isCountable,
+    ...bookmarksCountQueryOptions({ user, ...bookmarksScope }),
+    enabled: !!user,
   });
 
   // Filters belong to one view: moving to another folder starts clean
@@ -446,10 +448,8 @@ export default function BookmarkFeedLayout({
     [items],
   );
   const unbookmarkAllOption = useUnbookmarkAllOption({
+    ...bookmarksScope,
     count,
-    listId,
-    status,
-    reminderOnly: !!isReminderOnly,
     posts,
   });
   // Archived bookmarks leave All, so an empty All may still have some
@@ -791,7 +791,7 @@ export default function BookmarkFeedLayout({
   );
 
   const isEmptyList = !isLoading && posts.length === 0;
-  const countLabel = isCountable && count !== undefined && (
+  const countLabel = count !== undefined && (
     <Typography
       type={TypographyType.Callout}
       color={TypographyColor.Tertiary}
