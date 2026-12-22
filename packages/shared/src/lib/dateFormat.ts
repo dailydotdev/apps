@@ -85,7 +85,9 @@ export type DatePattern =
   | "d MMMM yyyy 'at' HH:mm"
   | 'EEE'
   | 'MMM'
+  | 'MMM dd'
   | 'MMM dd HH:mm'
+  | 'MMM dd, yyyy'
   | 'MMM dd, yyyy HH:mm'
   | 'MMM yyyy'
   | 'MMMM y'
@@ -279,14 +281,10 @@ export function postDateFormat(
     return 'Yesterday';
   }
 
-  const options: Intl.DateTimeFormatOptions = {
-    month: 'short',
-    day: '2-digit',
-  };
-  if (!isSameYear(date, now)) {
-    options.year = 'numeric';
-  }
-  return date.toLocaleString('en-US', options);
+  return formatDatePattern(
+    date,
+    isSameYear(date, now) ? 'MMM dd' : 'MMM dd, yyyy',
+  );
 }
 
 export function postUpdatedDateFormat(
@@ -325,17 +323,10 @@ export function commentDateFormat(
   }
 
   if (dt <= oneYear) {
-    return date.toLocaleString('en-US', {
-      month: 'short',
-      day: 'numeric',
-    });
+    return formatDatePattern(date, 'MMM d');
   }
 
-  return date.toLocaleString('en-US', {
-    month: 'short',
-    day: 'numeric',
-    year: 'numeric',
-  });
+  return formatDatePattern(date, 'MMM d, yyyy');
 }
 
 export const isDateOnlyEqual = (left: Date, right: Date): boolean => {

@@ -1,8 +1,10 @@
-import createDOMPurify from 'dompurify';
+import createDOMPurify, { type DOMPurify } from 'dompurify';
 import type { GetServerSidePropsContext } from 'next/dist/types';
 import type { NextRouter } from 'next/router';
 import { AFTER_AUTH_PARAM } from '../../../components/auth/common';
 import { getPathnameWithQuery, getSameOriginPath } from '../../../lib/links';
+
+let purify: DOMPurify | undefined;
 
 /**
  * Sanitizes HTML string and allows only bold tags
@@ -17,7 +19,7 @@ export const sanitizeMessage = (
     return message;
   }
 
-  const purify = createDOMPurify(window);
+  purify ??= createDOMPurify(window);
 
   return purify.sanitize(message, {
     ALLOWED_TAGS: allowedTags,
