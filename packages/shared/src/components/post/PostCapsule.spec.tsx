@@ -20,6 +20,7 @@ const mockToggleDownvote = jest.fn();
 const mockToggleBookmark = jest.fn();
 const mockLogEvent = jest.fn();
 const mockCopyLink = jest.fn();
+const mockCanAward = jest.fn();
 
 jest.mock('../../hooks/vote/useVotePost', () => ({
   useVotePost: () => ({
@@ -46,7 +47,13 @@ jest.mock('../../hooks/useBrandSponsorship', () => ({
 }));
 
 jest.mock('../../hooks/useCoresFeature', () => ({
-  useCanAwardUser: () => false,
+  useCanAwardUser: () => mockCanAward(),
+}));
+
+jest.mock('../icons/MedalBadge', () => ({
+  MedalBadgeIcon: ({ secondary }: { secondary?: boolean }) => (
+    <span data-testid={secondary ? 'award-outlined' : 'award-filled'} />
+  ),
 }));
 
 jest.mock('../../hooks/useLazyModal', () => ({
@@ -93,10 +100,10 @@ const Presence = () => {
   return <output>{`${mounted}`}</output>;
 };
 
-const renderCapsule = (onCommentClick = jest.fn()) =>
+const renderCapsule = (onCommentClick = jest.fn(), capsulePost = post) =>
   render(
     <QueryClientProvider client={new QueryClient()}>
-      <PostCapsule post={post} onCommentClick={onCommentClick} />
+      <PostCapsule post={capsulePost} onCommentClick={onCommentClick} />
       <Presence />
     </QueryClientProvider>,
   );
@@ -106,6 +113,7 @@ const byId = (id: string) => document.getElementById(id) as HTMLElement;
 describe('PostCapsule', () => {
   beforeEach(() => {
     jest.clearAllMocks();
+    mockCanAward.mockReturnValue(false);
     scrollTo(0);
     revealShell();
   });
@@ -159,5 +167,20 @@ describe('PostCapsule', () => {
     });
     expect(surface).toHaveStyle({ height: `${field.compact}px` });
     expect(screen.queryByText('12')).not.toBeInTheDocument();
+  });
+
+  it('outlines the award icon until the post is awarded', () => {
+    mockCanAward.mockReturnValue(true);
+    const { unmount } = renderCapsule();
+    expect(screen.getByTestId('award-outlined')).toBeInTheDocument();
+    expect(screen.queryByTestId('award-filled')).not.toBeInTheDocument();
+    unmount();
+
+    renderCapsule(jest.fn(), {
+      ...post,
+      userState: { vote: UserVote.None, awarded: true },
+    } as unknown as Post);
+    expect(screen.getByTestId('award-filled')).toBeInTheDocument();
+    expect(screen.queryByTestId('award-outlined')).not.toBeInTheDocument();
   });
 });

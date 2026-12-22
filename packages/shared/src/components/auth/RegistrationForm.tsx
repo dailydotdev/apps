@@ -52,6 +52,9 @@ import ConditionalWrapper from '../ConditionalWrapper';
 import AuthContainer from './AuthContainer';
 import { onValidateHandles } from '../../hooks/useProfileForm';
 import ExperienceLevelDropdown from '../profile/ExperienceLevelDropdown';
+import { ExperienceLevelPicker } from '../profile/ExperienceLevelPicker';
+import { useConditionalFeature } from '../../hooks/useConditionalFeature';
+import { featureExperienceLevelPicker } from '../../lib/featureManagement';
 import CloudProviderDropdown from '../profile/CloudProviderDropdown';
 import type { ProfileExtraField } from '../../lib/user';
 import Alert, { AlertType, AlertParagraph } from '../widgets/Alert';
@@ -163,6 +166,10 @@ const RegistrationForm = ({
   const isRecruiterOnboarding = trigger === AuthTriggers.RecruiterSelfServe;
   const hideExperienceLevel =
     isRecruiterOnboarding || isStartupsAuthTrigger(trigger);
+  const { value: isExperienceLevelPicker } = useConditionalFeature({
+    feature: featureExperienceLevelPicker,
+    shouldEvaluate: !hideExperienceLevel,
+  });
   const {
     username,
     setUsername,
@@ -665,20 +672,32 @@ const RegistrationForm = ({
               rightIcon={usernameIcon}
             />
           )}
-          {!hideExperienceLevel && (
-            <ExperienceLevelDropdown
-              className={{ container: 'w-full' }}
-              placeholder="Experience level*"
-              name="traits.experienceLevel"
-              valid={isExperienceLevelValid}
-              hint={hints?.['traits.experienceLevel']}
-              onChange={() =>
-                hints?.['traits.experienceLevel'] &&
-                onUpdateHints({ ...hints, 'traits.experienceLevel': '' })
-              }
-              saveHintSpace
-            />
-          )}
+          {!hideExperienceLevel &&
+            (isExperienceLevelPicker ? (
+              <ExperienceLevelPicker
+                className="mb-4 w-full"
+                name="traits.experienceLevel"
+                valid={isExperienceLevelValid}
+                hint={hints?.['traits.experienceLevel']}
+                onChange={() =>
+                  hints?.['traits.experienceLevel'] &&
+                  onUpdateHints({ ...hints, 'traits.experienceLevel': '' })
+                }
+              />
+            ) : (
+              <ExperienceLevelDropdown
+                className={{ container: 'w-full' }}
+                placeholder="Experience level*"
+                name="traits.experienceLevel"
+                valid={isExperienceLevelValid}
+                hint={hints?.['traits.experienceLevel']}
+                onChange={() =>
+                  hints?.['traits.experienceLevel'] &&
+                  onUpdateHints({ ...hints, 'traits.experienceLevel': '' })
+                }
+                saveHintSpace
+              />
+            ))}
           {extraFields.includes('company') && (
             <TextField
               autoComplete="organization"

@@ -271,3 +271,10 @@ export const featureClickbaitShieldNewUsers = new Feature(
   'clickbait_shield_new_users',
   0,
 );
+
+// Sign-up asks for the experience level as one-tap options instead of a
+// dropdown. Evaluated only when a sign-up form shows the field.
+export const featureExperienceLevelPicker = new Feature(
+  'experience_level_picker',
+  false,
+);

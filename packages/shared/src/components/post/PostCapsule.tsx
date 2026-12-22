@@ -277,8 +277,8 @@ export function PostCapsule({
               label="Award"
               pressed={isAwarded}
               onClick={onGiveAward}
-              icon={<MedalBadgeIcon />}
-              iconPressed={<MedalBadgeIcon secondary />}
+              icon={<MedalBadgeIcon secondary />}
+              iconPressed={<MedalBadgeIcon />}
               color={ButtonColor.Cabbage}
               className="shell-press"
             />
