@@ -10,7 +10,11 @@ import React, {
 import dynamic from 'next/dynamic';
 import { useRouter } from 'next/router';
 import type { QueryKey } from '@tanstack/react-query';
-import type { PostItem, UseFeedOptionalParams } from '../hooks/useFeed';
+import type {
+  FeedItem,
+  PostItem,
+  UseFeedOptionalParams,
+} from '../hooks/useFeed';
 import useFeed, { isBoostedPostAd } from '../hooks/useFeed';
 import type { Ad, Post } from '../graphql/posts';
 import { PostType } from '../graphql/posts';
@@ -77,6 +81,7 @@ import { TopHeroPortal } from '../contexts/TopHeroSlotContext';
 import { useIsPhone } from '../hooks/useViewSize';
 import { PlaceholderFeed } from './cards/placeholder/PlaceholderFeed';
 import { useLaptopLayout } from '../hooks/layout/useLaptopLayout';
+import { useStableCallback } from '../hooks/useStableCallback';
 import { useReaderModalEligibility } from './post/reader/hooks/useReaderModalEligibility';
 import { useQuestDashboard } from '../hooks/useQuestDashboard';
 
@@ -139,6 +144,26 @@ const BriefCardFeed = dynamic(
       /* webpackChunkName: "briefCardFeed" */ './cards/brief/BriefCard/BriefCardFeed'
     ),
 );
+
+const FeedCard = ({
+  item,
+  children,
+}: {
+  item: FeedItem;
+  children: ReactNode;
+}): ReactElement => {
+  const boostedBy = isBoostedPostAd(item)
+    ? item.ad.data?.post?.author || item.ad.data?.post?.scout
+    : undefined;
+  const isAd = item.type === 'ad';
+  const value = useMemo(() => ({ boostedBy, isAd }), [boostedBy, isAd]);
+
+  return (
+    <FeedCardContext.Provider value={value}>
+      {children}
+    </FeedCardContext.Provider>
+  );
+};
 
 export default function Feed<T>({
   feedName,
@@ -419,16 +444,15 @@ export default function Feed<T>({
     };
   }, [postMenuLocation, virtualizedNumCards, postModalIndex, selectedPostIsAd]);
 
-  const onRemovePost = useCallback(
-    async (removePostIndex: number) => {
-      const item = items[removePostIndex] as PostItem;
-      removePost(item.page, item.index);
-    },
-    [items, removePost],
-  );
+  const onRemovePost = useStableCallback(async (removePostIndex: number) => {
+    const item = items[removePostIndex] as PostItem;
+    removePost(item.page, item.index);
+  });
 
   const { version: feedVersion, supportedTypes } =
     (variables as ExplainVariables) || {};
+  const getItems = useStableCallback(() => items);
+  const getLoadedPageRequest = useStableCallback(getPageRequest);
   // The feed service finds a post by its page's request: the hash of what the
   // page was asked with, page size included, and the generation in its cursor.
   const getExplainRequest = useCallback(
@@ -436,22 +460,28 @@ export default function Feed<T>({
       if (!canExplainPosts || !feedVersion) {
         return undefined;
       }
-      const postItem = items.find(
+      const postItem = getItems().find(
         (item): item is PostItem =>
           item.type === 'post' && item.post.id === postId,
       );
-      const pageRequest = postItem && getPageRequest(postItem.page);
+      const pageRequest = postItem && getLoadedPageRequest(postItem.page);
       return (
         pageRequest && { version: feedVersion, supportedTypes, ...pageRequest }
       );
     },
-    [canExplainPosts, feedVersion, supportedTypes, items, getPageRequest],
+    [
+      canExplainPosts,
+      feedVersion,
+      supportedTypes,
+      getItems,
+      getLoadedPageRequest,
+    ],
   );
 
   const feedContextValue = useMemo(() => {
     return {
       queryKey: feedQueryKey,
-      items,
+      getItems,
       logOpts,
       allowPin,
       origin,
@@ -460,7 +490,7 @@ export default function Feed<T>({
     };
   }, [
     feedQueryKey,
-    items,
+    getItems,
     logOpts,
     allowPin,
     origin,
@@ -553,10 +583,9 @@ export default function Feed<T>({
     }
   }, [selectedPost]);
 
-  const onShareClick = useCallback(
+  const onShareClick = useStableCallback(
     (post: Post, row?: number, column?: number) =>
       openSharePost({ post, columns: virtualizedNumCards, column, row }),
-    [openSharePost, virtualizedNumCards],
   );
 
   const PostModal = useMemo(() => {
@@ -565,10 +594,6 @@ export default function Feed<T>({
     }
     return PostModalMap[selectedPost.type];
   }, [selectedPost]);
-
-  if (!loadedSettings || isFallback) {
-    return isPhone ? <PlaceholderFeed className={className} /> : <></>;
-  }
 
   const onPostModalOpen = ({
     index,
@@ -592,14 +617,10 @@ export default function Feed<T>({
     onCloseModal(false);
   };
 
-  const onPostCardClick: PostClick = async (
-    post,
-    index,
-    row,
-    column,
-    isAuxClick,
-    event,
-  ) => {
+  const onPostCardClick = useStableCallback<
+    Parameters<PostClick>,
+    ReturnType<PostClick>
+  >(async (post, index, row, column, isAuxClick, event) => {
     const isMiddleClick = event?.type === 'auxclick' || event?.button === 1;
     const isModifierClick = !!(event && (event.ctrlKey || event.metaKey));
     const readerEligible = isReaderEligiblePost(post);
@@ -617,39 +638,53 @@ export default function Feed<T>({
     if (shouldOpenModal) {
       onPostModalOpen({ index, row, column });
     }
-  };
+  });
 
-  const onCopyLinkClickLogged = (
-    e: React.MouseEvent,
-    post: Post,
-    index: number,
-    row: number,
-    column: number,
-  ) => {
-    copyLink({ post, columns: virtualizedNumCards, row, column });
-  };
+  const onCopyLinkClickLogged = useStableCallback(
+    (
+      e: React.MouseEvent,
+      post: Post,
+      index: number,
+      row: number,
+      column: number,
+    ) => {
+      copyLink({ post, columns: virtualizedNumCards, row, column });
+    },
+  );
 
-  const onCommentClick = (
-    post: Post,
-    index: number,
-    row: number,
-    column: number,
-    isAd?: boolean,
-  ): void => {
-    logEvent(
-      postLogEvent(LogEvent.CommentsClick, post, {
-        columns: virtualizedNumCards,
-        column,
-        row,
-        index,
-        ...feedLogExtra(feedName, ranking, searchLogExtra),
-        is_ad: isAd,
-      }),
-    );
-    if (!shouldUseListFeedLayout || isReaderEligiblePost(post)) {
-      onPostModalOpen({ index, row, column });
-    }
-  };
+  const onCommentClick = useStableCallback(
+    (
+      post: Post,
+      index: number,
+      row: number,
+      column: number,
+      isAd?: boolean,
+    ): void => {
+      logEvent(
+        postLogEvent(LogEvent.CommentsClick, post, {
+          columns: virtualizedNumCards,
+          column,
+          row,
+          index,
+          ...feedLogExtra(feedName, ranking, searchLogExtra),
+          is_ad: isAd,
+        }),
+      );
+      if (!shouldUseListFeedLayout || isReaderEligiblePost(post)) {
+        onPostModalOpen({ index, row, column });
+      }
+    },
+  );
+
+  const onCardMenuClick = useStableCallback(onMenuClick);
+  const onCardReadArticleClick = useStableCallback(onReadArticleClick);
+  const onToggleUpvote = useStableCallback(toggleUpvote);
+  const onToggleDownvote = useStableCallback(toggleDownvote);
+  const onToggleBookmark = useStableCallback(toggleBookmark);
+
+  if (!loadedSettings || isFallback) {
+    return isPhone ? <PlaceholderFeed className={className} /> : <></>;
+  }
 
   if (isError) {
     return <FeedErrorScreen error={feedError} feedQueryKey={feedQueryKey} />;
@@ -730,19 +765,19 @@ export default function Feed<T>({
                   column={placement.column}
                   columns={virtualizedNumCards}
                   openNewTab={openNewTab}
-                  postMenuIndex={postMenuIndex}
+                  menuOpened={postMenuIndex === index}
                   user={user}
                   feedName={feedName}
                   ranking={ranking}
-                  toggleBookmark={toggleBookmark}
-                  toggleUpvote={toggleUpvote}
-                  toggleDownvote={toggleDownvote}
+                  toggleBookmark={onToggleBookmark}
+                  toggleUpvote={onToggleUpvote}
+                  toggleDownvote={onToggleDownvote}
                   onPostClick={onPostCardClick}
                   onShare={onShareClick}
-                  onMenuClick={onMenuClick}
+                  onMenuClick={onCardMenuClick}
                   onCopyLinkClick={onCopyLinkClickLogged}
                   onCommentClick={onCommentClick}
-                  onReadArticleClick={onReadArticleClick}
+                  onReadArticleClick={onCardReadArticleClick}
                   virtualizedNumCards={virtualizedNumCards}
                   disableAdRefresh={disableAdRefresh}
                   wideColSpan={wideColSpan}
@@ -752,15 +787,7 @@ export default function Feed<T>({
               );
 
               return (
-                <FeedCardContext.Provider
-                  key={getFeedItemKey(item, index)}
-                  value={{
-                    boostedBy: isBoostedPostAd(item)
-                      ? item.ad.data?.post?.author || item.ad.data?.post?.scout
-                      : undefined,
-                    isAd: item.type === 'ad',
-                  }}
-                >
+                <FeedCard key={getFeedItemKey(item, index)} item={item}>
                   {showPromoBanner && index === indexWhenShowingPromoBanner && (
                     <BriefBannerFeed
                       style={{
@@ -781,7 +808,7 @@ export default function Feed<T>({
                   ) : (
                     itemNode
                   )}
-                </FeedCardContext.Provider>
+                </FeedCard>
               );
             })}
             {!isFetching && !isInitialLoading && !isHorizontal && (

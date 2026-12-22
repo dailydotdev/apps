@@ -54,6 +54,7 @@ import useFeedInfiniteScroll, {
   InfiniteScrollScreenOffset,
 } from '../hooks/feed/useFeedInfiniteScroll';
 import useDebounceFn from '../hooks/useDebounceFn';
+import { useStableCallback } from '../hooks/useStableCallback';
 import { useBookmarkPost } from '../hooks/useBookmarkPost';
 import { useBookmarkFolderList } from '../hooks/bookmark';
 import usePersistentContext from '../hooks/usePersistentContext';
@@ -480,24 +481,22 @@ export default function BookmarkFeedLayout({
     },
     [client, feedQueryKey],
   );
-  const onRemovePost = useCallback(
-    (index: number) => {
-      const item = items[index];
-      if (item?.type === FeedItemType.Post) {
-        removePost(item.page, item.index);
-      }
-    },
-    [items, removePost],
-  );
+  const onRemovePost = useStableCallback((index: number) => {
+    const item = items[index];
+    if (item?.type === FeedItemType.Post) {
+      removePost(item.page, item.index);
+    }
+  });
+  const getItems = useStableCallback(() => items);
   const feedContextValue = useMemo(
     () => ({
       queryKey: feedQueryKey,
-      items,
+      getItems,
       logOpts: { columns: 1 },
       origin: Origin.Bookmarks,
       onRemovePost,
     }),
-    [feedQueryKey, items, onRemovePost],
+    [feedQueryKey, getItems, onRemovePost],
   );
 
   const { toggleBookmark } = useBookmarkPost({

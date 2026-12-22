@@ -269,7 +269,9 @@ it('replaces cached ad links on consent changes and cancels stale feed responses
             gb.getFeatureValue(feature.id, feature.defaultValue),
         }}
       >
-        <ActiveFeedContext.Provider value={{ queryKey: feedKey, items: [] }}>
+        <ActiveFeedContext.Provider
+          value={{ queryKey: feedKey, getItems: () => [] }}
+        >
           {children}
         </ActiveFeedContext.Provider>
       </FeaturesReadyContext.Provider>

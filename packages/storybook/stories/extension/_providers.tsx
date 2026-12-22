@@ -40,7 +40,7 @@ export const ExtensionProviders: FC<PropsWithChildren> = ({ children }) => {
         version="pwa"
         localBootData={getBootMock()}
       >
-        <ActiveFeedContext.Provider value={{ items: [], queryKey: [] }}>
+        <ActiveFeedContext.Provider value={{ getItems: () => [], queryKey: [] }}>
           {children}
         </ActiveFeedContext.Provider>
       </BootDataProvider>

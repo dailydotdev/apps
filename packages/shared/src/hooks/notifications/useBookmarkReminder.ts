@@ -74,7 +74,7 @@ export const useBookmarkReminder = ({
   post,
 }: UseBookmarkReminderProps): UseBookmarkReminder => {
   const client = useQueryClient();
-  const { queryKey: feedQueryKey, items } = useActiveFeedContext();
+  const { queryKey: feedQueryKey, getItems } = useActiveFeedContext();
   const { displayToast } = useToastNotification();
   const { logEvent } = useLogContext();
   const { isPushSupported, isSubscribed } = usePushNotificationContext();
@@ -85,7 +85,7 @@ export const useBookmarkReminder = ({
       client,
       postId,
       feedQueryKey,
-      items,
+      items: getItems(),
       mutate: (_post) => ({
         bookmarked: true,
         bookmark: {
