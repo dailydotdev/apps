@@ -36,7 +36,7 @@ function ReadingReminderStep({
   return (
     <FunnelStepCtaWrapper
       isGlass
-      cta={{ label: 'Submit' }}
+      cta={{ label: 'Turn on reminders' }}
       loading={state.loading}
       onClick={state.onSubmit}
       skip={{ cta: `I'll do it later`, onClick: state.onSkip }}

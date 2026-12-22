@@ -27,6 +27,9 @@ import {
 } from '../typography/Typography';
 import { FunnelTargetId } from '../../features/onboarding/types/funnelEvents';
 import { subscribeRecommendRequest } from '../onboarding/onboardingPopBus';
+import { Button, ButtonSize, ButtonVariant } from '../buttons/Button';
+import { RefreshIcon } from '../icons/Refresh';
+import { useToastNotification } from '../../hooks/useToastNotification';
 
 const tagsSelector = (data: TagsData) => data?.tags || [];
 
@@ -70,6 +73,7 @@ export function TagSelection({
 }: TagSelectionProps): ReactElement {
   const [isShuffled, setIsShuffled] = useState(false);
   const queryClient = useQueryClient();
+  const { displayToast } = useToastNotification();
   const { feedSettings } = useFeedSettings({ feedId });
   const selectedTags = useMemo(() => {
     return new Set(feedSettings?.includeTags || []);
@@ -104,7 +108,13 @@ export function TagSelection({
     feedId,
   );
 
-  const { data: onboardingTagsRaw, isPending } = useQuery({
+  const {
+    data: onboardingTagsRaw,
+    isPending,
+    isError,
+    isRefetching,
+    refetch,
+  } = useQuery({
     queryKey: onboardingTagsQueryKey,
 
     queryFn: async () => {
@@ -241,10 +251,20 @@ export function TagSelection({
       }
 
       recommendTags({ tag });
+    }
 
-      await onFollowTags({ tags: [tagName] });
-    } else {
-      await onUnfollowTags({ tags: [tagName] });
+    try {
+      if (isSelected) {
+        await onUnfollowTags({ tags: [tagName] });
+      } else {
+        await onFollowTags({ tags: [tagName] });
+      }
+    } catch {
+      // The tag already flipped back, so say why rather than leave it silent.
+      displayToast(
+        `Couldn't ${isSelected ? 'remove' : 'add'} ${tagName}. Try again.`,
+      );
+      return;
     }
 
     if (onClickTag) {
@@ -256,6 +276,7 @@ export function TagSelection({
 
   const tags = searchQuery ? searchTags : orderedTags;
   const renderedTags: Record<string, boolean> = {};
+  const isLoadError = !searchQuery && isError;
 
   return (
     <div className={classNames(className, 'flex w-full flex-col items-center')}>
@@ -277,13 +298,34 @@ export function TagSelection({
               <span className="invisible">{item}</span>
             </ElementPlaceholder>
           ))}
-        {!isPending && !tags?.length && (
+        {isLoadError && (
+          <div className="flex w-full flex-col items-center gap-3">
+            <Typography
+              type={TypographyType.Body}
+              color={TypographyColor.Secondary}
+              className="text-center"
+            >
+              Couldn&apos;t load tags.
+            </Typography>
+            <Button
+              icon={<RefreshIcon />}
+              loading={isRefetching}
+              onClick={() => refetch()}
+              size={ButtonSize.Small}
+              type="button"
+              variant={ButtonVariant.Secondary}
+            >
+              Retry
+            </Button>
+          </div>
+        )}
+        {!isPending && !isLoadError && !tags?.length && (
           <Typography
             type={TypographyType.Body}
             color={TypographyColor.Secondary}
             className="text-center"
           >
-            No tags found
+            {searchQuery ? `No tags match "${searchQuery}"` : 'No tags found'}
           </Typography>
         )}
         {!isPending &&

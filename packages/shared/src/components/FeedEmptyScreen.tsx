@@ -20,8 +20,8 @@ function FeedEmptyScreen(): ReactElement | null {
       placement={CharmEmptyStatePlacement.Page}
       image={cloudinaryCharmNotEnoughTags}
       imageAlt="daily.dev charm holding tags"
-      title="Your feed filters are too specific."
-      description="We couldn't fetch enough posts based on your selected tags. Try adding more tags using the feed settings."
+      title="Let's fill up your feed"
+      description="Follow a few more tags to see more posts."
       action={{
         label: 'Feed filters',
         href: `${webappUrl}feeds/${user.id}/edit`,

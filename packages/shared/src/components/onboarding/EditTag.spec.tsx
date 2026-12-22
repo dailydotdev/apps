@@ -1,6 +1,7 @@
 import React from 'react';
 import { render, screen } from '@testing-library/react';
 import { EditTag } from './EditTag';
+import { REQUIRED_TAGS_THRESHOLD } from './common';
 import type { FeedSettings } from '../../graphql/feedSettings';
 
 jest.mock('../tags/TagSelection', () => ({
@@ -47,5 +48,15 @@ describe('EditTag', () => {
       }),
     ).toBeInTheDocument();
     expect(screen.queryByRole('progressbar')).not.toBeInTheDocument();
+  });
+
+  it('states how many tags the step needs', () => {
+    renderEditTag(0);
+
+    expect(
+      screen.getByText(
+        `Pick at least ${REQUIRED_TAGS_THRESHOLD} to personalize your feed.`,
+      ),
+    ).toBeInTheDocument();
   });
 });

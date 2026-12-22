@@ -250,6 +250,20 @@ export const getStoredChannel = (
   return `${channel}:${detail.slice(0, ACQUISITION_DETAIL_MAX_LENGTH)}`;
 };
 
+// The other way round, so coming back to the step shows the saved answer.
+const parseStoredChannel = (
+  stored: string | undefined,
+  options: AcquisitionChannel[] | undefined,
+): { channel?: AcquisitionChannel; detail: string } => {
+  const [key, ...detail] = (stored ?? '').split(':');
+  const channel = CHANNEL_OPTIONS.find(
+    ({ value }) =>
+      value === key && (!options?.length || options.includes(value)),
+  )?.value;
+
+  return { channel, detail: channel ? detail.join(':') : '' };
+};
+
 interface OtherDetailProps {
   icon: ReactElement;
   name: string;
@@ -302,8 +316,12 @@ function FunnelAcquisitionComponent({
   onTransition,
 }: FunnelStepAcquisition): ReactElement | null {
   const { logEvent } = useLogContext();
-  const [value, setValue] = useState<AcquisitionChannel>();
-  const [otherDetail, setOtherDetail] = useState('');
+  const { user, updateUser } = useAuthContext();
+  const [savedAnswer] = useState(() =>
+    parseStoredChannel(user?.acquisitionChannel, options),
+  );
+  const [value, setValue] = useState(savedAnswer.channel);
+  const [otherDetail, setOtherDetail] = useState(savedAnswer.detail);
   const hasSavedRef = useRef(false);
   // Shuffled once per option set: re-ordering the list under a user who is
   // halfway through reading it is worse than the position bias it corrects.
@@ -352,7 +370,12 @@ function FunnelAcquisitionComponent({
   const { mutate, isPending } = useMutation({
     mutationFn: ({ stored }: { channel: AcquisitionChannel; stored: string }) =>
       updateUserAcquisition(stored),
-    onSuccess: (_, { channel }) => complete(channel),
+    onSuccess: (_, { channel, stored }) => {
+      if (user) {
+        updateUser({ ...user, acquisitionChannel: stored });
+      }
+      complete(channel);
+    },
     // The answer is analytics, not something the funnel should stall on.
     onError: (_, { channel }) => complete(channel),
   });
@@ -364,6 +387,12 @@ function FunnelAcquisitionComponent({
     }
 
     hasSavedRef.current = true;
+
+    if (variables.stored === user?.acquisitionChannel) {
+      complete(variables.channel);
+      return;
+    }
+
     mutate(variables);
   };
 
