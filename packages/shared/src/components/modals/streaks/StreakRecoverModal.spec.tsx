@@ -133,7 +133,6 @@ beforeEach(async () => {
   jest.spyOn(toastHook, 'useToastNotification').mockReturnValue({
     displayToast,
     dismissToast: jest.fn(),
-    subject: undefined,
   });
 
   jest.spyOn(streakHook, 'useReadingStreak').mockReturnValue({
