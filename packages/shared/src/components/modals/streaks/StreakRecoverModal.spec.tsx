@@ -126,6 +126,8 @@ beforeEach(async () => {
     completeAction,
     checkHasCompleted,
     isActionsFetched: true,
+    isActionsError: false,
+    refetchActions: jest.fn(),
     actions: [],
   });
   jest.spyOn(toastHook, 'useToastNotification').mockReturnValue({

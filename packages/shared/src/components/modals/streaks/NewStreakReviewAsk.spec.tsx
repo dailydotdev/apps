@@ -83,6 +83,8 @@ describe('NewStreakModal App Store review ask', () => {
       completeAction: jest.fn(),
       checkHasCompleted: jest.fn().mockReturnValue(false),
       isActionsFetched: true,
+      isActionsError: false,
+      refetchActions: jest.fn(),
       actions: [],
     });
     nock.cleanAll();
