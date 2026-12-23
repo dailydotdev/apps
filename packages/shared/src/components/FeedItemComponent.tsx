@@ -619,12 +619,14 @@ const FeedItemComponent = ({
   });
 
   if (heldHeight !== undefined) {
+    // Never a scroll anchor: it is gone once its card is back, and the browser
+    // would move the page to make up for it.
     return (
       <div
         ref={windowRef}
         aria-hidden
         data-testid="feedItemHolder"
-        style={{ height: heldHeight }}
+        style={{ height: heldHeight, overflowAnchor: 'none' }}
       />
     );
   }
