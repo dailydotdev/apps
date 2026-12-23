@@ -35,6 +35,7 @@ export enum AuthEventNames {
 }
 
 export enum AuthTriggers {
+  Agentstore = 'agentstore',
   Author = 'author',
   Bookmark = 'bookmark',
   Comment = 'comment',

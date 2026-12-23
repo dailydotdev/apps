@@ -43,6 +43,7 @@ const useClientLayoutEffect =
 
 const rootTitles: Record<Exclude<ShellRoot, ShellRoot.Home>, string> = {
   [ShellRoot.Explore]: 'Explore',
+  [ShellRoot.Agents]: 'Agentstore',
   [ShellRoot.Squads]: 'Squads',
   [ShellRoot.Activity]: 'Activity',
 };
@@ -139,6 +140,8 @@ const RootRow = ({ root }: { root: ShellRoot }): ReactElement => {
   const { isPlus } = usePlusSubscription();
   const { isEnabled: hasMessages } = useMessagesEnabled();
   const isHome = root === ShellRoot.Home;
+  // Agentstore puts what you have in this corner.
+  const hasOwnCorner = root === ShellRoot.Agents;
 
   return (
     <div
@@ -183,8 +186,8 @@ const RootRow = ({ root }: { root: ShellRoot }): ReactElement => {
         </Link>
       )}
       <div ref={setActionsSlot} className="contents" />
-      {user && <MessagesSquare />}
-      <AvatarSquare />
+      {user && !hasOwnCorner && <MessagesSquare />}
+      {!hasOwnCorner && <AvatarSquare />}
     </div>
   );
 };

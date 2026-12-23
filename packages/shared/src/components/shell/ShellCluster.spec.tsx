@@ -32,6 +32,11 @@ jest.mock('../../hooks/useLazyModal', () => ({
   useLazyModal: () => ({ openModal: mockOpenModal }),
 }));
 
+let mockAgentstoreEnabled = false;
+jest.mock('../../features/agentstore/hooks/useAgentstoreEnabled', () => ({
+  useAgentstoreEnabled: () => mockAgentstoreEnabled,
+}));
+
 jest.mock('next/router', () => ({
   useRouter: jest.fn(),
 }));
@@ -97,6 +102,7 @@ const renderCluster = (
 
 beforeEach(() => {
   jest.clearAllMocks();
+  mockAgentstoreEnabled = false;
   jest.mocked(useNotificationContext).mockReturnValue({
     unreadCount: 3,
   } as unknown as ReturnType<typeof useNotificationContext>);
@@ -109,6 +115,18 @@ describe('ShellCluster', () => {
     expect(screen.getByTestId('shell-cluster-indicator')).toHaveStyle({
       transform: 'translateX(200%)',
     });
+  });
+
+  it('has an Agents tab only for people Agentstore is open for', () => {
+    renderCluster('/').unmount();
+    expect(screen.queryByLabelText('Agents')).not.toBeInTheDocument();
+
+    mockAgentstoreEnabled = true;
+    renderCluster('/agents');
+    expect(screen.getByLabelText('Agents')).toHaveAttribute(
+      'aria-current',
+      'page',
+    );
   });
 
   it('follows a held finger along the bar and selects the tab under it', () => {

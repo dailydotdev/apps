@@ -1,0 +1,270 @@
+@property --stage-left {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: transparent;
+}
+
+@property --stage-right {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: transparent;
+}
+
+/* Arrivals */
+
+@keyframes enter {
+  from {
+    opacity: 0;
+    transform: translateY(0.5rem);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes pulse {
+  50% {
+    opacity: 0.35;
+  }
+}
+
+@keyframes bob {
+  50% {
+    transform: translateY(-0.75rem);
+  }
+}
+
+.enter {
+  animation: enter 320ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.pulse {
+  animation: pulse 1.4s ease-in-out infinite;
+}
+
+.bob {
+  animation: bob 6s ease-in-out infinite;
+}
+
+/* Cards */
+
+.rail {
+  scroll-snap-type: x proximity;
+}
+
+.rail > * {
+  scroll-snap-align: start;
+}
+
+.poster {
+  background: var(--agent-tone);
+  box-shadow: 0 1.25rem 2.5rem -1.5rem var(--agent-tone);
+  transition:
+    transform 300ms ease-out,
+    box-shadow 300ms ease-out;
+}
+
+.poster:hover {
+  transform: translateY(-0.25rem);
+  box-shadow: 0 2rem 3.5rem -1.25rem var(--agent-tone);
+}
+
+.posterShade {
+  background: linear-gradient(
+    to top,
+    var(--agent-tone) var(--poster-foot),
+    color-mix(in srgb, var(--agent-tone) 72%, transparent)
+      calc(var(--poster-foot) + 9%),
+    transparent calc(var(--poster-foot) + 26%)
+  );
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.25);
+  border-radius: inherit;
+}
+
+.lift {
+  transition:
+    transform 300ms ease-out,
+    box-shadow 300ms ease-out;
+}
+
+article:hover > .lift {
+  transform: translateY(-0.25rem);
+  box-shadow: 0 1.75rem 3rem -1.25rem var(--agent-tone);
+}
+
+.glow {
+  box-shadow: 0 1.5rem 6rem -1.5rem var(--agent-tone);
+}
+
+.enemies {
+  background: radial-gradient(
+    90% 90% at 50% 30%,
+    color-mix(in oklab, var(--theme-accent-cabbage-default) 75%, black),
+    color-mix(in oklab, var(--theme-accent-onion-default) 45%, black)
+  );
+}
+
+/* The lit stage behind a page */
+
+.stage {
+  transition:
+    --stage-left 900ms ease,
+    --stage-right 900ms ease;
+}
+
+.lights {
+  background:
+    radial-gradient(
+      14rem 15rem at 18% 5rem,
+      color-mix(in oklab, var(--stage-left) 50%, transparent),
+      transparent 74%
+    ),
+    radial-gradient(
+      14rem 15rem at 82% 5rem,
+      color-mix(in oklab, var(--stage-right) 50%, transparent),
+      transparent 74%
+    );
+}
+
+.wash {
+  background:
+    radial-gradient(
+      30rem 26rem at 20% 6rem,
+      color-mix(in oklab, var(--stage-left) 52%, transparent),
+      transparent 74%
+    ),
+    radial-gradient(
+      24rem 26rem at 100% 26rem,
+      color-mix(in oklab, var(--stage-right) 34%, transparent),
+      transparent 74%
+    );
+}
+
+.washSide {
+  background: radial-gradient(
+    28rem 24rem at 30% 0,
+    color-mix(in oklab, var(--stage-left) 56%, transparent),
+    transparent 74%
+  );
+}
+
+@media (min-width: 1020px) {
+  .lights {
+    background:
+      radial-gradient(
+        34rem 26rem at 6% 14rem,
+        color-mix(in oklab, var(--stage-left) 48%, transparent),
+        transparent 72%
+      ),
+      radial-gradient(
+        34rem 26rem at 94% 14rem,
+        color-mix(in oklab, var(--stage-right) 48%, transparent),
+        transparent 72%
+      );
+  }
+
+  .wash {
+    background:
+      radial-gradient(
+        64rem 40rem at 26% 10rem,
+        color-mix(in oklab, var(--stage-left) 58%, transparent),
+        transparent 74%
+      ),
+      radial-gradient(
+        40rem 34rem at 100% 6rem,
+        color-mix(in oklab, var(--stage-right) 42%, transparent),
+        transparent 74%
+      );
+  }
+
+  .washSide {
+    background:
+      radial-gradient(
+        34rem 60vh at 0 40%,
+        color-mix(in oklab, var(--stage-left) 58%, transparent),
+        transparent 76%
+      ),
+      radial-gradient(
+        26rem 40vh at 100% 100%,
+        color-mix(in oklab, var(--stage-right) 36%, transparent),
+        transparent 76%
+      );
+  }
+}
+
+.search {
+  background: color-mix(
+    in srgb,
+    var(--theme-background-default) 72%,
+    transparent
+  );
+  backdrop-filter: blur(1.5rem);
+  box-shadow:
+    0 1.5rem 4rem -1.5rem
+      color-mix(in oklab, var(--stage-left, transparent) 80%, transparent),
+    inset 0 1px 0 rgb(255 255 255 / 0.08);
+}
+
+.chip {
+  background: color-mix(
+    in srgb,
+    var(--theme-background-default) 46%,
+    transparent
+  );
+  backdrop-filter: blur(1rem);
+}
+
+.word {
+  color: color-mix(in oklab, var(--stage-left) 82%, var(--theme-text-primary));
+}
+
+:global(html.light) .word {
+  color: oklch(from var(--stage-left) 0.56 0.2 h);
+}
+
+@media (prefers-color-scheme: light) {
+  :global(html.auto) .word {
+    color: oklch(from var(--stage-left) 0.56 0.2 h);
+  }
+}
+
+.depth {
+  transform: translate(
+    calc(var(--pointer-x, 0) * var(--thing-depth)),
+    calc(var(--pointer-y, 0) * var(--thing-depth))
+  );
+  transition: transform 300ms ease-out;
+}
+
+.thing {
+  opacity: 0;
+  transform: translateY(3rem) scale(0.7) rotate(var(--thing-tilt));
+  transition:
+    opacity 260ms ease,
+    transform 420ms cubic-bezier(0.4, 0, 1, 1);
+}
+
+.thing[data-on='true'] {
+  opacity: 1;
+  transform: rotate(var(--thing-tilt));
+  transition:
+    opacity 300ms ease var(--thing-wait),
+    transform 820ms cubic-bezier(0.34, 1.5, 0.64, 1) var(--thing-wait);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .enter,
+  .pulse,
+  .bob {
+    animation: none;
+  }
+
+  .stage,
+  .depth,
+  .thing,
+  .thing[data-on='true'] {
+    transition: none;
+  }
+}
