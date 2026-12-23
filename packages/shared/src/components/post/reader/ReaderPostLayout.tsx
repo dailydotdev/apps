@@ -252,10 +252,12 @@ export function ReaderPostLayout({
                       isPostPage={isPostPage}
                     />
                   )}
-                  <ReaderFloatingActionBar
-                    post={post}
-                    onCommentClick={focusDiscussionComposer}
-                  />
+                  {!isRailOpen && (
+                    <ReaderFloatingActionBar
+                      post={post}
+                      onCommentClick={focusDiscussionComposer}
+                    />
+                  )}
                 </div>
                 {isRailOpen && (
                   <EngagementRail
