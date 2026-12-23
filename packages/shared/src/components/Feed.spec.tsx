@@ -3,6 +3,7 @@ import type { ReactElement } from 'react';
 import React, { useState } from 'react';
 import type { RenderResult } from '@testing-library/react';
 import {
+  act,
   findByText,
   fireEvent,
   render,
@@ -99,6 +100,7 @@ import type { FeedContextData } from '../contexts/FeedContext';
 import { FeaturesReadyContext } from './GrowthBookProvider';
 import {
   briefFeedEntrypointPage,
+  featureFeedCardWindow,
   featureForceAd,
   featureHeroCards,
 } from '../lib/featureManagement';
@@ -2648,6 +2650,7 @@ interface HighlightLayoutRenderParams {
   startIndex?: number;
   briefBannerPage?: number;
   forceAd?: boolean;
+  isCardWindowEnabled?: boolean;
   staticAd?: { ad: Ad; index: number };
   disableAds?: boolean;
   user?: LoggedUser;
@@ -2666,6 +2669,7 @@ const renderWithHighlightLayout = ({
   startIndex = 0,
   briefBannerPage,
   forceAd,
+  isCardWindowEnabled,
   staticAd,
   disableAds,
   user = defaultUser,
@@ -2723,6 +2727,9 @@ const renderWithHighlightLayout = ({
         }
       : {}),
     ...(forceAd ? { [featureForceAd.id]: { defaultValue: true } } : {}),
+    ...(isCardWindowEnabled
+      ? { [featureFeedCardWindow.id]: { defaultValue: true } }
+      : {}),
   });
 
   const settingsContext: SettingsContextData = {
@@ -3321,6 +3328,74 @@ describe('Feed ad cadence with highlight cards', () => {
       expect(screen.queryAllByTestId('postItem').length).toBe(posts.length);
     });
     expect(screen.queryAllByTestId('feedItemColSpanWrapper').length).toBe(0);
+  });
+});
+
+describe('Feed card window', () => {
+  let leaveViewport: () => void;
+
+  beforeEach(() => {
+    const watched = new Map<Element, IntersectionObserverCallback>();
+    jest
+      .mocked(window.IntersectionObserver)
+      .mockImplementation((callback, options) => {
+        const isWindow = options?.rootMargin === '200% 0px';
+        return {
+          thresholds: [0],
+          observe: (element: Element) =>
+            isWindow && watched.set(element, callback),
+          unobserve: (element: Element) => isWindow && watched.delete(element),
+          disconnect: jest.fn(),
+        } as unknown as IntersectionObserver;
+      });
+    leaveViewport = () =>
+      act(() =>
+        [...watched].forEach(([target, callback]) =>
+          callback(
+            [
+              {
+                target,
+                isIntersecting: false,
+                intersectionRatio: 0,
+                boundingClientRect: { height: 400 },
+              } as unknown as IntersectionObserverEntry,
+            ],
+            {} as IntersectionObserver,
+          ),
+        ),
+      );
+  });
+
+  const buildPosts = (count: number) =>
+    Array.from({ length: count }, (_, i) => buildPost(`p${i}`));
+
+  it('should drop far posts of a long feed and keep its ads', async () => {
+    renderWithHighlightLayout({
+      posts: buildPosts(60),
+      highlightEnabled: false,
+      isCardWindowEnabled: true,
+    });
+    await getFeedItemTestIds();
+    leaveViewport();
+
+    expect(screen.queryAllByTestId('postItem')).toHaveLength(0);
+    expect(screen.getAllByTestId('feedItemHolder')).toHaveLength(60);
+    expect(screen.getAllByTestId('adItem').length).toBeGreaterThan(0);
+  });
+
+  it.each([
+    ['the feed is short', { posts: 20, isCardWindowEnabled: true }],
+    ['the flag is off', { posts: 60, isCardWindowEnabled: false }],
+  ])('should keep every post when %s', async (_, { posts, ...params }) => {
+    renderWithHighlightLayout({
+      posts: buildPosts(posts),
+      highlightEnabled: false,
+      ...params,
+    });
+    await getFeedItemTestIds();
+    leaveViewport();
+
+    expect(screen.getAllByTestId('postItem')).toHaveLength(posts);
   });
 });
 

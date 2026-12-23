@@ -278,3 +278,8 @@ export const featureExperienceLevelPicker = new Feature(
   'experience_level_picker',
   false,
 );
+
+// Past 50 items the feed drops the cards far from the viewport and holds their
+// height, so memory stops growing with the scroll. Evaluated only once a feed
+// gets that long.
+export const featureFeedCardWindow = new Feature('feed_card_window', false);
