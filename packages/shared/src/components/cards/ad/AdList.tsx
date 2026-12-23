@@ -10,6 +10,7 @@ import { Image } from '../../image/Image';
 import classed from '../../../lib/classed';
 import FeedItemContainer from '../common/list/FeedItemContainer';
 import type { AdCardProps } from './common/common';
+import { getAdvertiserName } from './common/common';
 import { AdImage } from './common/AdImage';
 import { AdPixel } from './common/AdPixel';
 import { AdMeasurement } from './common/AdMeasurement';
@@ -28,7 +29,11 @@ import { ButtonSize, ButtonVariant } from '../../buttons/common';
 import { AdFavicon } from './common/AdFavicon';
 import PostTags from '../common/PostTags';
 import { useFeature } from '../../GrowthBookProvider';
-import { adImprovementsV3Feature } from '../../../lib/featureManagement';
+import {
+  adImprovementsV3Feature,
+  featureAdListNativeHeader,
+} from '../../../lib/featureManagement';
+import { useConditionalFeature } from '../../../hooks/useConditionalFeature';
 import { TargetId } from '../../../lib/log';
 import { AdvertiseLink } from './common/AdvertiseLink';
 import { useAdLabel } from '../../../features/monetization/useAdLabel';
@@ -69,7 +74,14 @@ export const AdList = forwardRef<HTMLElement, AdCardProps>(function AdCard(
 ): ReactElement {
   const { isPlus } = usePlusSubscription();
   const adImprovementsV3 = useFeature(adImprovementsV3Feature);
-  const { showAdvertiseLink } = useAdLabel();
+  const { hideAdvertiser, showAdvertiseLink } = useAdLabel();
+  const { value: isNativeHeader } = useConditionalFeature({
+    feature: featureAdListNativeHeader,
+    shouldEvaluate: !hideAdvertiser,
+  });
+  const advertiserName = getAdvertiserName(ad);
+  const showAdvertiserName =
+    isNativeHeader && !hideAdvertiser && !!advertiserName;
   const { ref, onAdClick } = useFeedAdRefresh(
     ad,
     index,
@@ -139,10 +151,23 @@ export const AdList = forwardRef<HTMLElement, AdCardProps>(function AdCard(
                 size={ProfileImageSize.Large}
                 className="!m-0 !h-auto shrink-0"
               />
-              <AdAttribution
-                ad={ad}
-                className={{ main: 'relative ml-4 mr-2 min-w-0 truncate' }}
-              />
+              {showAdvertiserName ? (
+                <div className="ml-4 mr-2 grid min-w-0 flex-1 items-center">
+                  <div className="truncate font-bold typo-footnote">
+                    {advertiserName}
+                  </div>
+                  <AdAttribution
+                    ad={ad}
+                    isAdvertiserNamed
+                    className={{ main: 'relative w-fit max-w-full truncate' }}
+                  />
+                </div>
+              ) : (
+                <AdAttribution
+                  ad={ad}
+                  className={{ main: 'relative ml-4 mr-2 min-w-0 truncate' }}
+                />
+              )}
             </CardHeader>
             <CardContent>
               <div className="mr-4 flex flex-1 flex-col">

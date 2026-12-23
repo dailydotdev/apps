@@ -24,6 +24,7 @@ import { ImpressionStatus } from '../../hooks/feed/useLogImpression';
 import { useScrambler } from '../../hooks/useScrambler';
 import { LogEvent, TargetId } from '../../lib/log';
 import { AdvertiseLink } from '../cards/ad/common/AdvertiseLink';
+import { getAdvertiserName } from '../cards/ad/common/common';
 import { getAdFaviconImageLink } from '../cards/ad/common/getAdFaviconImageLink';
 import { Image } from '../image/Image';
 
@@ -100,8 +101,7 @@ export const AdAsComment = ({
   }
 
   const { providerId, source, description, tagLine } = ad;
-  // Direct ads send no `company`; `source` is the advertiser's name.
-  const advertiserName = ad.company?.trim() || source;
+  const advertiserName = getAdvertiserName(ad);
   // `image` is the creative's banner, not a logo: prefer the company logo, then
   // the advertiser's site icon, and only use the banner for ads with neither.
   const avatar =

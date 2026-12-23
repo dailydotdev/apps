@@ -129,6 +129,13 @@ export const featureAdLabel = new Feature<AdLabelVariant>(
   AdLabelVariant.Control,
 );
 
+// The list ad card's header takes a post's two lines: the advertiser's name in
+// bold, the "Promoted" disclosure under it.
+export const featureAdListNativeHeader = new Feature(
+  'ad_list_native_header',
+  false,
+);
+
 export const featureProfileCompletionIndicator = new Feature(
   'profile_completion_indicator',
   0,

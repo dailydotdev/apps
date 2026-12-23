@@ -20,7 +20,11 @@ import { ActiveFeedContext } from '../../../contexts';
 import { businessWebsiteUrl, plusUrl } from '../../../lib/constants';
 import { anchorSponsoredRel } from '../../../lib/strings';
 import { useFeature } from '../../GrowthBookProvider';
-import { AdLabelVariant, featureAdLabel } from '../../../lib/featureManagement';
+import {
+  AdLabelVariant,
+  featureAdLabel,
+  featureAdListNativeHeader,
+} from '../../../lib/featureManagement';
 
 jest.mock('../../GrowthBookProvider', () => ({
   ...(jest.requireActual('../../GrowthBookProvider') as Record<
@@ -370,6 +374,49 @@ describe('ad_label experiment', () => {
     expect(
       screen.getByRole('link', { name: 'Advertise here' }),
     ).toBeInTheDocument();
+  });
+});
+
+describe('native list header', () => {
+  const directAd = {
+    ...ad,
+    company: '',
+    source: 'Brave',
+    referralLink: 'https://example.com/referral',
+  };
+  const renderNativeHeader = (props: Partial<AdCardProps>): RenderResult =>
+    renderListComponent(props, {
+      gb: new GrowthBook({
+        features: { [featureAdListNativeHeader.id]: { defaultValue: true } },
+      }),
+    });
+
+  it('should name a direct advertiser once, above the disclosure', async () => {
+    renderNativeHeader({ ad: directAd });
+
+    expect(await screen.findByText('Brave')).toHaveClass('font-bold');
+    const attribution = screen.getByTestId('adAttribution');
+    expect(getNormalizedText(attribution)).toBe('Promoted');
+    expect(attribution).toHaveAttribute('href', directAd.referralLink);
+  });
+
+  it('should keep crediting the network under the advertiser', async () => {
+    renderNativeHeader({
+      ad: { ...directAd, company: 'Acme', source: 'Carbon' },
+    });
+
+    expect(await screen.findByText('Acme')).toBeInTheDocument();
+    expect(getNormalizedText(screen.getByTestId('adAttribution'))).toBe(
+      'Promoted by Carbon',
+    );
+  });
+
+  it('should not name the advertiser on the ad_label treatments', async () => {
+    mockAdLabelVariant(AdLabelVariant.Ad);
+    renderNativeHeader({ ad: directAd });
+
+    expect(await screen.findByText(adLabelMatcher)).toBeInTheDocument();
+    expect(screen.queryByText('Brave')).not.toBeInTheDocument();
   });
 });
 
