@@ -170,6 +170,16 @@ export enum Origin {
 }
 
 export enum LogEvent {
+  // Agentstore
+  ImpressionAgentstoreAgent = 'impression agentstore agent',
+  ClickAgentstoreAgent = 'click agentstore agent',
+  SearchAgentstoreAgents = 'search agentstore agents',
+  ClickGetAgentstoreAgent = 'click get agentstore agent',
+  SelectAgentstoreCodingAgent = 'select agentstore coding agent',
+  CopyAgentstoreSetup = 'copy agentstore setup',
+  OpenAgentstoreSetupLink = 'open agentstore setup link',
+  ShareAgentstoreAgent = 'share agentstore agent',
+  AskAgentstoreSignIn = 'ask agentstore sign in',
   // AdSense slots on the /read template and the organic post page. First-party
   // per-placement lifecycle — the shared unit ids blend AdSense's own
   // reporting, and Google reports nothing about requests it never answered.
@@ -702,6 +712,7 @@ export enum LogEvent {
 }
 
 export enum TargetType {
+  AgentstoreAgent = 'agentstore agent',
   LfgPost = 'lfg post',
   LfgReachOut = 'lfg reach out',
   Spotlight = 'spotlight',

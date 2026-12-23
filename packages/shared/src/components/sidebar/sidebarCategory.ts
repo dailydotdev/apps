@@ -16,6 +16,7 @@ export const SidebarCategory = {
   Notifications: 'notifications',
   GameCenter: 'gameCenter',
   Settings: 'settings',
+  Agents: 'agents',
 } as const;
 
 export type SidebarCategoryId =
@@ -66,6 +67,9 @@ export const getSidebarCategoryForPath = (
   }
   if (segment === 'messages' || segment === 'lfg') {
     return SidebarCategory.Messages;
+  }
+  if (segment === 'agents') {
+    return SidebarCategory.Agents;
   }
   if (PROFILE_SEGMENTS.has(segment)) {
     return SidebarCategory.Profile;

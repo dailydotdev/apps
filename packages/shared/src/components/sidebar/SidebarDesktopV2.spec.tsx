@@ -47,6 +47,11 @@ jest.mock('../../features/messages/hooks/useUnreadMessagesCount', () => ({
   useUnreadMessagesCount: () => ({ unread: 2, requests: 3, total: 5 }),
 }));
 
+let mockAgentstoreEnabled = false;
+jest.mock('../../features/agentstore/hooks/useAgentstoreEnabled', () => ({
+  useAgentstoreEnabled: () => mockAgentstoreEnabled,
+}));
+
 const renderRail = (
   activePage: string,
   settings: Partial<SettingsContextData> = {},
@@ -78,6 +83,7 @@ beforeEach(() => {
   localStorage.clear();
   mockMessagesEnabled.mockReturnValue(false);
   mockDmAvailable = false;
+  mockAgentstoreEnabled = false;
   jest.mocked(useRouter).mockReturnValue({
     query: {},
     pathname: '/',
@@ -130,6 +136,27 @@ describe('SidebarDesktopV2 rail order', () => {
       'Notifications',
       'sidebar-category-squads',
     ]);
+  });
+});
+
+describe('SidebarDesktopV2 Agents tab', () => {
+  const agentsTab = 'sidebar-category-agents';
+
+  it('stays off until Agentstore is open for the reader', () => {
+    renderRail('/agents/ask');
+
+    expect(railTabIds()).not.toContain(agentsTab);
+    expect(selectedTabs().map(({ id }) => id)).toEqual([
+      'sidebar-category-main',
+    ]);
+  });
+
+  it('sits right under Explore and is selected in the store', () => {
+    mockAgentstoreEnabled = true;
+    renderRail('/agents/game-art');
+
+    expect(railTabIds()[1]).toBe(agentsTab);
+    expect(selectedTabs().map(({ id }) => id)).toEqual([agentsTab]);
   });
 });
 

@@ -11,7 +11,14 @@ import { useLazyModal } from '../../hooks/useLazyModal';
 import { useHaptic } from '../../hooks/useHaptic';
 import { useIsPhoneLandscape } from '../../hooks/useViewSize';
 import { LazyModal } from '../modals/common/types';
-import { BellIcon, SearchIcon, HomeIcon, PlusIcon, SourceIcon } from '../icons';
+import {
+  AppIcon,
+  BellIcon,
+  SearchIcon,
+  HomeIcon,
+  PlusIcon,
+  SourceIcon,
+} from '../icons';
 import { IconSize } from '../Icon';
 import { Bubble } from '../tooltips/utils';
 import { railCountBubbleClass } from '../sidebar/common';
@@ -25,6 +32,7 @@ import { useShellField } from './shellFieldStore';
 import { refreshShell } from './shellRefresh';
 import { revealShell, useShellScroll } from './useShellScroll';
 import { withoutLayoutVariantPrefix } from '../../lib/layoutVariant';
+import { useAgentstoreEnabled } from '../../features/agentstore/hooks/useAgentstoreEnabled';
 import { hidesCluster, isRootView, ShellRoot, owningRoot } from './shellNav';
 import { moveShell, ShellMove } from './shellMove';
 import { ShellTopButton } from './ShellTopButton';
@@ -53,6 +61,7 @@ export function ShellCluster(): ReactElement | null {
   const size = isLandscape ? 1 : p;
   const shellField = useShellField();
   const active = owningRoot(router?.pathname ?? '');
+  const showAgents = useAgentstoreEnabled();
   const hasSquads = (squads?.length ?? 0) > 0;
   const trackRef = useRef<HTMLDivElement>(null);
   const pointer = useRef<{ id: number; startX: number; moved: boolean } | null>(
@@ -97,6 +106,16 @@ export function ShellCluster(): ReactElement | null {
       href: '/posts',
       Icon: SearchIcon,
     },
+    ...(showAgents
+      ? [
+          {
+            root: ShellRoot.Agents,
+            label: 'Agents',
+            href: '/agents',
+            Icon: AppIcon,
+          },
+        ]
+      : []),
     {
       root: ShellRoot.Squads,
       label: 'Squads',

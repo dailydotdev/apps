@@ -7,6 +7,7 @@ import { moveShell, ShellMove } from './shellMove';
 export enum ShellRoot {
   Home = 'home',
   Explore = 'explore',
+  Agents = 'agents',
   Squads = 'squads',
   Activity = 'activity',
 }
@@ -14,6 +15,7 @@ export enum ShellRoot {
 const rootHref: Record<ShellRoot, string> = {
   [ShellRoot.Home]: '/',
   [ShellRoot.Explore]: '/posts',
+  [ShellRoot.Agents]: '/agents',
   [ShellRoot.Squads]: squadCategoriesPaths.discover,
   [ShellRoot.Activity]: '/notifications',
 };
@@ -37,6 +39,16 @@ const exploreSortPrefixes = [
 // has a title and a back row, and the lit tab returns from it to Explore.
 const exploreLeafPrefixes = ['/posts/best-of'];
 
+// Agentstore's own pages. Others under /agents, such as /agents/ask, are not
+// part of it.
+const agentsViews = [
+  '/agents',
+  '/agents/search',
+  '/agents/category/[category]',
+  '/agents/yours',
+];
+const agentPage = '/agents/[id]';
+
 // The views a root tab switches between (its segments and sorts). A tap on
 // the lit tab from one of these scrolls or refreshes; from anywhere else it
 // returns here.
@@ -55,6 +67,8 @@ export const isRootView = (root: ShellRoot, pathname: string): boolean => {
         exploreViews.includes(path) ||
         exploreSortPrefixes.some((prefix) => path.startsWith(prefix))
       );
+    case ShellRoot.Agents:
+      return agentsViews.includes(path);
     case ShellRoot.Squads:
       return path.startsWith(squadCategoriesPaths.discover);
     case ShellRoot.Activity:
@@ -75,6 +89,9 @@ export const owningRoot = (pathname: string): ShellRoot => {
 
   if (path.startsWith('/squads')) {
     return ShellRoot.Squads;
+  }
+  if (isRootView(ShellRoot.Agents, path) || path === agentPage) {
+    return ShellRoot.Agents;
   }
   if (path.startsWith('/notifications')) {
     return ShellRoot.Activity;

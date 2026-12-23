@@ -14,6 +14,7 @@ interface ShellBlockPlan {
 const restOf: Record<ShellRoot, string> = {
   [ShellRoot.Home]: blockRest.rootWithRow,
   [ShellRoot.Explore]: blockRest.rootWithRow,
+  [ShellRoot.Agents]: blockRest.rootWithRow,
   [ShellRoot.Squads]: blockRest.rootWithRow,
   // Activity's filters depend on what the member has; they are not held.
   [ShellRoot.Activity]: blockRest.root,
@@ -30,6 +31,7 @@ const pageRowPaths = [
 
 const roots = [
   ShellRoot.Explore,
+  ShellRoot.Agents,
   ShellRoot.Squads,
   ShellRoot.Activity,
   ShellRoot.Home,
