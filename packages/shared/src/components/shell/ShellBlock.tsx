@@ -21,6 +21,7 @@ import { ShellSquare } from './ShellSquare';
 import { motion, topButton } from './constants';
 import { revealShell, setShellEdge, useShellScroll } from './useShellScroll';
 import { useOnline } from './useOnline';
+import { useAgentstoreEnabled } from '../../features/agentstore/hooks/useAgentstoreEnabled';
 import { useMessagesEnabled } from '../../features/messages/hooks/useMessagesEnabled';
 import { useUnreadMessagesCount } from '../../features/messages/hooks/useUnreadMessagesCount';
 import { Bubble } from '../tooltips/utils';
@@ -41,9 +42,13 @@ import { ShellRoot, useShellBack } from './shellNav';
 const useClientLayoutEffect =
   typeof window === 'undefined' ? useEffect : useLayoutEffect;
 
-const rootTitles: Record<Exclude<ShellRoot, ShellRoot.Home>, string> = {
+// Until launch, only people with the flag may read its name.
+const AgentstoreTitle = (): ReactElement | null =>
+  useAgentstoreEnabled() ? <>Agentstore</> : null;
+
+const rootTitles: Record<Exclude<ShellRoot, ShellRoot.Home>, ReactNode> = {
   [ShellRoot.Explore]: 'Explore',
-  [ShellRoot.Agents]: 'Agentstore',
+  [ShellRoot.Agents]: <AgentstoreTitle />,
   [ShellRoot.Squads]: 'Squads',
   [ShellRoot.Activity]: 'Activity',
 };
