@@ -4,6 +4,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { act, renderHook, waitFor } from '@testing-library/react';
 import { usePushNotificationMutation } from './usePushNotificationMutation';
 import { useActions } from '../useActions';
+import { ActionsProvider } from '../../contexts/ActionsContext';
 import { ActionType, completeUserAction } from '../../graphql/actions';
 import { NotificationPromptSource } from '../../lib/log';
 
@@ -51,7 +52,9 @@ describe('usePushNotificationMutation', () => {
       defaultOptions: { queries: { retry: false } },
     });
     const wrapper = ({ children }: { children: ReactNode }) => (
-      <QueryClientProvider client={client}>{children}</QueryClientProvider>
+      <QueryClientProvider client={client}>
+        <ActionsProvider>{children}</ActionsProvider>
+      </QueryClientProvider>
     );
 
     return renderHook(

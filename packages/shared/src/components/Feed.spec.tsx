@@ -58,6 +58,7 @@ import {
 import AuthContext from '../contexts/AuthContext';
 import { getLogContextStatic } from '../contexts/LogContext';
 import Feed from './Feed';
+import { ActionsProvider } from '../contexts/ActionsContext';
 import defaultFeedPage from '../../__tests__/fixture/feed';
 import defaultUser from '../../__tests__/fixture/loggedUser';
 import ad from '../../__tests__/fixture/ad';
@@ -327,18 +328,20 @@ function renderComponent(
       >
         <SettingsContext.Provider value={settingsContext}>
           <LogContext.Provider value={{ ...defaultLogContextData, logEvent }}>
-            <LazyModalElement />
-            <Toast autoDismissNotifications={false} />
-            <TopHeroSlotProvider>
-              <TopHeroSlotTarget />
-              <Feed
-                feedQueryKey={['feed']}
-                feedName={feedName}
-                query={query}
-                variables={variables}
-                {...feedProps}
-              />
-            </TopHeroSlotProvider>
+            <ActionsProvider>
+              <LazyModalElement />
+              <Toast autoDismissNotifications={false} />
+              <TopHeroSlotProvider>
+                <TopHeroSlotTarget />
+                <Feed
+                  feedQueryKey={['feed']}
+                  feedName={feedName}
+                  query={query}
+                  variables={variables}
+                  {...feedProps}
+                />
+              </TopHeroSlotProvider>
+            </ActionsProvider>
           </LogContext.Provider>
         </SettingsContext.Provider>
       </AuthContext.Provider>
