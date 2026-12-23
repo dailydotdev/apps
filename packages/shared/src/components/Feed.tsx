@@ -129,6 +129,9 @@ export interface FeedProps<T>
   canExplainPosts?: boolean;
 }
 
+// Shorter feeds keep every card.
+const WINDOWED_FEED_MIN_ITEMS = 50;
+
 interface RankVariables {
   ranking?: string;
 }
@@ -331,6 +334,7 @@ export default function Feed<T>({
     },
   );
   const canFetchMore = allowFetchMore ?? queryCanFetchMore;
+  const isWindowed = !isHorizontal && items.length >= WINDOWED_FEED_MIN_ITEMS;
   const [postModalIndex, setPostModalIndex] = useState<PostLocation | null>(
     null,
   );
@@ -783,6 +787,7 @@ export default function Feed<T>({
                   wideColSpan={wideColSpan}
                   searchLogExtra={searchLogExtra}
                   isExplaining={isExplaining}
+                  isWindowed={isWindowed}
                 />
               );
 
