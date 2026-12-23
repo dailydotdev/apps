@@ -105,6 +105,20 @@ describe('tag page static props', () => {
     expect(mockRequest).not.toHaveBeenCalled();
   });
 
+  it('should redirect a name without a tag to the tag that covers it', async () => {
+    expect(
+      await getStaticProps({ params: { tag: 'codex' } } as never),
+    ).toEqual({
+      redirect: { destination: '/tags/openai-codex', permanent: true },
+    });
+    expect(
+      await getStaticProps({ params: { tag: 'Cursor' } } as never),
+    ).toEqual({
+      redirect: { destination: '/tags/ai-coding', permanent: false },
+    });
+    expect(mockRequest).not.toHaveBeenCalled();
+  });
+
   it('should keep the archive period when redirecting a tag', async () => {
     const result = await getMonthlyArchiveStaticProps({
       params: { tag: 'C#', year: '2025', month: '06' },
