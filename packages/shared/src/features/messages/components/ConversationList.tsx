@@ -49,6 +49,13 @@ const ConversationRow = ({
     (groupSender &&
       `${'username' in groupSender ? groupSender.name.split(' ')[0] : groupSender.name}: `) ||
     undefined;
+  const hasUnloadedMessages = peer.group
+    ? !lastMessage.body && !!peer.group.lastMessageAt
+    : !lastMessage.createdAt;
+  const subtitle =
+    (hasUnloadedMessages && 'Open to see messages') ||
+    (peer.group && !lastMessage.body && 'No messages yet') ||
+    `${senderLabel ?? ''}${getMessagePreview(lastMessage.body)}`;
 
   return (
     <Link href={getMessagesUrl(peer.id, { origin: DmOrigin.Inbox })} passHref>
@@ -74,15 +81,17 @@ const ConversationRow = ({
             >
               {peer.group ? `${peer.name} support` : peer.name}
             </Typography>
-            <Typography
-              tag={TypographyTag.Time}
-              type={TypographyType.Caption1}
-              color={TypographyColor.Tertiary}
-              className="shrink-0"
-              dateTime={lastMessage.createdAt}
-            >
-              {publishTimeRelativeShort(lastMessage.createdAt)}
-            </Typography>
+            {!!lastMessage.createdAt && (
+              <Typography
+                tag={TypographyTag.Time}
+                type={TypographyType.Caption1}
+                color={TypographyColor.Tertiary}
+                className="shrink-0"
+                dateTime={lastMessage.createdAt}
+              >
+                {publishTimeRelativeShort(lastMessage.createdAt)}
+              </Typography>
+            )}
           </div>
           <div className="flex items-center gap-2">
             {isPreviewLoading ? (
@@ -96,10 +105,7 @@ const ConversationRow = ({
                 truncate
                 className="flex-1"
               >
-                {peer.group && !lastMessage.body
-                  ? (peer.group.lastMessageAt && 'Open to see messages') ||
-                    'No messages yet'
-                  : `${senderLabel ?? ''}${getMessagePreview(lastMessage.body)}`}
+                {subtitle}
               </Typography>
             )}
             {isUnread && (

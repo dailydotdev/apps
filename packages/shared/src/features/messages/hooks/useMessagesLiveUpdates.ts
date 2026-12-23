@@ -6,6 +6,7 @@ import { useLogContext } from '../../../contexts/LogContext';
 import { LogEvent } from '../../../lib/log';
 import { generateQueryKey, RequestKey } from '../../../lib/query';
 import { getDmTransport } from '../transport';
+import { applyPreview, byNewestMessage } from '../conversations';
 import {
   applyEditToConversations,
   dmConversationsQueryKey,
@@ -89,20 +90,11 @@ export const useMessagesLiveUpdates = (enabled: boolean): void => {
         return;
       }
 
-      // A support chat's preview: its row keeps its place and unread state.
       if (event.type === 'conversationPreview') {
         queryClient.setQueryData<DmConversation[]>(
           dmConversationsQueryKey(user),
           (conversations) =>
-            conversations?.map((conversation) =>
-              conversation.peer.id === event.peerId
-                ? {
-                    ...conversation,
-                    lastMessage: event.message ?? conversation.lastMessage,
-                    isPreviewLoading: false,
-                  }
-                : conversation,
-            ),
+            conversations && applyPreview(conversations, event),
         );
         return;
       }
@@ -116,9 +108,7 @@ export const useMessagesLiveUpdates = (enabled: boolean): void => {
             [
               ...conversations.filter(({ peer }) => !peer.group),
               ...event.conversations,
-            ].sort((a, b) =>
-              b.lastMessage.createdAt.localeCompare(a.lastMessage.createdAt),
-            ),
+            ].sort(byNewestMessage),
         );
         return;
       }

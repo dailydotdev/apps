@@ -55,6 +55,10 @@ class MockConnection {
     state: { unacked: [] as { stanza: string }[] },
   };
 
+  isResumed = false;
+
+  hasResumed = () => this.isResumed;
+
   disconnect = jest.fn();
 
   // The socket goes away without closing the stream, as Strophe reports it.
@@ -588,6 +592,110 @@ describe('createXmppTransport', () => {
 
       expect(conversation?.lastMessage).toMatchObject({ id: 'm1', body: 'hi' });
       expect(conversation?.unreadCount).toBe(2);
+    });
+
+    it('shows the inbox without waiting for a slow lookup and fills it in later', async () => {
+      const row = (id: string) => ({
+        id: `c-${id}`,
+        jid: '',
+        peerJid: `${id}@chat.daily.dev`,
+        requestMessage: null,
+        createdByViewer: true,
+        isRequest: false,
+        unreadCount: 0,
+        createdAt: '2026-10-01T10:00:00Z',
+        peer: { ...peer, id },
+      });
+      jest
+        .mocked(getDirectMessageConversations)
+        .mockResolvedValue([row('slow'), row('peer')]);
+      const events: DmEvent[] = [];
+      const transport = openTransport();
+      transport.subscribe((event) => events.push(event));
+      const connection = await connected();
+      const answers: (() => void)[] = [];
+      const sendIQ = connection.sendIQ.bind(connection);
+      jest
+        .spyOn(connection, 'sendIQ')
+        .mockImplementation((iq, onSuccess, onError?: () => void) => {
+          if (answers.length || !onError) {
+            return sendIQ(iq, onSuccess);
+          }
+          answers.push(onError);
+          return 'iq';
+        });
+      connection.archivePages.push((queryId) => [
+        archived(queryId, '1', text('m1', 'hi')),
+      ]);
+      jest.useFakeTimers();
+
+      const inbox = transport.listConversations();
+      await jest.advanceTimersByTimeAsync(1500);
+
+      expect(await inbox).toEqual([
+        expect.objectContaining({
+          peer: expect.objectContaining({ id: 'peer' }),
+          lastMessage: expect.objectContaining({ body: 'hi' }),
+        }),
+        expect.objectContaining({
+          peer: expect.objectContaining({ id: 'slow' }),
+          isPreviewLoading: true,
+        }),
+      ]);
+      expect(events).toEqual([]);
+
+      answers[0]();
+      await jest.advanceTimersByTimeAsync(0);
+
+      expect(events).toEqual([
+        {
+          type: 'conversationPreview',
+          peerId: 'slow',
+          message: null,
+          isEmpty: false,
+        },
+      ]);
+    });
+
+    it('reuses the last messages after a resume, except where one was sent', async () => {
+      const row = (id: string) => ({
+        id: `c-${id}`,
+        jid: '',
+        peerJid: `${id}@chat.daily.dev`,
+        requestMessage: null,
+        createdByViewer: true,
+        isRequest: false,
+        unreadCount: 0,
+        createdAt: '',
+        peer: { ...peer, id },
+      });
+      jest
+        .mocked(getDirectMessageConversations)
+        .mockResolvedValue([row('peer'), row('other')]);
+      const transport = openTransport();
+      transport.subscribe(() => undefined);
+      const first = await connected();
+      const page = (queryId: string) => [
+        archived(queryId, '1', text('m1', 'hi')),
+      ];
+      first.archivePages.push(page, page);
+      await transport.listConversations();
+      await transport.send(peer, 'hello');
+
+      window.dispatchEvent(new Event('online'));
+      await new Promise((resolve) => setTimeout(resolve, 10));
+      const second = connections[connections.length - 1];
+      second.isResumed = true;
+      second.archivePages.push(page);
+      second.statusCallback?.(mockStatus.CONNECTED);
+      await flush();
+      const before = second.iqs;
+
+      const rows = await transport.listConversations();
+
+      expect(rows).toHaveLength(2);
+      expect(second).not.toBe(first);
+      expect(second.iqs - before).toBe(1);
     });
 
     it('keeps the row without a preview when only reactions are recent', async () => {

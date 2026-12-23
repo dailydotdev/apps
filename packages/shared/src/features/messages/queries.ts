@@ -23,6 +23,7 @@ import type {
   DmPeer,
   DmPostPreview,
 } from './types';
+import { keepKnownMessages } from './conversations';
 import { applyEdit } from './stanzas';
 import {
   getSupportChatId,
@@ -113,7 +114,11 @@ export const dmThreadQueryKey = (user: QueryUser, peerId: string) =>
 export const dmConversationsQueryOptions = (user: QueryUser) =>
   queryOptions<DmConversation[]>({
     queryKey: dmConversationsQueryKey(user),
-    queryFn: () => getDmTransport(user!.id).listConversations(),
+    queryFn: async ({ client, queryKey }) =>
+      keepKnownMessages(
+        await getDmTransport(user!.id).listConversations(),
+        client.getQueryData<DmConversation[]>(queryKey),
+      ),
     enabled: !!user?.id,
   });
 
@@ -280,6 +285,7 @@ export const upsertConversationMessage = (
     {
       ...existing,
       lastMessage: message,
+      isPreviewLoading: false,
       unreadCount: existing.unreadCount + (isIncoming ? 1 : 0),
     },
     ...conversations.filter((conversation) => conversation !== existing),

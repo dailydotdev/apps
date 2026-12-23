@@ -117,8 +117,9 @@ export type DmConversation = {
   peer: DmPeer;
   lastMessage: DmMessage;
   unreadCount: number;
-  // A support chat's row shows before its last message loads; the
-  // `conversationPreview` event fills it in.
+  // The row shows before its last message loads; the `conversationPreview`
+  // event fills it in. Until then a direct conversation's `lastMessage` has no
+  // `createdAt`.
   isPreviewLoading?: boolean;
 };
 
@@ -141,9 +142,14 @@ export type DmEvent =
   // The connection came back; anything that arrived meanwhile is only in the
   // archive, so cached threads must refetch.
   | { type: 'reconnected' }
-  // A support chat's last message, loaded after its inbox row. Null when it
-  // couldn't be loaded in time.
-  | { type: 'conversationPreview'; peerId: string; message: DmMessage | null }
+  // A last message that loaded after its inbox row. Null when it couldn't be
+  // loaded in time, or when the conversation turned out to have no messages.
+  | {
+      type: 'conversationPreview';
+      peerId: string;
+      message: DmMessage | null;
+      isEmpty?: boolean;
+    }
   // The support chats' inbox rows, read again from the API after the unread
   // count went up, with order and unread as the API has them.
   | { type: 'supportConversations'; conversations: DmConversation[] }
