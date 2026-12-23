@@ -62,12 +62,25 @@ const toggleAndVerify = async (
   await button.click();
   await expect(button).toHaveAttribute('aria-pressed', `${pressed}`);
   expect((await saved).status()).toBe(200);
-  await page.reload();
-  await expect(page.locator(selector)).toHaveAttribute(
-    'aria-pressed',
-    `${pressed}`,
-    { timeout: 20000 },
-  );
+  // The API caches a post per user for 10 seconds, so the first reloads can
+  // still show the state from before the click.
+  await expect(async () => {
+    await page.reload();
+    await expect(page.locator(selector)).toHaveAttribute(
+      'aria-pressed',
+      `${pressed}`,
+      { timeout: 5000 },
+    );
+  }).toPass({ timeout: 30000 });
+};
+
+const isBookmarked = async (page: Page): Promise<boolean> => {
+  const button = page.locator('#bookmark-post-btn');
+  // The button renders before the user's own state arrives.
+  await expect(button).toHaveAttribute('aria-pressed', /true|false/, {
+    timeout: 20000,
+  });
+  return (await button.getAttribute('aria-pressed')) === 'true';
 };
 
 test.beforeEach(async ({ page }) => {
@@ -76,20 +89,15 @@ test.beforeEach(async ({ page }) => {
 
 test('bookmarks a post and removes the bookmark', async ({ page }) => {
   await openPost(page);
-  const button = page.locator('#bookmark-post-btn');
   // A failed earlier run can leave the bookmark in place.
-  if ((await button.getAttribute('aria-pressed')) === 'true') {
+  if (await isBookmarked(page)) {
     await toggleAndVerify(page, '#bookmark-post-btn', false);
   }
 
   try {
     await toggleAndVerify(page, '#bookmark-post-btn', true);
   } finally {
-    if (
-      (await page
-        .locator('#bookmark-post-btn')
-        .getAttribute('aria-pressed')) === 'true'
-    ) {
+    if (await isBookmarked(page)) {
       await toggleAndVerify(page, '#bookmark-post-btn', false);
     }
   }
