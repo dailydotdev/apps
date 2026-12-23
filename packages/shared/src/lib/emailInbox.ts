@@ -31,12 +31,12 @@ export const getVerificationInboxes = (email: string): EmailInbox[] => {
   return [
     {
       provider: 'gmail',
-      label: 'Open Gmail',
+      label: 'Get code in Gmail',
       url: `https://mail.google.com/mail/u/${account}/#search/${search}`,
     },
     {
       provider: 'outlook',
-      label: 'Open Outlook',
+      label: 'Get code in Outlook',
       // Outlook has no dependable search link, so this opens the inbox
       url: isPersonal
         ? 'https://outlook.live.com/mail/0/'

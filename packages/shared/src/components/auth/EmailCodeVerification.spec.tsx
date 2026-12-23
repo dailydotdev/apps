@@ -193,14 +193,13 @@ describe('EmailCodeVerification', () => {
     async (props) => {
       await renderComponent(props);
 
-      expect(screen.getByRole('link', { name: 'Open Gmail' })).toHaveAttribute(
-        'target',
-        '_blank',
-      );
+      expect(
+        screen.getByRole('link', { name: 'Get code in Gmail' }),
+      ).toHaveAttribute('target', '_blank');
 
       await act(async () => {
         await userEvent.click(
-          screen.getByRole('link', { name: 'Open Outlook' }),
+          screen.getByRole('link', { name: 'Get code in Outlook' }),
         );
       });
 
