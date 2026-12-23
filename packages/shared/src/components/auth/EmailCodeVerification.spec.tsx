@@ -5,6 +5,30 @@ import EmailCodeVerification from './EmailCodeVerification';
 import { funnelGlassBarCta } from '../../features/onboarding/shared/FunnelGlassBar';
 
 const mockLogEvent = jest.fn();
+const mockEvaluateFlag = jest.fn();
+let mockIsLaptop = true;
+let mockIsEnabled = true;
+
+jest.mock('../../hooks/useViewSize', () => ({
+  ...jest.requireActual('../../hooks/useViewSize'),
+  useViewSizeClient: () => mockIsLaptop,
+}));
+
+jest.mock('../../hooks/useConditionalFeature', () => ({
+  useConditionalFeature: ({
+    feature,
+    shouldEvaluate,
+  }: {
+    feature: { id: string };
+    shouldEvaluate?: boolean;
+  }) => {
+    if (shouldEvaluate) {
+      mockEvaluateFlag(feature.id);
+    }
+
+    return { value: !!shouldEvaluate && mockIsEnabled, isLoading: false };
+  },
+}));
 
 jest.mock('../../contexts/LogContext', () => ({
   useLogContext: () => ({ logEvent: mockLogEvent }),
@@ -36,6 +60,9 @@ describe('EmailCodeVerification', () => {
     onVerifyCode.mockReset().mockResolvedValue(undefined);
     onSubmit.mockReset();
     mockLogEvent.mockReset();
+    mockEvaluateFlag.mockReset();
+    mockIsLaptop = true;
+    mockIsEnabled = true;
   });
 
   it('should verify a code carried in by the email link without interaction', async () => {
@@ -210,4 +237,21 @@ describe('EmailCodeVerification', () => {
       });
     },
   );
+
+  it('should enroll the control without showing the inbox links', async () => {
+    mockIsEnabled = false;
+    await renderComponent();
+
+    expect(mockEvaluateFlag).toHaveBeenCalledWith('verification_inbox_links');
+    expect(screen.queryByRole('link')).not.toBeInTheDocument();
+  });
+
+  it('should not enroll phones or readers who came with a code', async () => {
+    await renderComponent({ code: '725432' });
+    mockIsLaptop = false;
+    await renderComponent();
+
+    expect(mockEvaluateFlag).not.toHaveBeenCalled();
+    expect(screen.queryByRole('link')).not.toBeInTheDocument();
+  });
 });

@@ -316,7 +316,7 @@ function EmailCodeVerification({
             Verify
           </Button>
         </FunnelGlassBar>
-        <OpenInboxButtons email={email} />
+        {!linkedCode && <OpenInboxButtons email={email} />}
       </AuthForm>
     );
   }
@@ -433,10 +433,12 @@ function EmailCodeVerification({
           Verify
         </AuthActionBar>
       )}
-      <OpenInboxButtons
-        email={email}
-        className={isOnboardingFunnel ? 'mt-4' : 'pb-6'}
-      />
+      {!linkedCode && (
+        <OpenInboxButtons
+          email={email}
+          className={isOnboardingFunnel ? 'mt-4' : 'pb-6'}
+        />
+      )}
     </AuthForm>
   );
 }

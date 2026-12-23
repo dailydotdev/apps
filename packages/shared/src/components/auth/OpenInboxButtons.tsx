@@ -5,10 +5,13 @@ import { Button, ButtonSize, ButtonVariant } from '../buttons/Button';
 import { GmailIcon } from '../icons/Gmail';
 import { OutlookIcon } from '../icons/Outlook';
 import { useLogContext } from '../../contexts/LogContext';
+import { useConditionalFeature } from '../../hooks/useConditionalFeature';
+import { useViewSizeClient, ViewSize } from '../../hooks/useViewSize';
 import type { IconProps } from '../Icon';
 import { IconSize } from '../Icon';
 import type { EmailInboxProvider } from '../../lib/emailInbox';
 import { getVerificationInboxes } from '../../lib/emailInbox';
+import { featureVerificationInboxLinks } from '../../lib/featureManagement';
 import { LogEvent, TargetType } from '../../lib/log';
 import { anchorDefaultRel } from '../../lib/strings';
 
@@ -29,13 +32,19 @@ export const OpenInboxButtons = ({
   className,
 }: OpenInboxButtonsProps): ReactElement | null => {
   const { logEvent } = useLogContext();
+  const isLaptop = useViewSizeClient(ViewSize.Laptop);
+  const canShow = isLaptop && !!email;
+  const { value: isEnabled } = useConditionalFeature({
+    feature: featureVerificationInboxLinks,
+    shouldEvaluate: canShow,
+  });
 
-  if (!email) {
+  if (!canShow || !isEnabled) {
     return null;
   }
 
   return (
-    <div className={classNames('hidden w-full gap-2 laptop:flex', className)}>
+    <div className={classNames('flex w-full gap-2', className)}>
       {getVerificationInboxes(email).map(({ provider, label, url }) => (
         <Button
           key={provider}
