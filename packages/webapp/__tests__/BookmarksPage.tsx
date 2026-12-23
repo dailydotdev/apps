@@ -207,6 +207,14 @@ const useTablet = () => {
   jest.spyOn(viewSize, 'useIsPhone').mockReturnValue(false);
 };
 
+// The page's menu, not a row's
+const getPageMenu = () =>
+  screen.getByRole('button', {
+    name: (name, element) =>
+      name === 'Options' &&
+      !element.getAttribute('data-testid')?.startsWith('bookmark-options-'),
+  });
+
 it('should request bookmarks feed', async () => {
   renderComponent();
   await waitForNock();
@@ -262,9 +270,7 @@ it('should unbookmark every post in the view once confirmed', async () => {
     request: { query: BOOKMARKS_COUNT_QUERY, variables: countVariables },
     result: { data: { bookmarksCount: 0 } },
   });
-  fireEvent.keyDown(screen.getByRole('button', { name: 'Options' }), {
-    key: 'Enter',
-  });
+  fireEvent.keyDown(getPageMenu(), { key: 'Enter' });
   fireEvent.click(await screen.findByText('Unbookmark all'));
   expect(
     await screen.findByText('Unbookmark all 2 posts?'),
@@ -318,11 +324,7 @@ it('should count and unbookmark only the posts a tag filter keeps', async () => 
       return { data: { removeBookmarks: { _: true } } };
     },
   });
-  // The page's menu, not a row's
-  const [pageMenu] = screen
-    .getAllByRole('button', { name: 'Options' })
-    .filter((button) => !button.dataset.testid?.startsWith('bookmark-'));
-  fireEvent.keyDown(pageMenu, { key: 'Enter' });
+  fireEvent.keyDown(getPageMenu(), { key: 'Enter' });
   fireEvent.click(await screen.findByText('Unbookmark all'));
   expect(await screen.findByText('Unbookmark 1 post?')).toBeInTheDocument();
   fireEvent.click(screen.getByRole('button', { name: 'Unbookmark all' }));

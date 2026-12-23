@@ -7,7 +7,11 @@ import type {
 } from 'next/document';
 import NextDocument, { Html, Head, Main, NextScript } from 'next/document';
 import { ServerIconsProvider } from '@dailydotdev/shared/src/components/SpriteIcon';
-import { getEarlyBootScript } from '@dailydotdev/shared/src/lib/boot';
+import {
+  getCachedSessionScript,
+  getEarlyBootScript,
+} from '@dailydotdev/shared/src/lib/boot';
+import { getEarlyFeedScript } from '@dailydotdev/shared/src/lib/earlyFeed';
 import { isLocalhost } from '@dailydotdev/shared/src/lib/config';
 import { isBareEmbedRoute } from '../lib/bareEmbedRoute';
 
@@ -26,12 +30,14 @@ const spriteStarterId = iconSymbols.keys().next().value;
 type Props = DocumentProps & {
   isChatGptEmbed?: boolean;
   shouldBootEarly?: boolean;
+  shouldFetchFeedEarly?: boolean;
   serverIcons?: string;
 };
 
 const Document = ({
   isChatGptEmbed,
   shouldBootEarly,
+  shouldFetchFeedEarly,
   serverIcons,
 }: Props): ReactElement => (
   <Html>
@@ -43,6 +49,10 @@ const Document = ({
       {shouldBootEarly && (
         <script dangerouslySetInnerHTML={{ __html: getEarlyBootScript() }} />
       )}
+      {shouldFetchFeedEarly && (
+        <script dangerouslySetInnerHTML={{ __html: getEarlyFeedScript() }} />
+      )}
+      <script dangerouslySetInnerHTML={{ __html: getCachedSessionScript() }} />
     </Head>
     <body>
       {serverIcons && (
@@ -69,7 +79,15 @@ Document.getInitialProps = async (
   ctx: DocumentContext,
 ): Promise<
   DocumentInitialProps &
-    Required<Pick<Props, 'isChatGptEmbed' | 'shouldBootEarly' | 'serverIcons'>>
+    Required<
+      Pick<
+        Props,
+        | 'isChatGptEmbed'
+        | 'shouldBootEarly'
+        | 'shouldFetchFeedEarly'
+        | 'serverIcons'
+      >
+    >
 > => {
   const icons = new Set<string>();
   const { renderPage } = ctx;
@@ -92,6 +110,7 @@ Document.getInitialProps = async (
     isChatGptEmbed: CHATGPT_EMBED_PAGES.includes(ctx.pathname),
     // Localhost calls the API through a rewrite the server doesn't know of.
     shouldBootEarly: !isLocalhost && !isBareEmbedRoute(ctx.pathname),
+    shouldFetchFeedEarly: !isLocalhost && ctx.pathname === '/',
     serverIcons: [...icons].map((id) => iconSymbols.get(id) ?? '').join(''),
   };
 };

@@ -81,4 +81,27 @@ describe('keepKnownMessages', () => {
     ]);
     expect(rows[1].lastMessage.createdAt).toBe(middle);
   });
+
+  it('keeps a support chat text until the new one loads', () => {
+    const support = (createdAt: string, body: string): DmConversation => ({
+      ...row('support', createdAt),
+      peer: {
+        ...row('support', createdAt).peer,
+        group: { lastMessageAt: createdAt } as DmConversation['peer']['group'],
+      },
+      lastMessage: { ...message('support', createdAt), body },
+    });
+    const loading = { ...support(late, ''), isPreviewLoading: true };
+    const [kept] = keepKnownMessages([loading], [support(early, 'hello')]);
+
+    expect(kept.lastMessage).toMatchObject({ body: 'hello', createdAt: late });
+
+    const [loaded] = applyPreview([kept], {
+      type: 'conversationPreview',
+      peerId: 'support',
+      message: { ...message('support', middle), body: 'new' },
+    });
+
+    expect(loaded.lastMessage.body).toBe('new');
+  });
 });
