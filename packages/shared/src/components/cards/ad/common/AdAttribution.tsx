@@ -5,6 +5,7 @@ import type { Ad } from '../../../../graphql/posts';
 import { useScrambler } from '../../../../hooks/useScrambler';
 import { useAdLabel } from '../../../../features/monetization/useAdLabel';
 import { anchorSponsoredRel } from '../../../../lib/strings';
+import { getAdvertiserName } from './common';
 
 /**
  * Minimum room between the ad copy and the disclosure line. The grid card
@@ -21,20 +22,29 @@ interface AdClassName {
 interface AdAttributionProps {
   ad: Ad;
   className?: AdClassName;
+  /** The advertiser is named right beside the label, so don't repeat it. */
+  isAdvertiserNamed?: boolean;
 }
 
 export default function AdAttribution({
   ad,
   className,
+  isAdvertiserNamed = false,
 }: AdAttributionProps): ReactElement {
   const { hideAdvertiser } = useAdLabel();
   const elementClass = classNames(
-    'text-text-quaternary no-underline',
+    isAdvertiserNamed ? 'text-text-tertiary' : 'text-text-quaternary',
+    'no-underline',
     className?.typo ?? 'typo-footnote',
     className?.main,
   );
 
-  const controlText = ad.referralLink ? `Promoted by ${ad.source}` : 'Promoted';
+  // A network ad (Carbon) names its advertiser in `company`, so the network in
+  // `source` still needs its credit.
+  const isSourceNamed =
+    isAdvertiserNamed && getAdvertiserName(ad) === ad.source;
+  const controlText =
+    ad.referralLink && !isSourceNamed ? `Promoted by ${ad.source}` : 'Promoted';
   const promotedText = useScrambler(hideAdvertiser ? 'Ad' : controlText);
 
   // The referral link points at the advertiser, so it only ships with the
