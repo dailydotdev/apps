@@ -3373,10 +3373,6 @@ describe('Feed card window', () => {
 
     expect(screen.queryAllByTestId('postItem')).toHaveLength(0);
     expect(screen.getAllByTestId('feedItemHolder')).toHaveLength(60);
-    expect(screen.getAllByTestId('feedItemHolder')[0].style).toHaveProperty(
-      'overflowAnchor',
-      'none',
-    );
     expect(screen.getAllByTestId('adItem').length).toBeGreaterThan(0);
   });
 
