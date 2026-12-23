@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
 import { useAuthContext } from '../../../contexts/AuthContext';
-import { clearSavedInbox } from '../savedInbox';
+import { clearSavedScreen } from '../savedScreen';
 import { closeDmTransports, isDmAvailable } from '../transport';
 
 type UseMessagesEnabled = {
@@ -20,7 +20,7 @@ export const useMessagesEnabled = (): UseMessagesEnabled => {
   useEffect(() => {
     if (isAuthReady && !user) {
       closeDmTransports();
-      clearSavedInbox();
+      clearSavedScreen();
     }
   }, [isAuthReady, user]);
 

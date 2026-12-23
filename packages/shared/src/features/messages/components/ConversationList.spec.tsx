@@ -4,7 +4,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { ConversationList } from './ConversationList';
 import { useAuthContext } from '../../../contexts/AuthContext';
 import { getDmTransport } from '../transport';
-import { saveInbox } from '../savedInbox';
+import { saveInbox } from '../savedScreen';
 import type { DmConversation, DmTransport } from '../types';
 import { DmMessageStatus } from '../types';
 

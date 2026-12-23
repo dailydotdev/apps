@@ -23,7 +23,7 @@ import type {
   DmPostPreview,
 } from './types';
 import { keepKnownMessages } from './conversations';
-import { getSavedInbox } from './savedInbox';
+import { getSavedScreen } from './savedScreen';
 import { applyEdit } from './stanzas';
 import {
   getSupportChatId,
@@ -121,7 +121,11 @@ export const dmConversationsQueryOptions = (user: QueryUser) =>
       ),
     // The full inbox waits for the chat connection and one archive lookup per
     // conversation, so the last visit's rows show in the meantime.
-    initialData: () => getSavedInbox(user?.id),
+    initialData: () => {
+      const { inbox } = getSavedScreen(user?.id);
+
+      return inbox?.length ? inbox : undefined;
+    },
     initialDataUpdatedAt: 0,
     enabled: !!user?.id,
   });

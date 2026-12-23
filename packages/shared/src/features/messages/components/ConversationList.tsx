@@ -22,7 +22,7 @@ import {
   ButtonVariant,
 } from '../../../components/buttons/Button';
 import { dmConversationsQueryOptions } from '../queries';
-import { saveInbox } from '../savedInbox';
+import { saveInbox } from '../savedScreen';
 import type { DmConversation } from '../types';
 import { getMessagePreview } from '../media';
 import { DmOrigin, getMessagesUrl } from '../urls';
