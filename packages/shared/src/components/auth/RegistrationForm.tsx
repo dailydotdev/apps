@@ -309,6 +309,17 @@ const RegistrationForm = ({
       }
 
       onUpdateHints(setHints);
+      if (
+        setHints['traits.experienceLevel'] &&
+        values['traits.name']?.length &&
+        values['traits.username']?.length
+      ) {
+        const picker = (formRef?.current ?? form).querySelector<HTMLElement>(
+          '[data-field="traits.experienceLevel"] [role="radiogroup"]',
+        );
+        picker?.scrollIntoView({ block: 'center', behavior: 'smooth' });
+        picker?.focus({ preventScroll: true });
+      }
       return;
     }
 
@@ -676,6 +687,7 @@ const RegistrationForm = ({
             (isExperienceLevelPicker ? (
               <ExperienceLevelPicker
                 className="mb-4 w-full"
+                label="Your experience level*"
                 name="traits.experienceLevel"
                 valid={isExperienceLevelValid}
                 hint={hints?.['traits.experienceLevel']}

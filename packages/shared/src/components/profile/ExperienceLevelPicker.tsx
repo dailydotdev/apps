@@ -38,14 +38,21 @@ export const ExperienceLevelPicker = ({
 
   return (
     <div data-field={name} className={classNames('flex flex-col', className)}>
-      <span id={labelId} className="mb-2 text-text-secondary typo-callout">
+      <span
+        id={labelId}
+        className={classNames(
+          'mb-2 typo-callout',
+          valid ? 'text-text-secondary' : 'text-status-error',
+        )}
+      >
         {label}
       </span>
       <div
         role="radiogroup"
         aria-labelledby={labelId}
         aria-invalid={!valid}
-        className="flex flex-wrap gap-2"
+        tabIndex={-1}
+        className="flex flex-wrap gap-2 outline-none"
       >
         {levels.map(([key, text]) => {
           const isSelected = selected === key;
@@ -80,7 +87,7 @@ export const ExperienceLevelPicker = ({
               aria-checked={false}
               size={ButtonSize.Small}
               variant={ButtonVariant.Float}
-              className="btn-tag"
+              className={classNames('btn-tag', !valid && 'border-status-error')}
               onClick={onClick}
             >
               {text}
