@@ -4,12 +4,15 @@ import userEvent from '@testing-library/user-event';
 import EmailCodeVerification from './EmailCodeVerification';
 import { funnelGlassBarCta } from '../../features/onboarding/shared/FunnelGlassBar';
 
+const mockLogEvent = jest.fn();
+let mockEmail = 'ada@daily.dev';
+
 jest.mock('../../contexts/LogContext', () => ({
-  useLogContext: () => ({ logEvent: jest.fn() }),
+  useLogContext: () => ({ logEvent: mockLogEvent }),
 }));
 
 jest.mock('../../contexts/AuthDataContext', () => ({
-  useAuthData: () => ({ email: 'ada@daily.dev' }),
+  useAuthData: () => ({ email: mockEmail }),
 }));
 
 const onVerifyCode = jest.fn();
@@ -33,6 +36,8 @@ describe('EmailCodeVerification', () => {
   beforeEach(() => {
     onVerifyCode.mockReset().mockResolvedValue(undefined);
     onSubmit.mockReset();
+    mockLogEvent.mockReset();
+    mockEmail = 'ada@daily.dev';
   });
 
   it('should verify a code carried in by the email link without interaction', async () => {
@@ -183,5 +188,32 @@ describe('EmailCodeVerification', () => {
     expect(
       screen.queryByRole('button', { name: 'Change email' }),
     ).not.toBeInTheDocument();
+  });
+
+  it.each([{ isStartups: false }, { isStartups: true }])(
+    'should link to the inbox of a known provider and log the click (%o)',
+    async (props) => {
+      mockEmail = 'ada@gmail.com';
+      await renderComponent(props);
+
+      const link = screen.getByRole('link', { name: 'Open Gmail' });
+      expect(link).toHaveAttribute('target', '_blank');
+
+      await act(async () => {
+        await userEvent.click(link);
+      });
+
+      expect(mockLogEvent).toHaveBeenCalledWith({
+        event_name: 'click',
+        target_type: 'open email inbox',
+        target_id: 'gmail',
+      });
+    },
+  );
+
+  it('should not show an inbox link for other domains', async () => {
+    await renderComponent();
+
+    expect(screen.queryByRole('link')).not.toBeInTheDocument();
   });
 });
