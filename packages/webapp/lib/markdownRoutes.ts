@@ -15,6 +15,9 @@ export const MARKDOWN_ROUTES: Record<string, string> = {
 
 export const POST_MARKDOWN_PATH = '/api/md/posts';
 
+export const AGENT_INVITE_PREFIX = '/agents/invite/';
+export const AGENT_INVITE_MARKDOWN_PATH = '/api/md/agent-invite';
+
 /**
  * Get the .md URL rewrite source patterns for next.config.ts
  */
@@ -39,5 +42,9 @@ export const getMarkdownRewrites = (): Array<{
   {
     source: '/agents/company.md',
     destination: '/api/md/agents-company',
+  },
+  {
+    source: '/agents/invite/:id.md',
+    destination: `${AGENT_INVITE_MARKDOWN_PATH}/:id`,
   },
 ];
