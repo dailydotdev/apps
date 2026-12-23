@@ -17,7 +17,10 @@ import {
 import type {
   OAuthClient,
   OAuthClientInput,
+  OAuthConsent,
 } from '@dailydotdev/shared/src/lib/oauthApps';
+import { useLogContext } from '@dailydotdev/shared/src/contexts/LogContext';
+import { LogEvent, TargetType } from '@dailydotdev/shared/src/lib/log';
 import { useToastNotification } from '@dailydotdev/shared/src/hooks/useToastNotification';
 import { useCopyText } from '@dailydotdev/shared/src/hooks/useCopy';
 import { usePrompt } from '@dailydotdev/shared/src/hooks/usePrompt';
@@ -50,6 +53,7 @@ import { ModalBody } from '@dailydotdev/shared/src/components/modals/common/Moda
 import { ModalFooter } from '@dailydotdev/shared/src/components/modals/common/ModalFooter';
 import {
   formatDate,
+  oneDay,
   TimeFormatType,
 } from '@dailydotdev/shared/src/lib/dateFormat';
 import { oauthAppsDocs } from '@dailydotdev/shared/src/lib/constants';
@@ -621,8 +625,12 @@ export const ConnectedAppsSection = (): ReactElement => {
   const { mutateAsync: deleteConsent } = useDeleteOAuthConsent();
   const { displayToast } = useToastNotification();
   const { showPrompt } = usePrompt();
+  const { logEvent } = useLogContext();
 
-  const handleDisconnect = async (id: string, appName: string) => {
+  const handleDisconnect = async (
+    { id, clientId, createdAt }: OAuthConsent,
+    appName: string,
+  ) => {
     const confirmed = await showPrompt({
       title: 'Disconnect app',
       description: `${appName} will lose access to your daily.dev account.`,
@@ -634,6 +642,17 @@ export const ConnectedAppsSection = (): ReactElement => {
 
     try {
       await deleteConsent(id);
+      logEvent({
+        event_name: LogEvent.DisconnectConnector,
+        target_type: TargetType.Connector,
+        target_id: clientId,
+        extra: JSON.stringify({
+          tool: appName,
+          days_connected: Math.floor(
+            (Date.now() - new Date(createdAt).getTime()) / (oneDay * 1000),
+          ),
+        }),
+      });
       displayToast('App disconnected');
     } catch (err) {
       displayToast(getErrorMessage(err, 'Failed to disconnect the app'));
@@ -704,7 +723,7 @@ export const ConnectedAppsSection = (): ReactElement => {
                 <Button
                   variant={ButtonVariant.Secondary}
                   size={ButtonSize.Small}
-                  onClick={() => handleDisconnect(consent.id, appName)}
+                  onClick={() => handleDisconnect(consent, appName)}
                   className="shrink-0"
                 >
                   Disconnect

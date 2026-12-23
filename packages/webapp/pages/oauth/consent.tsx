@@ -5,6 +5,9 @@ import { useQuery } from '@tanstack/react-query';
 import { useAuthContext } from '@dailydotdev/shared/src/contexts/AuthContext';
 import { AuthTriggers } from '@dailydotdev/shared/src/lib/auth';
 import { apiUrl } from '@dailydotdev/shared/src/lib/config';
+import { useLogContext } from '@dailydotdev/shared/src/contexts/LogContext';
+import useLogEventOnce from '@dailydotdev/shared/src/hooks/log/useLogEventOnce';
+import { LogEvent, TargetType } from '@dailydotdev/shared/src/lib/log';
 import { getFirstQueryParam } from '@dailydotdev/shared/src/lib/func';
 import { oauthPublicClientQueryOptions } from '@dailydotdev/shared/src/lib/oauthApps';
 import Logo, { LogoPosition } from '@dailydotdev/shared/src/components/Logo';
@@ -50,6 +53,7 @@ const getUrlHost = (value?: string): string | null => {
 const OAuthConsentPage = (): ReactElement => {
   const { query } = useRouter();
   const { showLogin, user, isAuthReady } = useAuthContext();
+  const { logEvent } = useLogContext();
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [declinedScopes, setDeclinedScopes] = useState<string[]>([
     'reading_history',
@@ -85,6 +89,24 @@ const OAuthConsentPage = (): ReactElement => {
     }
   }, [isAuthReady, user, showLogin]);
 
+  const getEvent = (name: LogEvent, extra: Record<string, unknown>) => ({
+    event_name: name,
+    target_type: TargetType.Connector,
+    target_id: clientId,
+    extra: JSON.stringify({ tool: client?.client_name, ...extra }),
+  });
+  useLogEventOnce(
+    () => getEvent(LogEvent.ViewConnectorConsent, { signed_in: !!user }),
+    {
+      condition: isAuthReady && !!clientId && (!user || !!client || isError),
+    },
+  );
+
+  const onFail = (message: string, code: string | number) => {
+    setConsentError(message);
+    logEvent(getEvent(LogEvent.ConnectorConsentError, { code }));
+  };
+
   const onConsent = async (accept: boolean) => {
     setIsSubmitting(true);
 
@@ -115,18 +137,24 @@ const OAuthConsentPage = (): ReactElement => {
       const redirectUrl = data.url ?? data.redirect_uri;
 
       if (res.ok && redirectUrl) {
+        logEvent(
+          accept
+            ? getEvent(LogEvent.AllowConnector, { scopes: grantedScopes })
+            : getEvent(LogEvent.DenyConnector, {}),
+        );
         window.location.href = redirectUrl;
         return;
       }
 
-      setConsentError(
+      onFail(
         data.error_description ||
           data.message ||
           data.error ||
           'Something went wrong. Please try again from the app.',
+        data.error || res.status,
       );
     } catch {
-      setConsentError('Something went wrong. Please try again from the app.');
+      onFail('Something went wrong. Please try again from the app.', 'network');
     }
 
     setIsSubmitting(false);

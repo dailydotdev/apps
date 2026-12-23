@@ -170,6 +170,12 @@ export enum Origin {
 }
 
 export enum LogEvent {
+  // Connecting an app or a coding agent
+  ViewConnectorConsent = 'view connector consent',
+  AllowConnector = 'allow connector',
+  DenyConnector = 'deny connector',
+  ConnectorConsentError = 'connector consent error',
+  DisconnectConnector = 'disconnect connector',
   // Agentstore
   ImpressionAgentstoreAgent = 'impression agentstore agent',
   ClickAgentstoreAgent = 'click agentstore agent',
@@ -715,6 +721,7 @@ export enum LogEvent {
 
 export enum TargetType {
   AgentstoreAgent = 'agentstore agent',
+  Connector = 'connector',
   LfgPost = 'lfg post',
   LfgReachOut = 'lfg reach out',
   Spotlight = 'spotlight',
