@@ -7,7 +7,10 @@ import type {
 } from 'next/document';
 import NextDocument, { Html, Head, Main, NextScript } from 'next/document';
 import { ServerIconsProvider } from '@dailydotdev/shared/src/components/SpriteIcon';
-import { getEarlyBootScript } from '@dailydotdev/shared/src/lib/boot';
+import {
+  getCachedSessionScript,
+  getEarlyBootScript,
+} from '@dailydotdev/shared/src/lib/boot';
 import { isLocalhost } from '@dailydotdev/shared/src/lib/config';
 import { isBareEmbedRoute } from '../lib/bareEmbedRoute';
 
@@ -43,6 +46,7 @@ const Document = ({
       {shouldBootEarly && (
         <script dangerouslySetInnerHTML={{ __html: getEarlyBootScript() }} />
       )}
+      <script dangerouslySetInnerHTML={{ __html: getCachedSessionScript() }} />
     </Head>
     <body>
       {serverIcons && (

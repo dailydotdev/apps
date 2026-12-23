@@ -53,7 +53,7 @@ import { LayoutVariantContext } from '../contexts/LayoutVariantContext';
 import { isRouteSettled } from '../lib/routeSettled';
 import type { LayoutVariant } from '../lib/layoutVariant';
 import { LAYOUT_FRAME_CLASS } from '../lib/layoutVariant';
-import { SignInStrip } from './auth/SignInStrip';
+import { SignInStrip, SignInStripPlaceholder } from './auth/SignInStrip';
 import { useRecordRecentPages } from '../hooks/useRecentPages';
 import { isSidebarSettingsPath } from './sidebar/sidebarCategory';
 import { Sidebar } from './sidebar/Sidebar';
@@ -207,6 +207,9 @@ function MainLayoutComponent({
   const sidebarOwnsHeader = isLaptopLayout && showSidebar;
   const showSignInStrip =
     sidebarOwnsHeader && !isExtension && isAuthReady && !isLoggedIn;
+  const isHoldingSignInStrip =
+    sidebarOwnsHeader && !isExtension && !isAuthReady && !isLoggedIn;
+  const hasSignInStripSpace = showSignInStrip || isHoldingSignInStrip;
 
   const { setSlot: setTopHeroSlot } = useTopHeroSlot();
 
@@ -221,14 +224,14 @@ function MainLayoutComponent({
     stickyHeaderOffset = 'laptop:[--sticky-header-offset:6rem]';
   }
   let frameStickyHeaderOffset: string | undefined;
-  if (showSignInStrip) {
+  if (hasSignInStripSpace) {
     frameStickyHeaderOffset = isBannerAvailable
       ? 'laptop:[--sticky-header-offset:6rem]'
       : 'laptop:[--sticky-header-offset:4rem]';
   }
   let frameMinHeight: string | undefined;
   if (!topBanner) {
-    if (showSignInStrip) {
+    if (hasSignInStripSpace) {
       frameMinHeight = isBannerAvailable
         ? 'laptop:peer-empty/top-hero:min-h-[calc(100vh-8.25rem)] laptop:peer-empty/top-hero:has-[.feed-dock]:min-h-[calc(100vh-7.5rem)]'
         : 'laptop:peer-empty/top-hero:min-h-[calc(100vh-6.25rem)] laptop:peer-empty/top-hero:has-[.feed-dock]:min-h-[calc(100vh-5.5rem)]';
@@ -433,6 +436,7 @@ function MainLayoutComponent({
             )}
           >
             {showSignInStrip && <SignInStrip />}
+            {isHoldingSignInStrip && <SignInStripPlaceholder />}
             {sidebarOwnsHeader && topBanner}
             <div
               ref={sidebarOwnsHeader ? setTopHeroSlot : undefined}
