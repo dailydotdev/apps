@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="none" viewBox="0 0 24 24">
+  <g transform="translate(2 4.045) scale(.025)">
+    <path fill="url(#gmail-a)" d="M627.272 81.819h172.727v499.999c0 30.123-24.423 54.545-54.545 54.545h-90.91a27.273 27.273 0 0 1-27.272-27.272z"/>
+    <path fill="#fc413d" d="M172.728 81.819H.001v499.999c0 30.123 24.423 54.545 54.545 54.545h90.909a27.273 27.273 0 0 0 27.273-27.272z"/>
+    <path fill="url(#gmail-b)" d="M141.937 20.256C105.423-10.435 50.946-5.717 20.255 30.797c-30.69 36.509-25.973 90.986 10.541 121.681l345.808 290.677a36.364 36.364 0 0 0 46.796 0l345.808-290.681c36.509-30.691 41.227-85.168 10.536-121.682C749.053-5.717 694.576-10.435 658.067 20.256L400 237.182z"/>
+  </g>
+  <defs>
+    <linearGradient id="gmail-a" x1="713.6" x2="713.6" y1="81.8" y2="636.4" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#60d673"/>
+      <stop offset=".17" stop-color="#42c868"/>
+      <stop offset=".39" stop-color="#0ebc5f"/>
+      <stop offset=".62" stop-color="#00a9bb"/>
+      <stop offset=".86" stop-color="#3c90ff"/>
+      <stop offset="1" stop-color="#3186ff"/>
+    </linearGradient>
+    <linearGradient id="gmail-b" x1="0" x2="800" y1="91.5" y2="91.5" gradientUnits="userSpaceOnUse">
+      <stop offset=".08" stop-color="#ff63a0"/>
+      <stop offset=".3" stop-color="#fc413d"/>
+      <stop offset=".65" stop-color="#fc413d"/>
+      <stop offset=".72" stop-color="#fc5c30"/>
+      <stop offset=".86" stop-color="#feb10c"/>
+      <stop offset=".91" stop-color="#fec700"/>
+      <stop offset=".96" stop-color="#ffdb0f"/>
+    </linearGradient>
+  </defs>
+</svg>

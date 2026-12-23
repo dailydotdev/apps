@@ -2,18 +2,19 @@ import type { ReactElement } from 'react';
 import React from 'react';
 import classNames from 'classnames';
 import { Button, ButtonSize, ButtonVariant } from '../buttons/Button';
-import { GoogleIcon } from '../icons/Google';
-import { MicrosoftIcon } from '../icons/Microsoft';
+import { GmailIcon } from '../icons/Gmail';
+import { OutlookIcon } from '../icons/Outlook';
 import { useLogContext } from '../../contexts/LogContext';
 import type { IconProps } from '../Icon';
+import { IconSize } from '../Icon';
 import type { EmailInboxProvider } from '../../lib/emailInbox';
 import { getVerificationInboxes } from '../../lib/emailInbox';
 import { LogEvent, TargetType } from '../../lib/log';
 import { anchorDefaultRel } from '../../lib/strings';
 
 const providerIcons: Record<EmailInboxProvider, ReactElement<IconProps>> = {
-  gmail: <GoogleIcon secondary />,
-  outlook: <MicrosoftIcon />,
+  gmail: <GmailIcon size={IconSize.XSmall} />,
+  outlook: <OutlookIcon size={IconSize.XSmall} />,
 };
 
 interface OpenInboxButtonsProps {
