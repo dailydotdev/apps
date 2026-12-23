@@ -1,12 +1,14 @@
 import type { ReactElement } from 'react';
 import React from 'react';
 import { act, render, screen } from '@testing-library/react';
+import type { Post } from '../../graphql/posts';
 import { useFeedCardWindow } from './useFeedCardWindow';
 
 let notify: (isNear: boolean, height?: number) => void;
 let watched: Element | undefined;
 
 beforeEach(() => {
+  jest.restoreAllMocks();
   watched = undefined;
   jest
     .mocked(window.IntersectionObserver)
@@ -37,8 +39,16 @@ beforeEach(() => {
     });
 });
 
-const Card = ({ isEnabled = true }: { isEnabled?: boolean }): ReactElement => {
-  const { heldHeight, windowRef } = useFeedCardWindow({ isEnabled });
+interface CardProps {
+  isEnabled?: boolean;
+  post?: Post;
+}
+
+const Card = ({
+  isEnabled = true,
+  post = { id: 'p1' } as Post,
+}: CardProps): ReactElement => {
+  const { heldHeight, windowRef } = useFeedCardWindow({ isEnabled, post });
 
   return heldHeight === undefined ? (
     <article ref={windowRef}>
@@ -95,6 +105,27 @@ describe('useFeedCardWindow', () => {
     notify(false, 0);
 
     expect(screen.getByRole('article')).toBeInTheDocument();
+  });
+
+  it('should start from the height the card had when the feed is back', () => {
+    const post = { id: 'p1' } as Post;
+    jest
+      .spyOn(Element.prototype, 'getBoundingClientRect')
+      .mockReturnValue({ height: 412.5 } as DOMRect);
+    const { unmount } = render(<Card post={post} />);
+    unmount();
+    render(<Card post={post} />);
+
+    expect(screen.getByTestId('holder')).toHaveStyle({ height: '412.5px' });
+  });
+
+  it('should not measure a card again when it drops it', () => {
+    render(<Card />);
+    const measure = jest.spyOn(Element.prototype, 'getBoundingClientRect');
+    notify(false);
+
+    expect(screen.getByTestId('holder')).toBeInTheDocument();
+    expect(measure).not.toHaveBeenCalled();
   });
 
   it('should not watch the card when disabled', () => {

@@ -612,8 +612,10 @@ const FeedItemComponent = ({
   ...props
 }: FeedItemComponentProps): ReactElement | null => {
   // Ads stay: mounting one again would fire its impression pixels again.
+  const { item } = props;
   const { heldHeight, windowRef } = useFeedCardWindow({
-    isEnabled: isWindowed && props.item.type === FeedItemType.Post,
+    post: item.type === FeedItemType.Post ? item.post : undefined,
+    isEnabled: isWindowed,
   });
 
   if (heldHeight !== undefined) {

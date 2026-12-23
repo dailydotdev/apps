@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { observe } from 'react-intersection-observer';
+import type { Post } from '../../graphql/posts';
 
 // Two screens each way: far enough that a card is back before it is seen.
 const WINDOW_MARGIN = '200% 0px';
@@ -15,7 +16,13 @@ const releaseImages = (card: Element): void =>
       ['sizes', 'srcset', 'src'].forEach((name) => image.removeAttribute(name)),
     );
 
+// The last height of each post's card. Coming back to a feed starts from these,
+// so it has its full height at once and only mounts the cards in reach. Keyed
+// by the post the query cache holds, so a height lives as long as its feed.
+const heights = new WeakMap<Post, number>();
+
 interface UseFeedCardWindowProps {
+  post: Post | undefined;
   isEnabled: boolean;
 }
 
@@ -31,9 +38,15 @@ interface UseFeedCardWindow {
  * `windowRef` goes on whichever element is standing: the card or its holder.
  */
 export const useFeedCardWindow = ({
-  isEnabled,
+  post,
+  isEnabled: isWindowed,
 }: UseFeedCardWindowProps): UseFeedCardWindow => {
-  const [heldHeight, setHeldHeight] = useState<number>();
+  const isEnabled = isWindowed && !!post;
+  const [heldHeight, setHeldHeight] = useState(() =>
+    isEnabled ? heights.get(post) : undefined,
+  );
+  const windowedPostRef = useRef<Post>(undefined);
+  windowedPostRef.current = isEnabled ? post : undefined;
   const nodeRef = useRef<Element | null>(null);
   const stopRef = useRef<() => void>(undefined);
 
@@ -57,7 +70,13 @@ export const useFeedCardWindow = ({
         ) {
           return;
         }
+        // Forgotten first, so letting the card go does not measure it again:
+        // with many cards going at once, each would force a layout.
+        nodeRef.current = null;
         releaseImages(target);
+        if (windowedPostRef.current) {
+          heights.set(windowedPostRef.current, boundingClientRect.height);
+        }
         setHeldHeight(boundingClientRect.height);
       },
       { rootMargin: WINDOW_MARGIN },
@@ -74,6 +93,13 @@ export const useFeedCardWindow = ({
   }, [watch]);
 
   const windowRef = useCallback((node?: Element | null) => {
+    // The element is still in the document when its ref is taken away.
+    if (!node && windowedPostRef.current) {
+      const height = nodeRef.current?.getBoundingClientRect().height;
+      if (height) {
+        heights.set(windowedPostRef.current, height);
+      }
+    }
     nodeRef.current = node ?? null;
     watchRef.current();
   }, []);
