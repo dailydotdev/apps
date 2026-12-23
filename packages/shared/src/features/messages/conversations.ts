@@ -4,20 +4,29 @@ import type { DmConversation, DmEvent } from './types';
 export const byNewestMessage = (a: DmConversation, b: DmConversation): number =>
   b.lastMessage.createdAt.localeCompare(a.lastMessage.createdAt);
 
-// A refetch with a slow lookup keeps the message the row already showed.
+// A refetch keeps what a row already showed until its last message loads.
 export const keepKnownMessages = (
   conversations: DmConversation[],
   cached: DmConversation[] = [],
 ): DmConversation[] => {
-  if (!conversations.some(({ lastMessage }) => !lastMessage.createdAt)) {
-    return conversations;
-  }
-
   const known = new Map(cached.map((row) => [row.peer.id, row.lastMessage]));
 
   return conversations
     .map((conversation) => {
       const lastMessage = known.get(conversation.peer.id);
+
+      // A support chat's place comes from the API; only its text is loading.
+      if (conversation.peer.group) {
+        return conversation.isPreviewLoading && lastMessage?.body
+          ? {
+              ...conversation,
+              lastMessage: {
+                ...lastMessage,
+                createdAt: conversation.lastMessage.createdAt,
+              },
+            }
+          : conversation;
+      }
 
       return !conversation.lastMessage.createdAt && lastMessage?.createdAt
         ? { ...conversation, lastMessage, isPreviewLoading: false }
