@@ -147,6 +147,15 @@ export const getAgentTone = ({
 export const getSetupLine = ({ name }: Pick<AgentstoreAgent, 'name'>): string =>
   `Set up ${name} from daily.dev`;
 
+export const getInviteUrl = (id: string): string =>
+  `${agentstoreUrl}/invite/${id}`;
+
+/** What a friend says to their own AI. Their name stays on their computer. */
+export const getInviteLine = (id: string, friend?: string): string =>
+  `Set this up for me: ${getInviteUrl(id)}${
+    friend ? `#${encodeURIComponent(friend)}` : ''
+  }`;
+
 export const hasScore = ({
   ratings,
   rating,

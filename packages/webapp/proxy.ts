@@ -5,7 +5,12 @@ import {
   LAYOUT_VARIANT_ROUTE_PREFIX,
 } from '@dailydotdev/shared/src/lib/layoutVariant';
 import { acceptsMarkdown } from './lib/contentNegotiation';
-import { MARKDOWN_ROUTES, POST_MARKDOWN_PATH } from './lib/markdownRoutes';
+import {
+  AGENT_INVITE_MARKDOWN_PATH,
+  AGENT_INVITE_PREFIX,
+  MARKDOWN_ROUTES,
+  POST_MARKDOWN_PATH,
+} from './lib/markdownRoutes';
 import { RESERVED_POST_SLUGS, isPostPermalinkPath } from './lib/postRoutes';
 import {
   getAgentSignupRequiredBody,
@@ -45,6 +50,20 @@ export const config = {
       source: '/posts/:path*',
       has: [{ type: 'cookie', key: 'dl_v', value: 'v2' }],
       missing: [{ type: 'header', key: 'x-nextjs-data' }],
+    },
+    {
+      source: '/agents/invite/:id',
+      has: [{ type: 'header', key: 'accept', value: '.*text/(x-)?markdown.*' }],
+    },
+    {
+      source: '/agents/invite/:id',
+      has: [
+        {
+          type: 'header',
+          key: 'user-agent',
+          value: '.*(curl|[Cc]odex|ChatGPT-User).*',
+        },
+      ],
     },
     '/posts/:id.md',
     '/api/md/:path*',
@@ -111,6 +130,37 @@ const handleMarkdownRequest = async (
   });
 };
 
+// A friend's coding agent opens the invite they were sent, and gets what to do
+// instead of a page with buttons. It has no account yet, so no signup wall.
+// Codex reads pages with curl, which doesn't ask for markdown.
+const AI_READER_REGEX = /curl|codex|chatgpt-user/i;
+
+export const getAgentInviteResponse = (
+  req: NextRequest,
+): NextResponse | undefined => {
+  const { pathname } = req.nextUrl;
+  const id = pathname.startsWith(AGENT_INVITE_PREFIX)
+    ? pathname.slice(AGENT_INVITE_PREFIX.length)
+    : '';
+
+  if (
+    !id ||
+    id === 'email' ||
+    id.endsWith('.md') ||
+    !(
+      acceptsMarkdown(req.headers.get('accept')) ||
+      AI_READER_REGEX.test(req.headers.get('user-agent') ?? '')
+    )
+  ) {
+    return undefined;
+  }
+
+  const url = req.nextUrl.clone();
+  url.pathname = `${AGENT_INVITE_MARKDOWN_PATH}/${id}`;
+
+  return NextResponse.rewrite(url);
+};
+
 const isMarkdownRequest = (req: NextRequest): boolean => {
   const { pathname } = req.nextUrl;
 
@@ -169,6 +219,11 @@ export const getLayoutVariantResponse = (
 };
 
 export async function proxy(req: NextRequest): Promise<NextResponse> {
+  const invite = getAgentInviteResponse(req);
+  if (invite) {
+    return invite;
+  }
+
   if (isMarkdownRequest(req)) {
     return handleMarkdownRequest(req);
   }

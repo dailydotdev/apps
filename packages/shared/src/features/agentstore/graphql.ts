@@ -89,6 +89,16 @@ export interface AgentstoreRequest {
   asked: boolean | null;
 }
 
+/** What a friend's page shows. Their name never reaches the server. */
+export interface AgentstoreInvite {
+  id: string;
+  agent: Pick<
+    AgentstoreAgentDetails,
+    'id' | 'name' | 'promise' | 'about' | 'image' | 'color'
+  > & { current: { needs: AgentstoreNeed[] } };
+  sender: Pick<Author, 'name' | 'image'>;
+}
+
 export interface AgentstoreFile {
   name: string;
   text: string | null;
@@ -266,6 +276,40 @@ const RATE_AGENTSTORE_AGENT_MUTATION = gql`
   }
 `;
 
+const AGENTSTORE_INVITE_QUERY = gql`
+  query AgentstoreInvite($id: ID!) {
+    agentstoreInvite(id: $id) {
+      id
+      agent {
+        id
+        name
+        promise
+        about
+        image
+        color
+        current {
+          needs {
+            name
+            cost
+          }
+        }
+      }
+      sender {
+        name
+        image
+      }
+    }
+  }
+`;
+
+const EMAIL_AGENTSTORE_INVITE_MUTATION = gql`
+  mutation EmailAgentstoreInvite($id: ID!) {
+    emailAgentstoreInvite(id: $id) {
+      _
+    }
+  }
+`;
+
 type QueryUser = Pick<LoggedUser, 'id'> | undefined | null;
 
 export const agentstoreKey = (user: QueryUser, ...parts: unknown[]) =>
@@ -379,3 +423,15 @@ export const joinAgentstoreRequest = (id: string): Promise<unknown> =>
 
 export const leaveAgentstoreRequest = (id: string): Promise<unknown> =>
   gqlClient.request(LEAVE_AGENTSTORE_REQUEST_MUTATION, { id });
+
+export const getAgentstoreInvite = async (
+  id: string,
+): Promise<AgentstoreInvite> => {
+  const { agentstoreInvite } = await gqlClient.request<{
+    agentstoreInvite: AgentstoreInvite;
+  }>(AGENTSTORE_INVITE_QUERY, { id });
+  return agentstoreInvite;
+};
+
+export const emailAgentstoreInvite = (id: string): Promise<unknown> =>
+  gqlClient.request(EMAIL_AGENTSTORE_INVITE_MUTATION, { id });

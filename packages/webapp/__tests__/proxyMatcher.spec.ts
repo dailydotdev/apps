@@ -65,6 +65,22 @@ describe('proxy matcher', () => {
     });
   });
 
+  it('runs on an invite only when a coding agent opens it', () => {
+    expect(
+      runsOn('/agents/invite/abc', {
+        headers: { accept: 'text/markdown, text/html, */*' },
+      }),
+    ).toBe(true);
+    expect(
+      runsOn('/agents/invite/abc', { headers: { 'user-agent': 'curl/8.7.1' } }),
+    ).toBe(true);
+    expect(
+      runsOn('/agents/invite/abc', {
+        headers: { accept: 'text/html', 'user-agent': 'WhatsApp/2.24' },
+      }),
+    ).toBe(false);
+  });
+
   it('skips every other page', () => {
     expect(runsOn('/')).toBe(false);
     expect(runsOn('/squads/discover')).toBe(false);
