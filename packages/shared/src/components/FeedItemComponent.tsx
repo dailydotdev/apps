@@ -61,6 +61,12 @@ import { FeedSurveyGrid } from './cards/survey/FeedSurveyGrid';
 import { FeedSurveyList } from './cards/survey/FeedSurveyList';
 import { getHighlightIds, getHighlightIdsKey } from '../graphql/highlights';
 
+const AgentFeedCard = dynamic(() =>
+  import(
+    /* webpackChunkName: "agentFeedCard" */ '../features/agentstore/components/AgentFeedCard'
+  ).then((mod) => mod.AgentFeedCard),
+);
+
 // Only Debug mode lays it over the cards, so readers without it never
 // download it.
 const FeedExplainCard = dynamic(() =>
@@ -130,6 +136,8 @@ export function getFeedItemKey(item: FeedItem, index: number): string {
       return getHighlightIdsKey(item.highlights) || `highlight-${index}`;
     case 'survey':
       return `survey-${item.survey.id}`;
+    case 'agent':
+      return `agent-${item.agent.id}`;
     case 'ad':
       return `ad-${index}`;
     default:
@@ -335,6 +343,16 @@ function FeedItemContent({
             }),
           );
         }}
+      />
+    );
+  }
+
+  if (item.type === FeedItemType.Agent) {
+    return (
+      <AgentFeedCard
+        agent={item.agent}
+        position={index}
+        isList={shouldUseListFeedLayout || shouldUseListMode}
       />
     );
   }

@@ -80,9 +80,12 @@ export const StarsInput = ({
 export const Score = ({
   agent,
   className,
+  newClassName = 'text-accent-cabbage-default',
 }: {
   agent: AgentstoreAgent;
   className?: string;
+  /** The color of "New". */
+  newClassName?: string;
 }): ReactElement => {
   if (agent.stage === 'fix') {
     return (
@@ -101,7 +104,11 @@ export const Score = ({
   }
 
   if (!hasScore(agent)) {
-    return <span className={classNames('font-bold', className)}>New</span>;
+    return (
+      <span className={classNames('font-bold', newClassName, className)}>
+        New
+      </span>
+    );
   }
 
   return (

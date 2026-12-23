@@ -18,6 +18,7 @@ import { useConditionalFeature } from '../../../hooks/useConditionalFeature';
 import { useSearchId } from '../../../hooks/search/useSearchId';
 import { feature } from '../../../lib/featureManagement';
 import { OtherFeedPage } from '../../../lib/query';
+import { CompanyAgentsShelf } from '../../agentstore/AgentstorePlaces';
 import { useSquadPageContext } from '../SquadPageContext';
 import { isSourceAdFree } from '../../../lib/ads';
 import { useSpotlightPageSource } from '../../../components/spotlight/SpotlightContext';
@@ -181,6 +182,7 @@ export const SquadHome = ({
       belowHeader={
         <>
           <SquadJoinSuggestionsInline squad={squad} />
+          <CompanyAgentsShelf sourceId={squad.id} />
           <SquadProductsShelf />
         </>
       }

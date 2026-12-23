@@ -146,8 +146,30 @@ const AGENTSTORE_AGENT_FRAGMENT = gql`
 `;
 
 const AGENTSTORE_AGENTS_QUERY = gql`
-  query AgentstoreAgents($query: String) {
-    agentstoreAgents(query: $query) {
+  query AgentstoreAgents($query: String, $creatorId: ID) {
+    agentstoreAgents(query: $query, creatorId: $creatorId) {
+      ...AgentstoreAgentCard
+    }
+  }
+  ${AGENTSTORE_AGENT_FRAGMENT}
+`;
+
+const AGENTSTORE_POST_AGENTS_QUERY = gql`
+  query AgentstorePostAgents(
+    $postId: ID!
+    $first: Int
+    $authorId: ID
+    $sourceId: ID
+    $hasAuthor: Boolean!
+    $hasSource: Boolean!
+  ) {
+    related: agentstoreAgents(postId: $postId, first: $first) {
+      ...AgentstoreAgentCard
+    }
+    byAuthor: agentstoreAgents(creatorId: $authorId) @include(if: $hasAuthor) {
+      ...AgentstoreAgentCard
+    }
+    bySource: agentstoreAgents(creatorId: $sourceId) @include(if: $hasSource) {
       ...AgentstoreAgentCard
     }
   }
@@ -340,6 +362,53 @@ export const agentstoreSearchQueryOptions = (
   },
   staleTime: StaleTime.Default,
   enabled: !!query,
+});
+
+export const agentstoreCreatorAgentsQueryOptions = (
+  user: QueryUser,
+  creatorId: string,
+) => ({
+  queryKey: agentstoreKey(user, 'creator', creatorId),
+  queryFn: async (): Promise<AgentstoreAgent[]> => {
+    const { agentstoreAgents } = await gqlClient.request<{
+      agentstoreAgents: AgentstoreAgent[];
+    }>(AGENTSTORE_AGENTS_QUERY, { creatorId });
+    return agentstoreAgents;
+  },
+  staleTime: StaleTime.Default,
+});
+
+export interface AgentstorePostAgents {
+  /** Agents that do what the post talks about. */
+  related: AgentstoreAgent[];
+  /** Agents made by whoever wrote the post. */
+  own: AgentstoreAgent[];
+}
+
+/** How many Agents a post shows next to it. */
+const POST_AGENTS_LIMIT = 3;
+
+export const agentstorePostAgentsQueryOptions = (
+  user: QueryUser,
+  post: { id: string; authorId?: string; sourceId?: string },
+) => ({
+  queryKey: agentstoreKey(user, 'post', post.id, post.authorId, post.sourceId),
+  queryFn: async (): Promise<AgentstorePostAgents> => {
+    const { related, byAuthor, bySource } = await gqlClient.request<{
+      related: AgentstoreAgent[];
+      byAuthor?: AgentstoreAgent[];
+      bySource?: AgentstoreAgent[];
+    }>(AGENTSTORE_POST_AGENTS_QUERY, {
+      postId: post.id,
+      first: POST_AGENTS_LIMIT,
+      authorId: post.authorId,
+      sourceId: post.sourceId,
+      hasAuthor: !!post.authorId,
+      hasSource: !!post.sourceId,
+    });
+    return { related, own: [...(byAuthor ?? []), ...(bySource ?? [])] };
+  },
+  staleTime: StaleTime.Default,
 });
 
 export const agentstoreAgentQueryOptions = (user: QueryUser, id: string) => ({

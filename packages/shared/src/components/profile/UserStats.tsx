@@ -15,6 +15,8 @@ export interface UserStatsProps {
     upvotes: number;
     numFollowers: number;
     numFollowing: number;
+    /** Builders who got a first result from their Agents. */
+    helped?: number;
   };
   userId: string;
   className?: string;
@@ -35,7 +37,7 @@ const Item = ({
     <b className="tabular-nums text-text-primary typo-callout tablet:typo-subhead">
       {largeNumberFormat(stat?.amount || 0)}
     </b>
-    <span className="capitalize">{stat?.title}</span>
+    <span>{stat?.title}</span>
   </ItemWrapper>
 );
 
@@ -111,6 +113,12 @@ export function UserStats({
           });
         }}
       />
+      {!!stats.helped && (
+        <Item
+          stat={{ title: 'Builders helped', amount: stats.helped }}
+          className="tablet:pl-6"
+        />
+      )}
     </div>
   );
 }

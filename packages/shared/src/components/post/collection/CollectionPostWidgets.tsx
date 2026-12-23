@@ -10,6 +10,7 @@ import type { PostWidgetsProps } from '../PostWidgets';
 import { FooterLinks } from '../../footer';
 import { PostSidebarAdWidget } from '../PostSidebarAdWidget';
 import { FeaturedArchives } from '../../widgets/FeaturedArchives';
+import { PostAgentsWidget } from '../../../features/agentstore/AgentstorePlaces';
 import { LfgRailPromo } from '../../../features/lfg/components/LfgRailPromo';
 
 export const CollectionPostWidgets = ({
@@ -30,6 +31,7 @@ export const CollectionPostWidgets = ({
         source={post.source}
         className={{ container: 'w-full bg-transparent' }}
       />
+      <PostAgentsWidget post={post} />
       <ShareBar post={post} />
       <ShareMobile
         post={post}
