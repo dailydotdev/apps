@@ -15,13 +15,15 @@ declare global {
  * Inline script for the home page's head, after the early boot one. It repeats
  * the home feed request of the last visit while the bundle is still
  * downloading, and `withEarlyFeed` hands the response to the first feed
- * request, if that turns out to be the same. With an expired token it waits
- * for boot, which renews it.
+ * request, if that turns out to be the same. The saved request is used up, so
+ * one the home page stopped making is repeated only once. With an expired token
+ * it waits for boot, which renews it.
  */
 export const getEarlyFeedScript = (): string =>
   `(function(){try{
 var q=JSON.parse(localStorage.getItem("${REQUEST_KEY}")),b=JSON.parse(localStorage.getItem("${BOOT_LOCAL_KEY}"));
 if(!q||!b||!b.user||b.user.id!==q.userId)return;
+localStorage.removeItem("${REQUEST_KEY}");
 var send=function(){return fetch(${JSON.stringify(graphqlUrl)},{method:"POST",credentials:"include",headers:q.headers,body:q.body})};
 var ok=b.accessTokenExpiresIn&&new Date(b.accessTokenExpiresIn)-Date.now()>3e5;
 var r=ok||!window.earlyBoot?send():window.earlyBoot.response.then(send);
@@ -66,12 +68,11 @@ export const withEarlyFeed =
 
     const early = window.earlyFeed;
     delete window.earlyFeed;
+    saveRequest(body, init?.headers);
 
     if (early?.body === body) {
       return early.response.catch(() => send(input, init));
     }
-
-    saveRequest(body, init?.headers);
 
     return send(input, init);
   };

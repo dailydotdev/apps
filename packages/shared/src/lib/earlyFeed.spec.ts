@@ -98,6 +98,27 @@ describe('early feed', () => {
     expect(send).toHaveBeenCalledTimes(1);
   });
 
+  it('should send a request that is no longer used only once', async () => {
+    await visitHomeBefore();
+    const early = mockFetch();
+
+    runEarlyFeed();
+    runEarlyFeed();
+
+    expect(early).toHaveBeenCalledTimes(1);
+  });
+
+  it('should repeat the request again on the visit after it was used', async () => {
+    await visitHomeBefore();
+    const early = mockFetch();
+
+    runEarlyFeed();
+    await requestFeed(jest.fn());
+    runEarlyFeed();
+
+    expect(early).toHaveBeenCalledTimes(2);
+  });
+
   it('should not send the request of another user', async () => {
     await visitHomeBefore();
     saveBoot('u2');
