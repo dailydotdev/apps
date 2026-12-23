@@ -29,11 +29,7 @@ import { ButtonSize, ButtonVariant } from '../../buttons/common';
 import { AdFavicon } from './common/AdFavicon';
 import PostTags from '../common/PostTags';
 import { useFeature } from '../../GrowthBookProvider';
-import {
-  adImprovementsV3Feature,
-  featureAdListNativeHeader,
-} from '../../../lib/featureManagement';
-import { useConditionalFeature } from '../../../hooks/useConditionalFeature';
+import { adImprovementsV3Feature } from '../../../lib/featureManagement';
 import { TargetId } from '../../../lib/log';
 import { AdvertiseLink } from './common/AdvertiseLink';
 import { useAdLabel } from '../../../features/monetization/useAdLabel';
@@ -75,13 +71,8 @@ export const AdList = forwardRef<HTMLElement, AdCardProps>(function AdCard(
   const { isPlus } = usePlusSubscription();
   const adImprovementsV3 = useFeature(adImprovementsV3Feature);
   const { hideAdvertiser, showAdvertiseLink } = useAdLabel();
-  const { value: isNativeHeader } = useConditionalFeature({
-    feature: featureAdListNativeHeader,
-    shouldEvaluate: !hideAdvertiser,
-  });
   const advertiserName = getAdvertiserName(ad);
-  const showAdvertiserName =
-    isNativeHeader && !hideAdvertiser && !!advertiserName;
+  const showAdvertiserName = !hideAdvertiser && !!advertiserName;
   const { ref, onAdClick } = useFeedAdRefresh(
     ad,
     index,
