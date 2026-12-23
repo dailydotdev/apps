@@ -1,11 +1,10 @@
 import React from 'react';
-import { render, screen } from '@testing-library/react';
+import { act, render, screen, waitFor } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { ConversationList } from './ConversationList';
 import { useAuthContext } from '../../../contexts/AuthContext';
 import { getDmTransport } from '../transport';
-import { getDirectMessageConversations } from '../graphql';
-import type { DirectMessageConversation } from '../graphql';
+import { saveInbox } from '../savedScreen';
 import type { DmConversation, DmTransport } from '../types';
 import { DmMessageStatus } from '../types';
 
@@ -16,10 +15,6 @@ jest.mock('../transport', () => ({
   ...jest.requireActual('../transport'),
   getDmTransport: jest.fn(),
 }));
-jest.mock('../graphql', () => ({
-  ...jest.requireActual('../graphql'),
-  getDirectMessageConversations: jest.fn(),
-}));
 
 const peer = {
   id: 'ada',
@@ -29,17 +24,18 @@ const peer = {
   permalink: '',
 };
 
-const apiRow: DirectMessageConversation = {
-  id: 'c1',
-  jid: 'me@chat.daily.dev',
-  peerJid: 'ada@chat.daily.dev',
-  requestMessage: null,
-  createdByViewer: true,
-  isRequest: false,
+const inboxRow = (body: string): DmConversation => ({
+  peer: { ...peer, access: 'open' } as DmConversation['peer'],
   unreadCount: 2,
-  createdAt: '2026-10-01T10:00:00Z',
-  peer,
-};
+  lastMessage: {
+    id: 'm1',
+    peerId: 'ada',
+    senderId: 'ada',
+    body,
+    createdAt: '2026-10-12T09:00:00Z',
+    status: DmMessageStatus.Sent,
+  },
+});
 
 const renderList = () =>
   render(
@@ -53,61 +49,58 @@ const renderList = () =>
   );
 
 let resolveInbox: (conversations: DmConversation[]) => void;
+let rejectInbox: (error: Error) => void;
 
 beforeEach(() => {
   jest.clearAllMocks();
+  localStorage.clear();
   jest.mocked(useAuthContext).mockReturnValue({
     user: { id: 'me' },
   } as unknown as ReturnType<typeof useAuthContext>);
-  jest.mocked(getDirectMessageConversations).mockResolvedValue([apiRow]);
   jest.mocked(getDmTransport).mockReturnValue({
     listConversations: () =>
-      new Promise<DmConversation[]>((resolve) => {
+      new Promise<DmConversation[]>((resolve, reject) => {
         resolveInbox = resolve;
+        rejectInbox = reject;
       }),
   } as unknown as DmTransport);
 });
 
 describe('ConversationList', () => {
-  it('shows the conversations from the API while the chat history loads', async () => {
-    renderList();
+  it('opens with the last visit and updates it in place', async () => {
+    const { unmount } = renderList();
+    await waitFor(() => expect(resolveInbox).toBeDefined());
+    resolveInbox([inboxRow('See you at the meetup')]);
+    await screen.findByText('See you at the meetup');
+    unmount();
 
-    const row = await screen.findByRole('link', { name: /Ada Lovelace/ });
-    expect(row).toHaveAttribute('href', '/messages/ada?origin=inbox');
-    expect(row).toHaveAttribute('aria-busy', 'true');
+    renderList();
+    expect(screen.getByText('See you at the meetup')).toBeInTheDocument();
     expect(screen.getByLabelText('2 unread')).toBeInTheDocument();
+
+    await act(async () => resolveInbox([inboxRow('Running late')]));
+    expect(await screen.findByText('Running late')).toBeInTheDocument();
   });
 
-  it('swaps in the last messages once the chat history arrives', async () => {
+  it('keeps the last visit when the refresh fails', async () => {
+    saveInbox('me', [inboxRow('See you at the meetup')]);
     renderList();
-    await screen.findByRole('link', { name: /Ada Lovelace/ });
 
-    resolveInbox([
-      {
-        peer: { ...peer, access: 'open' } as DmConversation['peer'],
-        unreadCount: 2,
-        lastMessage: {
-          id: 'm1',
-          peerId: 'ada',
-          senderId: 'ada',
-          body: 'See you at the meetup',
-          createdAt: '2026-10-12T09:00:00Z',
-          status: DmMessageStatus.Sent,
-        },
-      },
-    ]);
+    await act(async () => rejectInbox(new Error('offline')));
 
-    expect(
-      await screen.findByText('See you at the meetup'),
-    ).toBeInTheDocument();
-    expect(
-      screen.getByRole('link', { name: /Ada Lovelace/ }),
-    ).not.toHaveAttribute('aria-busy');
+    expect(screen.getByText('See you at the meetup')).toBeInTheDocument();
+  });
+
+  it("never shows another account's inbox", () => {
+    saveInbox('someone-else', [inboxRow('See you at the meetup')]);
+    renderList();
+
+    expect(screen.queryByText('See you at the meetup')).not.toBeInTheDocument();
   });
 
   it('keeps a conversation whose last message failed to load', async () => {
     renderList();
-    await screen.findByRole('link', { name: /Ada Lovelace/ });
+    await waitFor(() => expect(resolveInbox).toBeDefined());
 
     resolveInbox([
       {

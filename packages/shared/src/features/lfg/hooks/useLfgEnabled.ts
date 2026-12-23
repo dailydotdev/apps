@@ -13,7 +13,7 @@ type UseLfgEnabled = {
 // An accepted reach-out becomes a chat, so Looking for group only exists for
 // people who have direct messages.
 export const useLfgEnabled = (): UseLfgEnabled => {
-  const { user } = useAuthContext();
+  const { user, isAuthReady } = useAuthContext();
   const { growthbook } = useGrowthBookContext();
   const { isEnabled: hasMessages, isGatedOut: isMessagesGatedOut } =
     useMessagesEnabled();
@@ -30,6 +30,7 @@ export const useLfgEnabled = (): UseLfgEnabled => {
     isEnabled: hasMessages && isFlagOn,
     isGatedOut:
       isMessagesGatedOut ||
-      (hasMessages && !isLoading && isAttributed && !isFlagOn),
+      // Flags saved from the last visit may be out of date until boot lands.
+      (isAuthReady && hasMessages && !isLoading && isAttributed && !isFlagOn),
   };
 };

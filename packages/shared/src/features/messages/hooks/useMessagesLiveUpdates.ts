@@ -6,7 +6,7 @@ import { useLogContext } from '../../../contexts/LogContext';
 import { LogEvent } from '../../../lib/log';
 import { generateQueryKey, RequestKey } from '../../../lib/query';
 import { getDmTransport } from '../transport';
-import { applyPreview, byNewestMessage } from '../conversations';
+import { applyPreview, keepKnownMessages } from '../conversations';
 import {
   applyEditToConversations,
   dmConversationsQueryKey,
@@ -105,10 +105,13 @@ export const useMessagesLiveUpdates = (enabled: boolean): void => {
           dmConversationsQueryKey(user),
           (conversations) =>
             conversations &&
-            [
-              ...conversations.filter(({ peer }) => !peer.group),
-              ...event.conversations,
-            ].sort(byNewestMessage),
+            keepKnownMessages(
+              [
+                ...conversations.filter(({ peer }) => !peer.group),
+                ...event.conversations,
+              ],
+              conversations,
+            ),
         );
         return;
       }
