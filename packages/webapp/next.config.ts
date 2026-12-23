@@ -267,6 +267,16 @@ const nextConfig: NextConfig = {
           source: '/api/sitemaps/:path*',
           destination: `${process.env.NEXT_PUBLIC_API_URL}/sitemaps/:path*`,
         },
+        // What creators put on their own sites. The API draws them, so they
+        // carry none of the app's code, cookies or tracking.
+        {
+          source: '/agents/embed/:path*',
+          destination: `${process.env.NEXT_PUBLIC_API_URL}/agentstore/embed/:path*`,
+        },
+        {
+          source: '/agents/:id/badge.svg',
+          destination: `${process.env.NEXT_PUBLIC_API_URL}/agentstore/embed/badge/:id`,
+        },
         {
           source: '/search',
           destination: '/search/posts',
