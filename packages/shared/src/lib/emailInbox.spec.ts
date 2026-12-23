@@ -1,37 +1,43 @@
-import { getVerificationInbox } from './emailInbox';
+import { getVerificationInboxes } from './emailInbox';
 
-describe('getVerificationInbox', () => {
-  it('should open the matching Gmail account on a search for our email', () => {
-    const inbox = getVerificationInbox(' Ada+news@Gmail.com ');
-    const url = new URL(inbox?.url ?? '');
+const getUrls = (email: string) => {
+  const [gmail, outlook] = getVerificationInboxes(email);
+  return { gmail: new URL(gmail.url), outlook: outlook.url };
+};
 
-    expect(inbox?.provider).toBe('gmail');
-    expect(url.origin).toBe('https://mail.google.com');
-    expect(decodeURIComponent(url.pathname)).toBe(
-      '/mail/u/ada+news@gmail.com/',
-    );
-    expect(decodeURIComponent(url.hash)).toBe(
-      '#search/from:(informer@daily.dev) in:anywhere newer_than:1d',
-    );
-  });
+describe('getVerificationInboxes', () => {
+  it.each(['ada+news@gmail.com', 'ada@example.com'])(
+    'should search for our email in the Gmail account of %s',
+    (email) => {
+      const { gmail } = getUrls(` ${email.toUpperCase()} `);
+
+      expect(gmail.origin).toBe('https://mail.google.com');
+      expect(decodeURIComponent(gmail.pathname)).toBe(`/mail/u/${email}/`);
+      expect(decodeURIComponent(gmail.hash)).toBe(
+        '#search/from:(informer@daily.dev) in:anywhere newer_than:1d',
+      );
+    },
+  );
 
   it.each([
     'ada@outlook.com',
     'ada@hotmail.co.uk',
     'ada@live.nl',
     'ada@msn.com',
-  ])('should open Outlook for %s', (email) => {
-    expect(getVerificationInbox(email)?.provider).toBe('outlook');
-  });
+  ])(
+    'should open personal Outlook and the default Gmail account for %s',
+    (email) => {
+      const { gmail, outlook } = getUrls(email);
 
-  it.each([
-    undefined,
-    '',
-    'ada@daily.dev',
-    'ada@gmail.com.example.org',
-    'ada@live.example.com',
-    'ada@notgmail.com',
-  ])('should not guess a provider for %s', (email) => {
-    expect(getVerificationInbox(email)).toBeUndefined();
-  });
+      expect(gmail.pathname).toBe('/mail/u/0/');
+      expect(outlook).toBe('https://outlook.live.com/mail/0/');
+    },
+  );
+
+  it.each(['ada@example.com', 'ada@live.example.com'])(
+    'should open work Outlook for the company address %s',
+    (email) => {
+      expect(getUrls(email).outlook).toBe('https://outlook.office.com/mail/');
+    },
+  );
 });

@@ -10,7 +10,7 @@ import type { AuthFormProps } from './common';
 import AuthForm from './AuthForm';
 import { AuthScreenMail, AuthScreenTitle } from './AuthScreenTitle';
 import { AuthActionBar } from './AuthActionBar';
-import { OpenInboxButton } from './OpenInboxButton';
+import { OpenInboxButtons } from './OpenInboxButtons';
 import { AuthEventNames } from '../../lib/auth';
 import { useLogContext } from '../../contexts/LogContext';
 import { LogEvent, TargetType } from '../../lib/log';
@@ -271,7 +271,6 @@ function EmailCodeVerification({
           >
             {hint}
           </p>
-          <OpenInboxButton email={email} />
         </div>
         <div
           className="flex flex-col items-start gap-1 text-text-tertiary typo-callout"
@@ -317,6 +316,7 @@ function EmailCodeVerification({
             Verify
           </Button>
         </FunnelGlassBar>
+        <OpenInboxButtons email={email} />
       </AuthForm>
     );
   }
@@ -375,7 +375,6 @@ function EmailCodeVerification({
             {hint}
           </Typography>
         )}
-        <OpenInboxButton email={email} />
         <span className="flex flex-col items-center gap-1 text-center text-text-tertiary">
           Didn&#39;t get a verification code?
           <button
@@ -434,6 +433,10 @@ function EmailCodeVerification({
           Verify
         </AuthActionBar>
       )}
+      <OpenInboxButtons
+        email={email}
+        className={isOnboardingFunnel ? 'mt-4' : 'pb-6'}
+      />
     </AuthForm>
   );
 }

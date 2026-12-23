@@ -5,14 +5,13 @@ import EmailCodeVerification from './EmailCodeVerification';
 import { funnelGlassBarCta } from '../../features/onboarding/shared/FunnelGlassBar';
 
 const mockLogEvent = jest.fn();
-let mockEmail = 'ada@daily.dev';
 
 jest.mock('../../contexts/LogContext', () => ({
   useLogContext: () => ({ logEvent: mockLogEvent }),
 }));
 
 jest.mock('../../contexts/AuthDataContext', () => ({
-  useAuthData: () => ({ email: mockEmail }),
+  useAuthData: () => ({ email: 'ada@daily.dev' }),
 }));
 
 const onVerifyCode = jest.fn();
@@ -37,7 +36,6 @@ describe('EmailCodeVerification', () => {
     onVerifyCode.mockReset().mockResolvedValue(undefined);
     onSubmit.mockReset();
     mockLogEvent.mockReset();
-    mockEmail = 'ada@daily.dev';
   });
 
   it('should verify a code carried in by the email link without interaction', async () => {
@@ -191,29 +189,26 @@ describe('EmailCodeVerification', () => {
   });
 
   it.each([{ isStartups: false }, { isStartups: true }])(
-    'should link to the inbox of a known provider and log the click (%o)',
+    'should link to both inboxes and log which one was opened (%o)',
     async (props) => {
-      mockEmail = 'ada@gmail.com';
       await renderComponent(props);
 
-      const link = screen.getByRole('link', { name: 'Open Gmail' });
-      expect(link).toHaveAttribute('target', '_blank');
+      expect(screen.getByRole('link', { name: 'Open Gmail' })).toHaveAttribute(
+        'target',
+        '_blank',
+      );
 
       await act(async () => {
-        await userEvent.click(link);
+        await userEvent.click(
+          screen.getByRole('link', { name: 'Open Outlook' }),
+        );
       });
 
       expect(mockLogEvent).toHaveBeenCalledWith({
         event_name: 'click',
         target_type: 'open email inbox',
-        target_id: 'gmail',
+        target_id: 'outlook',
       });
     },
   );
-
-  it('should not show an inbox link for other domains', async () => {
-    await renderComponent();
-
-    expect(screen.queryByRole('link')).not.toBeInTheDocument();
-  });
 });
