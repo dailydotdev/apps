@@ -89,6 +89,7 @@ export enum FeedItemType {
   Highlight = 'highlight',
   Survey = 'survey',
   Ad = 'ad',
+  Agent = 'agent',
   PlusEntry = 'plusEntry',
   Placeholder = 'placeholder',
   UserAcquisition = 'userAcquisition',

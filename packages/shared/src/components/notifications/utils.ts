@@ -108,6 +108,9 @@ export enum NotificationType {
   PicksOpened = 'picks_opened',
   StartupsIntelReady = 'startups_intel_ready',
   PostLimitedReach = 'post_limited_reach',
+  AgentstoreAgentPublished = 'agentstore_agent_published',
+  AgentstoreAgentFixed = 'agentstore_agent_fixed',
+  AgentstoreRequestAnswered = 'agentstore_request_answered',
 }
 
 export enum NotificationIconType {
@@ -235,6 +238,12 @@ export const contentArrivalNotificationTypes = new Set<NotificationType>([
   NotificationType.SourcePostAdded,
   NotificationType.SquadPostAdded,
   NotificationType.UserPostAdded,
+]);
+
+export const agentstoreNotificationTypes = new Set<NotificationType>([
+  NotificationType.AgentstoreAgentPublished,
+  NotificationType.AgentstoreAgentFixed,
+  NotificationType.AgentstoreRequestAnswered,
 ]);
 
 export const notificationTypeNotClickable: Partial<

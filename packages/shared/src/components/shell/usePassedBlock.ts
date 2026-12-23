@@ -10,7 +10,7 @@ import { setShellDeadZone, useShellEdge } from './useShellScroll';
 // block solid over its cover until a scroll; so the element is also
 // measured once whenever the page changes size, never on scroll.
 export const usePassedBlock = (
-  ref: RefObject<HTMLElement>,
+  ref: RefObject<HTMLElement | null>,
   enabled = true,
 ): boolean => {
   const [passed, setPassed] = useState(false);
@@ -52,7 +52,7 @@ export const usePassedBlock = (
 // so the name, Follow and the segments are seen arriving in it on the way
 // down instead of only on a scroll back up.
 export const useHeroDeadZone = (
-  ref: RefObject<HTMLElement>,
+  ref: RefObject<HTMLElement | null>,
   enabled = true,
 ): void => {
   useEffect(() => {

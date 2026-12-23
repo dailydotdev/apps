@@ -26,6 +26,7 @@ import {
 } from '../../lib/features';
 import { getDisplayUrl, getSquadWebsiteRel } from '../../lib/links';
 import { SquadViewer } from '../../lib/viewer';
+import { useCreatorAgents } from '../../../agentstore/hooks/useCreatorAgents';
 import { getSquadMembersUrl } from '../../lib/routes';
 import { VerifiedSquadBadge } from '../VerifiedSquad';
 import { SquadPlanBadge } from './SquadPlanBadge';
@@ -155,6 +156,7 @@ const SquadStats = ({ squad }: { squad: Squad }): ReactElement => {
   const { data: members } = useQuery(
     squadMembersPreviewQueryOptions({ squad, enabled: isBootFetched }),
   );
+  const { helped } = useCreatorAgents(squad.id);
   const awards = squad.flags?.totalAwards ?? 0;
   const membersUrl = getSquadMembersUrl(squad.handle);
   // Placeholders hold the facepile's width until the members load
@@ -201,6 +203,7 @@ const SquadStats = ({ squad }: { squad: Squad }): ReactElement => {
       <Stat amount={squad.flags?.totalPosts ?? 0} label="Posts" />
       <Stat amount={squad.flags?.totalViews ?? 0} label="Views" />
       <Stat amount={squad.flags?.totalUpvotes ?? 0} label="Upvotes" />
+      {helped > 0 && <Stat amount={helped} label="Builders helped" />}
       {awards > 0 && (
         <button
           type="button"

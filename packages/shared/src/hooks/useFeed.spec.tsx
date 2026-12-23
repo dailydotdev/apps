@@ -6,6 +6,7 @@ import type { NextRouter } from 'next/router';
 import { useRouter } from 'next/router';
 import nock from 'nock';
 import useFeed, { getAdJitterSeed } from './useFeed';
+import type { AgentstoreAgent } from '../features/agentstore/graphql';
 import type { AuthContextData } from '../contexts/AuthContext';
 import { useAuthContext } from '../contexts/AuthContext';
 import { BootDataProvider } from '../contexts/BootProvider';
@@ -358,4 +359,45 @@ it('should keep the ad seed for a feed until it loads afresh', () => {
   expect(getAdJitterSeed('feed-a', true)).toBe(loaded);
   expect(getAdJitterSeed('feed-b', true)).not.toBe(loaded);
   expect(getAdJitterSeed('feed-a', false)).not.toBe(loaded);
+});
+
+it('puts Agents between the posts without dropping any', async () => {
+  const client = new QueryClient(defaultQueryClientTestingConfig);
+  mockCustomFeedResponse({ data: { page: defaultFeedPage } });
+  const wrapper = ({ children }: { children: ReactNode }): ReactElement => (
+    <TestBootProvider client={client} auth={{ user: defaultUser }}>
+      {children}
+    </TestBootProvider>
+  );
+  const agent = { id: 'game-art' } as AgentstoreAgent;
+  const agents = [
+    { agent, index: 2 },
+    { agent, index: 100 },
+  ];
+  const { result } = renderHook(
+    () =>
+      useFeed(['custom', 'agents'], 10, { adStart: 1 }, 1, {
+        query: CUSTOM_FEED_QUERY,
+        variables: { feedId: 'agents' },
+        settings: {
+          feedName: SharedFeedPage.Custom,
+          disableAds: true,
+          agents,
+        },
+      }),
+    { wrapper },
+  );
+  const getItems = (type: FeedItemType) =>
+    result.current.items.filter((item) => item.type === type);
+  await waitFor(() =>
+    expect(getItems(FeedItemType.Post)).toHaveLength(
+      defaultFeedPage.edges.length,
+    ),
+  );
+
+  expect(getItems(FeedItemType.Agent)).toHaveLength(1);
+  expect(result.current.items[2]).toMatchObject({
+    type: FeedItemType.Agent,
+    agent,
+  });
 });

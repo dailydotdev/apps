@@ -1,6 +1,7 @@
 import type { CSSProperties } from 'react';
 import { ContentPreferenceType } from '../../graphql/contentPreference';
 import { webappUrl } from '../../lib/constants';
+import type { Post } from '../../graphql/posts';
 import type { AgentstoreAgent, AgentstoreCategoryId } from './graphql';
 
 export const agentstoreUrl = `${webappUrl}agents`;
@@ -166,6 +167,21 @@ export const hasScore = ({
 export const hasAgent = ({ install }: Pick<AgentstoreAgent, 'install'>) =>
   !!install?.firstResultAt;
 
+/** Whether the post links to the Agent or calls it by its name. */
+export const isPostAboutAgent = (
+  post: Pick<Post, 'title' | 'summary' | 'content' | 'permalink'>,
+  { id, name }: Pick<AgentstoreAgent, 'id' | 'name'>,
+): boolean => {
+  const text = [post.title, post.summary, post.content, post.permalink]
+    .filter(Boolean)
+    .join('\n');
+  const [link, word] = [`/agents/${id}`, name].map((value) =>
+    value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'),
+  );
+
+  return new RegExp(`(?:${link}|(?:^|[^\\w-])${word})(?![\\w-])`).test(text);
+};
+
 /** Where on daily.dev an Agent was seen, for analytics. */
 export type AgentstorePlace =
   | 'home poster'
@@ -178,4 +194,9 @@ export type AgentstorePlace =
   | 'agent creator'
   | 'agent related'
   | 'creator link'
-  | 'yours';
+  | 'yours'
+  | 'feed'
+  | 'post'
+  | 'post creator'
+  | 'profile'
+  | 'company page';

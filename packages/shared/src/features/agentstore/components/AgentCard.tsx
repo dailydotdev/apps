@@ -17,7 +17,7 @@ import { useIsLightTheme } from '../../../hooks/utils/useThemedAsset';
 import { LogEvent, TargetType } from '../../../lib/log';
 import type { AgentstoreAgent } from '../graphql';
 import type { AgentstorePlace } from '../lib';
-import { getAgentCreator, getAgentTone, getAgentUrl, hasScore } from '../lib';
+import { getAgentCreator, getAgentTone, getAgentUrl } from '../lib';
 import { Cover, Thumb } from './Cover';
 import { CreatorAvatar } from './CreatorAvatar';
 import { GetButton } from './GetButton';
@@ -80,13 +80,16 @@ export const AgentCard = ({
 /** Who made it and how it is rated. Goes next to their avatar. */
 const Maker = ({
   agent,
+  isOwn,
   className,
-  scoreClassName = 'text-accent-cabbage-default',
+  newClassName,
 }: {
   agent: AgentstoreAgent;
+  /** On its creator's page, where the Agent's name says more than theirs. */
+  isOwn?: boolean;
   className?: string;
   /** The color of "New". */
-  scoreClassName?: string;
+  newClassName?: string;
 }): ReactElement => (
   <span
     className={classNames(
@@ -95,12 +98,9 @@ const Maker = ({
     )}
   >
     <span className="min-w-0 shrink truncate">
-      {getAgentCreator(agent).name}
+      {isOwn ? agent.name : getAgentCreator(agent).name}
     </span>
-    <Score
-      agent={agent}
-      className={classNames('shrink-0', !hasScore(agent) && scoreClassName)}
-    />
+    <Score agent={agent} newClassName={newClassName} className="shrink-0" />
   </span>
 );
 
@@ -108,9 +108,10 @@ const Maker = ({
 export const AgentTile = ({
   agent,
   place,
+  isOwn,
   className,
   ...props
-}: AgentCardProps): ReactElement => (
+}: AgentCardProps & { isOwn?: boolean }): ReactElement => (
   <AgentCard
     agent={agent}
     place={place}
@@ -131,8 +132,12 @@ export const AgentTile = ({
       {agent.promise}
     </Typography>
     <span className="mt-auto flex items-center gap-2">
-      <CreatorAvatar creator={getAgentCreator(agent)} size="sm" />
-      <Maker agent={agent} className="flex-1 text-text-tertiary" />
+      {!isOwn && <CreatorAvatar creator={getAgentCreator(agent)} size="sm" />}
+      <Maker
+        agent={agent}
+        isOwn={isOwn}
+        className="flex-1 text-text-tertiary"
+      />
       <span className="relative z-2">
         <GetButton agent={agent} place={place} />
       </span>
@@ -208,7 +213,7 @@ export const AgentPoster = ({
           <Maker
             agent={agent}
             className={classNames('flex-1', isLarge && '!typo-callout')}
-            scoreClassName="text-raw-cabbage-10"
+            newClassName="text-raw-cabbage-10"
           />
           {isLarge && (
             <span className={classNames('relative z-2', isLight && 'invert')}>
@@ -236,9 +241,14 @@ export const AgentRow = ({
   agent,
   place,
   rank,
+  isNarrow,
   className,
   ...props
-}: AgentCardProps & { rank?: number }): ReactElement => (
+}: AgentCardProps & {
+  rank?: number;
+  /** In a side column, where the words need the room. */
+  isNarrow?: boolean;
+}): ReactElement => (
   <AgentCard
     agent={agent}
     place={place}
@@ -250,7 +260,10 @@ export const AgentRow = ({
   >
     {rank !== undefined && <Rank value={rank} />}
     <span className="relative">
-      <Thumb agent={agent} className="w-20 rounded-12" />
+      <Thumb
+        agent={agent}
+        className={classNames('rounded-12', isNarrow ? 'w-16' : 'w-20')}
+      />
       <CreatorAvatar
         creator={getAgentCreator(agent)}
         size="xs"

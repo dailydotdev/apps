@@ -16,6 +16,7 @@ import type {
   UseFeedOptionalParams,
 } from '../hooks/useFeed';
 import useFeed, { isBoostedPostAd } from '../hooks/useFeed';
+import { useFeedAgents } from '../features/agentstore/hooks/useFeedAgents';
 import type { Ad, Post } from '../graphql/posts';
 import { PostType } from '../graphql/posts';
 import AuthContext from '../contexts/AuthContext';
@@ -288,6 +289,7 @@ export default function Feed<T>({
   };
 
   const eligibleFirstSlotCard = getFirstSlotCard();
+  const agents = useFeedAgents(isMyFeed && !isHorizontal);
   const {
     items,
     placements: itemPlacements,
@@ -326,6 +328,7 @@ export default function Feed<T>({
       settings: {
         disableAds,
         staticAd,
+        agents,
         adPostLength: isSquadFeed ? 2 : undefined,
         feedName,
         searchId,

@@ -17,6 +17,7 @@ import { PostSidebarAdWidget } from './PostSidebarAdWidget';
 import { FeaturedArchives } from '../widgets/FeaturedArchives';
 import { MentionedToolsWidget } from '../brand/MentionedToolsWidget';
 import { PostPluginsWidget } from './PostPluginsWidget';
+import { PostAgentsWidget } from '../../features/agentstore/AgentstorePlaces';
 import { LfgRailPromo } from '../../features/lfg/components/LfgRailPromo';
 
 const UserEntityCard = dynamic(
@@ -108,6 +109,7 @@ export function PostWidgets({
           className={{ container: cardClasses }}
         />
       )}
+      <PostAgentsWidget post={post} />
       <MentionedToolsWidget postTags={post.tags || []} />
       {!hidePluginsWidget && <PostPluginsWidget postTags={post.tags || []} />}
       <LfgRailPromo origin={origin} />

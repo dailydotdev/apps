@@ -17,6 +17,8 @@ import type { FeedData, FeedItemData, FeedV2Data } from '../graphql/feed';
 import { getFeedApiItemPost, normalizeFeedPage } from '../graphql/feed';
 import type { PostHighlight } from '../graphql/highlights';
 import type { FeedSurvey } from '../graphql/feedSurvey';
+import type { AgentstoreAgent } from '../features/agentstore/graphql';
+import type { FeedAgent } from '../features/agentstore/hooks/useFeedAgents';
 import AuthContext from '../contexts/AuthContext';
 import FeedContext from '../contexts/FeedContext';
 import useSubscription from './useSubscription';
@@ -147,12 +149,17 @@ export interface SurveyItem extends FeedItemBase<FeedItemType.Survey> {
   feedMeta: string | null;
 }
 
+export interface AgentItem extends FeedItemBase<FeedItemType.Agent> {
+  agent: AgentstoreAgent;
+}
+
 export type FeedItem =
   | PostItem
   | HighlightItem
   | SurveyItem
   | AdItem
   | AdSquadItem
+  | AgentItem
   | PlaceholderItem;
 
 // Skadi marks a boost by what it carries: the post or the squad, no creative.
@@ -237,6 +244,7 @@ type UseFeedSettingParams = {
   disableHighlightCards?: boolean;
   feedName?: string;
   staticAd?: { ad: Ad; index: number };
+  agents?: FeedAgent[];
   /** Set on search feeds so every fetch can be logged as a search execution. */
   searchId?: string;
   searchVersion?: number;
@@ -700,6 +708,7 @@ export default function useFeed<T>(
 
       const staticAd = settings?.staticAd;
       let staticAdInserted = !staticAd;
+      const agents = [...(settings?.agents ?? [])];
 
       const pushAndAdvance = (item: FeedItem): void => {
         if (
@@ -715,6 +724,14 @@ export default function useFeed<T>(
             updatedAt: Date.now(),
             dataUpdatedAt: Date.now(),
           } as AdItem);
+        }
+        if (agents[0]?.index === newItems.length) {
+          const [{ agent }] = agents.splice(0, 1);
+          pushAndAdvance({
+            type: FeedItemType.Agent,
+            agent,
+            dataUpdatedAt: feedQuery.dataUpdatedAt,
+          });
         }
         newItems.push(item);
         const idx = newItems.length - 1;
@@ -810,6 +827,7 @@ export default function useFeed<T>(
     getAd,
     settings?.disableHighlightCards,
     settings?.staticAd,
+    settings?.agents,
     heroCardsConfig,
     virtualizedNumCards,
     isMobileViewport,
