@@ -100,7 +100,6 @@ import type { FeedContextData } from '../contexts/FeedContext';
 import { FeaturesReadyContext } from './GrowthBookProvider';
 import {
   briefFeedEntrypointPage,
-  featureFeedCardWindow,
   featureForceAd,
   featureHeroCards,
 } from '../lib/featureManagement';
@@ -2650,7 +2649,6 @@ interface HighlightLayoutRenderParams {
   startIndex?: number;
   briefBannerPage?: number;
   forceAd?: boolean;
-  isCardWindowEnabled?: boolean;
   staticAd?: { ad: Ad; index: number };
   disableAds?: boolean;
   user?: LoggedUser;
@@ -2669,7 +2667,6 @@ const renderWithHighlightLayout = ({
   startIndex = 0,
   briefBannerPage,
   forceAd,
-  isCardWindowEnabled,
   staticAd,
   disableAds,
   user = defaultUser,
@@ -2727,9 +2724,6 @@ const renderWithHighlightLayout = ({
         }
       : {}),
     ...(forceAd ? { [featureForceAd.id]: { defaultValue: true } } : {}),
-    ...(isCardWindowEnabled
-      ? { [featureFeedCardWindow.id]: { defaultValue: true } }
-      : {}),
   });
 
   const settingsContext: SettingsContextData = {
@@ -3373,7 +3367,6 @@ describe('Feed card window', () => {
     renderWithHighlightLayout({
       posts: buildPosts(60),
       highlightEnabled: false,
-      isCardWindowEnabled: true,
     });
     await getFeedItemTestIds();
     leaveViewport();
@@ -3384,18 +3377,22 @@ describe('Feed card window', () => {
   });
 
   it.each([
-    ['the feed is short', { posts: 20, isCardWindowEnabled: true }],
-    ['the flag is off', { posts: 60, isCardWindowEnabled: false }],
-  ])('should keep every post when %s', async (_, { posts, ...params }) => {
+    ['is short', { count: 20 }],
+    ['is horizontal', { count: 60, isHorizontal: true }],
+  ])('should keep every post of a feed that %s', async (_, params) => {
+    const { count, ...layout } = params;
     renderWithHighlightLayout({
-      posts: buildPosts(posts),
+      posts: buildPosts(count),
       highlightEnabled: false,
-      ...params,
+      ...layout,
     });
-    await getFeedItemTestIds();
+    await screen.findAllByTestId('postItem');
+    await waitFor(() =>
+      expect(screen.getAllByTestId('postItem')).toHaveLength(count),
+    );
     leaveViewport();
 
-    expect(screen.getAllByTestId('postItem')).toHaveLength(posts);
+    expect(screen.getAllByTestId('postItem')).toHaveLength(count);
   });
 });
 

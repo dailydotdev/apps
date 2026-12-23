@@ -68,7 +68,6 @@ import { FeedCardContext } from '../features/posts/FeedCardContext';
 import {
   briefCardFeedFeature,
   featureFeedAdTemplate,
-  featureFeedCardWindow,
 } from '../lib/featureManagement';
 import { useHasIntroQuests } from '../hooks/useHasIntroQuests';
 import type { AwardProps } from '../graphql/njord';
@@ -130,7 +129,7 @@ export interface FeedProps<T>
   canExplainPosts?: boolean;
 }
 
-// Shorter feeds keep every card, and never enroll in the experiment.
+// Shorter feeds keep every card.
 const WINDOWED_FEED_MIN_ITEMS = 50;
 
 interface RankVariables {
@@ -335,12 +334,7 @@ export default function Feed<T>({
     },
   );
   const canFetchMore = allowFetchMore ?? queryCanFetchMore;
-  const isLongFeed = !isHorizontal && items.length >= WINDOWED_FEED_MIN_ITEMS;
-  const { value: isCardWindowEnabled } = useConditionalFeature({
-    feature: featureFeedCardWindow,
-    shouldEvaluate: isLongFeed,
-  });
-  const isWindowed = isLongFeed && isCardWindowEnabled;
+  const isWindowed = !isHorizontal && items.length >= WINDOWED_FEED_MIN_ITEMS;
   const [postModalIndex, setPostModalIndex] = useState<PostLocation | null>(
     null,
   );
