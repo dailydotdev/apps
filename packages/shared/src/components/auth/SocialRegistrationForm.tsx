@@ -187,7 +187,7 @@ export const SocialRegistrationForm = ({
         formRef?.current ?? form
       ).querySelector<HTMLElement>(
         invalidFields[0] === 'experienceLevel'
-          ? '[data-field="experienceLevel"] button'
+          ? '[data-field="experienceLevel"] [role="radiogroup"]'
           : `#${invalidFields[0]}`,
       );
       firstInvalid?.scrollIntoView({ block: 'center', behavior: 'smooth' });
