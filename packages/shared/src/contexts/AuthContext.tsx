@@ -10,6 +10,7 @@ import type { AnonymousUser, LoggedUser } from '../lib/user';
 import { deleteAccount, logout as dispatchLogout } from '../lib/user';
 import { clearSlackShareSnapshot } from '../hooks/integrations/slack/slackShareSnapshot';
 import { markSignedOut } from '../lib/signedOut';
+import { clearSavedInbox } from '../features/messages/savedInbox';
 import type { AccessToken, Boot, Visit } from '../lib/boot';
 import { useStableCallback } from '../hooks/useStableCallback';
 import { isCompanionActivated } from '../lib/element';
@@ -106,6 +107,7 @@ export const REGISTRATION_PATH = '/register';
 export const logout = async (reason: string): Promise<void> => {
   await clearSlackShareSnapshot();
   await dispatchLogout(reason);
+  clearSavedInbox();
   if (!isExtension) {
     await markSignedOut();
   }
