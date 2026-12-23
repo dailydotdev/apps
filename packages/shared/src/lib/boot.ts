@@ -195,6 +195,17 @@ r.catch(function(){});
 window.earlyBoot={url:u,response:r};
 }catch(e){}})()`;
 
+/**
+ * Inline script for the document head. Marks a page opened with a signed-in
+ * session in the boot cache, so the prerendered HTML, which is the same for
+ * everyone, can leave out signed-out chrome before the first paint.
+ */
+export const getCachedSessionScript = (): string =>
+  `(function(){try{
+var u=(JSON.parse(localStorage.getItem("${BOOT_LOCAL_KEY}"))||{}).user;
+if(u&&u.id&&u.providers)document.documentElement.classList.add("cached-session");
+}catch(e){}})()`;
+
 const takeEarlyBoot = (bootURL: string): Promise<Response> | undefined => {
   const early = globalThis.window?.earlyBoot;
 
