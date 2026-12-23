@@ -106,11 +106,11 @@ describe('tag page static props', () => {
   });
 
   it('should redirect a name without a tag to the tag that covers it', async () => {
-    expect(
-      await getStaticProps({ params: { tag: 'codex' } } as never),
-    ).toEqual({
-      redirect: { destination: '/tags/openai-codex', permanent: true },
-    });
+    expect(await getStaticProps({ params: { tag: 'codex' } } as never)).toEqual(
+      {
+        redirect: { destination: '/tags/openai-codex', permanent: true },
+      },
+    );
     expect(
       await getStaticProps({ params: { tag: 'Cursor' } } as never),
     ).toEqual({
