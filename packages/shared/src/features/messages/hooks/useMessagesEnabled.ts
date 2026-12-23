@@ -11,9 +11,10 @@ type UseMessagesEnabled = {
 };
 
 export const useMessagesEnabled = (): UseMessagesEnabled => {
-  const { user, isAuthReady } = useAuthContext();
-  const isLoggedIn = isAuthReady && !!user;
-  const isEnabled = isLoggedIn && isDmAvailable;
+  const { user, isAuthReady, isAuthReadyOrCached } = useAuthContext();
+  // A session still valid from the last visit is enough to open messages, so
+  // the saved inbox doesn't wait for boot.
+  const isEnabled = isAuthReadyOrCached && !!user && isDmAvailable;
 
   // Every surface that can open a chat session renders this hook, so logging
   // out here ends the session instead of leaving the socket up.
@@ -26,6 +27,6 @@ export const useMessagesEnabled = (): UseMessagesEnabled => {
 
   return {
     isEnabled,
-    isGatedOut: isLoggedIn && !isDmAvailable,
+    isGatedOut: isAuthReady && !!user && !isDmAvailable,
   };
 };

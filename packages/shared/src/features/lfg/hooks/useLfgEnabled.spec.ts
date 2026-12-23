@@ -2,9 +2,13 @@ import { renderHook } from '@testing-library/react';
 import { useLfgEnabled } from './useLfgEnabled';
 
 let mockAttributedUserId: string | undefined;
+let mockIsAuthReady = true;
 
 jest.mock('../../../contexts/AuthContext', () => ({
-  useAuthContext: () => ({ user: { id: 'me' } }),
+  useAuthContext: () => ({
+    user: { id: 'me' },
+    isAuthReady: mockIsAuthReady,
+  }),
 }));
 jest.mock('../../../components/GrowthBookProvider', () => ({
   useGrowthBookContext: () => ({
@@ -28,6 +32,15 @@ describe('useLfgEnabled', () => {
     mockAttributedUserId = 'me';
     expect(renderHook(() => useLfgEnabled()).result.current.isGatedOut).toBe(
       true,
+    );
+  });
+
+  it("doesn't gate out on saved flags before boot lands", () => {
+    mockAttributedUserId = 'me';
+    mockIsAuthReady = false;
+
+    expect(renderHook(() => useLfgEnabled()).result.current.isGatedOut).toBe(
+      false,
     );
   });
 });
