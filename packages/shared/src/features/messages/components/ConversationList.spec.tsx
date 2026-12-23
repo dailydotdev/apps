@@ -104,4 +104,27 @@ describe('ConversationList', () => {
       screen.getByRole('link', { name: /Ada Lovelace/ }),
     ).not.toHaveAttribute('aria-busy');
   });
+
+  it('keeps a conversation whose last message failed to load', async () => {
+    renderList();
+    await screen.findByRole('link', { name: /Ada Lovelace/ });
+
+    resolveInbox([
+      {
+        peer: { ...peer, access: 'open' } as DmConversation['peer'],
+        unreadCount: 0,
+        lastMessage: {
+          id: 'unloaded-ada',
+          peerId: 'ada',
+          senderId: '',
+          body: '',
+          createdAt: '',
+          status: DmMessageStatus.Sent,
+        },
+      },
+    ]);
+
+    expect(await screen.findByText('Open to see messages')).toBeInTheDocument();
+    expect(screen.queryByRole('time')).not.toBeInTheDocument();
+  });
 });
