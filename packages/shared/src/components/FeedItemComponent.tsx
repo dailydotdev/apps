@@ -11,6 +11,7 @@ import type { LoggedUser } from '../lib/user';
 import type { UseLogImpressionProps } from '../hooks/feed/useLogImpression';
 import useLogImpression from '../hooks/feed/useLogImpression';
 import { useFeedCardWindow } from '../hooks/feed/useFeedCardWindow';
+import { useFeedCardReach } from '../hooks/feed/useFeedCardReach';
 import type { FeedPostClick } from '../hooks/feed/useFeedOnPostClick';
 import { LogEvent, Origin, TargetType } from '../lib/log';
 import type { SearchLogExtra } from '../lib/searchLog';
@@ -116,6 +117,8 @@ export type FeedItemComponentProps = {
   isExplaining?: boolean;
   /** Long feeds: a post far from the viewport gives up its card. */
   isWindowed?: boolean;
+  /** Rails: a card past the first page mounts once it is about to scroll in. */
+  isDeferred?: boolean;
 } & Pick<UseVotePost, 'toggleUpvote' | 'toggleDownvote'> &
   Pick<UseBookmarkPost, 'toggleBookmark'>;
 
@@ -554,7 +557,10 @@ const FeedItemImpression = ({
   return null;
 };
 
-type FeedItemCardProps = Omit<FeedItemComponentProps, 'isWindowed'> & {
+type FeedItemCardProps = Omit<
+  FeedItemComponentProps,
+  'isWindowed' | 'isDeferred'
+> & {
   windowRef: InViewRef;
 };
 
@@ -609,6 +615,7 @@ FeedItemCard.displayName = 'FeedItemCard';
 
 const FeedItemComponent = ({
   isWindowed = false,
+  isDeferred = false,
   ...props
 }: FeedItemComponentProps): ReactElement | null => {
   // Ads stay: mounting one again would fire its impression pixels again.
@@ -617,6 +624,12 @@ const FeedItemComponent = ({
     post: item.type === FeedItemType.Post ? item.post : undefined,
     isEnabled: isWindowed,
   });
+  const { isReached, reachRef } = useFeedCardReach(isDeferred);
+
+  if (!isReached) {
+    // A grid cell of its own, so the rail keeps its width and snap points.
+    return <div ref={reachRef} aria-hidden className="snap-start" />;
+  }
 
   if (heldHeight !== undefined) {
     // Never a scroll anchor: it is gone once its card is back, and the browser

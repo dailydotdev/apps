@@ -788,6 +788,7 @@ export default function Feed<T>({
                   searchLogExtra={searchLogExtra}
                   isExplaining={isExplaining}
                   isWindowed={isWindowed}
+                  isDeferred={isHorizontal && index > virtualizedNumCards}
                 />
               );
 

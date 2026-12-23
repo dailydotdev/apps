@@ -3334,10 +3334,25 @@ describe('Feed card window', () => {
       .mocked(window.IntersectionObserver)
       .mockImplementation((callback, options) => {
         const isWindow = options?.rootMargin === '200% 0px';
+        // Rail cards past the first page mount once the rail reaches them.
+        const isRailReach = options?.rootMargin === '0px 50%';
         return {
           thresholds: [0],
-          observe: (element: Element) =>
-            isWindow && watched.set(element, callback),
+          observe: (element: Element) => {
+            if (isRailReach) {
+              callback(
+                [
+                  {
+                    target: element,
+                    isIntersecting: true,
+                    intersectionRatio: 1,
+                  } as unknown as IntersectionObserverEntry,
+                ],
+                {} as IntersectionObserver,
+              );
+            }
+            return isWindow && watched.set(element, callback);
+          },
           unobserve: (element: Element) => isWindow && watched.delete(element),
           disconnect: jest.fn(),
         } as unknown as IntersectionObserver;
