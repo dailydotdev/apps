@@ -208,6 +208,25 @@ const baseConfig = {
               );
             },
           );
+
+          // Puts the sprite's symbols in the new tab, so SpriteIcon references
+          // them by id instead of the external sprite.
+          rspack.HtmlRspackPlugin.getCompilationHooks(
+            compilation,
+          ).beforeEmit.tap('IconSprite', (data) => {
+            if (data.outputName !== 'index.html') {
+              return data;
+            }
+
+            return {
+              ...data,
+              html: data.html.replace(
+                /<body[^>]*>/,
+                (body) =>
+                  `${body}<div hidden data-icon-sprite>${iconSprite.svg}</div>`,
+              ),
+            };
+          });
         });
       },
     },
