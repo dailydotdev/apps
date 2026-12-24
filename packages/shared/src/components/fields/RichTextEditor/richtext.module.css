@@ -21,6 +21,10 @@
     @apply my-0;
   }
 
+  & :where(blockquote) {
+    @apply my-3 border-l-4 border-border-subtlest-secondary pl-4 italic first:mt-0 last:mb-0;
+  }
+
   & :where(a) {
     @apply text-text-link hover:underline cursor-pointer;
   }
