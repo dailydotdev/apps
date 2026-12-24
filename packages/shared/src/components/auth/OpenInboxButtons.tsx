@@ -53,7 +53,7 @@ export const OpenInboxButtons = ({
           target="_blank"
           rel={anchorDefaultRel}
           className="flex-1"
-          size={ButtonSize.Medium}
+          size={ButtonSize.Small}
           variant={ButtonVariant.Float}
           icon={providerIcons[provider]}
           onClick={() =>
