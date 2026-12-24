@@ -16,6 +16,7 @@ import type {
   UseFeedOptionalParams,
 } from '../hooks/useFeed';
 import useFeed, { isBoostedPostAd } from '../hooks/useFeed';
+import { AgentstoreProvider } from '../features/agentstore/AgentstoreContext';
 import { useFeedAgents } from '../features/agentstore/hooks/useFeedAgents';
 import type { Ad, Post } from '../graphql/posts';
 import { PostType } from '../graphql/posts';
@@ -750,96 +751,99 @@ export default function Feed<T>({
           />
         </TopHeroPortal>
       )}
-      <FeedWrapperComponent {...containerProps}>
-        {isSearchPageLaptop && emptyScreen && emptyFeed ? (
-          <>{emptyScreen}</>
-        ) : (
-          <>
-            {hasFirstSlotCard && eligibleFirstSlotCard}
-            {items.map((item, index) => {
-              const placement = itemPlacements[index];
-              const { colSpan } = placement;
-              const isWidened = colSpan > 1;
-              const wideColSpan =
-                isWidened && (colSpan === 2 || colSpan === 3 || colSpan === 4)
-                  ? (colSpan as FeaturedWideColSpan)
-                  : undefined;
-              const itemNode = (
-                <FeedItemComponent
-                  item={item}
-                  index={index}
-                  row={placement.row}
-                  column={placement.column}
-                  columns={virtualizedNumCards}
-                  openNewTab={openNewTab}
-                  menuOpened={postMenuIndex === index}
-                  user={user}
-                  feedName={feedName}
-                  ranking={ranking}
-                  toggleBookmark={onToggleBookmark}
-                  toggleUpvote={onToggleUpvote}
-                  toggleDownvote={onToggleDownvote}
-                  onPostClick={onPostCardClick}
-                  onShare={onShareClick}
-                  onMenuClick={onCardMenuClick}
-                  onCopyLinkClick={onCopyLinkClickLogged}
-                  onCommentClick={onCommentClick}
-                  onReadArticleClick={onCardReadArticleClick}
-                  virtualizedNumCards={virtualizedNumCards}
-                  disableAdRefresh={disableAdRefresh}
-                  wideColSpan={wideColSpan}
-                  searchLogExtra={searchLogExtra}
-                  isExplaining={isExplaining}
-                  isWindowed={isWindowed}
-                  isDeferred={isHorizontal && index > virtualizedNumCards}
-                />
-              );
+      <AgentstoreProvider>
+        <FeedWrapperComponent {...containerProps}>
+          {isSearchPageLaptop && emptyScreen && emptyFeed ? (
+            <>{emptyScreen}</>
+          ) : (
+            <>
+              {hasFirstSlotCard && eligibleFirstSlotCard}
+              {items.map((item, index) => {
+                const placement = itemPlacements[index];
+                const { colSpan } = placement;
+                const isWidened = colSpan > 1;
+                const wideColSpan =
+                  isWidened && (colSpan === 2 || colSpan === 3 || colSpan === 4)
+                    ? (colSpan as FeaturedWideColSpan)
+                    : undefined;
+                const itemNode = (
+                  <FeedItemComponent
+                    item={item}
+                    index={index}
+                    row={placement.row}
+                    column={placement.column}
+                    columns={virtualizedNumCards}
+                    openNewTab={openNewTab}
+                    menuOpened={postMenuIndex === index}
+                    user={user}
+                    feedName={feedName}
+                    ranking={ranking}
+                    toggleBookmark={onToggleBookmark}
+                    toggleUpvote={onToggleUpvote}
+                    toggleDownvote={onToggleDownvote}
+                    onPostClick={onPostCardClick}
+                    onShare={onShareClick}
+                    onMenuClick={onCardMenuClick}
+                    onCopyLinkClick={onCopyLinkClickLogged}
+                    onCommentClick={onCommentClick}
+                    onReadArticleClick={onCardReadArticleClick}
+                    virtualizedNumCards={virtualizedNumCards}
+                    disableAdRefresh={disableAdRefresh}
+                    wideColSpan={wideColSpan}
+                    searchLogExtra={searchLogExtra}
+                    isExplaining={isExplaining}
+                    isWindowed={isWindowed}
+                    isDeferred={isHorizontal && index > virtualizedNumCards}
+                  />
+                );
 
-              return (
-                <FeedCard key={getFeedItemKey(item, index)} item={item}>
-                  {showPromoBanner && index === indexWhenShowingPromoBanner && (
-                    <BriefBannerFeed
-                      style={{
-                        gridColumn: !shouldUseListFeedLayout
-                          ? `span ${virtualizedNumCards}`
-                          : undefined,
-                      }}
-                    />
-                  )}
-                  {isWidened ? (
-                    <div
-                      className="flex h-full w-full [&>*]:h-full [&>*]:w-full"
-                      style={{ gridColumn: `span ${colSpan}` }}
-                      data-testid="feedItemColSpanWrapper"
-                    >
-                      {itemNode}
-                    </div>
-                  ) : (
-                    itemNode
-                  )}
-                </FeedCard>
-              );
-            })}
-            {!isFetching && !isInitialLoading && !isHorizontal && (
-              <InfiniteScrollScreenOffset ref={infiniteScrollRef} />
-            )}
-            {selectedPost &&
-              PostModal &&
-              (!shouldUseListFeedLayout ||
-                isReaderEligiblePost(selectedPost)) && (
-                <PostModal
-                  isOpen={!!selectedPost}
-                  id={selectedPost.id}
-                  onRequestClose={onPostModalClose}
-                  onPreviousPost={onPrevious}
-                  onNextPost={onNext}
-                  postPosition={postPosition}
-                  post={selectedPost}
-                />
+                return (
+                  <FeedCard key={getFeedItemKey(item, index)} item={item}>
+                    {showPromoBanner &&
+                      index === indexWhenShowingPromoBanner && (
+                        <BriefBannerFeed
+                          style={{
+                            gridColumn: !shouldUseListFeedLayout
+                              ? `span ${virtualizedNumCards}`
+                              : undefined,
+                          }}
+                        />
+                      )}
+                    {isWidened ? (
+                      <div
+                        className="flex h-full w-full [&>*]:h-full [&>*]:w-full"
+                        style={{ gridColumn: `span ${colSpan}` }}
+                        data-testid="feedItemColSpanWrapper"
+                      >
+                        {itemNode}
+                      </div>
+                    ) : (
+                      itemNode
+                    )}
+                  </FeedCard>
+                );
+              })}
+              {!isFetching && !isInitialLoading && !isHorizontal && (
+                <InfiniteScrollScreenOffset ref={infiniteScrollRef} />
               )}
-          </>
-        )}
-      </FeedWrapperComponent>
+              {selectedPost &&
+                PostModal &&
+                (!shouldUseListFeedLayout ||
+                  isReaderEligiblePost(selectedPost)) && (
+                  <PostModal
+                    isOpen={!!selectedPost}
+                    id={selectedPost.id}
+                    onRequestClose={onPostModalClose}
+                    onPreviousPost={onPrevious}
+                    onNextPost={onNext}
+                    postPosition={postPosition}
+                    post={selectedPost}
+                  />
+                )}
+            </>
+          )}
+        </FeedWrapperComponent>
+      </AgentstoreProvider>
     </ActiveFeedContext.Provider>
   );
 }

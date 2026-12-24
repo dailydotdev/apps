@@ -2,7 +2,6 @@ import type { ReactElement } from 'react';
 import React from 'react';
 import classNames from 'classnames';
 import { ButtonSize } from '../../../components/buttons/Button';
-import { AgentstoreProvider } from '../AgentstoreContext';
 import type { AgentstoreAgent } from '../graphql';
 import { getAgentCreator } from '../lib';
 import { AgentCard } from './AgentCard';
@@ -23,39 +22,37 @@ const Card = ({
   const creator = getAgentCreator(agent);
 
   return (
-    <AgentstoreProvider>
-      <AgentCard
-        agent={agent}
-        place="feed"
-        position={position}
-        className="flex min-h-card flex-col overflow-hidden rounded-16 border border-border-subtlest-tertiary bg-background-subtle hover:border-border-subtlest-secondary"
-      >
-        <span className={classNames('relative w-full', coverClassName)}>
-          <Cover
-            agent={agent}
-            width={720}
-            className="absolute inset-0 size-full"
-          />
+    <AgentCard
+      agent={agent}
+      place="feed"
+      position={position}
+      className="flex min-h-card flex-col overflow-hidden rounded-16 border border-border-subtlest-tertiary bg-background-subtle hover:border-border-subtlest-secondary"
+    >
+      <span className={classNames('relative w-full', coverClassName)}>
+        <Cover
+          agent={agent}
+          width={720}
+          className="absolute inset-0 size-full"
+        />
+      </span>
+      <span className="flex flex-col gap-3 p-4">
+        <strong className="typo-title3">{agent.promise}</strong>
+        <span className="flex items-center gap-2 text-text-tertiary typo-footnote">
+          <CreatorAvatar creator={creator} size="xs" />
+          <span className="min-w-0 shrink truncate">{creator.name}</span>
+          <Score agent={agent} className="ml-auto shrink-0" />
         </span>
-        <span className="flex flex-col gap-3 p-4">
-          <strong className="typo-title3">{agent.promise}</strong>
-          <span className="flex items-center gap-2 text-text-tertiary typo-footnote">
-            <CreatorAvatar creator={creator} size="xs" />
-            <span className="min-w-0 shrink truncate">{creator.name}</span>
-            <Score agent={agent} className="ml-auto shrink-0" />
-          </span>
-        </span>
-        <span className="relative z-2 px-4 pb-4">
-          <GetButton
-            agent={agent}
-            place="feed"
-            size={ButtonSize.Medium}
-            isWide
-            className="w-full"
-          />
-        </span>
-      </AgentCard>
-    </AgentstoreProvider>
+      </span>
+      <span className="relative z-2 px-4 pb-4">
+        <GetButton
+          agent={agent}
+          place="feed"
+          size={ButtonSize.Medium}
+          isWide
+          className="w-full"
+        />
+      </span>
+    </AgentCard>
   );
 };
 
