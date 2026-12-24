@@ -21,8 +21,9 @@ export const getVerificationInboxes = (email: string): EmailInbox[] => {
   const isPersonal = isOutlook || gmailDomain.test(domain);
 
   // Company domains can be on Google Workspace, so only an Outlook address
-  // can't be a Gmail account
-  const account = isOutlook ? '0' : encodeURIComponent(value);
+  // can't be a Gmail account. The address has to be a hint in the query: in the
+  // path (/mail/u/<address>/) Gmail answers 404 when it isn't signed in
+  const account = isOutlook ? '' : `?authuser=${encodeURIComponent(value)}`;
   // in:anywhere also searches spam and trash
   const search = encodeURIComponent(
     `from:(${VERIFICATION_EMAIL_SENDER}) in:anywhere newer_than:1d`,
@@ -32,7 +33,7 @@ export const getVerificationInboxes = (email: string): EmailInbox[] => {
     {
       provider: 'gmail',
       label: 'Get code in Gmail',
-      url: `https://mail.google.com/mail/u/${account}/#search/${search}`,
+      url: `https://mail.google.com/mail/${account}#search/${search}`,
     },
     {
       provider: 'outlook',
