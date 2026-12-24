@@ -350,7 +350,7 @@ function RichTextInput(
         orderedList: allowBlockFormatting ? undefined : false,
         listItem: allowBlockFormatting ? undefined : false,
         codeBlock: allowBlockFormatting ? undefined : false,
-        blockquote: false,
+        blockquote: allowBlockFormatting ? undefined : false,
         horizontalRule: false,
         link: false,
       }),
