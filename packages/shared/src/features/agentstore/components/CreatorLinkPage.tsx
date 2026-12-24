@@ -49,7 +49,7 @@ export const CreatorLinkPage = ({
       >
         <div className="flex items-center gap-3">
           <CreatorAvatar creator={creator} />
-          <span className="flex min-w-0 flex-col">
+          <span className="flex min-w-0 flex-1 flex-col">
             <strong className="typo-callout">{creator.name}</strong>
             {creator.about && (
               <span className="line-clamp-2 text-text-tertiary typo-footnote">
