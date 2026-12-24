@@ -22,6 +22,14 @@ import { Stage } from './Stage';
 import { ToolMark } from './ToolMark';
 
 const FIRST_PICKS = 3;
+const nameList = new Intl.ListFormat('en');
+
+/** People name their Agents, one name per project. */
+const UserNames = ({ names }: { names: string[] }): ReactElement => (
+  <span className="min-w-0 flex-1 break-words">
+    You call it {nameList.format(names)}
+  </span>
+);
 
 const MineRow = ({
   agent,
@@ -46,9 +54,13 @@ const MineRow = ({
         </strong>
         <span className="flex items-center gap-2 text-text-tertiary typo-footnote">
           {agent.install && <ToolMark id={agent.install.tool} size="xs" />}
-          <span className="min-w-0 flex-1 truncate">
-            {agent.current.prompts[0]}
-          </span>
+          {agent.userNames?.length ? (
+            <UserNames names={agent.userNames} />
+          ) : (
+            <span className="min-w-0 flex-1 truncate">
+              {agent.current.prompts[0]}
+            </span>
+          )}
         </span>
       </span>
       <span className="relative z-2">
@@ -75,6 +87,11 @@ const Unfinished = ({ agent }: { agent: MyAgentstoreAgent }): ReactElement => {
         <strong className="typo-callout tablet:typo-title3">
           Finish setting up {agent.name}
         </strong>
+        {!!agent.userNames?.length && (
+          <span className="flex text-text-tertiary typo-footnote">
+            <UserNames names={agent.userNames} />
+          </span>
+        )}
         {need && (
           <span className="text-text-tertiary typo-footnote">
             Still needed: {need.name}, {need.cost}

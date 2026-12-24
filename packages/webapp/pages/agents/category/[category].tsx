@@ -8,8 +8,10 @@ import {
   AgentstorePage,
   agentstoreLayoutProps,
   getAgentstoreLayout,
-  getAgentstoreServerSideProps,
+  createAgentstoreServerSideProps,
+  getAgentstoreSeo,
 } from '../../../components/agentstore/agentstorePage';
+import { noindexSeoProps } from '../../../next-seo';
 
 const CategoryPage = ({
   category,
@@ -27,12 +29,21 @@ CategoryPage.layoutProps = agentstoreLayoutProps;
 export default CategoryPage;
 
 export const getServerSideProps: GetServerSideProps = async (context) => {
-  const result = await getAgentstoreServerSideProps(context);
-  if ('redirect' in result) {
+  const category = getAgentstoreCategory(`${context.params?.category}`);
+  const result = await createAgentstoreServerSideProps(() =>
+    category
+      ? getAgentstoreSeo({
+          title: `Make your AI great at ${category.skill}`,
+          description: `${category.promise}.`,
+          image: ['agentstore', category.id],
+        })
+      : noindexSeoProps,
+  )(context);
+  if (!('props' in result)) {
     return result;
   }
 
-  const category = getAgentstoreCategory(`${context.params?.category}`);
-
-  return category ? { props: { category } } : { notFound: true };
+  return category
+    ? { props: { ...(await result.props), category } }
+    : { notFound: true };
 };

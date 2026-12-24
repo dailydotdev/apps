@@ -11,6 +11,12 @@ import { MedalBadgeIcon } from '@dailydotdev/shared/src/components/icons/MedalBa
 import { EyeIcon } from '@dailydotdev/shared/src/components/icons/Eye';
 import DevPlusLogo from '@dailydotdev/shared/src/components/icons/DevPlus/filled.svg';
 import { IconSize } from '@dailydotdev/shared/src/components/Icon';
+import { scenes } from '@dailydotdev/shared/src/features/agentstore/components/Stage';
+import type { AgentstoreCategory } from '@dailydotdev/shared/src/features/agentstore/lib';
+import {
+  agentstoreCategories,
+  getAssetUrl,
+} from '@dailydotdev/shared/src/features/agentstore/lib';
 import {
   cloudinaryCharmEmptySquads,
   cloudinaryCharmNotEnoughTags,
@@ -303,7 +309,15 @@ interface OgFrameProps {
   children: ReactNode; // content column (title + subtitle, or richer)
   meta?: ReactNode; // bottom-left slot
   art?: ReactNode; // bottom-right slot
+  isWideArt?: boolean; // 4:3 instead of square
 }
+
+const getContentEdge = (hasArt: boolean, isWideArt?: boolean): string => {
+  if (!hasArt) {
+    return 'right-[140px]';
+  }
+  return isWideArt ? 'right-[584px]' : 'right-[464px]';
+};
 
 const OgFrame = ({
   backdrop,
@@ -311,6 +325,7 @@ const OgFrame = ({
   children,
   meta,
   art,
+  isWideArt,
 }: OgFrameProps): ReactElement => (
   <div className="relative flex h-full w-full overflow-hidden bg-background-default text-text-primary">
     <Backdrop cover={backdrop} />
@@ -323,9 +338,10 @@ const OgFrame = ({
 
     {/* content column, vertically centred between top bar and meta/bottom */}
     <div
-      className={`absolute left-16 top-[150px] flex flex-col justify-center ${
-        art ? 'right-[464px]' : 'right-[140px]'
-      } ${meta ? 'bottom-[168px]' : 'bottom-16'}`}
+      className={`absolute left-16 top-[150px] flex flex-col justify-center ${getContentEdge(
+        !!art,
+        isWideArt,
+      )} ${meta ? 'bottom-[168px]' : 'bottom-16'}`}
     >
       {children}
     </div>
@@ -335,7 +351,11 @@ const OgFrame = ({
 
     {/* art slot */}
     {!!art && (
-      <div className="absolute bottom-16 right-16 h-[360px] w-[360px]">
+      <div
+        className={`absolute bottom-16 right-16 h-[360px] ${
+          isWideArt ? 'w-[480px]' : 'w-[360px]'
+        }`}
+      >
         {art}
       </div>
     )}
@@ -777,6 +797,112 @@ export const AchievementShareCard = ({
     {!!data.detail && <Subtitle>{data.detail}</Subtitle>}
   </OgFrame>
 );
+
+export interface AgentCardData {
+  name: string;
+  promise: string;
+  image: string;
+  creator: { name: string; image?: string };
+  /** The average, once enough people rated it. */
+  rating?: string;
+  helped: number;
+}
+
+export const AgentShareCard = ({
+  data,
+}: {
+  data: AgentCardData;
+}): ReactElement => {
+  const stats: Array<{ value: string; label: string }> = [];
+  if (data.rating) {
+    stats.push({ value: `${data.rating} ★`, label: 'Rating' });
+  }
+  if (data.helped) {
+    stats.push({
+      value: fmt(data.helped),
+      label: data.helped === 1 ? 'Builder helped' : 'Builders helped',
+    });
+  }
+
+  return (
+    <OgFrame
+      backdrop={data.image}
+      identity={{
+        name: data.name,
+        image: data.creator.image,
+        fallback: true,
+        label: `by ${data.creator.name}`,
+      }}
+      art={<ImageArt src={data.image} />}
+      isWideArt
+      meta={
+        stats.length > 0 ? (
+          <ProfileStats stats={stats} />
+        ) : (
+          <MetaPill text="For Claude Code and Codex" />
+        )
+      }
+    >
+      <Title className="text-[62px]" lines="line-clamp-4">
+        {data.promise}
+      </Title>
+    </OgFrame>
+  );
+};
+
+const skillList = new Intl.ListFormat('en');
+
+const agentstoreThings = [
+  'left-6 top-[110px] size-[240px] -rotate-6',
+  'right-6 top-[110px] size-[240px] rotate-6',
+  'bottom-6 left-[150px] size-[150px] rotate-[8deg]',
+  'bottom-6 right-[150px] size-[150px] -rotate-[8deg]',
+];
+
+/** The store's front page, or one of its categories. */
+export const AgentstoreShareCard = ({
+  category,
+}: {
+  category?: AgentstoreCategory;
+}): ReactElement => {
+  const { lights, things } = scenes[category?.id ?? 'start'];
+
+  return (
+    <div className="relative flex h-full w-full flex-col items-center justify-center overflow-hidden bg-background-default text-center text-text-primary">
+      <div
+        className="absolute inset-0"
+        style={{
+          background: `radial-gradient(760px 620px at 0% 0%, color-mix(in srgb, ${lights[0]} 42%, transparent), transparent 70%), radial-gradient(760px 620px at 100% 0%, color-mix(in srgb, ${lights[1]} 42%, transparent), transparent 70%)`,
+        }}
+      />
+      {things.map((thing, index) => (
+        <img
+          key={thing}
+          src={getAssetUrl(`objects/${thing}.webp`)}
+          alt=""
+          className={`absolute object-contain drop-shadow-2xl ${agentstoreThings[index]}`}
+        />
+      ))}
+      <div className="absolute inset-x-0 top-14 flex justify-center">
+        <Wordmark />
+      </div>
+      <div className="relative flex max-w-[660px] flex-col items-center">
+        <span className="text-[56px] font-black leading-[1.1] tracking-tight">
+          Make your AI great at
+        </span>
+        {category ? (
+          <span className="whitespace-nowrap text-[80px] font-black leading-[1.1] tracking-tight text-accent-cabbage-default">
+            {category.skill}
+          </span>
+        ) : (
+          <span className="mt-6 text-[32px] font-bold leading-snug text-text-secondary [text-wrap:balance]">
+            {skillList.format(agentstoreCategories.map(({ skill }) => skill))}
+          </span>
+        )}
+      </div>
+    </div>
+  );
+};
 
 export const PICKS_CARD_MAX_TITLES = 3;
 

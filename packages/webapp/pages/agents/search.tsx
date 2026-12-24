@@ -5,8 +5,9 @@ import {
   AgentstorePage,
   agentstoreLayoutProps,
   getAgentstoreLayout,
-  getAgentstoreServerSideProps,
+  createAgentstoreServerSideProps,
 } from '../../components/agentstore/agentstorePage';
+import { noindexSeoProps } from '../../next-seo';
 
 const AgentstoreSearchPage = (): ReactElement => (
   <AgentstorePage title="Search Agents">
@@ -18,4 +19,6 @@ AgentstoreSearchPage.getLayout = getAgentstoreLayout;
 AgentstoreSearchPage.layoutProps = agentstoreLayoutProps;
 
 export default AgentstoreSearchPage;
-export const getServerSideProps = getAgentstoreServerSideProps;
+export const getServerSideProps = createAgentstoreServerSideProps(
+  () => noindexSeoProps,
+);

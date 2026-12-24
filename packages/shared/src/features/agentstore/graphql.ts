@@ -72,6 +72,8 @@ export interface AgentstoreAgentDetails extends AgentstoreAgent {
 }
 
 export interface MyAgentstoreAgent extends AgentstoreAgent {
+  /** What they call it, one name for each project where they named it. */
+  userNames: string[] | null;
   userRating: AgentstoreUserRating | null;
 }
 
@@ -152,6 +154,38 @@ const AGENTSTORE_AGENTS_QUERY = gql`
     }
   }
   ${AGENTSTORE_AGENT_FRAGMENT}
+`;
+
+// What a link preview shows, for someone who isn't signed in.
+const AGENTSTORE_PREVIEW_QUERY = gql`
+  query AgentstorePreview($id: ID!) {
+    agentstoreAgent(id: $id) {
+      id
+      name
+      promise
+      about
+      image
+      rating
+      ratings
+      helped
+      author {
+        name
+        image
+      }
+      source {
+        name
+        image
+      }
+    }
+  }
+`;
+
+const AGENTSTORE_OPEN_QUERY = gql`
+  query AgentstoreOpen {
+    agentstoreAgents(first: 1) {
+      id
+    }
+  }
 `;
 
 const AGENTSTORE_POST_AGENTS_QUERY = gql`
@@ -275,6 +309,7 @@ const MY_AGENTSTORE_AGENTS_QUERY = gql`
   query MyAgentstoreAgents {
     myAgentstoreAgents {
       ...AgentstoreAgentCard
+      userNames
       userRating {
         stars
         text
@@ -348,6 +383,33 @@ export const agentstoreAgentsQueryOptions = (user: QueryUser) => ({
   },
   staleTime: StaleTime.Default,
 });
+
+export type AgentstorePreview = Pick<
+  AgentstoreAgentDetails,
+  | 'id'
+  | 'name'
+  | 'promise'
+  | 'about'
+  | 'image'
+  | 'rating'
+  | 'ratings'
+  | 'helped'
+  | 'author'
+  | 'source'
+>;
+
+export const getAgentstorePreview = async (
+  id: string,
+): Promise<AgentstorePreview> => {
+  const { agentstoreAgent } = await gqlClient.request<{
+    agentstoreAgent: AgentstorePreview;
+  }>(AGENTSTORE_PREVIEW_QUERY, { id });
+  return agentstoreAgent;
+};
+
+/** Fails until the store is open to people who aren't signed in. */
+export const checkAgentstoreOpen = (): Promise<unknown> =>
+  gqlClient.request(AGENTSTORE_OPEN_QUERY);
 
 export const agentstoreSearchQueryOptions = (
   user: QueryUser,
