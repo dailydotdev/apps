@@ -9,7 +9,7 @@ import styles from './agentstore.module.css';
 // The lit stage behind a page's headline. On the front page its color and its
 // things belong to one category, and both change with the word.
 
-type SceneId = AgentstoreCategoryId | 'start';
+export type SceneId = AgentstoreCategoryId | 'start';
 
 interface Scene {
   /** The two lights, left and right. */
@@ -20,7 +20,7 @@ interface Scene {
 
 const accent = (name: string) => `var(--theme-accent-${name}-default)`;
 
-const scenes: Record<SceneId, Scene> = {
+export const scenes: Record<SceneId, Scene> = {
   marketing: {
     lights: [accent('bacon'), accent('cabbage')],
     things: ['rocket', 'megaphone', 'hearts', 'chart'],

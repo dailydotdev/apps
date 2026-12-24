@@ -5,20 +5,31 @@ import { useQuery } from '@tanstack/react-query';
 import { useAuthContext } from '@dailydotdev/shared/src/contexts/AuthContext';
 import { AgentPage } from '@dailydotdev/shared/src/features/agentstore/components/AgentPage';
 import { CreatorLinkPage } from '@dailydotdev/shared/src/features/agentstore/components/CreatorLinkPage';
-import { agentstoreAgentQueryOptions } from '@dailydotdev/shared/src/features/agentstore/graphql';
+import type { AgentstoreAgent } from '@dailydotdev/shared/src/features/agentstore/graphql';
+import {
+  agentstoreAgentQueryOptions,
+  getAgentstorePreview,
+} from '@dailydotdev/shared/src/features/agentstore/graphql';
 import { getFirstQueryParam } from '@dailydotdev/shared/src/lib/func';
 import Custom404 from '../404';
 import {
   AgentstorePage,
   agentstoreLayoutProps,
   getAgentstoreLayout,
-  getAgentstoreServerSideProps,
+  AgentstoreTitle,
+  createAgentstoreServerSideProps,
+  getAgentstoreSeo,
 } from '../../components/agentstore/agentstorePage';
 
 interface AgentProps {
   /** Creators share the Agent's address with their name on it. */
   isCreatorLink: boolean;
 }
+
+const getAgentTitle = ({
+  name,
+  promise,
+}: Pick<AgentstoreAgent, 'name' | 'promise'>): string => `${name}: ${promise}`;
 
 const Agent = ({ isCreatorLink }: AgentProps): ReactElement | null => {
   const { user } = useAuthContext();
@@ -36,10 +47,15 @@ const Agent = ({ isCreatorLink }: AgentProps): ReactElement | null => {
     return null;
   }
 
-  return isCreatorLink ? (
-    <CreatorLinkPage agent={agent} />
-  ) : (
-    <AgentPage agent={agent} />
+  return (
+    <>
+      <AgentstoreTitle title={getAgentTitle(agent)} />
+      {isCreatorLink ? (
+        <CreatorLinkPage agent={agent} />
+      ) : (
+        <AgentPage agent={agent} />
+      )}
+    </>
   );
 };
 
@@ -62,4 +78,14 @@ AgentRoute.getLayout = getAgentLayout;
 AgentRoute.layoutProps = agentstoreLayoutProps;
 
 export default AgentRoute;
-export const getServerSideProps = getAgentstoreServerSideProps;
+export const getServerSideProps = createAgentstoreServerSideProps(
+  async ({ params }) => {
+    const agent = await getAgentstorePreview(`${params?.id}`);
+
+    return getAgentstoreSeo({
+      title: getAgentTitle(agent),
+      description: agent.about,
+      image: ['agents', agent.id],
+    });
+  },
+);

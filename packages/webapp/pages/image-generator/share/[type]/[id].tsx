@@ -10,9 +10,20 @@ import { useQuery } from '@tanstack/react-query';
 import { useDevCard } from '@dailydotdev/shared/src/hooks/profile/useDevCard';
 import { gqlClient } from '@dailydotdev/shared/src/graphql/common';
 import { sharedCreatorAchievementQueryOptions } from '@dailydotdev/shared/src/graphql/creatorAchievements';
+import {
+  checkAgentstoreOpen,
+  getAgentstorePreview,
+} from '@dailydotdev/shared/src/features/agentstore/graphql';
+import {
+  getAgentCreator,
+  getAgentstoreCategory,
+  hasScore,
+} from '@dailydotdev/shared/src/features/agentstore/lib';
 import { achievementCardData } from '../../../../components/analytics/creator/achievements';
 import {
   AchievementShareCard,
+  AgentShareCard,
+  AgentstoreShareCard,
   CommentShareCard,
   InviteShareCard,
   PlusShareCard,
@@ -340,6 +351,39 @@ const AchievementLoader = ({ id }: { id: string }): ReactElement | null => {
   return <AchievementShareCard data={card} />;
 };
 
+// Both stay empty until the store is open to people who aren't signed in.
+const AgentLoader = ({ id }: { id: string }): ReactElement | null => {
+  const { data: agent } = useQuery({
+    queryKey: ['og-agent', id],
+    queryFn: () => getAgentstorePreview(id),
+  });
+  if (!agent) {
+    return null;
+  }
+
+  return (
+    <AgentShareCard
+      data={{
+        ...agent,
+        creator: getAgentCreator(agent),
+        rating: hasScore(agent) ? agent.rating?.toFixed(1) : undefined,
+      }}
+    />
+  );
+};
+
+const AgentstoreLoader = ({ id }: { id: string }): ReactElement | null => {
+  const { isSuccess: isOpen } = useQuery({
+    queryKey: ['og-agentstore'],
+    queryFn: checkAgentstoreOpen,
+  });
+  if (!isOpen) {
+    return null;
+  }
+
+  return <AgentstoreShareCard category={getAgentstoreCategory(id)} />;
+};
+
 interface ShareImagePageProps {
   type: string;
   id: string;
@@ -366,6 +410,10 @@ const ShareImagePage = ({ type, id }: ShareImagePageProps): ReactElement => {
         return <PlusShareCard />;
       case 'achievements':
         return <AchievementLoader id={id} />;
+      case 'agents':
+        return <AgentLoader id={id} />;
+      case 'agentstore':
+        return <AgentstoreLoader id={id} />;
       default:
         return null;
     }
