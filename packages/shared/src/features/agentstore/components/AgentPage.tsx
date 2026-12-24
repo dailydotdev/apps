@@ -62,7 +62,7 @@ const Gets = ({
       <span className="shrink-0 text-center font-bold tabular-nums typo-title2">
         {current.minutes} min
       </span>
-      <span className="flex min-w-0 flex-col">
+      <span className="flex min-w-0 flex-1 flex-col">
         <span className="text-text-tertiary typo-footnote">
           Your first result
         </span>
@@ -129,7 +129,7 @@ const Inside = ({ id }: { id: string }): ReactElement | null => {
               size={IconSize.Size16}
               className="shrink-0 text-text-tertiary"
             />
-            <span className="truncate">{name}</span>
+            <span className="min-w-0 shrink truncate">{name}</span>
           </button>
         ))}
       </div>
@@ -305,7 +305,7 @@ export const AgentPage = ({
             <div className="flex flex-col gap-5">
               <div className="flex items-center gap-3">
                 <CreatorAvatar creator={creator} size="lg" />
-                <div className="flex min-w-0 flex-col gap-1">
+                <div className="flex min-w-0 flex-1 flex-col gap-1">
                   <strong className="flex items-center gap-1 typo-title3">
                     {agent.name}
                     <Proven agent={agent} />
