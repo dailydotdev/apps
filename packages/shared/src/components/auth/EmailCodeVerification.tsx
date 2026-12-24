@@ -10,6 +10,7 @@ import type { AuthFormProps } from './common';
 import AuthForm from './AuthForm';
 import { AuthScreenMail, AuthScreenTitle } from './AuthScreenTitle';
 import { AuthActionBar } from './AuthActionBar';
+import { OpenInboxButtons } from './OpenInboxButtons';
 import { AuthEventNames } from '../../lib/auth';
 import { useLogContext } from '../../contexts/LogContext';
 import { LogEvent, TargetType } from '../../lib/log';
@@ -315,6 +316,7 @@ function EmailCodeVerification({
             Verify
           </Button>
         </FunnelGlassBar>
+        {!linkedCode && <OpenInboxButtons email={email} />}
       </AuthForm>
     );
   }
@@ -430,6 +432,12 @@ function EmailCodeVerification({
         <AuthActionBar type="submit" loading={isVerifying}>
           Verify
         </AuthActionBar>
+      )}
+      {!linkedCode && (
+        <OpenInboxButtons
+          email={email}
+          className={isOnboardingFunnel ? 'mt-4' : 'pb-6'}
+        />
       )}
     </AuthForm>
   );

@@ -4,8 +4,34 @@ import userEvent from '@testing-library/user-event';
 import EmailCodeVerification from './EmailCodeVerification';
 import { funnelGlassBarCta } from '../../features/onboarding/shared/FunnelGlassBar';
 
+const mockLogEvent = jest.fn();
+const mockEvaluateFlag = jest.fn();
+let mockIsLaptop = true;
+let mockIsEnabled = true;
+
+jest.mock('../../hooks/useViewSize', () => ({
+  ...jest.requireActual('../../hooks/useViewSize'),
+  useViewSizeClient: () => mockIsLaptop,
+}));
+
+jest.mock('../../hooks/useConditionalFeature', () => ({
+  useConditionalFeature: ({
+    feature,
+    shouldEvaluate,
+  }: {
+    feature: { id: string };
+    shouldEvaluate?: boolean;
+  }) => {
+    if (shouldEvaluate) {
+      mockEvaluateFlag(feature.id);
+    }
+
+    return { value: !!shouldEvaluate && mockIsEnabled, isLoading: false };
+  },
+}));
+
 jest.mock('../../contexts/LogContext', () => ({
-  useLogContext: () => ({ logEvent: jest.fn() }),
+  useLogContext: () => ({ logEvent: mockLogEvent }),
 }));
 
 jest.mock('../../contexts/AuthDataContext', () => ({
@@ -33,6 +59,10 @@ describe('EmailCodeVerification', () => {
   beforeEach(() => {
     onVerifyCode.mockReset().mockResolvedValue(undefined);
     onSubmit.mockReset();
+    mockLogEvent.mockReset();
+    mockEvaluateFlag.mockReset();
+    mockIsLaptop = true;
+    mockIsEnabled = true;
   });
 
   it('should verify a code carried in by the email link without interaction', async () => {
@@ -183,5 +213,45 @@ describe('EmailCodeVerification', () => {
     expect(
       screen.queryByRole('button', { name: 'Change email' }),
     ).not.toBeInTheDocument();
+  });
+
+  it.each([{ isStartups: false }, { isStartups: true }])(
+    'should link to both inboxes and log which one was opened (%o)',
+    async (props) => {
+      await renderComponent(props);
+
+      expect(
+        screen.getByRole('link', { name: 'Get code in Gmail' }),
+      ).toHaveAttribute('target', '_blank');
+
+      await act(async () => {
+        await userEvent.click(
+          screen.getByRole('link', { name: 'Get code in Outlook' }),
+        );
+      });
+
+      expect(mockLogEvent).toHaveBeenCalledWith({
+        event_name: 'click',
+        target_type: 'open email inbox',
+        target_id: 'outlook',
+      });
+    },
+  );
+
+  it('should enroll the control without showing the inbox links', async () => {
+    mockIsEnabled = false;
+    await renderComponent();
+
+    expect(mockEvaluateFlag).toHaveBeenCalledWith('verification_inbox_links');
+    expect(screen.queryByRole('link')).not.toBeInTheDocument();
+  });
+
+  it('should not enroll phones or readers who came with a code', async () => {
+    await renderComponent({ code: '725432' });
+    mockIsLaptop = false;
+    await renderComponent();
+
+    expect(mockEvaluateFlag).not.toHaveBeenCalled();
+    expect(screen.queryByRole('link')).not.toBeInTheDocument();
   });
 });

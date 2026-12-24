@@ -280,3 +280,10 @@ export const featureExperienceLevelPicker = new Feature(
   'experience_level_picker',
   false,
 );
+
+// Links to Gmail and Outlook under the verification code. Evaluated only on
+// laptop and up, when the reader still has to look the code up.
+export const featureVerificationInboxLinks = new Feature(
+  'verification_inbox_links',
+  false,
+);
