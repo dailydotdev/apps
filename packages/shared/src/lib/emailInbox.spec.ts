@@ -12,7 +12,8 @@ describe('getVerificationInboxes', () => {
       const { gmail } = getUrls(` ${email.toUpperCase()} `);
 
       expect(gmail.origin).toBe('https://mail.google.com');
-      expect(decodeURIComponent(gmail.pathname)).toBe(`/mail/u/${email}/`);
+      expect(gmail.pathname).toBe('/mail/');
+      expect(gmail.searchParams.get('authuser')).toBe(email);
       expect(decodeURIComponent(gmail.hash)).toBe(
         '#search/from:(informer@daily.dev) in:anywhere newer_than:1d',
       );
@@ -29,7 +30,8 @@ describe('getVerificationInboxes', () => {
     (email) => {
       const { gmail, outlook } = getUrls(email);
 
-      expect(gmail.pathname).toBe('/mail/u/0/');
+      expect(gmail.pathname).toBe('/mail/');
+      expect(gmail.search).toBe('');
       expect(outlook).toBe('https://outlook.live.com/mail/0/');
     },
   );
