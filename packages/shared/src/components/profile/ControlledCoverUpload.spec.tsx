@@ -12,10 +12,15 @@ jest.mock('../../lib/screenshot', () => ({ cropImageFile: jest.fn() }));
 const original = new File(['original'], 'photo.png', { type: 'image/png' });
 const cropped = new File(['cropped'], 'cover.png', { type: 'image/png' });
 const currentCover = 'https://media.daily.dev/cover.png';
-let form: UseFormReturn;
+interface FormValues {
+  cover: string | null;
+  coverUpload?: File;
+}
+
+let form: UseFormReturn<FormValues>;
 
 const Form = () => {
-  form = useForm({ defaultValues: { cover: currentCover } }) as UseFormReturn;
+  form = useForm<FormValues>({ defaultValues: { cover: currentCover } });
 
   return (
     <QueryClientProvider client={new QueryClient()}>
