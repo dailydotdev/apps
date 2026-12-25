@@ -84,7 +84,6 @@ const ProfileIndex = (): ReactElement => {
               <ControlledCoverUpload
                 name="coverUpload"
                 currentImageName="cover"
-                fileSizeLimitMB={1}
               />
               <div className="absolute bottom-0 left-6 translate-y-1/2">
                 <ControlledAvatarUpload

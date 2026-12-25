@@ -127,6 +127,12 @@ export const toNaturalRect = (
   };
 };
 
+interface CropImageOptions {
+  /** Scale the result down to this width; a smaller crop keeps its size. */
+  maxWidth?: number;
+  name?: string;
+}
+
 /**
  * Crop an image file to the given rect (natural pixel coordinates).
  *
@@ -135,6 +141,7 @@ export const toNaturalRect = (
 export const cropImageFile = async (
   file: File,
   rect: CropRect,
+  { maxWidth = rect.width, name = 'screenshot' }: CropImageOptions = {},
 ): Promise<File | null> => {
   if (rect.width < 1 || rect.height < 1) {
     return null;
@@ -151,8 +158,9 @@ export const cropImageFile = async (
     });
 
     const canvas = document.createElement('canvas');
-    canvas.width = Math.round(rect.width);
-    canvas.height = Math.round(rect.height);
+    const scale = Math.min(1, maxWidth / rect.width);
+    canvas.width = Math.round(rect.width * scale);
+    canvas.height = Math.round(rect.height * scale);
 
     const ctx = canvas.getContext('2d');
     if (!ctx) {
@@ -179,7 +187,7 @@ export const cropImageFile = async (
       return null;
     }
 
-    return new File([blob], `screenshot-${Date.now()}.png`, {
+    return new File([blob], `${name}-${Date.now()}.png`, {
       type: 'image/png',
     });
   } finally {
