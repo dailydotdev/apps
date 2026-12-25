@@ -1,19 +1,15 @@
-import React, { useState } from 'react';
+import React from 'react';
 import dynamic from 'next/dynamic';
 import classNames from 'classnames';
 import { CameraIcon, ClearIcon } from '../icons';
 import { IconSize } from '../Icon';
+import { ModalSize } from '../modals/common/types';
 import { Button, ButtonSize, ButtonVariant } from '../buttons/Button';
-import {
-  Typography,
-  TypographyColor,
-  TypographyType,
-} from '../typography/Typography';
 import { useControlledImageUpload } from '../../hooks/useControlledImageUpload';
-import { COVER_HEIGHT, COVER_WIDTH } from '../../lib/coverCrop';
+import { COVER_PHONE_SHARE, COVER_SIZE } from '../../lib/imageCrop';
 
-const CoverCropModal = dynamic(
-  () => import(/* webpackChunkName: "coverCropModal" */ './CoverCropModal'),
+const ImageCropModal = dynamic(
+  () => import(/* webpackChunkName: "imageCropModal" */ './ImageCropModal'),
   { ssr: false },
 );
 
@@ -26,16 +22,13 @@ interface ControlledCoverUploadProps {
 
 const ControlledCoverUpload = ({
   name,
-  fileSizeLimitMB = 5,
+  fileSizeLimitMB,
   currentImageName,
   className,
 }: ControlledCoverUploadProps) => {
-  const [picked, setPicked] = useState<{ src: string; file: File } | null>(
-    null,
-  );
   const {
     displayImage,
-    setImage,
+    crop,
     inputRef,
     onFileChange,
     onDragOver,
@@ -48,7 +41,6 @@ const ControlledCoverUpload = ({
     fileSizeLimitMB,
     currentImageName,
     fallbackImage: undefined,
-    onPick: (src, file) => setPicked({ src, file }),
   });
 
   return (
@@ -100,23 +92,28 @@ const ControlledCoverUpload = ({
         data-testid="cover_file_input"
         onChange={onFileChange}
       />
-      <Typography
-        className="absolute left-40 right-0 top-full mt-2 text-right"
-        type={TypographyType.Footnote}
-        color={TypographyColor.Tertiary}
-      >
-        Recommended: {COVER_WIDTH} x {COVER_HEIGHT} px
-      </Typography>
-      {picked && (
-        <CoverCropModal
+      {crop && (
+        <ImageCropModal
+          {...crop}
           isOpen
-          src={picked.src}
-          file={picked.file}
-          onRequestClose={() => setPicked(null)}
-          onApply={(preview, file) => {
-            setImage(preview, file);
-            setPicked(null);
-          }}
+          name="cover"
+          title="Position your cover"
+          description="Drag to move the image. Phones show only the middle, so keep the important part between the dashed lines."
+          target={COVER_SIZE}
+          size={ModalSize.Large}
+          className={{ stage: 'aspect-[5/2]', frame: 'w-full' }}
+          guides={
+            <>
+              <div
+                className="absolute inset-y-0 left-1/2 -translate-x-1/2 border-x-2 border-dashed border-white"
+                style={{ width: `${COVER_PHONE_SHARE * 100}%` }}
+              />
+              {/* The avatar's box over the cover on a desktop profile. */}
+              <div className="absolute left-[3.125%] top-[44.4%] flex aspect-square w-[15.625%] justify-center rounded-16 border-2 border-dashed border-white bg-overlay-primary-pepper pt-1 text-white typo-caption2 tablet:pt-3 tablet:typo-footnote">
+                Avatar
+              </div>
+            </>
+          }
         />
       )}
     </div>

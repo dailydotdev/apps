@@ -31,6 +31,7 @@ import ControlledSwitch from '@dailydotdev/shared/src/components/fields/Controll
 import type { SocialLinksInputHandle } from '@dailydotdev/shared/src/components/profile/SocialLinksInput';
 import { SocialLinksInput } from '@dailydotdev/shared/src/components/profile/SocialLinksInput';
 import { MarkdownCommand } from '@dailydotdev/shared/src/hooks/input/useMarkdownInput';
+import { AVATAR_SIZE, COVER_SIZE } from '@dailydotdev/shared/src/lib/imageCrop';
 import { useIsPhone } from '@dailydotdev/shared/src/hooks/useViewSize';
 import { AccountPageContainer } from '../AccountPageContainer';
 
@@ -89,9 +90,17 @@ const ProfileIndex = (): ReactElement => {
                 <ControlledAvatarUpload
                   name="upload"
                   currentImageName="image"
-                  fileSizeLimitMB={1}
                 />
               </div>
+              <Typography
+                className="absolute left-40 right-0 top-full mt-2 text-right"
+                type={TypographyType.Footnote}
+                color={TypographyColor.Tertiary}
+              >
+                Cover: {COVER_SIZE.width} x {COVER_SIZE.height} px
+                <br />
+                Picture: {AVATAR_SIZE.width} x {AVATAR_SIZE.height} px
+              </Typography>
             </div>
 
             <Section className="mt-6">

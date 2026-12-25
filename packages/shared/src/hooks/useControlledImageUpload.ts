@@ -3,6 +3,7 @@ import { useRef, useState, useEffect } from 'react';
 import { useFormContext } from 'react-hook-form';
 import { useFileInput } from './utils/useFileInput';
 import { acceptedTypesList } from '../graphql/posts';
+import { CROP_SOURCE_LIMIT_MB } from '../lib/imageCrop';
 import { useDragAndDrop } from '../features/fileUpload/hooks/useDragAndDrop';
 
 interface UseControlledImageUploadProps {
@@ -10,16 +11,13 @@ interface UseControlledImageUploadProps {
   fileSizeLimitMB?: number;
   currentImageName: string;
   fallbackImage?: string;
-  /** Takes the picked file before it is set, to edit it first. */
-  onPick?: (base64: string, file: File) => void;
 }
 
 export const useControlledImageUpload = ({
   name,
-  fileSizeLimitMB = 5,
+  fileSizeLimitMB = CROP_SOURCE_LIMIT_MB,
   currentImageName,
   fallbackImage,
-  onPick,
 }: UseControlledImageUploadProps) => {
   const { setValue, watch } = useFormContext();
   const currentImage = watch(currentImageName || '');
@@ -27,10 +25,16 @@ export const useControlledImageUpload = ({
   const fileValue = watch(name);
   const [preview, setPreview] = useState<string | null>(null);
 
-  const setImage = (base64: string, file: File) => {
+  // A picked file waits here for its crop; the form only gets the result.
+  const [picked, setPicked] = useState<{ src: string; file: File } | null>(
+    null,
+  );
+
+  const onCrop = (base64: string, file: File) => {
     setValue(name, file);
     setValue(currentImageName, null);
     setPreview(base64);
+    setPicked(null);
   };
 
   const { onFileChange: handleFile } = useFileInput({
@@ -42,7 +46,7 @@ export const useControlledImageUpload = ({
         setPreview(null);
         return;
       }
-      (onPick ?? setImage)(base64, file);
+      setPicked({ src: base64, file });
     },
   });
 
@@ -90,7 +94,11 @@ export const useControlledImageUpload = ({
 
   return {
     displayImage,
-    setImage,
+    crop: picked && {
+      ...picked,
+      onApply: onCrop,
+      onRequestClose: () => setPicked(null),
+    },
     inputRef,
     onFileChange,
     onDragOver: handleDragOver,
