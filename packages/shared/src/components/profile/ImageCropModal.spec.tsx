@@ -33,6 +33,7 @@ const Form = () => {
       <FormProvider {...form}>
         <ControlledCoverUpload name="coverUpload" currentImageName="cover" />
         <ControlledAvatarUpload name="upload" currentImageName="image" />
+        {form.formState.isDirty && <span>Unsaved changes</span>}
       </FormProvider>
     </QueryClientProvider>
   );
@@ -73,12 +74,13 @@ describe.each([
       await pickImage(inputId);
       expect(form.getValues(field)).toBeUndefined();
 
-      screen.getByLabelText(/^Image position/).focus();
+      screen.getByLabelText('Image position').focus();
       await userEvent.keyboard('{ArrowDown}');
       await userEvent.click(screen.getByRole('button', { name: 'Apply' }));
 
       await waitFor(() => expect(form.getValues(field)).toBe(cropped));
       expect(form.getValues(currentField)).toBeNull();
+      expect(screen.getByText('Unsaved changes')).toBeInTheDocument();
       expect(cropImageFile).toHaveBeenCalledWith(
         original,
         rect,
@@ -93,6 +95,36 @@ describe.each([
       expect(screen.queryByAltText('Selected')).not.toBeInTheDocument();
       expect(form.getValues(currentField)).toBe(current[currentField]);
       expect(form.getValues(field)).toBeUndefined();
+      expect(screen.queryByText('Unsaved changes')).not.toBeInTheDocument();
     });
   },
 );
+
+it('zooms with the wheel', async () => {
+  await pickImage('avatar_file_input');
+  const zoom = screen.getByRole('slider', { name: 'Zoom' });
+  expect(zoom).toHaveAttribute('aria-valuenow', '1');
+
+  fireEvent.wheel(screen.getByLabelText('Image position'), { deltaY: -200 });
+
+  expect(Number(zoom.getAttribute('aria-valuenow'))).toBeGreaterThan(1);
+});
+
+it('can not be closed while the crop is being applied', async () => {
+  let finish: (file: File) => void = () => {};
+  jest.mocked(cropImageFile).mockReturnValue(
+    new Promise((resolve) => {
+      finish = resolve;
+    }),
+  );
+  await pickImage('avatar_file_input');
+  await userEvent.click(screen.getByRole('button', { name: 'Apply' }));
+
+  await userEvent.click(screen.getByRole('button', { name: 'Close' }));
+  expect(screen.getByRole('button', { name: 'Cancel' })).toBeDisabled();
+  expect(screen.getByAltText('Selected')).toBeInTheDocument();
+
+  finish(cropped);
+  await waitFor(() => expect(form.getValues('upload')).toBe(cropped));
+  expect(screen.queryByAltText('Selected')).not.toBeInTheDocument();
+});

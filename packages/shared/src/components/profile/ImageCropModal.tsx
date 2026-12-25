@@ -4,7 +4,7 @@ import type {
   ReactElement,
   ReactNode,
 } from 'react';
-import React, { useCallback, useRef, useState } from 'react';
+import React, { useCallback, useId, useRef, useState } from 'react';
 import classNames from 'classnames';
 import { Button, ButtonVariant } from '../buttons/Button';
 import { Slider } from '../fields/Slider';
@@ -16,7 +16,9 @@ import {
   TypographyColor,
   TypographyType,
 } from '../typography/Typography';
+import { useCloseOnBack } from '../../hooks/useCloseOnBack';
 import { useToastNotification } from '../../hooks/useToastNotification';
+import { useIsPhone } from '../../hooks/useViewSize';
 import { blobToBase64 } from '../../lib/blob';
 import type { CropPosition, ImageSize } from '../../lib/imageCrop';
 import {
@@ -31,8 +33,7 @@ import { imageCropShade } from '../../styles/custom';
 const KEY_STEP = 0.02;
 const KEY_ZOOM = 1.1;
 const WHEEL_ZOOM_SPEED = 0.002;
-// A trackpad pinch arrives as a ctrl+wheel with much smaller deltas.
-const PINCH_WHEEL_ZOOM_SPEED = 0.01;
+const TRACKPAD_PINCH_ZOOM_SPEED = 0.01;
 const keyToDirection: Record<string, [number, number]> = {
   ArrowLeft: [-1, 0],
   ArrowRight: [1, 0],
@@ -66,14 +67,11 @@ const percent = (value: number): string => `${value * 100}%`;
 interface ImageCropModalProps extends LazyModalCommonProps {
   src: string;
   file: File;
-  /** Prefix of the cropped file's name. */
   name: string;
   title: string;
   description: string;
-  /** Shape of the crop, and the most pixels the result has. */
   target: ImageSize;
   size: ModalSize;
-  /** Drawn over the frame. */
   guides?: ReactNode;
   className: { stage: string; frame: string };
   onApply: (preview: string, file: File) => void;
@@ -93,7 +91,9 @@ const ImageCropModal = ({
   ...props
 }: ImageCropModalProps): ReactElement => {
   const { displayToast } = useToastNotification();
+  const isPhone = useIsPhone();
   const frameRef = useRef<HTMLDivElement>(null);
+  const hintId = useId();
   const pointers = useRef(new Map<number, Point>());
   const [image, setImage] = useState<ImageSize>();
   const [position, setPosition] = useState(initialCropPosition);
@@ -110,23 +110,56 @@ const ImageCropModal = ({
 
   const zoomBy = (ratio: number) =>
     move((current) => ({ ...current, zoom: current.zoom * ratio }));
-  const zoomByRef = useRef(zoomBy);
-  zoomByRef.current = zoomBy;
 
-  // React's wheel listener is passive, so it can't keep the page from zooming.
-  // The modal mounts its content late, so this follows the node, not an effect.
-  const stageRef = useCallback((stage: HTMLDivElement | null) => {
-    const onWheel = (event: WheelEvent) => {
-      event.preventDefault();
-      const speed = event.ctrlKey ? PINCH_WHEEL_ZOOM_SPEED : WHEEL_ZOOM_SPEED;
-      zoomByRef.current(Math.exp(-event.deltaY * speed));
-    };
+  const onClose = () => {
+    if (!isApplying) {
+      onRequestClose();
+    }
+  };
 
-    stage?.addEventListener('wheel', onWheel, { passive: false });
-    return () => stage?.removeEventListener('wheel', onWheel);
-  }, []);
+  const { restore } = useCloseOnBack({
+    enabled: isPhone,
+    onBack: () => {
+      if (isApplying) {
+        restore();
+        return;
+      }
+
+      onRequestClose();
+    },
+  });
+
+  const stageRef = useCallback(
+    (stage: HTMLDivElement | null) => {
+      if (!stage || !image) {
+        return undefined;
+      }
+
+      const onWheel = (event: WheelEvent) => {
+        event.preventDefault();
+        const speed = event.ctrlKey
+          ? TRACKPAD_PINCH_ZOOM_SPEED
+          : WHEEL_ZOOM_SPEED;
+        const ratio = Math.exp(-event.deltaY * speed);
+        setPosition((current) =>
+          clampCropPosition(image, target, {
+            ...current,
+            zoom: current.zoom * ratio,
+          }),
+        );
+      };
+
+      stage.addEventListener('wheel', onWheel, { passive: false });
+      return () => stage.removeEventListener('wheel', onWheel);
+    },
+    [image, target],
+  );
 
   const onPointerDown = (event: PointerEvent<HTMLDivElement>) => {
+    if (event.button !== 0) {
+      return;
+    }
+
     event.currentTarget.setPointerCapture(event.pointerId);
     pointers.current.set(event.pointerId, {
       x: event.clientX,
@@ -224,7 +257,7 @@ const ImageCropModal = ({
     <Modal
       {...props}
       kind={Modal.Kind.FlexibleCenter}
-      onRequestClose={onRequestClose}
+      onRequestClose={onClose}
       shouldCloseOnOverlayClick={false}
     >
       <Modal.Header title={title} />
@@ -239,7 +272,8 @@ const ImageCropModal = ({
         <div
           ref={stageRef}
           role="group"
-          aria-label="Image position. Use the arrow keys to move the image, and plus or minus to zoom."
+          aria-label="Image position"
+          aria-describedby={hintId}
           // eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex
           tabIndex={0}
           className={classNames(
@@ -250,6 +284,7 @@ const ImageCropModal = ({
           onPointerMove={onPointerMove}
           onPointerUp={onPointerEnd}
           onPointerCancel={onPointerEnd}
+          onLostPointerCapture={onPointerEnd}
           onKeyDown={onKeyDown}
         >
           <div
@@ -289,6 +324,9 @@ const ImageCropModal = ({
             </div>
           </div>
         </div>
+        <p id={hintId} className="sr-only">
+          Use the arrow keys to move the image, and plus or minus to zoom.
+        </p>
         <div className="flex items-center gap-4">
           <Typography type={TypographyType.Callout} bold>
             Zoom
@@ -318,7 +356,8 @@ const ImageCropModal = ({
         <Button
           type="button"
           variant={ButtonVariant.Float}
-          onClick={onRequestClose}
+          disabled={isApplying}
+          onClick={onClose}
         >
           Cancel
         </Button>

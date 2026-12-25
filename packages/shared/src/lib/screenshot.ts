@@ -128,7 +128,6 @@ export const toNaturalRect = (
 };
 
 interface CropImageOptions {
-  /** Scale the result down to this width; a smaller crop keeps its size. */
   maxWidth?: number;
   name?: string;
 }
@@ -167,6 +166,7 @@ export const cropImageFile = async (
       return null;
     }
 
+    ctx.imageSmoothingQuality = 'high';
     ctx.drawImage(
       image,
       rect.x,

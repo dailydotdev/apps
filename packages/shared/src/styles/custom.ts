@@ -91,7 +91,6 @@ export const verifiedSquadCardGlow =
 // dark enough for light status text and the floating squares to read.
 export const shellCoverScrim = `linear-gradient(to bottom, color-mix(in srgb, ${colors.pepper[90]}, transparent 65%), transparent)`;
 
-// Dims everything around an image's crop frame, over any photo.
 export const imageCropShade = `0 0 0 100rem color-mix(in srgb, ${colors.pepper[90]}, transparent 36%)`;
 
 // Marketplace hero behind card copy: dark on the left where the words sit,

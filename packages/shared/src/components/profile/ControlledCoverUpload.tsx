@@ -101,14 +101,13 @@ const ControlledCoverUpload = ({
           description="Drag to move the image. Phones show only the middle, so keep the important part between the dashed lines."
           target={COVER_SIZE}
           size={ModalSize.Large}
-          className={{ stage: 'aspect-[5/2]', frame: 'w-full' }}
+          className={{ stage: 'aspect-[5/2] max-h-[40vh]', frame: 'w-full' }}
           guides={
             <>
               <div
                 className="absolute inset-y-0 left-1/2 -translate-x-1/2 border-x-2 border-dashed border-white"
                 style={{ width: `${COVER_PHONE_SHARE * 100}%` }}
               />
-              {/* The avatar's box over the cover on a desktop profile. */}
               <div className="absolute left-[3.125%] top-[44.4%] flex aspect-square w-[15.625%] justify-center rounded-16 border-2 border-dashed border-white bg-overlay-primary-pepper pt-1 text-white typo-caption2 tablet:pt-3 tablet:typo-footnote">
                 Avatar
               </div>

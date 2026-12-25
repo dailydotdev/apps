@@ -44,15 +44,7 @@ const ProfileIndex = (): ReactElement => {
   const socialLinksRef = useRef<SocialLinksInputHandle>(null);
   const isPhone = useIsPhone();
   const [hasPendingUrl, setHasPendingUrl] = useState(false);
-  // The picture pickers set their fields without marking the form dirty;
-  // a new or removed picture clears the stored one.
-  const [image, cover] = methods.watch(['image', 'cover']);
-  const { isDirty, defaultValues } = methods.formState;
-  const hasChanges =
-    isDirty ||
-    hasPendingUrl ||
-    image !== defaultValues?.image ||
-    cover !== defaultValues?.cover;
+  const hasChanges = methods.formState.isDirty || hasPendingUrl;
 
   const handleSubmit = methods.handleSubmit(() => {
     if (socialLinksRef.current && !socialLinksRef.current.flushPendingUrl()) {

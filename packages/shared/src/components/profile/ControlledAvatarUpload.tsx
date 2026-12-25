@@ -89,10 +89,13 @@ const ControlledAvatarUpload = ({
           isOpen
           name="avatar"
           title="Position your profile picture"
-          description="Drag to move the image. Some places show it as a circle, so keep your face inside the dashed line."
+          description="Drag to move the image. Some places show it as a circle, so keep the important part inside the dashed line."
           target={AVATAR_SIZE}
           size={ModalSize.Small}
-          className={{ stage: 'h-72', frame: 'w-60' }}
+          className={{
+            stage: 'h-[min(18rem,40vh)]',
+            frame: 'w-[min(15rem,34vh)]',
+          }}
           guides={
             <div className="absolute inset-0 rounded-full border-2 border-dashed border-white" />
           }

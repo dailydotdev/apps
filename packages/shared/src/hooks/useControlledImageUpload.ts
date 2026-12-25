@@ -25,14 +25,13 @@ export const useControlledImageUpload = ({
   const fileValue = watch(name);
   const [preview, setPreview] = useState<string | null>(null);
 
-  // A picked file waits here for its crop; the form only gets the result.
   const [picked, setPicked] = useState<{ src: string; file: File } | null>(
     null,
   );
 
   const onCrop = (base64: string, file: File) => {
-    setValue(name, file);
-    setValue(currentImageName, null);
+    setValue(name, file, { shouldDirty: true });
+    setValue(currentImageName, null, { shouldDirty: true });
     setPreview(base64);
     setPicked(null);
   };
@@ -65,7 +64,6 @@ export const useControlledImageUpload = ({
   const onFileChange = (event: ChangeEvent<HTMLInputElement>) => {
     const input = event.target;
     handleFile(input.files?.[0]);
-    // Picking the same file again must still fire a change.
     input.value = '';
   };
 
@@ -74,8 +72,8 @@ export const useControlledImageUpload = ({
   };
 
   const onRemove = () => {
-    setValue(currentImageName, null);
-    setValue(name, null);
+    setValue(currentImageName, null, { shouldDirty: true });
+    setValue(name, null, { shouldDirty: true });
     setPreview(null);
   };
 
