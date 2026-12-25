@@ -80,7 +80,7 @@ const HowItWorks = ({
               agent={agent}
               width={480}
               className={classNames(
-                'aspect-square w-28 rounded-20 shadow-2 ring-4 ring-background-subtle laptop:w-32',
+                'aspect-square w-28 min-w-0 shrink rounded-20 shadow-2 ring-4 ring-background-subtle laptop:w-32',
                 index > 0 && '-ml-6',
                 length === fan.length && fan[index],
               )}
