@@ -1,9 +1,17 @@
 import React from 'react';
+import dynamic from 'next/dynamic';
 import { CameraIcon, ClearIcon } from '../icons';
 import { IconSize } from '../Icon';
+import { ModalSize } from '../modals/common/types';
 import { Button, ButtonSize, ButtonVariant } from '../buttons/Button';
 import { fallbackImages } from '../../lib/config';
 import { useControlledImageUpload } from '../../hooks/useControlledImageUpload';
+import { AVATAR_SIZE } from '../../lib/imageCrop';
+
+const ImageCropModal = dynamic(
+  () => import(/* webpackChunkName: "imageCropModal" */ './ImageCropModal'),
+  { ssr: false },
+);
 
 interface ControlledAvatarUploadProps {
   name: string;
@@ -14,10 +22,11 @@ interface ControlledAvatarUploadProps {
 const ControlledAvatarUpload = ({
   name,
   currentImageName,
-  fileSizeLimitMB = 1,
+  fileSizeLimitMB,
 }: ControlledAvatarUploadProps) => {
   const {
     displayImage,
+    crop,
     inputRef,
     onFileChange,
     onDragOver,
@@ -53,6 +62,7 @@ const ControlledAvatarUpload = ({
           variant={ButtonVariant.Float}
           size={ButtonSize.Small}
           icon={<CameraIcon size={IconSize.Medium} />}
+          aria-label="Upload profile picture"
           onClick={onUploadClick}
         />
         <Button
@@ -61,6 +71,7 @@ const ControlledAvatarUpload = ({
           variant={ButtonVariant.Float}
           size={ButtonSize.Small}
           icon={<ClearIcon size={IconSize.Medium} />}
+          aria-label="Remove profile picture"
           onClick={onRemove}
         />
       </div>
@@ -69,8 +80,27 @@ const ControlledAvatarUpload = ({
         type="file"
         accept={acceptedTypes}
         className="hidden"
+        data-testid="avatar_file_input"
         onChange={onFileChange}
       />
+      {crop && (
+        <ImageCropModal
+          {...crop}
+          isOpen
+          name="avatar"
+          title="Position your profile picture"
+          description="Drag to move the image. Some places show it as a circle, so keep the important part inside the dashed line."
+          target={AVATAR_SIZE}
+          size={ModalSize.Small}
+          className={{
+            stage: 'h-[min(18rem,40vh)]',
+            frame: 'w-[min(15rem,34vh)]',
+          }}
+          guides={
+            <div className="absolute inset-0 rounded-full border-2 border-dashed border-white" />
+          }
+        />
+      )}
     </div>
   );
 };
