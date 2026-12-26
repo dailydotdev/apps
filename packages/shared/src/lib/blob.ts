@@ -8,6 +8,24 @@ export const blobToBase64 = (blob: Blob): Promise<string> =>
     reader.readAsDataURL(blob);
   });
 
+// A picked file only points at the device's storage, and the browser can lose
+// access to it before it is uploaded. The copy holds the content itself.
+export const copyFileToMemory = (file: File): Promise<File> =>
+  new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => {
+      resolve(
+        new File([reader.result as ArrayBuffer], file.name, {
+          type: file.type,
+          lastModified: file.lastModified,
+        }),
+      );
+    };
+    reader.onerror = () => reject(reader.error);
+
+    reader.readAsArrayBuffer(file);
+  });
+
 interface DownloadBlobProps {
   filename: string;
   blob: Blob;

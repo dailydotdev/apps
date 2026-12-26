@@ -38,6 +38,7 @@ import { useViewSize, ViewSize } from '../../../hooks';
 import { useIsPhone } from '../../../hooks/useViewSize';
 import { usePrompt } from '../../../hooks/usePrompt';
 import { useCloseOnBack } from '../../../hooks/useCloseOnBack';
+import type { ApiErrorResult } from '../../../graphql/common';
 import type { ExternalLinkPreview, Post } from '../../../graphql/posts';
 import { PostType } from '../../../graphql/posts';
 import type { Squad } from '../../../graphql/sources';
@@ -92,6 +93,15 @@ const resolveDefaultKind = (
   defaultWriteTab && isWriteFormTabKey(defaultWriteTab)
     ? writeFormTabKeyToKind[defaultWriteTab]
     : 'text';
+
+// An API error's own message carries the request variables, so the draft too.
+const getSubmitErrorReason = (error: unknown): string => {
+  const { response } = (error ?? {}) as Partial<ApiErrorResult>;
+  if (response) {
+    return response.errors?.[0]?.extensions?.code ?? 'API_ERROR';
+  }
+  return String(error);
+};
 
 export interface SmartComposerModalProps extends LazyModalCommonProps {
   initialUrl?: string;
@@ -500,19 +510,32 @@ export function SmartComposerModal({
     isSubmitDisabled || isCoverUploading || (isEditing && !isDirty);
 
   const onFormSubmit = useCallback(
-    (event: React.FormEvent<HTMLFormElement>) => {
+    async (event: React.FormEvent<HTMLFormElement>) => {
       if (isSubmitBlocked) {
         event.preventDefault();
-        return undefined;
+        return;
       }
 
       logEvent({
         event_name: LogEvent.SubmitSmartComposer,
         extra: JSON.stringify({ kind, audiences: selectedIds.length }),
       });
-      return handleSubmit(event);
+      try {
+        await handleSubmit(event);
+      } catch (error) {
+        logEvent({
+          event_name: LogEvent.SubmitSmartComposerError,
+          extra: JSON.stringify({
+            kind,
+            audiences: selectedIds.length,
+            error: getSubmitErrorReason(error),
+            cover_size: cover?.file?.size,
+            cover_type: cover?.file?.type,
+          }),
+        });
+      }
     },
-    [handleSubmit, isSubmitBlocked, kind, logEvent, selectedIds.length],
+    [cover, handleSubmit, isSubmitBlocked, kind, logEvent, selectedIds.length],
   );
 
   const squareClassName = isLaptop

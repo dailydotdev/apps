@@ -15,6 +15,8 @@ import { CameraIcon, MiniCloseIcon } from '../../icons';
 import { IconSize } from '../../Icon';
 import { Tooltip } from '../../tooltip/Tooltip';
 import { useFileInput } from '../../../hooks/utils/useFileInput';
+import { useToastNotification } from '../../../hooks/useToastNotification';
+import { copyFileToMemory } from '../../../lib/blob';
 import {
   acceptedTypesList,
   ACCEPTED_TYPES,
@@ -72,6 +74,7 @@ export const TextForm = forwardRef<TextFormHandle, TextFormProps>(
     const titleRef = useRef<HTMLTextAreaElement>(null);
     const fileInputRef = useRef<HTMLInputElement>(null);
     const editorRef = useRef<RichTextInputRef>(null);
+    const { displayToast } = useToastNotification();
     const { isDuplicateCover, onImageUpload } = useDuplicateCover({
       body: value.body,
       cover,
@@ -115,25 +118,19 @@ export const TextForm = forwardRef<TextFormHandle, TextFormProps>(
       [],
     );
 
-    const setCoverFile = useCallback(
-      (file?: File) => {
-        if (!file) {
-          onCoverChange?.(null);
-          return;
-        }
-        const reader = new FileReader();
-        reader.onload = () => {
-          onCoverChange?.({ preview: reader.result as string, file });
-        };
-        reader.readAsDataURL(file);
-      },
-      [onCoverChange],
-    );
+    const onCoverPicked = async (preview: string, file: File) => {
+      try {
+        const copy = await copyFileToMemory(file);
+        onCoverChange?.({ preview, file: copy });
+      } catch {
+        displayToast("Couldn't read this image. Try picking it again.");
+      }
+    };
 
     const { onFileChange } = useFileInput({
       acceptedTypes: acceptedTypesList,
       limitMb: imageSizeLimitMB,
-      onChange: (_, file) => setCoverFile(file),
+      onChange: onCoverPicked,
     });
 
     const onFileInputChange = useCallback(
