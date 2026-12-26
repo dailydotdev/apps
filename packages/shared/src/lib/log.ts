@@ -206,6 +206,7 @@ export enum LogEvent {
   OpenReadingDrawer = 'open reading drawer',
   CloseReadingDrawer = 'close reading drawer',
   SubmitSmartComposer = 'submit smart composer',
+  SubmitSmartComposerError = 'submit smart composer error',
   CreatePost = 'create post',
   SwitchComposerKind = 'switch composer kind',
   ToggleComposerMarkdown = 'toggle composer markdown',
