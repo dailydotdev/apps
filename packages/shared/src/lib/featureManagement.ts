@@ -146,6 +146,11 @@ export const featureOnboardingReminderPushOnly = new Feature(
   false,
 );
 
+export const featureCompanionPermissionWidget = new Feature(
+  'companion_permission_widget',
+  false,
+);
+
 export const featureUpvoteCountThreshold = new Feature<{
   threshold: number;
   belowThresholdLabel: string;
