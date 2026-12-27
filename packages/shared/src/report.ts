@@ -25,6 +25,8 @@ export enum ReportReason {
   Misinformation = 'MISINFORMATION',
   Illegal = 'ILLEGAL',
   Paywall = 'PAYWALL',
+  AiSlop = 'AI_SLOP',
+  Trolling = 'TROLLING',
 }
 
 export const SEND_REPORT_MUTATION = gql`
