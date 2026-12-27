@@ -17,7 +17,6 @@ import { AuthTriggers } from '../../../lib/auth';
 import { LogEvent, TargetType } from '../../../lib/log';
 import { getAuthorizeUrl } from '../../../lib/oauthRequest';
 import { setAuthReturnPath } from '../../onboarding/lib/utils';
-import type { ChatApp } from '../chatApps';
 import {
   agentstoreSignupPath,
   answerAgentstoreRequest,
@@ -44,13 +43,13 @@ const SignupStage = ({
   app,
   children,
 }: {
-  app?: ChatApp;
+  app?: string;
   children: ReactNode;
 }): ReactElement => (
   <AgentstoreStage
     title={
       app
-        ? `Connect ${app.name} to your Agents`
+        ? `Connect ${app} to your Agents`
         : 'This link expired. Go back to your chat and try again.'
     }
   >
@@ -127,7 +126,7 @@ export const AgentstoreConnect = ({
     event_name: event,
     target_type: TargetType.Connector,
     target_id: 'agentstore',
-    extra: JSON.stringify({ tool: app?.name, ...extra }),
+    extra: JSON.stringify({ tool: app, ...extra }),
   });
   const { mutate, isPending, isSuccess, isError } = useMutation({
     mutationFn: (accept: boolean) => answerAgentstoreRequest(search, accept),

@@ -1,6 +1,4 @@
 import { apiUrl, publicApiUrl } from '../../lib/config';
-import type { ChatApp } from './chatApps';
-import { chatApps } from './chatApps';
 
 // Agentstore has its own sign-in address on the API. A chat app that asks for
 // it, and for nothing else, gets Agentstore's sign-up instead of daily.dev's.
@@ -10,13 +8,19 @@ const agentstoreResource = `${publicApiUrl}/mcp/agentstore`;
 export const agentstoreSignupPath = '/agents/signup';
 export const agentstoreConnectPath = '/agents/signup/connect';
 
+/** Where the chat apps send people back to after they connect. */
+const appNames: Partial<Record<string, string>> = {
+  'chatgpt.com': 'ChatGPT',
+  'claude.ai': 'Claude',
+  'claude.com': 'Claude',
+};
+
 /**
- * The app behind an Agentstore sign-in, or nothing for every other sign-in.
- * An app can call itself anything, the address it sends people to can't.
+ * The name of the app behind an Agentstore sign-in, or nothing for every other
+ * sign-in. An app can call itself anything, the address it sends people to
+ * can't.
  */
-export const getAgentstoreRequestApp = (
-  search: string,
-): ChatApp | undefined => {
+export const getAgentstoreRequestApp = (search: string): string | undefined => {
   const params = new URLSearchParams(search);
   const resources = params.getAll('resource');
 
@@ -29,9 +33,7 @@ export const getAgentstoreRequestApp = (
 
   try {
     const { protocol, hostname } = new URL(params.get('redirect_uri') ?? '');
-    return Object.values(chatApps).find(
-      ({ hosts }) => protocol === 'https:' && hosts.includes(hostname),
-    );
+    return protocol === 'https:' ? appNames[hostname] : undefined;
   } catch {
     return undefined;
   }
