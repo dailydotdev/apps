@@ -1078,6 +1078,7 @@ function AuthOptionsInner({
             signUpDescription={signUpDescription}
             signupProviders={signupProviders}
             socialSignupOnly={socialSignupOnly}
+            hideLoginLink={hideLoginLink}
             isStartups={isStartups}
             onLogInChange={onLogInChange}
             socialError={socialError}

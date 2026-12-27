@@ -16,7 +16,6 @@ import UserEntityCard from '../cards/entity/UserEntityCard';
 import type { UserShortProfile } from '../../lib/user';
 import { PostSidebarAdWidget } from './PostSidebarAdWidget';
 import { FeaturedArchives } from '../widgets/FeaturedArchives';
-import { PostAgentsWidget } from '../../features/agentstore/AgentstorePlaces';
 import { LfgRailPromo } from '../../features/lfg/components/LfgRailPromo';
 
 export function SquadPostWidgets({
@@ -67,7 +66,6 @@ export function SquadPostWidgets({
         source={post.source}
         className={{ container: cardClasses }}
       />
-      <PostAgentsWidget post={post} />
       {canShare && (
         <>
           <ShareBar post={post} />

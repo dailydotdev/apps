@@ -4,14 +4,14 @@ import React from 'react';
 import type { NextSeoProps } from 'next-seo';
 import type { GraphQLError } from '@dailydotdev/shared/src/lib/errors';
 import { InvitePage } from '@dailydotdev/shared/src/features/agentstore/components/InvitePage';
-import type { AgentstoreInvite } from '@dailydotdev/shared/src/features/agentstore/graphql';
-import { getAgentstoreInvite } from '@dailydotdev/shared/src/features/agentstore/graphql';
+import type { AgentstoreInviteSender } from '@dailydotdev/shared/src/features/agentstore/graphql';
+import { getAgentstoreInviteSender } from '@dailydotdev/shared/src/features/agentstore/graphql';
 import { ApiError } from '@dailydotdev/shared/src/graphql/common';
 import { noindexSeoProps } from '../../../next-seo';
 
 interface InviteRouteProps {
-  invite: AgentstoreInvite;
-  isSignedInToSend: boolean;
+  id: string;
+  sender: AgentstoreInviteSender;
 }
 
 const InviteRoute = (props: InviteRouteProps): ReactElement => (
@@ -22,24 +22,23 @@ export default InviteRoute;
 
 export const getServerSideProps: GetServerSideProps<
   InviteRouteProps & { seo: NextSeoProps }
-> = async ({ params, query }) => {
+> = async ({ params }) => {
+  const id = String(params?.id);
+
   try {
-    const invite = await getAgentstoreInvite(String(params?.id));
-    const { agent, sender } = invite;
-    const title = `${sender.name.trim().split(/\s+/)[0]} picked ${agent.name} for you`;
+    const sender = await getAgentstoreInviteSender(id);
+    const title = `${sender.name.trim().split(/\s+/)[0]} invited you to Agentstore`;
+    const description =
+      'Get the most out of your AI, with free Agents that are each great at one job';
 
     return {
       props: {
-        invite,
-        isSignedInToSend: query.send === '1',
+        id,
+        sender,
         seo: {
           title,
-          description: agent.promise,
-          openGraph: {
-            title,
-            description: agent.promise,
-            images: [{ url: agent.image }],
-          },
+          description,
+          openGraph: { title, description },
           ...noindexSeoProps,
         },
       },

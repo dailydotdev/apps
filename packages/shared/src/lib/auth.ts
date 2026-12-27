@@ -103,6 +103,7 @@ export const autoProfileTriggers: AuthTriggersType[] = [
   AuthTriggers.StartupsCheckout,
   AuthTriggers.CompanyPage,
   AuthTriggers.AgentOnboarding,
+  AuthTriggers.Agentstore,
 ];
 
 // Founders signing up to create a company page, through the checkout or the

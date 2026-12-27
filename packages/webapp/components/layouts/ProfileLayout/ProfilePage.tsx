@@ -24,7 +24,6 @@ import { useProfile } from '@dailydotdev/shared/src/hooks/profile/useProfile';
 import { useActions, useJoinReferral } from '@dailydotdev/shared/src/hooks';
 import { NextSeo } from 'next-seo';
 import ProfileHeader from '@dailydotdev/shared/src/components/profile/ProfileHeader';
-import { ProfileAgentsShelf } from '@dailydotdev/shared/src/features/agentstore/AgentstorePlaces';
 import {
   LfgProfileAvatarBadge,
   LfgProfileSection,
@@ -256,7 +255,6 @@ export const ProfilePage = ({
           </div>
         ) : (
           <>
-            <ProfileAgentsShelf userId={user.id} />
             <AboutMe user={user} />
             <LfgProfileSection userId={user.id} name={user.name} />
             <ProfileAchievementShowcase user={user} />

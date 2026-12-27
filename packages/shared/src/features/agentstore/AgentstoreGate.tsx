@@ -5,7 +5,6 @@ import { useAuthContext } from '../../contexts/AuthContext';
 import { useConditionalFeature } from '../../hooks/useConditionalFeature';
 import { featureAgentstore } from '../../lib/featureManagement';
 import { agentsHighlightsPath } from '../../lib/links';
-import { AgentstoreProvider } from './AgentstoreContext';
 
 /** Until launch, everyone else goes where these addresses went before. */
 export const AgentstoreGate = ({
@@ -33,5 +32,5 @@ export const AgentstoreGate = ({
     return null;
   }
 
-  return <AgentstoreProvider>{children}</AgentstoreProvider>;
+  return <>{children}</>;
 };

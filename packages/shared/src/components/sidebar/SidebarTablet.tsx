@@ -18,7 +18,6 @@ import {
 } from '../../lib/constants';
 import {
   AiIcon,
-  AppIcon,
   BellIcon,
   HomeIcon,
   JobIcon,
@@ -47,8 +46,6 @@ import { getUnreadText } from '../notifications/utils';
 import { useJobsFeature } from '../../hooks/useJobsFeature';
 import { useMessagesEnabled } from '../../features/messages/hooks/useMessagesEnabled';
 import { useUnreadMessagesCount } from '../../features/messages/hooks/useUnreadMessagesCount';
-import { useAgentstoreEnabled } from '../../features/agentstore/hooks/useAgentstoreEnabled';
-import { agentstoreUrl } from '../../features/agentstore/lib';
 import { isDmAvailable } from '../../features/messages/transport';
 import { getMessagesUrl } from '../../features/messages/urls';
 
@@ -99,8 +96,6 @@ export const SidebarTablet = ({
     TargetId.Sidebar,
   );
   const { isJobsEnabled } = useJobsFeature();
-  const showAgents = useAgentstoreEnabled();
-  const isAgentsActive = /^\/agents(?:[/?#]|$)/.test(activePage);
 
   return (
     <SidebarAside
@@ -141,21 +136,6 @@ export const SidebarTablet = ({
           Explore
         </Button>
       </Link>
-
-      {showAgents && (
-        <Link href={agentstoreUrl} prefetch={false} passHref>
-          <Button
-            {...buttonProps}
-            tag="a"
-            icon={<AppIcon secondary={isAgentsActive} size={IconSize.Medium} />}
-            iconPosition={ButtonIconPosition.Top}
-            variant={ButtonVariant.Option}
-            pressed={isAgentsActive}
-          >
-            Agents
-          </Button>
-        </Link>
-      )}
 
       <Link href={`${webappUrl}highlights`} prefetch={false} passHref>
         <Button

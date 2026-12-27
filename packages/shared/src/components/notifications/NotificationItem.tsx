@@ -13,7 +13,6 @@ import {
   getNotificationLeadAvatar,
 } from './leadAvatar';
 import {
-  agentstoreNotificationTypes,
   contentArrivalNotificationTypes,
   getNotificationCategory,
   NotificationFilterCategory,
@@ -40,7 +39,6 @@ import {
 import { Image, ImageType } from '../image/Image';
 import { IconSize } from '../Icon';
 import { Loader } from '../Loader';
-import { AgentNotification } from '../../features/agentstore/components/AgentNotification';
 import { NotificationFollowUserButton } from './NotificationFollowUserButton';
 import { NotificationSayThanksButton } from './NotificationSayThanksButton';
 import {
@@ -209,16 +207,6 @@ function NotificationItem(props: NotificationItemProps): ReactElement | null {
 
   if (!isReady) {
     return null;
-  }
-
-  if (agentstoreNotificationTypes.has(type)) {
-    return (
-      <AgentNotification
-        {...props}
-        avatars={filteredAvatars}
-        title={memoizedTitle}
-      />
-    );
   }
 
   // Lead with the human actor, not whatever avatar the backend listed first

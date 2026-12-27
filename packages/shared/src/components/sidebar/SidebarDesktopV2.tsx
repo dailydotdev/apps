@@ -60,12 +60,10 @@ import type { ComposerKind } from '../post/composer/types';
 import { useClaimableQuestCount } from '../../hooks/useQuestDashboard';
 import { Bubble } from '../tooltips/utils';
 import { Button, ButtonSize, ButtonVariant } from '../buttons/Button';
-import { AgentsSection } from './sections/AgentsSection';
 import { NetworkSection } from './sections/NetworkSection';
 import { StreakQuestsSection } from './sections/StreakQuestsSection';
 import { HelpWidget } from '../help/HelpWidget';
 import {
-  AppIcon,
   BellIcon,
   BrowserGroupIcon,
   CompassIcon,
@@ -121,8 +119,6 @@ import { MailIcon } from '../icons/Mail';
 import { MessagesSection } from './sections/MessagesSection';
 import { useMessagesEnabled } from '../../features/messages/hooks/useMessagesEnabled';
 import { useUnreadMessagesCount } from '../../features/messages/hooks/useUnreadMessagesCount';
-import { useAgentstoreEnabled } from '../../features/agentstore/hooks/useAgentstoreEnabled';
-import { agentstoreUrl } from '../../features/agentstore/lib';
 import { isDmAvailable } from '../../features/messages/transport';
 import { useNotificationContext } from '../../contexts/NotificationsContext';
 import { getUnreadText } from '../notifications/utils';
@@ -199,15 +195,6 @@ const sidebarCategories: SidebarCategoryConfig[] = [
         // circle needs a few percent of overshoot to look equal.
         className="scale-105"
       />
-    ),
-  },
-  {
-    id: SidebarCategory.Agents,
-    label: 'Agents',
-    panelTitle: 'Agentstore',
-    defaultPath: agentstoreUrl,
-    icon: (active) => (
-      <AppIcon secondary={active} size={RAIL_ICON_SIZE} aria-hidden />
     ),
   },
   {
@@ -818,7 +805,6 @@ export const SidebarDesktopV2 = ({
   // useMessagesEnabled waits for boot to land, which inserted the tab late and
   // pushed the rail down. Only the count waits for it.
   const showMessagesTab = isLoggedIn && isDmAvailable;
-  const showAgentsTab = useAgentstoreEnabled();
   const { isEnabled: isMessagesEnabled } = useMessagesEnabled();
   const { total: unreadMessagesCount } =
     useUnreadMessagesCount(isMessagesEnabled);
@@ -878,7 +864,6 @@ export const SidebarDesktopV2 = ({
     () =>
       [
         SidebarCategory.Main,
-        showAgentsTab ? SidebarCategory.Agents : null,
         // Right under Explore: the inbox matters more than browsing tabs, and
         // tabs fold into "More" from the end, so this keeps it on short rails.
         isLoggedIn ? SidebarCategory.Notifications : null,
@@ -891,7 +876,7 @@ export const SidebarDesktopV2 = ({
         isLoggedIn ? SidebarCategory.Profile : null,
         isLoggedIn ? RAIL_CREATE_ID : null,
       ].filter(Boolean) as RailItemId[],
-    [isLoggedIn, showAgentsTab, showGameCenterTab, showMessagesTab],
+    [isLoggedIn, showGameCenterTab, showMessagesTab],
   );
   const [storedRailOrder, setStoredRailOrder] = usePersistentContext<
     RailItemId[]
@@ -1234,11 +1219,8 @@ export const SidebarDesktopV2 = ({
     if (isFeedPage) {
       return SidebarCategory.Main;
     }
-    const category = getSidebarCategoryForPath(activePage);
-    return category === SidebarCategory.Agents && !showAgentsTab
-      ? SidebarCategory.Main
-      : category;
-  }, [activePage, isFeedPage, isLoggedIn, showAgentsTab, user?.username]);
+    return getSidebarCategoryForPath(activePage);
+  }, [activePage, isFeedPage, isLoggedIn, user?.username]);
 
   // Opening a single post (`/posts/[id]`) shouldn't change the sidebar context
   // — the panel behind the post page keeps whatever you came from (History,
@@ -1811,9 +1793,6 @@ export const SidebarDesktopV2 = ({
           isItemsButton={isNavButtons ?? false}
         />
       );
-    }
-    if (category === SidebarCategory.Agents) {
-      return <AgentsSection {...defaultRenderSectionProps} />;
     }
     if (category === SidebarCategory.GameCenter) {
       return <StreakQuestsSection onClose={onClose} />;
