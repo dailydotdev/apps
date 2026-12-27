@@ -78,8 +78,8 @@ type ProfileHeaderProps = {
    * cover and the name have scrolled behind it.
    */
   coversBlock?: boolean;
-  coverRef?: RefObject<HTMLDivElement>;
-  nameRef?: RefObject<HTMLDivElement>;
+  coverRef?: RefObject<HTMLDivElement | null>;
+  nameRef?: RefObject<HTMLDivElement | null>;
   // Drawn over the avatar, in its box: the Looking for group badge.
   avatarBadge?: ReactNode;
 };
