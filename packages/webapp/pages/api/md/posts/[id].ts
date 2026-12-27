@@ -8,6 +8,7 @@ import type {
 } from '../../../../lib/postMarkdown';
 import {
   buildPostMarkdown,
+  fetchBlogGuides,
   getSimilarPostsVariables,
   POST_MARKDOWN_COMMENTS_QUERY,
   POST_MARKDOWN_QUERY,
@@ -59,7 +60,7 @@ const handler = async (
       return;
     }
 
-    const [comments, similar] = await Promise.all([
+    const [comments, similar, blogGuides] = await Promise.all([
       gqlClient
         .request<{ topComments: Comment[] }>(POST_MARKDOWN_COMMENTS_QUERY, {
           postId: post.id,
@@ -72,12 +73,14 @@ const handler = async (
           getSimilarPostsVariables(post),
         )
         .catch(() => ({ similarPosts: [] })),
+      fetchBlogGuides(post),
     ]);
 
     const markdown = buildPostMarkdown({
       post,
       comments: comments.topComments ?? [],
       similarPosts: similar.similarPosts ?? [],
+      blogGuides,
     });
 
     res.setHeader('Content-Type', 'text/markdown; charset=utf-8');
