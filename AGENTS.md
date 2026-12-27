@@ -9,7 +9,6 @@ pnpm monorepo for the daily.dev app suite:
 - `packages/webapp`: Next.js Pages Router, not App Router (`app/` exists only for the service worker and the not-found page), deployed on Vercel.
 - `packages/extension`: Chrome/Edge/Opera extension.
 - `packages/shared`: components, hooks, GraphQL, design system. Code used by both surfaces lives here.
-- `packages/storybook`, `packages/playwright`, `packages/eslint-rules`.
 - Lint and format with oxlint and oxfmt, configured once at the root (`.oxlintrc.json`, `.oxfmtrc.json`). Plugins oxlint lacks natively (testing-library, jest-dom, tailwindcss, sort-exports) load as `jsPlugins`; `import/order` loads as `import-js/order`, and `naming-convention` and `consistent-return` come from `oxlint-plugins/eslint-compat.mjs`, so their directives use the `eslint-compat/` prefix. Suppress with `eslint-disable-next-line` directives, never `oxlint-disable`.
 - Storybook is designer territory: Vercel deploys it from `main` when `packages/storybook` or `packages/shared` changes, and as a PR preview only when the branch touches `packages/storybook` (`scripts/vercel-ignore-build.sh`, which also skips webapp builds for changes the webapp never reads), and it has no CI job, no strict typecheck, and `.gitattributes` collapses its diffs on GitHub. Don't add checks for it.
 
@@ -69,10 +68,6 @@ pnpm monorepo for the daily.dev app suite:
 - Portaled drawers/overlays must `stopPropagation` on the overlay click, otherwise `useOutsideClick` closes the parent modal (see `drawers/Drawer.tsx`).
 - Next's scroll restoration is off, so the router scrolls to the top on every route change, back/forward included. `useScrollRestoration`, mounted once in `_app`, saves each history entry's position as you leave it and restores it on back/forward for every page; it must wait for the page to reach full height, or phones get stranded mid-feed. Never turn back into a full page load (`beforePopState` plus `location.href`): the reload drops the saved positions and the query cache, so readers land at the top.
 - Markdown conversion: never run formatting regexes over already-generated HTML (image `src` URLs contain `_`).
-
-## Node.js version upgrade checklist
-
-Update `.nvmrc`, `Dockerfile`, `.github/workflows/e2e-tests.yml`, `.circleci/config.yml` (multiple spots), `packages/playwright/package.json` engines, the `volta` field in the root `package.json`, and `README.md`. Then `pnpm install` and commit the lockfile.
 
 ## Package guides
 
