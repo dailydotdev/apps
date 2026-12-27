@@ -274,13 +274,6 @@ export const featureClickbaitShieldNewUsers = new Feature(
   0,
 );
 
-// Sign-up asks for the experience level as one-tap options instead of a
-// dropdown. Evaluated only when a sign-up form shows the field.
-export const featureExperienceLevelPicker = new Feature(
-  'experience_level_picker',
-  false,
-);
-
 // Links to Gmail and Outlook under the verification code. Evaluated only on
 // laptop and up, when the reader still has to look the code up.
 export const featureVerificationInboxLinks = new Feature(

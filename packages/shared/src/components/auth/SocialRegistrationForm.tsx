@@ -24,9 +24,6 @@ import ConditionalWrapper from '../ConditionalWrapper';
 import type { SignBackProvider } from '../../hooks/auth/useSignBack';
 import { useSignBack } from '../../hooks/auth/useSignBack';
 import ExperienceLevelDropdown from '../profile/ExperienceLevelDropdown';
-import { ExperienceLevelPicker } from '../profile/ExperienceLevelPicker';
-import { useConditionalFeature } from '../../hooks/useConditionalFeature';
-import { featureExperienceLevelPicker } from '../../lib/featureManagement';
 import { Loader } from '../Loader';
 import { labels } from '../../lib';
 import { generateNameFromEmail } from '../../lib/strings';
@@ -80,9 +77,6 @@ export const SocialRegistrationForm = ({
   const [nameHint, setNameHint] = useState<string>(null);
   const [usernameHint, setUsernameHint] = useState<string>(null);
   const [experienceLevelHint, setExperienceLevelHint] = useState<string>(null);
-  const { value: isExperienceLevelPicker } = useConditionalFeature({
-    feature: featureExperienceLevelPicker,
-  });
   const [emailHint, setEmailHint] = useState<string>();
   const [name, setName] = useState(user?.name);
   const [email, setEmail] = useState(user?.email);
@@ -105,12 +99,6 @@ export const SocialRegistrationForm = ({
     // @NOTE see https://dailydotdev.atlassian.net/l/cp/dK9h1zoM
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
-
-  const clearExperienceLevelHint = () => {
-    if (experienceLevelHint) {
-      setExperienceLevelHint(null);
-    }
-  };
 
   const logError = (error: unknown) => {
     logEvent({
@@ -187,7 +175,7 @@ export const SocialRegistrationForm = ({
         formRef?.current ?? form
       ).querySelector<HTMLElement>(
         invalidFields[0] === 'experienceLevel'
-          ? '[data-field="experienceLevel"] [role="radiogroup"]'
+          ? '[data-field="experienceLevel"] button'
           : `#${invalidFields[0]}`,
       );
       firstInvalid?.scrollIntoView({ block: 'center', behavior: 'smooth' });
@@ -339,24 +327,18 @@ export const SocialRegistrationForm = ({
         }}
         rightIcon={isLoadingUsername ? <Loader /> : null}
       />
-      {isExperienceLevelPicker ? (
-        <ExperienceLevelPicker
-          className="mb-4 w-full"
-          name="experienceLevel"
-          onChange={clearExperienceLevelHint}
-          valid={experienceLevelHint === null}
-          hint={experienceLevelHint}
-        />
-      ) : (
-        <ExperienceLevelDropdown
-          className={{ container: 'w-full' }}
-          name="experienceLevel"
-          onChange={clearExperienceLevelHint}
-          valid={experienceLevelHint === null}
-          hint={experienceLevelHint}
-          saveHintSpace
-        />
-      )}
+      <ExperienceLevelDropdown
+        className={{ container: 'w-full' }}
+        name="experienceLevel"
+        onChange={() => {
+          if (experienceLevelHint) {
+            setExperienceLevelHint(null);
+          }
+        }}
+        valid={experienceLevelHint === null}
+        hint={experienceLevelHint}
+        saveHintSpace
+      />
       <Checkbox name="optOutMarketing" className="font-normal">
         I don’t want to receive updates and promotions via email
       </Checkbox>
