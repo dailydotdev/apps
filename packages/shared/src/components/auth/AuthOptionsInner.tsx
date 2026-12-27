@@ -915,6 +915,17 @@ function AuthOptionsInner({
 
   useEventListener(globalThis, 'message', onProviderMessage);
 
+  // Without a popup the provider opens in this page. Going back can restore the
+  // page exactly as it was left, with the buttons still waiting for a sign-in
+  // that was abandoned.
+  useEventListener(globalThis, 'pageshow', (e: PageTransitionEvent) => {
+    if (!e.persisted || !isSocialAuthLoading || windowPopup.current) {
+      return;
+    }
+    setIsSocialAuthLoading(false);
+    onAuthStateUpdate?.({ isLoading: false });
+  });
+
   const onEmailRegistration = (emailAd: string) => {
     // before displaying registration, ensure the email doesn't exist
     isEmailFormFromSignup.current = true;
