@@ -1,8 +1,18 @@
 import type { ReactElement } from 'react';
 import React, { useEffect, useRef, useState } from 'react';
+import { useRouter } from 'next/router';
 import { useAuthContext } from '@dailydotdev/shared/src/contexts/AuthContext';
 import { AuthTriggers } from '@dailydotdev/shared/src/lib/auth';
-import { apiUrl } from '@dailydotdev/shared/src/lib/config';
+import {
+  getAuthorizeUrl,
+  getOAuthPrompts,
+  LOGIN_PROMPT,
+  MAX_AGE_PARAM,
+} from '@dailydotdev/shared/src/lib/oauthRequest';
+import {
+  agentstoreSignupPath,
+  getAgentstoreRequestApp,
+} from '@dailydotdev/shared/src/features/agentstore/signup';
 import Logo, { LogoPosition } from '@dailydotdev/shared/src/components/Logo';
 import {
   Typography,
@@ -11,42 +21,26 @@ import {
 } from '@dailydotdev/shared/src/components/typography/Typography';
 import { noindexSeoProps } from '../../next-seo';
 
-const SIGNED_QUERY_PARAMS = ['sig', 'exp', 'ba_iat', 'ba_pl', 'ba_param'];
-const LOGIN_PROMPT = 'login';
-const MAX_AGE_PARAM = 'max_age';
-
-const getPrompts = (params: URLSearchParams): string[] =>
-  params.get('prompt')?.split(' ').filter(Boolean) ?? [];
-
 const needsReauthentication = (search: string): boolean => {
   const params = new URLSearchParams(search);
-  return getPrompts(params).includes(LOGIN_PROMPT) || params.has(MAX_AGE_PARAM);
-};
-
-const getAuthorizeUrl = (search: string): string => {
-  const params = new URLSearchParams(search);
-  SIGNED_QUERY_PARAMS.forEach((param) => params.delete(param));
-  params.delete(MAX_AGE_PARAM);
-
-  const prompt = getPrompts(params)
-    .filter((value) => value !== LOGIN_PROMPT)
-    .join(' ');
-  if (prompt) {
-    params.set('prompt', prompt);
-  } else {
-    params.delete('prompt');
-  }
-
-  return `${apiUrl}/auth/oauth2/authorize?${params}`;
+  return (
+    getOAuthPrompts(params).includes(LOGIN_PROMPT) || params.has(MAX_AGE_PARAM)
+  );
 };
 
 const OAuthLoginPage = (): ReactElement => {
+  const router = useRouter();
   const { showLogin, user, isAuthReady } = useAuthContext();
   const hasFreshLogin = useRef(false);
   const [shouldReauthenticate, setShouldReauthenticate] = useState(false);
 
   useEffect(() => {
     if (!isAuthReady) {
+      return;
+    }
+
+    if (!user && getAgentstoreRequestApp(window.location.search)) {
+      router.replace(`${agentstoreSignupPath}${window.location.search}`);
       return;
     }
 
@@ -65,6 +59,8 @@ const OAuthLoginPage = (): ReactElement => {
     }
 
     window.location.href = getAuthorizeUrl(window.location.search);
+    // The router changes identity on every navigation.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isAuthReady, user, showLogin]);
 
   return (

@@ -69,9 +69,7 @@ export type ShareImageType =
   | 'tags'
   | 'invite'
   | 'plus'
-  | 'picks'
-  | 'agents'
-  | 'agentstore';
+  | 'picks';
 
 export const getShareImageUrl = (
   type: ShareImageType,

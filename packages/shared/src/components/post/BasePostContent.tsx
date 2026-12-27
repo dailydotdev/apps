@@ -12,7 +12,6 @@ import {
 } from '../../features/getApp/hooks/useMobileAppHeader';
 import { useIsPhone } from '../../hooks/useViewSize';
 import { useHasPostCapsule } from './PostCapsule';
-import { PostAgentCard } from '../../features/agentstore/AgentstorePlaces';
 import { BoostOriginContextProvider } from '../../features/boost/BoostOriginContext';
 
 const Custom404 = dynamic(
@@ -82,7 +81,6 @@ export function BasePostContent({
         </GoBackHeaderMobile>
       )}
       {children}
-      {!!post && <PostAgentCard post={post} className="mb-6" />}
       {!!engagementProps && (
         <PostEngagements
           post={post}

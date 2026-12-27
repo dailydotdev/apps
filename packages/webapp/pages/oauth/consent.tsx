@@ -10,6 +10,10 @@ import useLogEventOnce from '@dailydotdev/shared/src/hooks/log/useLogEventOnce';
 import { LogEvent, TargetType } from '@dailydotdev/shared/src/lib/log';
 import { getFirstQueryParam } from '@dailydotdev/shared/src/lib/func';
 import { oauthPublicClientQueryOptions } from '@dailydotdev/shared/src/lib/oauthApps';
+import {
+  agentstoreConnectPath,
+  getAgentstoreRequestApp,
+} from '@dailydotdev/shared/src/features/agentstore/signup';
 import Logo, { LogoPosition } from '@dailydotdev/shared/src/components/Logo';
 import {
   Typography,
@@ -256,6 +260,22 @@ const OAuthConsentPage = (): ReactElement => {
   );
 };
 
-OAuthConsentPage.layoutProps = { seo: { ...noindexSeoProps } };
+const OAuthConsentRoute = (): ReactElement | null => {
+  const router = useRouter();
+  const search = router.asPath.replace(/^[^?]*/, '');
+  const isAgentstore = router.isReady && !!getAgentstoreRequestApp(search);
 
-export default OAuthConsentPage;
+  useEffect(() => {
+    if (isAgentstore) {
+      router.replace(`${agentstoreConnectPath}${window.location.search}`);
+    }
+    // The router changes identity on every navigation.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isAgentstore]);
+
+  return isAgentstore ? null : <OAuthConsentPage />;
+};
+
+OAuthConsentRoute.layoutProps = { seo: { ...noindexSeoProps } };
+
+export default OAuthConsentRoute;

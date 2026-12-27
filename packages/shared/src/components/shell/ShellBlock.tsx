@@ -21,7 +21,6 @@ import { ShellSquare } from './ShellSquare';
 import { motion, topButton } from './constants';
 import { revealShell, setShellEdge, useShellScroll } from './useShellScroll';
 import { useOnline } from './useOnline';
-import { useAgentstoreEnabled } from '../../features/agentstore/hooks/useAgentstoreEnabled';
 import { useMessagesEnabled } from '../../features/messages/hooks/useMessagesEnabled';
 import { useUnreadMessagesCount } from '../../features/messages/hooks/useUnreadMessagesCount';
 import { Bubble } from '../tooltips/utils';
@@ -42,13 +41,8 @@ import { ShellRoot, useShellBack } from './shellNav';
 const useClientLayoutEffect =
   typeof window === 'undefined' ? useEffect : useLayoutEffect;
 
-// Until launch, only people with the flag may read its name.
-const AgentstoreTitle = (): ReactElement | null =>
-  useAgentstoreEnabled() ? <>Agentstore</> : null;
-
-const rootTitles: Record<Exclude<ShellRoot, ShellRoot.Home>, ReactNode> = {
+const rootTitles: Record<Exclude<ShellRoot, ShellRoot.Home>, string> = {
   [ShellRoot.Explore]: 'Explore',
-  [ShellRoot.Agents]: <AgentstoreTitle />,
   [ShellRoot.Squads]: 'Squads',
   [ShellRoot.Activity]: 'Activity',
 };
@@ -145,8 +139,6 @@ const RootRow = ({ root }: { root: ShellRoot }): ReactElement => {
   const { isPlus } = usePlusSubscription();
   const { isEnabled: hasMessages } = useMessagesEnabled();
   const isHome = root === ShellRoot.Home;
-  // Agentstore puts what you have in this corner.
-  const hasOwnCorner = root === ShellRoot.Agents;
 
   return (
     <div
@@ -191,8 +183,8 @@ const RootRow = ({ root }: { root: ShellRoot }): ReactElement => {
         </Link>
       )}
       <div ref={setActionsSlot} className="contents" />
-      {user && !hasOwnCorner && <MessagesSquare />}
-      {!hasOwnCorner && <AvatarSquare />}
+      {user && <MessagesSquare />}
+      <AvatarSquare />
     </div>
   );
 };

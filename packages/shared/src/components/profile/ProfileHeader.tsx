@@ -11,7 +11,6 @@ import {
 } from '../typography/Typography';
 import { DevPlusIcon, EditIcon, LinkIcon } from '../icons';
 import type { PublicProfile } from '../../lib/user';
-import { useCreatorAgents } from '../../features/agentstore/hooks/useCreatorAgents';
 import type { UserStatsProps } from './UserStats';
 import { UserStats } from './UserStats';
 import JoinedDate from './JoinedDate';
@@ -70,7 +69,7 @@ type ProfileHeaderProps = {
   user: PublicProfile;
   /** Optional for the same reason the profile's static props are: the counts
       arrive with the user, and there is no user on the not-found path. */
-  userStats?: Omit<UserStatsProps['stats'], 'reputation' | 'helped'>;
+  userStats?: Omit<UserStatsProps['stats'], 'reputation'>;
   isSameUser?: boolean;
   isPreviewMode?: boolean;
   /**
@@ -99,7 +98,6 @@ const ProfileHeader = ({
   const { user: loggedUser } = useAuthContext();
   const isSameUser = propIsSameUser ?? loggedUser?.id === user.id;
   const { logEvent } = useLogContext();
-  const { helped } = useCreatorAgents(user.id);
   const [isCopying, copyLink] = useCopyLink();
   const { getTrackedUrl } = useGetShortUrl();
   const isPhone = useIsPhone();
@@ -277,7 +275,6 @@ const ProfileHeader = ({
               numFollowing: 0,
               ...userStats,
               reputation: user.reputation,
-              helped,
             }}
           />
         </div>

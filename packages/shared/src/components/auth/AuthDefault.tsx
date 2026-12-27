@@ -43,6 +43,7 @@ interface AuthDefaultProps extends AuthFormProps {
   /** Sign-up's options, when they differ from log-in's. */
   signupProviders?: Provider[];
   socialSignupOnly?: boolean;
+  hideLoginLink?: boolean;
   providers: Provider[];
   trigger: AuthTriggersType;
   disableRegistration?: boolean;
@@ -85,6 +86,7 @@ const AuthDefault = ({
   logInDescription,
   signupProviders,
   socialSignupOnly,
+  hideLoginLink,
   loginButton,
   simplified,
   onAuthOpenLogged,
@@ -313,11 +315,13 @@ const AuthDefault = ({
 
   return (
     <>
-      <AuthHeader
-        simplified={simplified}
-        title={title}
-        onBack={getHeaderBack()}
-      />
+      {title && (
+        <AuthHeader
+          simplified={simplified}
+          title={title}
+          onBack={getHeaderBack()}
+        />
+      )}
       {(shouldLogin ? logInDescription : signUpDescription) &&
         !isEmailLoginScreen && (
           <p className="mt-2 text-center text-text-secondary typo-callout">
@@ -333,7 +337,7 @@ const AuthDefault = ({
       {isSignup && (
         <SignupDisclaimer className="mt-6 text-balance px-6 !text-text-tertiary" />
       )}
-      {!disableRegistration && (
+      {!disableRegistration && !hideLoginLink && (
         <ConditionalWrapper
           condition={simplified ?? false}
           wrapper={(component) => <AuthContainer>{component}</AuthContainer>}
