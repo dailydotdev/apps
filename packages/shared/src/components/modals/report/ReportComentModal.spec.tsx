@@ -99,6 +99,28 @@ it('submit the report without text', async () => {
   await waitFor(() => expect(onRequestClose).toHaveBeenCalled());
 });
 
+it.each([
+  ['AI slop', 'AI_SLOP'],
+  ['Off-topic or irrelevant', 'IRRELEVANT'],
+  ['Trolling or disruptive behavior', 'TROLLING'],
+  ['Privacy violation', 'PRIVACY'],
+])('submit the report with reason "%s"', async (label, reason) => {
+  renderComponent();
+
+  mockGraphQL({
+    request: {
+      query: REPORT_COMMENT_MUTATION,
+      variables: { commentId: defaultComment.id, reason },
+    },
+    result: () => ({ data: { reportComment: { _: true } } }),
+  });
+
+  fireEvent.click(screen.getByLabelText(label));
+  fireEvent.click(screen.getByText('Submit report'));
+
+  await waitFor(() => expect(onReport).toHaveBeenCalledWith(defaultComment));
+});
+
 it('submit the report with text', async () => {
   let queryCalled = false;
   renderComponent();
