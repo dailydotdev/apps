@@ -39,13 +39,14 @@ export const getSaveMessage = (agents: string, invite?: string): string =>
 
 /**
  * Agentstore isn't in Claude's store, so people add it themselves first. The
- * link opens Claude's own window with the name and the address filled in.
+ * link opens Claude's own window with the name and the address filled in, and
+ * signin makes Claude ask them to sign in right there.
  */
 export const claudeAddUrl = `https://claude.ai/customize/connectors?${new URLSearchParams(
   {
     modal: 'add-custom-connector',
     connectorName: 'Agentstore',
-    connectorUrl: 'https://api.daily.dev/mcp/agentstore',
+    connectorUrl: 'https://api.daily.dev/mcp/agentstore?signin=1',
   },
 )}`;
 

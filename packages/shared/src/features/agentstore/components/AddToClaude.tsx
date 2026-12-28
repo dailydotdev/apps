@@ -105,7 +105,8 @@ export const AddToClaude = ({
           Add to Claude
         </Button>
         <p className="text-balance text-center text-text-secondary typo-callout">
-          Confirm in Claude, then go back to your chat and say &quot;done&quot;.
+          In Claude, tap Continue, then Confirm and add, and sign in. Then go
+          back to your chat and say &quot;done&quot;.
         </p>
         <Button
           tag="a"
