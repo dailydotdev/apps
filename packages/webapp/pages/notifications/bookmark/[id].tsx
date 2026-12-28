@@ -3,19 +3,18 @@ import React, { useEffect, useRef } from 'react';
 import { useRouter } from 'next/router';
 import type { NextSeoProps } from 'next-seo';
 import { useAuthContext } from '@dailydotdev/shared/src/contexts/AuthContext';
-import { useLogContext } from '@dailydotdev/shared/src/contexts/LogContext';
-import { useRequestProtocol } from '@dailydotdev/shared/src/hooks/useRequestProtocol';
+import { useBookmarkPost } from '@dailydotdev/shared/src/hooks/useBookmarkPost';
+import { usePostById } from '@dailydotdev/shared/src/hooks/usePostById';
 import { useToastNotification } from '@dailydotdev/shared/src/hooks/useToastNotification';
-import { ADD_BOOKMARKS_MUTATION } from '@dailydotdev/shared/src/graphql/posts';
 import { getFirstQueryParam } from '@dailydotdev/shared/src/lib/func';
-import { LogEvent, TargetType } from '@dailydotdev/shared/src/lib/log';
+import { Origin } from '@dailydotdev/shared/src/lib/log';
 import ProtectedPage from '../../../components/ProtectedPage';
 import { getLayout } from '../../../components/layouts/MainLayout';
 import { noindexSeoProps } from '../../../next-seo';
 
-export const pushBookmarkToast = 'Bookmarked!';
-export const pushBookmarkFailedToast =
-  'Could not bookmark this post. Please try again.';
+export const pushAlreadyBookmarkedToast =
+  'This post is already in your bookmarks';
+export const pushBookmarkFailedToast = 'Could not bookmark this post';
 
 const seo: NextSeoProps = { ...noindexSeoProps, title: 'Bookmark' };
 
@@ -24,33 +23,38 @@ const seo: NextSeoProps = { ...noindexSeoProps, title: 'Bookmark' };
 const PushBookmarkPage = (): ReactElement => {
   const router = useRouter();
   const { user } = useAuthContext();
-  const { logEvent } = useLogContext();
   const { displayToast } = useToastNotification();
-  const { requestMethod } = useRequestProtocol();
-  const started = useRef(false);
+  const { toggleBookmark } = useBookmarkPost();
+  const started = useRef<string>(undefined);
   const id = getFirstQueryParam(router.query.id);
+  const { post, isError } = usePostById({
+    id: (user && id) || '',
+    options: { retry: false },
+  });
 
   useEffect(() => {
-    if (!user || !id || started.current) {
+    if (!user || !id || (!post && !isError) || started.current === id) {
       return;
     }
 
-    started.current = true;
-    requestMethod(ADD_BOOKMARKS_MUTATION, { data: { postIds: [id] } })
-      .then(() => {
-        logEvent({
-          event_name: LogEvent.BookmarkPost,
-          target_type: TargetType.Post,
-          target_id: id,
-          extra: JSON.stringify({ origin: 'push' }),
-        });
-        displayToast(pushBookmarkToast);
-      })
+    started.current = id;
+
+    const bookmark = async () => {
+      if (!post) {
+        displayToast(pushBookmarkFailedToast);
+      } else if (post.bookmarked) {
+        displayToast(pushAlreadyBookmarkedToast);
+      } else {
+        await toggleBookmark({ post, origin: Origin.Push });
+      }
+    };
+
+    bookmark()
       .catch(() => displayToast(pushBookmarkFailedToast))
       .finally(() => router.replace(`/posts/${encodeURIComponent(id)}`));
     // @NOTE see https://dailydotdev.atlassian.net/l/cp/dK9h1zoM
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [user, id]);
+  }, [user, id, post, isError]);
 
   return <ProtectedPage>{null}</ProtectedPage>;
 };
