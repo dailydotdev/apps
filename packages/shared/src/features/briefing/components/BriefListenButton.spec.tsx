@@ -71,7 +71,7 @@ describe('BriefListenButton', () => {
     expect(postMessage).toHaveBeenLastCalledWith({
       action: 'play',
       id: 'b1',
-      title: 'Monday brief',
+      title: 'Briefing, Monday brief',
       passages: ['Must know', 'News.'],
     });
 

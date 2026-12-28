@@ -59,7 +59,8 @@ export const useBriefAudio = (
     postNativeMessage(WebKitMessageHandlers.BriefAudio, {
       action: 'play',
       id: post.id,
-      title: post.title || 'Your briefing',
+      // A brief is titled with its date, which says little on the Lock Screen.
+      title: post.title ? `Briefing, ${post.title}` : 'Your briefing',
       passages,
     });
   }, [isPlaying, passages, post.id, post.title]);
