@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import type { Post } from '../../../graphql/posts';
 import { WebKitMessageHandlers } from '../../../lib/ios';
 import { hasNativeHandler, postNativeMessage } from '../../../lib/nativeBridge';
@@ -8,6 +8,7 @@ import { getBriefSpeech } from '../briefSpeech';
 // Lock Screen, headphones or a phone call.
 export const BRIEF_AUDIO_STATE_EVENT = 'brief-audio-state';
 
+// A paused brief keeps its id; with none there is nothing to go on with.
 export interface BriefAudioState {
   id: string | null;
   isPlaying: boolean;
@@ -16,6 +17,7 @@ export interface BriefAudioState {
 interface UseBriefAudio {
   isSupported: boolean;
   isPlaying: boolean;
+  isPaused: boolean;
   toggle: () => void;
 }
 
@@ -23,22 +25,24 @@ interface UseBriefAudio {
 export const useBriefAudio = (
   post: Pick<Post, 'id' | 'title' | 'contentHtml'>,
 ): UseBriefAudio => {
-  const [isSupported, setIsSupported] = useState(false);
-  const [playingId, setPlayingId] = useState<string | null>(null);
-  const isPlaying = playingId === post.id;
+  const [hasPlayer, setHasPlayer] = useState(false);
+  const [state, setState] = useState<BriefAudioState | null>(null);
+  const isCurrent = state?.id === post.id;
+  const isPlaying = isCurrent && state.isPlaying;
+  const passages = useMemo(
+    () => (hasPlayer ? getBriefSpeech(post.contentHtml ?? '') : []),
+    [hasPlayer, post.contentHtml],
+  );
 
   useEffect(() => {
     if (!hasNativeHandler(WebKitMessageHandlers.BriefAudio)) {
       return undefined;
     }
 
-    const onState = (event: Event) => {
-      const { id, isPlaying: isOn } = (event as CustomEvent<BriefAudioState>)
-        .detail;
-      setPlayingId(isOn ? id : null);
-    };
+    const onState = (event: Event) =>
+      setState((event as CustomEvent<BriefAudioState>).detail);
     globalThis.addEventListener(BRIEF_AUDIO_STATE_EVENT, onState);
-    setIsSupported(true);
+    setHasPlayer(true);
     postNativeMessage(WebKitMessageHandlers.BriefAudio, { action: 'state' });
 
     return () =>
@@ -56,9 +60,14 @@ export const useBriefAudio = (
       action: 'play',
       id: post.id,
       title: post.title || 'Your briefing',
-      passages: getBriefSpeech(post.contentHtml ?? ''),
+      passages,
     });
-  }, [isPlaying, post.contentHtml, post.id, post.title]);
+  }, [isPlaying, passages, post.id, post.title]);
 
-  return { isSupported, isPlaying, toggle };
+  return {
+    isSupported: passages.length > 0,
+    isPlaying,
+    isPaused: isCurrent && !isPlaying,
+    toggle,
+  };
 };

@@ -50,6 +50,19 @@ describe('BriefListenButton', () => {
     expect(screen.queryByRole('button')).not.toBeInTheDocument();
   });
 
+  it('is not there for a brief with nothing to read', () => {
+    render(
+      <TestBootProvider client={new QueryClient()}>
+        <BriefListenButton
+          origin={Origin.BriefPage}
+          post={{ ...post, contentHtml: '<p> </p>' } as Post}
+        />
+      </TestBootProvider>,
+    );
+
+    expect(screen.queryByRole('button')).not.toBeInTheDocument();
+  });
+
   it('plays the brief, and pauses once the app says it is playing', () => {
     renderButton();
     expect(postMessage).toHaveBeenLastCalledWith({ action: 'state' });

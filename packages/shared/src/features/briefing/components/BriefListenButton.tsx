@@ -22,16 +22,16 @@ export const BriefListenButton = ({
   post,
   origin,
 }: BriefListenButtonProps): ReactElement | null => {
-  const { isSupported, isPlaying, toggle } = useBriefAudio(post);
+  const { isSupported, isPlaying, isPaused, toggle } = useBriefAudio(post);
   const { logEvent } = useLogContext();
   const postLogEvent = usePostLogEvent();
 
-  if (!isSupported || !post.contentHtml) {
+  if (!isSupported) {
     return null;
   }
 
   const onClick = () => {
-    if (!isPlaying) {
+    if (!isPlaying && !isPaused) {
       logEvent(postLogEvent(LogEvent.ListenBrief, post, { extra: { origin } }));
     }
     toggle();
