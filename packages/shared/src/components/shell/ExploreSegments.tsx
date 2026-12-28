@@ -5,6 +5,7 @@ import { webappUrl } from '../../lib/constants';
 import { withoutLayoutVariantPrefix } from '../../lib/layoutVariant';
 import type { RowItem } from './ShellRow';
 import { Segments, ShellRow } from './ShellRow';
+import { useSegmentSwipe } from './useSegmentSwipe';
 
 interface ExploreTab {
   key: string;
@@ -57,6 +58,7 @@ export function ExploreSegments(): ReactElement {
     active: tab.isActive(path),
     replace: true,
   }));
+  useSegmentSwipe(items);
 
   return (
     <ShellRow>

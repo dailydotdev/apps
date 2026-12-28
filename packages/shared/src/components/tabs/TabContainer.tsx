@@ -277,7 +277,14 @@ export function TabContainer<T extends string = string>({
         {extraHeaderContent}
       </header>
       <div
-        {...(swipeable ? swipeHandlers : {})}
+        {...(swipeable
+          ? {
+              ...swipeHandlers,
+              'data-swipe-tabs': true,
+              'data-swipe-first': currentActive === labels[0],
+              'data-swipe-last': currentActive === labels[labels.length - 1],
+            }
+          : {})}
         className={classNames(swipeable && 'touch-pan-y touch-pinch-zoom')}
       >
         {render}
