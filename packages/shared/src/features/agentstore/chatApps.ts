@@ -31,6 +31,24 @@ export const getStartMessage = (invite?: string): string =>
     invite ? ` My invite is ${invite}.` : ''
   }`;
 
+/** For the chat after they add Agentstore, with the Agents from the link. */
+export const getSaveMessage = (agents: string, invite?: string): string =>
+  `Save these Agentstore Agents for me: ${agents.split(',').join(', ')}.${
+    invite ? ` My invite is ${invite}.` : ''
+  }`;
+
+/**
+ * Agentstore isn't in Claude's store, so people add it themselves first. The
+ * link opens Claude's own window with the name and the address filled in.
+ */
+export const claudeAddUrl = `https://claude.ai/customize/connectors?${new URLSearchParams(
+  {
+    modal: 'add-custom-connector',
+    connectorName: 'Agentstore',
+    connectorUrl: 'https://api.daily.dev/mcp/agentstore',
+  },
+)}`;
+
 const getAssetUrl = (path: string): string => `/app/assets/agentstore/${path}`;
 
 export const comingSoonApps = [

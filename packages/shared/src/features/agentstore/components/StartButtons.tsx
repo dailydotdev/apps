@@ -1,5 +1,6 @@
 import type { ReactElement } from 'react';
 import React from 'react';
+import { useRouter } from 'next/router';
 import {
   Button,
   ButtonSize,
@@ -9,10 +10,17 @@ import { useLogContext } from '../../../contexts/LogContext';
 import { LogEvent } from '../../../lib/log';
 import { AgentMark } from '../../squads/components/checkout/AgentMark';
 import { chatApps, comingSoonApps, getStartMessage } from '../chatApps';
+import { ClaudeSteps } from './ClaudeSteps';
 
 /** Opens a chat that starts the onboarding by itself. */
 export const StartButtons = ({ invite }: { invite?: string }): ReactElement => {
   const { logEvent } = useLogContext();
+  const { query } = useRouter();
+
+  // Where the guide sends people once they picked their Agents
+  if (query.add === 'claude') {
+    return <ClaudeSteps invite={invite} agents={query.agents} />;
+  }
 
   return (
     <div className="flex w-full flex-col items-center gap-6 tablet:gap-10">

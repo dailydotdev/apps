@@ -180,6 +180,8 @@ export enum LogEvent {
   DisconnectConnector = 'disconnect connector',
   // Agentstore
   StartAgentstore = 'start agentstore',
+  AddAgentstore = 'add agentstore',
+  OpenAgentstoreChat = 'open agentstore chat',
   ViewAgentstoreInvite = 'view agentstore invite',
   // AdSense slots on the /read template and the organic post page. First-party
   // per-placement lifecycle — the shared unit ids blend AdSense's own
