@@ -258,7 +258,7 @@ export const CommunitySentiment = ({
                 <span aria-hidden>·</span>
                 <Typography
                   type={TypographyType.Caption1}
-                  className="min-w-0 truncate"
+                  className="min-w-0 shrink truncate"
                 >
                   Updated <RelativeTime dateTime={updatedAt} />
                 </Typography>

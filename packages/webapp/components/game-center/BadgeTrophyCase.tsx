@@ -296,7 +296,7 @@ const Pane = ({
           <Typography
             type={TypographyType.Subhead}
             color={TypographyColor.Tertiary}
-            className="truncate"
+            className="shrink truncate"
           >
             {stat.label}
           </Typography>

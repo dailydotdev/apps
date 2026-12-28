@@ -64,7 +64,7 @@ const TagChip = ({
       }}
     >
       <span
-        className="truncate font-bold text-white"
+        className="shrink truncate font-bold text-white"
         style={{ fontSize: 24, maxWidth: 190 }}
       >
         {name}

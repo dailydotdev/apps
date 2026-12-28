@@ -1045,7 +1045,7 @@ export function ReadingDrawer({
                 />
               )
             )}
-            <span className="truncate font-bold">
+            <span className="shrink truncate font-bold">
               {article.error ? `${host} didn't load` : host}
             </span>
             <MenuIcon size={IconSize.XSmall} className="text-text-secondary" />

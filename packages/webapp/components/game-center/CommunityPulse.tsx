@@ -66,7 +66,7 @@ const Race = ({ title, entries, viewerId }: RaceProps): ReactElement => {
                   <Typography
                     type={TypographyType.Subhead}
                     bold={isViewer}
-                    className="truncate"
+                    className="shrink truncate"
                   >
                     {isViewer ? 'You' : entry.user.name}
                   </Typography>

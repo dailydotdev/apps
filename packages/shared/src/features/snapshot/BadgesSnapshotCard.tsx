@@ -80,7 +80,7 @@ function BadgesSnapshotCardComponent(
                 className="flex items-center gap-3"
               >
                 <span
-                  className="truncate rounded-10 text-white"
+                  className="shrink truncate rounded-10 text-white"
                   style={{
                     padding: '6px 16px',
                     fontSize: 24,

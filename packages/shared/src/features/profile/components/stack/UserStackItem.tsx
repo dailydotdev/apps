@@ -153,7 +153,7 @@ function UserStackItemBody({
           handleSponsoredHover();
         }}
       >
-        <div className="flex min-w-0 items-center gap-2">
+        <div className="flex min-w-0 shrink items-center gap-2">
           {dragHandle}
           <ConditionalWrapper
             condition={isLinkable}

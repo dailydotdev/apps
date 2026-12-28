@@ -131,7 +131,7 @@ export const StreakQuestsSection = ({
                   max={streak.max}
                   surface={softBreakSurface}
                   onStartAgain={onClose}
-                  className="min-w-0"
+                  className="min-w-0 shrink"
                 />
               ) : (
                 <Typography

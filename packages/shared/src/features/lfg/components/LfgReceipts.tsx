@@ -99,7 +99,7 @@ export const LfgReceipts = ({
             <span className="flex shrink-0 text-text-tertiary">
               {item.icon}
             </span>
-            <span className="truncate">{item.label}</span>
+            <span className="shrink truncate">{item.label}</span>
           </span>
           {item.verified && <LfgVerifiedMark />}
         </li>

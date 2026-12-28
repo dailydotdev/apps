@@ -158,7 +158,7 @@ export const StackShareCard = ({
           app.daily.dev/
           <b className="font-semibold text-[#D9A6F2]">{user.username}</b>
         </span>
-        <span className="text-[19px] text-raw-salt-90/64">
+        <span className="shrink text-[19px] text-raw-salt-90/64">
           Where developers grow together
         </span>
       </div>

@@ -116,7 +116,7 @@ export function SquadAdEntityCard({
   );
   const squadName = (
     <span className="flex min-w-0 items-center gap-1">
-      <span className="truncate">{name}</span>
+      <span className="shrink truncate">{name}</span>
       {showsVerifiedBadge(squad) && <VerifiedSquadBadge />}
     </span>
   );

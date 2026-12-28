@@ -121,7 +121,7 @@ export const ShareFeaturedWideGridCard = forwardRef(
               {isDeleted ? (
                 <div className="mt-2 flex items-center gap-2 rounded-12 border border-border-subtlest-tertiary p-3 text-text-tertiary">
                   <BlockIcon size={IconSize.Size16} />
-                  <Typography type={TypographyType.Footnote}>
+                  <Typography className="shrink" type={TypographyType.Footnote}>
                     This post is no longer available. It might have been removed
                     or the link has expired.
                   </Typography>

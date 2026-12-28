@@ -36,6 +36,7 @@ export const CompanyPageBuilding = ({
       <div className="flex items-center gap-3" role="status">
         <Loader />
         <Typography
+          className="shrink"
           type={TypographyType.Callout}
           color={TypographyColor.Tertiary}
         >

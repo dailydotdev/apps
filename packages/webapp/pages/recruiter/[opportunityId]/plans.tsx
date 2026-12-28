@@ -352,7 +352,7 @@ const RecruiterPlans = (): ReactElement => {
       {showPaymentRequired && (
         <div className="flex items-center gap-2 rounded-12 border border-status-warning bg-status-warning/[0.1] p-4">
           <WarningIcon className="text-status-warning" size={IconSize.Small} />
-          <Typography type={TypographyType.Callout}>
+          <Typography className="shrink" type={TypographyType.Callout}>
             Select a plan to continue setting up your job posting
           </Typography>
         </div>
