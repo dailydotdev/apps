@@ -1,6 +1,8 @@
 import React from 'react';
 import { QueryClient } from '@tanstack/react-query';
 import { act, fireEvent, render, screen } from '@testing-library/react';
+import type { NextRouter } from 'next/router';
+import { useRouter } from 'next/router';
 import { TestBootProvider } from '../../../../__tests__/helpers/boot';
 import type { Post } from '../../../graphql/posts';
 import { Origin } from '../../../lib/log';
@@ -92,5 +94,29 @@ describe('BriefListenButton', () => {
     expect(
       screen.getByRole('button', { name: 'Listen to briefing' }),
     ).toBeInTheDocument();
+  });
+
+  it('starts by itself, once, when opened from Listen on a push', () => {
+    const replace = jest.fn((url: string) =>
+      globalThis.history.replaceState(null, '', url),
+    );
+    jest.mocked(useRouter).mockReturnValue({
+      replace,
+    } as unknown as NextRouter);
+    globalThis.history.replaceState(null, '', '/posts/b1?utm=x&listen=true');
+
+    const { rerender } = renderButton();
+    const plays = () =>
+      postMessage.mock.calls.filter(([{ action }]) => action === 'play');
+
+    expect(plays()).toHaveLength(1);
+    expect(globalThis.location.search).toBe('?utm=x');
+
+    rerender(
+      <TestBootProvider client={new QueryClient()}>
+        <BriefListenButton origin={Origin.BriefPage} post={post} />
+      </TestBootProvider>,
+    );
+    expect(plays()).toHaveLength(1);
   });
 });
