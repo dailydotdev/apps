@@ -90,7 +90,10 @@ export default function CommentContainer({
     >
       {linkToComment && (
         <Link href={comment.permalink} prefetch={false} passHref>
-          <CardLink onClick={onClick} />
+          <CardLink
+            aria-label={`View comment${authorHandle ? ` by ${authorHandle}` : ''}`}
+            onClick={onClick}
+          />
         </Link>
       )}
       {children}

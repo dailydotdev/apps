@@ -282,7 +282,7 @@ export function TagSelection({
     <div className={classNames(className, 'flex w-full flex-col items-center')}>
       {searchElement}
       <div
-        role="list"
+        role="group"
         aria-busy={isPending}
         className={classNames(
           classNameTags,

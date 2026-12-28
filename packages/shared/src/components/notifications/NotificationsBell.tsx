@@ -51,6 +51,9 @@ function NotificationsBell({
   const { unreadCount } = useNotificationContext();
   const isLaptop = useViewSize(ViewSize.Laptop);
   const hasNotification = !!unreadCount;
+  const label = hasNotification
+    ? `Notifications, ${getUnreadText(unreadCount)} unread`
+    : 'Notifications';
   const onNavigateNotifications = () => {
     logEvent({
       event_name: LogEvent.ClickNotificationIcon,
@@ -127,7 +130,7 @@ function NotificationsBell({
             variant={isLaptop ? ButtonVariant.Float : mobileVariant}
             className="relative w-10 justify-center"
             tag="a"
-            aria-label="Notifications"
+            aria-label={label}
             iconPosition={ButtonIconPosition.Top}
             onClick={onNavigateNotifications}
             icon={<BellIcon secondary={atNotificationsPage} />}

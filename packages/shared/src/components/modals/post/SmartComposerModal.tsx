@@ -749,6 +749,7 @@ export function SmartComposerModal({
       <Drawer
         isOpen
         isFullScreen
+        aria-label={isEditing ? 'Edit post' : 'New post'}
         // Transformed ancestors (the Share modal's drawer) trap position: fixed
         appendOnRoot
         position={DrawerPosition.Bottom}
@@ -766,6 +767,7 @@ export function SmartComposerModal({
   return (
     <Modal
       kind={ModalKind.FlexibleTop}
+      contentLabel={isEditing ? 'Edit post' : 'New post'}
       size={isExpanded ? ModalSize.XLarge : ModalSize.Medium}
       onRequestClose={handleClose}
       overlayClassName={isExpanded ? '!pt-0' : 'tablet:!pt-16 laptop:!pt-12'}

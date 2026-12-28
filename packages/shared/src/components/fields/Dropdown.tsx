@@ -224,6 +224,7 @@ export function Dropdown({
                     <Button
                       size={ButtonSize.Small}
                       className="mr-2"
+                      aria-label="Go back"
                       icon={<ArrowIcon className="-rotate-90" secondary />}
                       onClick={handleMenuTrigger}
                     />

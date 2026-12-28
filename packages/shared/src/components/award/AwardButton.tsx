@@ -65,19 +65,19 @@ export const AwardButton = ({
     return null;
   }
 
+  const label = pressed
+    ? `You already awarded this ${type.toLowerCase()}!`
+    : `Award this ${type.toLowerCase()}`;
+
   return (
-    <Tooltip
-      content={
-        pressed
-          ? `You already awarded this ${type.toLowerCase()}!`
-          : `Award this ${type.toLowerCase()}`
-      }
-    >
+    <Tooltip content={label}>
       {/* flex, not the default block: the wrapper the tooltip needs otherwise
           picks up a line box under the button and stands 3px taller than it,
-          which knocks it out of line with any button beside it. */}
-      <div className="flex">
+          which knocks it out of line with any button beside it. The unset
+          aria-label keeps the tooltip's name off it: the button has it. */}
+      <div className="flex" aria-label={undefined}>
         <Button
+          aria-label={label}
           pressed={pressed}
           size={size}
           icon={<MedalBadgeIcon secondary />}

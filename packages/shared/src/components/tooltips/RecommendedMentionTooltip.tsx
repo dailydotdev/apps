@@ -50,6 +50,8 @@ export function RecommendedMentionTooltip({
       offset={[offsetX, (offsetY + lines + EXTRA_SPACES) * -1]}
       onClickOutside={onClickOutside}
       interactive
+      // The reference is the text field, where `aria-expanded` is not allowed.
+      aria={{ expanded: false }}
       container={{
         className: 'shadow',
         paddingClassName: 'p-0',

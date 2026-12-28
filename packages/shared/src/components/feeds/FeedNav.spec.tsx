@@ -293,7 +293,7 @@ describe('FeedNav', () => {
     render(<FeedNav canShowSignInStrip />);
 
     expect(screen.getByTestId('sign-in-strip')).toBeInTheDocument();
-    expect(screen.queryByRole('list')).not.toBeInTheDocument();
+    expect(screen.queryByRole('tablist')).not.toBeInTheDocument();
   });
 
   it('leaves the strip out where the layout carries no sidebar or has a back bar', () => {
@@ -353,7 +353,7 @@ describe('FeedNav', () => {
 
     render(<FeedNav />);
 
-    const tabList = screen.getByRole('list');
+    const tabList = screen.getByRole('tablist');
     const legacyHeader = tabList.parentElement;
     const feedSettingsButton = screen.getByRole('button', {
       name: 'Feed settings',
@@ -369,7 +369,7 @@ describe('FeedNav', () => {
       'px-2',
       'pr-28',
     );
-    expect(screen.getByRole('menuitem', { name: 'Leaderboard' })).toHaveClass(
+    expect(screen.getByRole('tab', { name: 'Leaderboard' })).toHaveClass(
       'tablet:last-of-type:mr-12',
     );
     expect(stickyActions).toHaveClass(

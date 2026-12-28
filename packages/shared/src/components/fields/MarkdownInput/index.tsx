@@ -396,6 +396,7 @@ function MarkdownInput(
                 variant={ButtonVariant.Tertiary}
                 size={actionButtonSizes}
                 icon={<LinkIcon secondary />}
+                aria-label="Add link"
                 onClick={onLinkCommand}
                 type="button"
               />
@@ -405,6 +406,7 @@ function MarkdownInput(
                 variant={ButtonVariant.Tertiary}
                 size={actionButtonSizes}
                 icon={<AtIcon />}
+                aria-label="Mention someone"
                 onClick={onMentionCommand}
                 type="button"
               />
@@ -414,6 +416,7 @@ function MarkdownInput(
                 variant={ButtonVariant.Tertiary}
                 size={actionButtonSizes}
                 icon={<MarkdownIcon />}
+                aria-label="Markdown guide"
                 tag="a"
                 target="_blank"
                 rel="noopener noreferrer"

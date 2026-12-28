@@ -146,6 +146,7 @@ export const ShareList = forwardRef(function ShareList(
         !isFeedPreview
           ? {
               title: post.title,
+              'aria-label': post.title || post.sharedPost?.title,
               onClick: onPostCardClick,
               href: getPostPath(post),
             }

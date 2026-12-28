@@ -398,6 +398,7 @@ const OAuthClientListItem = ({
               variant={ButtonVariant.Tertiary}
               size={ButtonSize.XSmall}
               icon={<CopyIcon />}
+              aria-label="Copy client ID"
               onClick={() =>
                 copy({
                   textToCopy: client.client_id,

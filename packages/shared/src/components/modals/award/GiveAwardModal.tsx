@@ -318,6 +318,7 @@ const CommentScreen = ({ product }: { product: Product }) => {
           onClick={() => setActiveStep({ screen: 'INTRO' })}
           size={ButtonSize.Small}
           className="mr-2 flex -rotate-90"
+          aria-label="Go back"
           icon={<ArrowIcon />}
         />
       </Modal.Header>

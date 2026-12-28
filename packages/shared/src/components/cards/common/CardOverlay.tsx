@@ -7,7 +7,10 @@ import { anchorDefaultRel } from '../../../lib/strings';
 import { getPostPath } from '../../../lib/links';
 
 interface CardOverlayProps {
-  post: Pick<Post, 'commentsPermalink' | 'title' | 'id' | 'slug'>;
+  post: Pick<
+    Post,
+    'commentsPermalink' | 'title' | 'id' | 'slug' | 'sharedPost'
+  >;
   onPostCardClick: (event: MouseEvent<HTMLAnchorElement>) => void;
   onPostCardAuxClick: (event: MouseEvent<HTMLAnchorElement>) => void;
   ariaLabel?: string;
@@ -28,7 +31,7 @@ const CardOverlay = ({
   return (
     <CardLink
       title={ariaLabel || post.title}
-      aria-label={ariaLabel || post.title}
+      aria-label={ariaLabel || post.title || post.sharedPost?.title}
       href={getPostPath(post)}
       rel={anchorDefaultRel}
       onClick={(event) => {

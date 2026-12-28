@@ -297,7 +297,7 @@ it('should call onEdit callback', async () => {
 it('should call onShowUpvotes callback', async () => {
   const numUpvotes = 1;
   renderComponent({ numUpvotes }, loggedUser);
-  const el = await screen.findByLabelText('See who upvoted');
+  const el = await screen.findByLabelText(/, see who upvoted$/);
   el.click();
   expect(onShowUpvotes).toBeCalledWith(comment.id, numUpvotes);
 });

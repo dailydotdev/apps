@@ -38,6 +38,7 @@ export function CardCoverShare({
         <Button
           variant={ButtonVariant.Secondary}
           icon={<ShareIcon />}
+          aria-label="Share"
           onClick={wrapStopPropagation(onShare)}
         />
       </span>

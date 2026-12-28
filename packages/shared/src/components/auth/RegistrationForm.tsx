@@ -480,6 +480,7 @@ const RegistrationForm = ({
           <div className="flex items-start gap-4 pt-2">
             {onBackToIntro && (
               <Button
+                aria-label="Go back"
                 className="border-border-subtlest-tertiary text-text-secondary"
                 data-funnel-track={FunnelTargetId.StepBack}
                 icon={<ArrowIcon className="-rotate-90" />}

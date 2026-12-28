@@ -225,7 +225,7 @@
         );
   }
 
-  &[aria-pressed='true'] {
+  &:is([aria-pressed='true'], [data-pressed='true']) {
     --button-v2-background: var(--button-v2-pressed-background);
     --button-v2-border-color: var(--button-v2-pressed-border-color);
     --button-v2-color: var(--button-v2-pressed-color);
@@ -318,7 +318,7 @@
     @apply bg-[unset];
   }
 
-  &:is([aria-pressed='true'], [aria-checked='true']) {
+  &:is([aria-pressed='true'], [data-pressed='true'], [aria-checked='true']) {
     @apply bg-brand-active;
     @apply border-brand-default;
   }

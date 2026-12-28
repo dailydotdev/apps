@@ -76,6 +76,7 @@ export const BuyCreditsButton = ({
           <Button
             variant={ButtonVariant.Tertiary}
             icon={<PlusIcon />}
+            aria-label="Buy more Cores"
             size={ButtonSize.Small}
             onClick={trackBuyCredits}
           />

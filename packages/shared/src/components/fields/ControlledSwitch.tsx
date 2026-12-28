@@ -31,11 +31,16 @@ const ControlledSwitch = ({
       render={({ field }) => (
         <div className="flex flex-col gap-1">
           <div className="flex flex-row justify-between gap-3">
-            <Typography bold type={TypographyType.Body}>
+            <Typography
+              bold
+              id={`${field.name}-label`}
+              type={TypographyType.Body}
+            >
               {label}
             </Typography>
             <Switch
               inputId={field.name}
+              aria-labelledby={`${field.name}-label`}
               name={field.name}
               checked={field.value ?? false}
               onToggle={() => {

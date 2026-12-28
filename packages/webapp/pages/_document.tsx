@@ -40,7 +40,7 @@ const Document = ({
   shouldFetchFeedEarly,
   serverIcons,
 }: Props): ReactElement => (
-  <Html>
+  <Html lang="en">
     <Head>
       {isChatGptEmbed && (
         // eslint-disable-next-line @next/next/no-sync-scripts

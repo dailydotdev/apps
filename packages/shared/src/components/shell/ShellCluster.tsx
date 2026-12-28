@@ -533,7 +533,11 @@ export function ShellCluster(): ReactElement | null {
               return (
                 <Link key={tab.root} href={tab.href} passHref>
                   <a
-                    aria-label={tab.label}
+                    aria-label={
+                      tab.root === ShellRoot.Activity && unreadCount
+                        ? `${tab.label}, ${getUnreadText(unreadCount)} unread`
+                        : tab.label
+                    }
                     aria-current={isActive ? 'page' : undefined}
                     // eslint-disable-next-line jsx-a11y/no-redundant-roles
                     role="link"

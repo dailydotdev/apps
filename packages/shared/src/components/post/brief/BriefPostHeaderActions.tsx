@@ -66,6 +66,7 @@ export const BriefPostHeaderActions = ({
           <Button
             className="hidden laptop:flex"
             icon={<SettingsIcon />}
+            aria-label="Notification settings"
             size={ButtonSize.Medium}
             tag="a"
             variant={ButtonVariant.Tertiary}

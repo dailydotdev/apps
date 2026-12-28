@@ -92,7 +92,9 @@ const openStreak = () => {
       <ReadingStreakButton streak={streak} isLoading={false} compact />
     </QueryClientProvider>,
   );
-  fireEvent.click(screen.getByRole('button', { name: /^(7|Current streak)$/ }));
+  fireEvent.click(
+    screen.getByRole('button', { name: '7 reading days, current streak' }),
+  );
 };
 
 beforeEach(() => {

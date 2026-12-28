@@ -33,6 +33,7 @@ export const NewStripCta = ({
     <Tooltip content="Learn how to customize and more!">
       <a
         href={chipsDocs}
+        aria-label="Want chips? Learn how to customize and more!"
         target="_blank"
         rel="noopener noreferrer"
         onClick={() => {

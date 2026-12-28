@@ -163,6 +163,7 @@ const OrganizationOptionsMenu = ({
           variant={ButtonVariant.Tertiary}
           className="my-auto"
           icon={<MenuIcon />}
+          aria-label="Options"
           size={ButtonSize.Small}
         />
       </DropdownMenuTrigger>
