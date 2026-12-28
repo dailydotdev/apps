@@ -1,3 +1,4 @@
+import { getCookies } from './cookie';
 import { isIOSNative } from './func';
 
 export enum WebKitMessageHandlers {
@@ -87,6 +88,40 @@ export const requestIOSTracking = (): void => {
   }
 
   postWebKitMessage(WebKitMessageHandlers.RequestTracking, null);
+};
+
+// The event the iOS app sends when the reader answers the tracking prompt or
+// changes the answer in Settings
+export const IOS_TRACKING_STATUS_EVENT = 'tracking-status';
+
+// The iOS app sets it on .daily.dev before a page loads, to its App Tracking
+// Transparency status: authorized, denied or not-determined. daily-api reads it
+// too (src/common/adTracking.ts), so the name and values are a contract.
+export const IOS_TRACKING_COOKIE = 'ios_tracking';
+const IOS_TRACKING_ALLOWED = 'authorized';
+
+// The user agent rather than isIOSNative: the app adds the class that one looks
+// for when the document ends, which can be after the first render
+const isIOSApp = (): boolean =>
+  /\bPWAShell\b/.test(globalThis.navigator?.userAgent ?? '');
+
+const getIOSTrackingStatus = (): string | undefined =>
+  getCookies([IOS_TRACKING_COOKIE])?.[IOS_TRACKING_COOKIE];
+
+/** Apps that report the status also keep ad SDKs to it themselves. */
+export const iOSReportsTracking = (): boolean => !!getIOSTrackingStatus();
+
+/**
+ * Whether ad platforms may get data about this reader. In the iOS app that
+ * takes Apple's tracking permission, and an app too old to report it counts as
+ * not allowed. Everywhere else marketing consent alone decides.
+ */
+export const isAdTrackingAllowed = (): boolean => {
+  // Also covers the app's article view, which has the cookie but not the user
+  // agent
+  const status = getIOSTrackingStatus();
+
+  return status ? status === IOS_TRACKING_ALLOWED : !isIOSApp();
 };
 
 // Both review handlers ship together in iOS 1.26, so one check covers the

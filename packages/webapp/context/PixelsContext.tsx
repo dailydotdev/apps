@@ -3,6 +3,7 @@ import React from 'react';
 import type { PixelsContextData } from '@dailydotdev/shared/src/contexts/PixelsContext';
 import { PixelsContext } from '@dailydotdev/shared/src/contexts/PixelsContext';
 import {
+  iOSReportsTracking,
   messageHandlerExists,
   postWebKitMessage,
   WebKitMessageHandlers,
@@ -183,10 +184,11 @@ function IOSPixelsProvider({
 }: PixelsContextProviderProps): ReactElement {
   const context: PixelsContextData = {
     trackSignup({ id, email }) {
+      // Older apps hand these to the Facebook SDK whatever the reader answered
+      const userDetails = iOSReportsTracking() ? { email, userId: id } : {};
       postWebKitMessage(WebKitMessageHandlers.TrackEvent, {
         eventName: 'signup',
-        email,
-        userId: id,
+        ...userDetails,
       });
     },
     trackPayment() {},

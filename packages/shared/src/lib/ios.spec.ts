@@ -1,5 +1,7 @@
 import {
+  IOS_TRACKING_COOKIE,
   iOSSupportsReview,
+  isAdTrackingAllowed,
   openIOSWriteReview,
   requestIOSReview,
   requestIOSTracking,
@@ -114,5 +116,47 @@ describe('iOS review bridge', () => {
     expect(
       handlers[WebKitMessageHandlers.ReviewRequest].postMessage,
     ).not.toHaveBeenCalled();
+  });
+});
+
+describe('isAdTrackingAllowed', () => {
+  const setUserAgent = (suffix = '') =>
+    jest
+      .spyOn(navigator, 'userAgent', 'get')
+      .mockReturnValue(`Mozilla/5.0 Safari/604.1${suffix}`);
+
+  afterEach(() => {
+    jest.restoreAllMocks();
+    document.cookie = `${IOS_TRACKING_COOKIE}=; max-age=0`;
+  });
+
+  it('does not ask for a tracking permission outside the iOS app', () => {
+    setUserAgent();
+
+    expect(isAdTrackingAllowed()).toBe(true);
+  });
+
+  it('is off in an iOS app that does not report the permission', () => {
+    setUserAgent(' PWAShell');
+
+    expect(isAdTrackingAllowed()).toBe(false);
+  });
+
+  it('is off in the article view of the iOS app, which looks like Safari', () => {
+    setUserAgent();
+    document.cookie = `${IOS_TRACKING_COOKIE}=denied`;
+
+    expect(isAdTrackingAllowed()).toBe(false);
+  });
+
+  it.each([
+    ['authorized', true],
+    ['denied', false],
+    ['not-determined', false],
+  ])('follows the iOS app when it reports %s', (status, isAllowed) => {
+    setUserAgent(' PWAShell');
+    document.cookie = `${IOS_TRACKING_COOKIE}=${status}`;
+
+    expect(isAdTrackingAllowed()).toBe(isAllowed);
   });
 });

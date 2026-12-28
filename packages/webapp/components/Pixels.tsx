@@ -7,6 +7,7 @@ import type { UserExperienceLevel } from '@dailydotdev/shared/src/lib/user';
 import { useAuthContext } from '@dailydotdev/shared/src/contexts/AuthContext';
 import { GdprConsentKey } from '@dailydotdev/shared/src/hooks/useCookieBanner';
 import { useConsentCookie } from '@dailydotdev/shared/src/hooks/useCookieConsent';
+import { useAdTrackingAllowed } from '@dailydotdev/shared/src/hooks/useAdTrackingAllowed';
 import { hasSensitiveQueryParam } from '@dailydotdev/shared/src/lib/sensitiveQuery';
 import storageWrapper from '@dailydotdev/shared/src/lib/storageWrapper';
 import {
@@ -491,6 +492,7 @@ export const Pixels = (): ReactElement => {
 
   const { query, pathname, isReady } = useRouter();
   const instanceId = query?.aiid?.toString();
+  const isTrackingAllowed = useAdTrackingAllowed();
 
   const consent = !isGdprCovered || acceptedMarketing;
   const props: PixelProps = { userId, instanceId, consent, email: user?.email };
@@ -500,6 +502,7 @@ export const Pixels = (): ReactElement => {
   // URL, sensitive params included.
   if (
     !isProduction ||
+    !isTrackingAllowed ||
     !userId ||
     !isAuthReady ||
     !isReady ||

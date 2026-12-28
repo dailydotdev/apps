@@ -5,6 +5,7 @@ import { useAuthContext } from '@dailydotdev/shared/src/contexts/AuthContext';
 import { usePixelsContext } from '@dailydotdev/shared/src/contexts/PixelsContext';
 import { GdprConsentKey } from '@dailydotdev/shared/src/hooks/useCookieBanner';
 import { useConsentCookie } from '@dailydotdev/shared/src/hooks/useCookieConsent';
+import { useAdTrackingAllowed } from '@dailydotdev/shared/src/hooks/useAdTrackingAllowed';
 import { BOOT_QUERY_KEY } from '@dailydotdev/shared/src/contexts/common';
 import type { Boot } from '@dailydotdev/shared/src/lib/boot';
 import { saveAdAttribution } from '@dailydotdev/shared/src/lib/coreAdEvents';
@@ -20,7 +21,8 @@ export const CoreAdEvents = (): null => {
   );
   const { trackEvent } = usePixelsContext();
   const { query, isReady } = useRouter();
-  const consent = !isGdprCovered || acceptedMarketing;
+  const isTrackingAllowed = useAdTrackingAllowed();
+  const consent = isTrackingAllowed && (!isGdprCovered || acceptedMarketing);
 
   useEffect(() => {
     if (isReady && isAuthReady && consent) {
