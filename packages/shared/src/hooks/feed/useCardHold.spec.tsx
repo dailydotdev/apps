@@ -1,26 +1,33 @@
 import type { ReactElement } from 'react';
 import React, { useContext, useEffect } from 'react';
+import { createPortal } from 'react-dom';
 import { act, fireEvent, render, screen } from '@testing-library/react';
-import { useIsPhone } from '../useViewSize';
-import { useIsStandaloneApp } from '../utils/useIsStandaloneApp';
+import { isIOSNative } from '../../lib/func';
 import { CardMenuContext, useCardHold } from './useCardHold';
 
-jest.mock('../useViewSize', () => ({ useIsPhone: jest.fn() }));
-jest.mock('../utils/useIsStandaloneApp', () => ({
-  useIsStandaloneApp: jest.fn(),
+jest.mock('../../lib/func', () => ({
+  isIOSNative: jest.fn(),
+  isAndroidNative: () => false,
+  isPWA: () => false,
 }));
 
 const openMenu = jest.fn();
 const openPost = jest.fn();
+const onRow = jest.fn();
 
-const Menu = (): null => {
+const Menu = (): ReactElement => {
   const menuRef = useContext(CardMenuContext);
   useEffect(() => {
     if (menuRef) {
       menuRef.current = openMenu;
     }
   }, [menuRef]);
-  return null;
+  return createPortal(
+    <button type="button" onClick={onRow}>
+      row
+    </button>,
+    document.body,
+  ) as unknown as ReactElement;
 };
 
 const Card = ({ hasMenu = true }: { hasMenu?: boolean }): ReactElement => {
@@ -37,8 +44,8 @@ const Card = ({ hasMenu = true }: { hasMenu?: boolean }): ReactElement => {
   );
 };
 
-const press = (ms: number, moveTo?: number) => {
-  const target = screen.getByRole('button');
+const press = (ms: number, moveTo?: number, name = 'post') => {
+  const target = screen.getByRole('button', { name });
   fireEvent.touchStart(target, { touches: [{ clientX: 100, clientY: 100 }] });
   if (moveTo !== undefined) {
     fireEvent.touchMove(target, {
@@ -56,8 +63,8 @@ describe('useCardHold', () => {
   beforeEach(() => {
     jest.useFakeTimers();
     jest.clearAllMocks();
-    jest.mocked(useIsPhone).mockReturnValue(true);
-    jest.mocked(useIsStandaloneApp).mockReturnValue(true);
+    jest.mocked(isIOSNative).mockReturnValue(true);
+    window.matchMedia = jest.fn().mockReturnValue({ matches: true });
   });
 
   afterEach(() => {
@@ -83,6 +90,27 @@ describe('useCardHold', () => {
     expect(openMenu).not.toHaveBeenCalled();
   });
 
+  it('is not a hold when the finger stops a moving feed', () => {
+    render(<Card />);
+    const target = screen.getByRole('button', { name: 'post' });
+
+    fireEvent.touchStart(target, { touches: [{ clientX: 100, clientY: 100 }] });
+    fireEvent.scroll(window);
+    act(() => {
+      jest.advanceTimersByTime(600);
+    });
+    expect(openMenu).not.toHaveBeenCalled();
+  });
+
+  it('lets a slow press on a row of the open menu through', () => {
+    render(<Card />);
+    press(600);
+
+    press(600, undefined, 'row');
+    expect(onRow).toHaveBeenCalledTimes(1);
+    expect(openMenu).toHaveBeenCalledTimes(1);
+  });
+
   it('leaves a card without a menu as it was', () => {
     render(<Card hasMenu={false} />);
 
@@ -91,7 +119,7 @@ describe('useCardHold', () => {
   });
 
   it('leaves a held link to the browser outside the app', () => {
-    jest.mocked(useIsStandaloneApp).mockReturnValue(false);
+    jest.mocked(isIOSNative).mockReturnValue(false);
     render(<Card />);
 
     press(600);

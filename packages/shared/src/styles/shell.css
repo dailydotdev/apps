@@ -212,11 +212,20 @@
    post menu, so the same goes for it. */
 .shell-drag,
 .shell-drag *,
-.shell-hold,
-.shell-hold * {
+.ios .shell-hold,
+.ios .shell-hold * {
   -webkit-touch-callout: none;
   -webkit-user-select: none;
   user-select: none;
+}
+
+@media (display-mode: standalone) and (pointer: coarse) {
+  .shell-hold,
+  .shell-hold * {
+    -webkit-touch-callout: none;
+    -webkit-user-select: none;
+    user-select: none;
+  }
 }
 
 /* A 38px square the finger can hit at 44px; neighbours sit 8px apart so

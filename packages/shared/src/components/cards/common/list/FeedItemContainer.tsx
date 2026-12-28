@@ -63,12 +63,15 @@ function FeedItemContainer(
   const typeLabelValue = adAttribution ?? type;
   const showTypeLabel = !!typeLabelValue;
   const [focus, setFocus] = useState(false);
-  const { menuRef, isHoldable, holdProps } = useCardHold();
+  const { menuRef, holdProps } = useCardHold();
+  // Posts describe themselves with flagProps, ads never do. An ad has no menu
+  // to open and brings its own click handlers.
+  const isHoldable = !!flagProps;
 
   return (
     <ListCard
       {...domProps}
-      {...holdProps}
+      {...(isHoldable && holdProps)}
       data-testid="postItem"
       data-feed-item
       ref={ref}
