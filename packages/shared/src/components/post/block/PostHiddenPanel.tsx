@@ -161,7 +161,7 @@ export function PostHiddenPanel({
       </p>
       <span
         className="mt-4 flex flex-1 flex-row flex-wrap content-start gap-2 overflow-auto"
-        role="list"
+        role="group"
       >
         {!isSourceAlreadyBlocked && (
           <Button
@@ -181,7 +181,6 @@ export function PostHiddenPanel({
         {blockableTags.map((tag) => (
           <GenericTagButton
             key={tag}
-            role="listitem"
             variant={
               tagSelection[tag] ? ButtonVariant.Primary : ButtonVariant.Float
             }

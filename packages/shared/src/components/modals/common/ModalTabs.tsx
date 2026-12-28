@@ -22,7 +22,7 @@ export function ModalTabs({
   };
 
   return (
-    <ul className={classNames(className, 'flex flex-row gap-4')}>
+    <ul className={classNames(className, 'flex flex-row gap-4')} role="tablist">
       {tabs.map((tab: string | ModalTabItem) => {
         const tabTitle = modalTabTitle(tab);
         const disabled = !!disabledTab?.(tabTitle);
@@ -39,7 +39,8 @@ export function ModalTabs({
             )}
             onClick={() => onClick(tabTitle)}
             type="button"
-            role="menuitem"
+            role="tab"
+            aria-selected={tab === activeView}
           >
             {tabTitle}
             {tabTitle === activeView && (

@@ -158,6 +158,7 @@ function InteractivePopup({
                 variant={buttonVariant}
                 className={classNames('absolute z-1', buttonPosition)}
                 icon={<CloseIcon />}
+                aria-label="Close"
                 onClick={(e: React.MouseEvent) => onClose(e.nativeEvent)}
                 data-testid="close-interactive-popup"
               />

@@ -69,6 +69,7 @@ export function ProfileExperienceDetailPage({
               <Button
                 size={ButtonSize.Small}
                 icon={<MoveToIcon className="rotate-180" />}
+                aria-label="Go back"
               />
             </Link>
             <Typography type={TypographyType.Title3} bold>

@@ -75,6 +75,7 @@ export function PostShortInfo({
           {showLinkIcon && postLink && (
             <Button
               icon={<OpenLinkIcon />}
+              aria-label="Open post"
               variant={ButtonVariant.Tertiary}
               type="button"
               tag="a"

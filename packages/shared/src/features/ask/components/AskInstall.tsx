@@ -213,6 +213,7 @@ export const AskInstall = (): ReactElement => {
                       variant={ButtonVariant.Tertiary}
                       size={ButtonSize.Small}
                       icon={<CopyIcon />}
+                      aria-label="Copy"
                       onClick={() => handleCopy(method.copyValue as string)}
                       className="shrink-0"
                     />

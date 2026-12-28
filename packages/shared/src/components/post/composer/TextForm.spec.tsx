@@ -28,7 +28,7 @@ const pickCover = (file: File) => {
     />,
   );
   expect(
-    screen.getByRole('button', { name: 'Add a cover image' }),
+    screen.getByRole('button', { name: 'Add cover image' }),
   ).toBeInTheDocument();
   // eslint-disable-next-line testing-library/no-container, testing-library/no-node-access
   const input = container.querySelector('input[type="file"]') as Element;

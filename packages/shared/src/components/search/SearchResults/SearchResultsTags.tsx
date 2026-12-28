@@ -23,7 +23,7 @@ export const SearchResultsTags = (
   return (
     <WidgetCard heading="Related tags" data-testid="related-tags">
       {!!items?.length && (
-        <div className="flex flex-wrap gap-3" role="list">
+        <div className="flex flex-wrap gap-3" role="group">
           {items.map((tag, position) => (
             <TagLink
               key={tag}

@@ -83,7 +83,7 @@ describe('FollowButton', () => {
 
     expect(
       screen.getByRole('button', {
-        name: /toggle follow status, currently you are following/i,
+        name: 'Remove',
       }),
     ).toHaveTextContent('Remove');
   });

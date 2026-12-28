@@ -68,6 +68,7 @@ export const ClickbaitShield = ({
       >
         <Button
           className="relative mr-2 text-accent-cheese-default"
+          aria-label="Clickbait Shield"
           size={ButtonSize.XSmall}
           icon={
             fetchedSmartTitle ? (

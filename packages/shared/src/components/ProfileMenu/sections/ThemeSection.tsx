@@ -58,7 +58,7 @@ export const ThemeSection = ({
         Theme
       </Typography>
 
-      <ButtonGroup>
+      <ButtonGroup role="radiogroup" aria-label="Theme">
         {themes.map((theme) => {
           const isActiveTheme = theme.value === themeMode;
           const Icon = ThemeIconMap[theme.value];
@@ -66,6 +66,9 @@ export const ThemeSection = ({
           return (
             <Button
               key={theme.value}
+              role="radio"
+              aria-checked={isActiveTheme}
+              aria-label={theme.label}
               icon={<Icon secondary={isActiveTheme} />}
               variant={
                 isActiveTheme ? ButtonVariant.Float : ButtonVariant.Tertiary

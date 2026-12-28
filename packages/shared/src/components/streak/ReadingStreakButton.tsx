@@ -11,6 +11,7 @@ import { useIsPhone } from '../../hooks/useViewSize';
 import { isTesting } from '../../lib/constants';
 import { useLogContext } from '../../contexts/LogContext';
 import { LogEvent } from '../../lib/log';
+import { pluralize } from '../../lib/strings';
 import { RootPortal } from '../tooltips/Portal';
 import { Drawer } from '../drawers';
 import ConditionalWrapper from '../ConditionalWrapper';
@@ -163,6 +164,10 @@ export function ReadingStreakButton({
         <Button
           id="reading-streak-header-button"
           type="button"
+          aria-label={`${streak.current} reading ${pluralize(
+            'day',
+            streak.current,
+          )}, current streak`}
           iconPosition={iconPosition}
           icon={
             compact ? (

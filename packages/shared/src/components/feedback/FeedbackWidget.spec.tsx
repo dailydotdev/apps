@@ -47,7 +47,7 @@ it('renders the fixed feedback button for a logged-in desktop user when enabled'
 
   expect(
     screen.getByRole('button', {
-      name: 'Send feedback. Usually replies in a day.',
+      name: 'Feedback. Usually replies in a day',
     }),
   ).toBeInTheDocument();
 });
@@ -63,7 +63,7 @@ it.each([
 
     expect(
       screen.queryByRole('button', {
-        name: 'Send feedback. Usually replies in a day.',
+        name: 'Feedback. Usually replies in a day',
       }),
     ).not.toBeInTheDocument();
   },
@@ -74,7 +74,7 @@ it('renders the support placement even when the feedback button setting is disab
 
   expect(
     screen.getByRole('button', {
-      name: 'Send feedback. Usually replies in a day.',
+      name: 'Feedback. Usually replies in a day',
     }),
   ).toBeInTheDocument();
 });

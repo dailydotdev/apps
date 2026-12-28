@@ -480,6 +480,7 @@ const TokenCreatedModal = ({
             variant={ButtonVariant.Tertiary}
             size={ButtonSize.Small}
             icon={<CopyIcon />}
+            aria-label="Copy token"
             onClick={handleCopy}
           />
         </div>
@@ -549,6 +550,7 @@ const TokenListItem = ({
         variant={ButtonVariant.Tertiary}
         size={ButtonSize.Small}
         icon={<TrashIcon />}
+        aria-label={`Revoke ${name}`}
         onClick={() => onRevoke(id)}
         className="shrink-0"
       />

@@ -49,6 +49,7 @@ export const PostClickbaitShield = ({ post }: { post: Post }): ReactElement => {
         >
           <Button
             className="relative mr-2 cursor-auto font-normal"
+            aria-label="Clickbait Shield"
             size={ButtonSize.XSmall}
             icon={
               fetchedSmartTitle ? (

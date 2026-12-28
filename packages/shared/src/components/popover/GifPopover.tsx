@@ -104,6 +104,11 @@ const GifPickerContent = ({
                         className="text-accent-cheese-bolder"
                       />
                     }
+                    aria-label={`${
+                      favorites?.some((f) => f.id === gif.id)
+                        ? 'Remove from favorites'
+                        : 'Add to favorites'
+                    }: ${gif.title}`}
                     onClick={() => favorite(gif)}
                   />
                 </div>

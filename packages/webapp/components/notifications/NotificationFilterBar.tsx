@@ -35,7 +35,7 @@ export function NotificationFilterBar({
         buttonSize={buttonSize}
         isActive={active === null}
         label="All activity"
-        ariaLabel="Show all notifications"
+        ariaLabel="All activity, show all notifications"
         onClick={() => onSelect(null)}
       />
       {categories.map((category) => (
@@ -44,7 +44,7 @@ export function NotificationFilterBar({
           buttonSize={buttonSize}
           isActive={active === category}
           label={notificationFilterCategoryLabel[category]}
-          ariaLabel={`Show ${notificationFilterCategoryLabel[category]} notifications`}
+          ariaLabel={`${notificationFilterCategoryLabel[category]}, show these notifications`}
           onClick={() => onSelect(category)}
         />
       ))}

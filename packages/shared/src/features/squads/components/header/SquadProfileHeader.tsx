@@ -165,7 +165,9 @@ const SquadStats = ({ squad }: { squad: Squad }): ReactElement => {
       <Link href={membersUrl} passHref>
         <a
           href={membersUrl}
-          aria-label={`View ${squad.membersCount} squad members`}
+          aria-label={`${largeNumberFormat(
+            squad.membersCount,
+          )} Members, view all`}
           className="flex items-center gap-2 hover:opacity-64"
         >
           {faces > 0 && (

@@ -5,7 +5,10 @@ import type { NextRouter } from 'next/router';
 import { useRouter } from 'next/router';
 import post from '../../../../__tests__/fixture/post';
 import { TestBootProvider } from '../../../../__tests__/helpers/boot';
-import { mockDesktop } from '../../../../__tests__/helpers/media';
+import {
+  mockDesktop,
+  mockMatchMedia,
+} from '../../../../__tests__/helpers/media';
 import { PostType } from '../../../graphql/posts';
 import { ArticleList } from './ArticleList';
 
@@ -52,6 +55,24 @@ describe('ArticleList in a narrow column', () => {
     expect(
       screen.getByText(post.title as string).closest('.mr-4'),
     ).not.toBeNull();
+  });
+});
+
+describe('ArticleList read button', () => {
+  const getReadLink = (name: string) => screen.getByRole('link', { name });
+
+  it('names the icon-only link on phones', () => {
+    mockMatchMedia();
+    renderCard();
+
+    expect(getReadLink('Read post')).toHaveTextContent(/^$/);
+  });
+
+  it('leaves the visible text as the name on wider screens', () => {
+    renderCard();
+
+    expect(getReadLink('Read post')).toHaveTextContent('Read post');
+    expect(getReadLink('Read post')).not.toHaveAttribute('aria-label');
   });
 });
 

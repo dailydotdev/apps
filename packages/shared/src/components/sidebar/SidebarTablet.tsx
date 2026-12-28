@@ -49,6 +49,16 @@ import { useUnreadMessagesCount } from '../../features/messages/hooks/useUnreadM
 import { isDmAvailable } from '../../features/messages/transport';
 import { getMessagesUrl } from '../../features/messages/urls';
 
+const getCurrentProps = (
+  isActive: boolean,
+): Pick<ButtonProps<'a'>, 'pressed' | 'aria-current'> => ({
+  pressed: isActive,
+  'aria-current': isActive ? 'page' : undefined,
+});
+
+const getUnreadLabel = (label: string, count: number): string | undefined =>
+  count ? `${label}, ${getUnreadText(count)} unread` : undefined;
+
 export const SidebarTablet = ({
   activePage,
   featureTheme,
@@ -75,8 +85,7 @@ export const SidebarTablet = ({
   const buttonProps: ButtonProps<'a' | 'button'> = {
     variant: ButtonVariant.Tertiary,
     size: ButtonSize.Large,
-    className:
-      'w-full !bg-transparent active:bg-transparent aria-pressed:bg-transparent typo-caption1',
+    className: 'w-full !bg-transparent active:bg-transparent typo-caption1',
   };
   const feedName = getFeedName(activePage, {
     hasUser: !!user,
@@ -118,7 +127,7 @@ export const SidebarTablet = ({
           icon={<HomeIcon secondary={activeNav.home} size={IconSize.Medium} />}
           iconPosition={ButtonIconPosition.Top}
           variant={ButtonVariant.Option}
-          pressed={activeNav.home}
+          {...getCurrentProps(activeNav.home)}
         >
           Home
         </Button>
@@ -131,7 +140,7 @@ export const SidebarTablet = ({
           icon={<AiIcon secondary={activeNav.explore} size={IconSize.Medium} />}
           iconPosition={ButtonIconPosition.Top}
           variant={ButtonVariant.Option}
-          pressed={activeNav.explore}
+          {...getCurrentProps(activeNav.explore)}
         >
           Explore
         </Button>
@@ -149,7 +158,7 @@ export const SidebarTablet = ({
           }
           iconPosition={ButtonIconPosition.Top}
           variant={ButtonVariant.Option}
-          pressed={activeNav.highlights}
+          {...getCurrentProps(activeNav.highlights)}
         >
           Headlines
         </Button>
@@ -174,7 +183,8 @@ export const SidebarTablet = ({
           }
           iconPosition={ButtonIconPosition.Top}
           variant={ButtonVariant.Option}
-          pressed={activeNav.notifications}
+          {...getCurrentProps(activeNav.notifications)}
+          aria-label={getUnreadLabel('Activity', unreadCount)}
         >
           Activity
         </Button>
@@ -197,7 +207,8 @@ export const SidebarTablet = ({
             }
             iconPosition={ButtonIconPosition.Top}
             variant={ButtonVariant.Option}
-            pressed={isMessagesActive}
+            {...getCurrentProps(isMessagesActive)}
+            aria-label={getUnreadLabel('Messages', unreadMessagesCount)}
           >
             Messages
           </Button>
@@ -213,7 +224,7 @@ export const SidebarTablet = ({
           }
           iconPosition={ButtonIconPosition.Top}
           variant={ButtonVariant.Option}
-          pressed={activeNav.squads}
+          {...getCurrentProps(activeNav.squads)}
         >
           Squads
         </Button>
@@ -258,7 +269,7 @@ export const SidebarTablet = ({
                 }
                 iconPosition={ButtonIconPosition.Top}
                 variant={ButtonVariant.Option}
-                pressed={activeNav.jobs}
+                {...getCurrentProps(activeNav.jobs)}
                 onClick={logOpportunityNudgeClick}
               >
                 Jobs
@@ -283,7 +294,7 @@ export const SidebarTablet = ({
             }
             iconPosition={ButtonIconPosition.Top}
             variant={ButtonVariant.Option}
-            pressed={activeNav.profile}
+            {...getCurrentProps(activeNav.profile)}
           >
             Profile
           </Button>

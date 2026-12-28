@@ -79,7 +79,7 @@ function SquadItem({
       data-testid={squad.id}
     >
       <Link href={squad.permalink} prefetch={false} passHref>
-        <CardLink />
+        <CardLink aria-label={squad.name} />
       </Link>
       <div className="flex flex-1 flex-col overflow-hidden">
         <div className="flex items-center gap-2">

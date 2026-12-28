@@ -64,11 +64,22 @@ describe('ThemeSection', () => {
     expect(screen.getByTestId('auto-icon')).toBeInTheDocument();
   });
 
+  it('should name each theme and expose the active one', () => {
+    render(<ThemeSection />);
+
+    expect(
+      screen.getByRole('radiogroup', { name: 'Theme' }),
+    ).toBeInTheDocument();
+    expect(screen.getByRole('radio', { name: 'Dark' })).toBeChecked();
+    expect(screen.getByRole('radio', { name: 'Light' })).not.toBeChecked();
+    expect(screen.getByRole('radio', { name: 'Auto' })).not.toBeChecked();
+  });
+
   it('should call setTheme when a theme button is clicked', () => {
     render(<ThemeSection />);
 
     // Find the light theme button and click it
-    const buttons = screen.getAllByRole('button');
+    const buttons = screen.getAllByRole('radio');
     const lightButton = buttons[1]; // The second button should be the light theme
 
     fireEvent.click(lightButton);
@@ -88,7 +99,7 @@ describe('ThemeSection', () => {
     render(<ThemeSection />);
 
     // Get all buttons
-    const buttons = screen.getAllByRole('button');
+    const buttons = screen.getAllByRole('radio');
 
     // The second button (light theme) should have the active class
     expect(buttons[1]).toHaveClass('text-text-primary');

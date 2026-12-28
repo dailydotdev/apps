@@ -258,7 +258,7 @@
       );
   }
 
-  &[aria-pressed="true"] {
+  &:is([aria-pressed="true"], [data-pressed="true"]) {
     --button-background: var(--button-pressed-background);
     --button-border-color: var(--button-pressed-border-color);
     --button-color: var(--button-pressed-color);
@@ -356,7 +356,7 @@
     transition-property: color;
   }
 
-  & [aria-pressed="true"] ~ label {
+  & :is([aria-pressed="true"], [data-pressed="true"]) ~ label {
     color: var(--button-pressed-color);
   }
 
@@ -404,7 +404,7 @@
     color: var(--button-icon, var(--button-default-icon, none));
   }
 
-  &[aria-pressed="true"] {
+  &:is([aria-pressed="true"], [data-pressed="true"]) {
     --button-background: var(--button-pressed-background);
     --button-icon: var(--button-hover-icon);
   }
@@ -432,7 +432,7 @@
     color: var(--button-icon, var(--button-default-icon, none));
   }
 
-  &[aria-pressed="true"] {
+  &:is([aria-pressed="true"], [data-pressed="true"]) {
     --button-background: var(--button-pressed-background);
     --button-icon: var(--button-hover-icon);
   }
@@ -483,7 +483,7 @@
     @apply bg-[unset];
   }
 
-  &:is([aria-pressed="true"], [aria-checked="true"]) {
+  &:is([aria-pressed="true"], [data-pressed="true"], [aria-checked="true"]) {
     @apply bg-brand-active;
     @apply border-brand-default;
   }
