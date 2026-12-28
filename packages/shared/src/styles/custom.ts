@@ -140,3 +140,9 @@ export const startupsLavenderBorder = `color-mix(in srgb, ${startupsLavender} 32
 export const startupsLavenderWash = `linear-gradient(100deg, color-mix(in srgb, ${startupsLavender} 20%, transparent), color-mix(in srgb, ${startupsLavender} 6%, transparent))`;
 
 export const startupsLavenderGlow = `linear-gradient(180deg, color-mix(in srgb, ${startupsLavender} 9%, transparent), transparent 160px)`;
+
+// The Agents are photographed on this cream, so the page continues it.
+export const agentstoreBg = '#FEF7F3';
+
+// A shade deeper than the page, for the small app tiles on it
+export const agentstoreTile = '#FAEDE5';

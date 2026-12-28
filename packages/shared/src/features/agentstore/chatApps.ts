@@ -52,8 +52,14 @@ export const comingSoonApps = [
   { name: 'Gemini', logo: '/app/assets/agents/gemini.svg' },
 ];
 
-export const getTeamPicture = (name: string): string =>
-  getAssetUrl(`team/${name}.webp`);
+/** The daily.dev mark, folded from the same felt as the Agents. */
+export const logoPicture = getAssetUrl('logo.webp');
+
+export const fontUrl = getAssetUrl('plus-jakarta-sans.woff2');
+
+export const teamPicture = getAssetUrl('team.webp');
+
+export const teamPhonePicture = getAssetUrl('team-phone.webp');
 
 export const getAvatar = (agentId: string): string =>
   getAssetUrl(`avatars/${agentId}.webp`);

@@ -1,29 +1,4 @@
+/* The font of daily.dev's marketing pages, declared in AgentstoreStage */
 .page {
-  background:
-    radial-gradient(
-      28rem 26rem at 0 12rem,
-      color-mix(in oklab, var(--theme-accent-bacon-default) 42%, transparent),
-      transparent 74%
-    ),
-    radial-gradient(
-      28rem 26rem at 100% 12rem,
-      color-mix(in oklab, var(--theme-accent-onion-default) 48%, transparent),
-      transparent 74%
-    );
-}
-
-@media (min-width: 1020px) {
-  .page {
-    background:
-      radial-gradient(
-        46rem 34rem at 6% 14rem,
-        color-mix(in oklab, var(--theme-accent-bacon-default) 46%, transparent),
-        transparent 72%
-      ),
-      radial-gradient(
-        46rem 34rem at 94% 14rem,
-        color-mix(in oklab, var(--theme-accent-onion-default) 54%, transparent),
-        transparent 72%
-      );
-  }
+  font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
 }
