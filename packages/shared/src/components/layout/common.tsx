@@ -245,7 +245,7 @@ export const SearchControlHeader = ({
       </div>
 
       {isStreaksEnabled && streak && (
-        <div className="flex-0">
+        <div>
           <ReadingStreakButton streak={streak} isLoading={isLoading} />
         </div>
       )}

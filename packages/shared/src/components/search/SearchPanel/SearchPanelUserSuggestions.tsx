@@ -61,11 +61,11 @@ const PanelItem = ({ suggestion, showFollow, ...rest }: PanelItemProps) => {
         <span className="flex-shrink overflow-hidden overflow-ellipsis whitespace-nowrap font-bold text-text-primary typo-subhead">
           {suggestion.title}
         </span>
-        <span className="text-text-quarternary typo-footnote">
+        <span className="text-text-quaternary typo-footnote">
           @{suggestion.subtitle}
         </span>
       </div>
-      {!!showFollow && (
+      {!!showFollow && !!suggestion.id && (
         <FollowButton
           feedId={feed?.id}
           entityId={suggestion.id}
@@ -84,7 +84,7 @@ export const SearchPanelUserSuggestions = ({
   className,
   title,
   showFollow,
-}: SearchPanelUserSuggestionsProps): ReactElement => {
+}: SearchPanelUserSuggestionsProps): ReactElement | null => {
   const feedSettingsEditContext = useContext(FeedSettingsEditContext);
   const feed = feedSettingsEditContext?.feed;
   const router = useRouter();
@@ -100,7 +100,7 @@ export const SearchPanelUserSuggestions = ({
   });
 
   const onSuggestionClick = (suggestion: SearchSuggestion) => {
-    const user = suggestion.id || suggestion.subtitle.toLowerCase();
+    const user = suggestion.id || suggestion.subtitle?.toLowerCase();
     logEvent({
       event_name: LogEvent.Click,
       target_type: TargetType.SearchRecommendation,

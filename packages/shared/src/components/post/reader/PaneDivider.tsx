@@ -43,7 +43,7 @@ export function PaneDivider({
       role="separator"
       aria-orientation="vertical"
       className={classNames(
-        'z-10 group relative w-2 shrink-0 cursor-col-resize touch-none select-none',
+        'group relative w-2 shrink-0 cursor-col-resize touch-none select-none',
         className,
       )}
       onPointerDown={onPointerDown}

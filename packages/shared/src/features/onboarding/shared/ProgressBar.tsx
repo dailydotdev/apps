@@ -37,7 +37,7 @@ export function ProgressBar({
             <div className="relative h-full w-full overflow-hidden rounded-50 bg-border-subtlest-tertiary">
               {(isPastChapter || isCurrentChapter) && (
                 <div
-                  className="transition-width absolute inset-0 rounded-50 bg-accent-cabbage-default duration-300 ease-in-out"
+                  className="absolute inset-0 rounded-50 bg-accent-cabbage-default duration-300 ease-in-out"
                   style={{
                     width: `${isCurrentChapter ? progressPercentage : 100}%`,
                   }}

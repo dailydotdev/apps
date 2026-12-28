@@ -298,7 +298,6 @@ export function ShortcutEditForm({
               isDropTarget
                 ? 'border-accent-cabbage-default bg-overlay-float-cabbage ring-2 ring-accent-cabbage-default/[0.3]'
                 : 'border-border-subtlest-tertiary hover:border-border-subtlest-secondary',
-              isUploading && 'opacity-60',
             )}
           >
             {/* eslint-disable-next-line no-nested-ternary */}

@@ -79,7 +79,7 @@ const getVariantFromStep = (step: FunnelStep): FunnelBackgroundVariant => {
   return FunnelBackgroundVariant.Default;
 };
 
-const tallTopGradientSteps = [FunnelStepType.EditTags];
+const stepsWithoutGradient = [FunnelStepType.EditTags];
 const alwaysDarkSteps = [
   FunnelStepType.HeroLanding,
   FunnelStepType.BrowserExtension,
@@ -178,9 +178,7 @@ export const FunnelStepBackground = ({
         <div
           aria-hidden
           className={classNames(
-            tallTopGradientSteps.includes(step.type)
-              ? 'bg-gradient-funnel-onboarding-tall'
-              : bgClassName,
+            !stepsWithoutGradient.includes(step.type) && bgClassName,
             className,
             'absolute left-0 top-0 z-1 h-full w-full transition-colors duration-150',
           )}

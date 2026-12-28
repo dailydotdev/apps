@@ -144,9 +144,7 @@ export const AuthSignBack = ({
         >
           <ProfilePicture user={signBack} size={ProfileImageSize.XXXXLarge} />
         </ConditionalWrapper>
-        <span className="typo-center mb-5 mt-1 font-bold">
-          {signBack.email}
-        </span>
+        <span className="mb-5 mt-1 font-bold">{signBack.email}</span>
         {renderAuthAction()}
         <div className="mt-4 flex items-center justify-center gap-1 text-text-tertiary typo-callout">
           Not you?

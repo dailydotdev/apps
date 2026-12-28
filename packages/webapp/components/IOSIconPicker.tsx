@@ -83,7 +83,7 @@ export const IOSIconPicker = (): ReactElement => {
       return {
         label: (
           <span className="flex items-center gap-2">
-            <span className="border-border-subtle h-7 w-7 overflow-hidden rounded-10 border bg-surface-primary">
+            <span className="h-7 w-7 overflow-hidden rounded-10 border bg-surface-primary">
               <img
                 src={previewUrl}
                 alt={`${icon.displayName} app icon`}

@@ -260,13 +260,13 @@ const ProminentCount = ({
 );
 
 const PrimaryButton = ({ children }: { children: ReactNode }): ReactElement => (
-  <span className="shadow-2xl flex items-center rounded-24 bg-white px-11 py-5 text-3xl font-bold text-background-default">
+  <span className="flex items-center rounded-24 bg-white px-11 py-5 text-3xl font-bold text-background-default">
     {children}
   </span>
 );
 
 const Tile = ({ children }: { children: ReactNode }): ReactElement => (
-  <div className="shadow-2xl flex h-full w-full items-center justify-center rounded-[56px] bg-gradient-to-br from-accent-cabbage-default to-accent-onion-default">
+  <div className="flex h-full w-full items-center justify-center rounded-[56px] bg-gradient-to-br from-accent-cabbage-default to-accent-onion-default">
     {children}
   </div>
 );
@@ -281,7 +281,7 @@ const ImageArt = ({
   <img
     src={src}
     alt=""
-    className={`shadow-2xl h-full w-full border border-[rgba(255,255,255,0.2)] object-cover ${
+    className={`h-full w-full border border-[rgba(255,255,255,0.2)] object-cover ${
       circle ? 'rounded-full' : 'rounded-[56px]'
     }`}
   />

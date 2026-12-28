@@ -266,7 +266,7 @@ const PanelShell = ({
         {onDismiss && (
           <CloseButton
             type="button"
-            className="text-white/80 absolute right-3 top-3 z-2 hover:text-white"
+            className="absolute right-3 top-3 z-2 hover:text-white"
             aria-label="Close banner"
             onClick={onDismiss}
           />
@@ -274,7 +274,7 @@ const PanelShell = ({
         <div className="flex flex-col tablet:flex-row tablet:items-stretch">
           <div className="flex flex-1 flex-col items-center p-5 text-center tablet:items-start tablet:p-6 tablet:text-left">
             <div className="flex flex-col items-center gap-1 tablet:items-start">
-              <p className="text-white/80 mt-2 text-[0.875rem] tablet:text-[0.9375rem]">
+              <p className="mt-2 text-[0.875rem] tablet:text-[0.9375rem]">
                 {title}
               </p>
               <HeadlineText
@@ -290,7 +290,7 @@ const PanelShell = ({
           <PicksStack
             {...stack}
             size="large"
-            className="bg-black/20 h-40 w-full p-2 tablet:h-auto tablet:w-[14.5rem] tablet:p-3 laptopL:w-[16rem]"
+            className="h-40 w-full p-2 tablet:h-auto tablet:w-[14.5rem] tablet:p-3 laptopL:w-[16rem]"
           />
         </div>
       </div>

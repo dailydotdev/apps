@@ -53,7 +53,7 @@ function CoverStripSizer({
       <div className="flex flex-1 flex-col items-center p-5 text-center tablet:items-start tablet:p-6 tablet:text-left">
         <div className="flex flex-col items-center gap-1 tablet:items-start">
           <h3 className="font-bold text-white typo-title2">{COPY.heading}</h3>
-          <p className="text-white/80 text-sm">{copy.body}</p>
+          <p className="text-sm">{copy.body}</p>
           <Button
             type="button"
             variant={ButtonVariant.Primary}
@@ -63,7 +63,7 @@ function CoverStripSizer({
           </Button>
         </div>
       </div>
-      <div className="bg-black/20 flex h-[12.5rem] w-full items-center justify-center p-2 tablet:h-auto tablet:w-[14.5rem] tablet:p-3 laptopL:w-[16rem]">
+      <div className="flex h-[12.5rem] w-full items-center justify-center p-2 tablet:h-auto tablet:w-[14.5rem] tablet:p-3 laptopL:w-[16rem]">
         <div className="w-full" style={{ aspectRatio: '1040 / 758' }} />
       </div>
     </>
@@ -178,7 +178,7 @@ export default function HijackingLoginStrip(): ReactElement {
                   user={signBack}
                   size={ProfileImageSize.XXXXLarge}
                   nativeLazyLoading
-                  className="ring-white/20 ring-2"
+                  className="ring-2"
                 />
                 {!!providerIcon && (
                   <span className="absolute -bottom-1.5 -right-1.5 flex size-8 items-center justify-center rounded-10 bg-white text-surface-invert shadow-2 ring-2 ring-raw-pepper-90">
@@ -195,9 +195,7 @@ export default function HijackingLoginStrip(): ReactElement {
                 Welcome back, {firstName}!
               </h2>
               {!!signBack?.email && (
-                <p className="text-white/70 mt-2 typo-callout">
-                  {signBack.email}
-                </p>
+                <p className="mt-2 typo-callout">{signBack.email}</p>
               )}
               <Button
                 type="button"
@@ -211,7 +209,7 @@ export default function HijackingLoginStrip(): ReactElement {
               >
                 Continue as {firstName}&nbsp;➔
               </Button>
-              <div className="text-white/60 mt-5 flex items-center gap-1.5 typo-footnote">
+              <div className="mt-5 flex items-center gap-1.5 typo-footnote">
                 Not you?
                 <ClickableText
                   className="font-bold !text-white"
@@ -220,7 +218,7 @@ export default function HijackingLoginStrip(): ReactElement {
                   Use another account
                 </ClickableText>
               </div>
-              <div className="text-white/60 mt-2 flex items-center gap-1.5 typo-footnote">
+              <div className="mt-2 flex items-center gap-1.5 typo-footnote">
                 New here?
                 <ClickableText
                   className="font-bold !text-white"

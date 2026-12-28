@@ -88,11 +88,11 @@ const PricingPlan = ({
     >
       {containerStyle && (
         <div
-          className="-z-10 absolute -inset-[50%] -top-[60%] rotate-[25deg] backdrop-blur-sm"
+          className="absolute -inset-[50%] -top-[60%] rotate-[25deg] backdrop-blur-sm"
           style={containerStyle}
         />
       )}
-      <div className="z-10 relative flex flex-col gap-4">
+      <div className="relative flex flex-col gap-4">
         <div className="flex items-center justify-between gap-2">
           <div className="flex items-center gap-2">
             {icon}
@@ -119,7 +119,7 @@ const PricingPlan = ({
           {description}
         </Typography>
       </div>
-      <div className="z-10 relative flex flex-col gap-1">
+      <div className="relative flex flex-col gap-1">
         <div className="flex flex-row gap-2">
           <Typography type={TypographyType.Mega1} bold>
             {price}
@@ -142,11 +142,11 @@ const PricingPlan = ({
         variant={ctaVariant}
         size={ButtonSize.Large}
         onClick={onCtaClick}
-        className="z-10 relative w-full"
+        className="relative w-full"
       >
         {ctaText}
       </Button>
-      <div className="z-10 relative flex flex-col gap-1 pt-4">
+      <div className="relative flex flex-col gap-1 pt-4">
         {features.map((feature) => (
           <div key={feature.text} className="flex items-start gap-2">
             <VIcon
@@ -448,7 +448,7 @@ const RecruiterPlans = (): ReactElement => {
         ))}
       </div>
 
-      <div className="bg-surface-subtle flex flex-col gap-4 rounded-16 border border-border-subtlest-tertiary p-6 laptop:flex-row laptop:items-center laptop:justify-between">
+      <div className="flex flex-col gap-4 rounded-16 border border-border-subtlest-tertiary p-6 laptop:flex-row laptop:items-center laptop:justify-between">
         <div className="flex flex-1 flex-col flex-wrap gap-2">
           <Typography type={TypographyType.Title2} bold>
             Looking for higher volumes?

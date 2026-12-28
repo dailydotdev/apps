@@ -39,7 +39,7 @@ export const NewStripCta = ({
           completeAction(ActionType.ClickedNewStripCta);
         }}
         className={classNames(
-          'shadow-md inline-flex shrink-0 items-center bg-gradient-to-r from-accent-cabbage-default to-accent-onion-default font-bold text-white typo-callout',
+          'inline-flex shrink-0 items-center bg-gradient-to-r from-accent-cabbage-default to-accent-onion-default font-bold text-white typo-callout',
           className,
         )}
       >
