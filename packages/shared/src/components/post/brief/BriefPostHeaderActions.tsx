@@ -12,6 +12,7 @@ import { Tooltip } from '../../tooltip/Tooltip';
 import { useSharePost } from '../../../hooks/useSharePost';
 import { CopyStateIcon } from '../../share/CopyStateIcon';
 import type { Origin } from '../../../lib/log';
+import { BriefListenButton } from '../../../features/briefing/components/BriefListenButton';
 
 const Container = classed('div', 'flex flex-row items-center');
 
@@ -37,6 +38,7 @@ export const BriefPostHeaderActions = ({
       {/* Below laptop the page's own header already has a copy link and a menu
           with Settings, so only Share joins it there. */}
       <div className="flex items-center gap-1">
+        <BriefListenButton origin={origin} post={post} />
         {showShareButton && (
           <>
             <Tooltip content={isCopying ? 'Copied!' : 'Copy link'}>
