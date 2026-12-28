@@ -1,5 +1,8 @@
 import { createEvent, fireEvent } from '@testing-library/react';
+import { playHaptic } from '../../lib/nativeBridge';
 import { attachSheetDrag } from './sheetDrag';
+
+jest.mock('../../lib/nativeBridge', () => ({ playHaptic: jest.fn() }));
 
 describe('attachSheetDrag', () => {
   const mount = () => {
@@ -110,6 +113,34 @@ describe('attachSheetDrag', () => {
 
     fireEvent.transitionEnd(panel);
     expect(panel).not.toHaveStyle({ maxHeight: 'none' });
+    detach();
+  });
+
+  it('ticks when the sheet changes stop or closes, not when it falls back', () => {
+    const { panel, detach } = mount();
+    // Slow enough that where the sheet is let go decides, not a flick.
+    const drag = (to: number) =>
+      [
+        createEvent.touchStart(panel, { touches: [{ clientY: 400 }] }),
+        createEvent.touchMove(panel, { touches: [{ clientY: to }] }),
+        createEvent.touchEnd(panel),
+      ].forEach((event, index) => {
+        Object.defineProperty(event, 'timeStamp', { value: index * 2000 });
+        fireEvent(panel, event);
+      });
+    jest.mocked(playHaptic).mockClear();
+
+    drag(390);
+    expect(panel).not.toHaveAttribute('data-expanded');
+    expect(playHaptic).not.toHaveBeenCalled();
+
+    drag(20);
+    expect(panel).toHaveAttribute('data-expanded', 'true');
+    expect(playHaptic).toHaveBeenCalledTimes(1);
+
+    panel.removeAttribute('data-expanded');
+    drag(640);
+    expect(playHaptic).toHaveBeenCalledTimes(2);
     detach();
   });
 });
