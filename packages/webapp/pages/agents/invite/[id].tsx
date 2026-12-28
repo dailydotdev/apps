@@ -3,6 +3,7 @@ import type { ReactElement } from 'react';
 import React from 'react';
 import type { NextSeoProps } from 'next-seo';
 import type { GraphQLError } from '@dailydotdev/shared/src/lib/errors';
+import { AgentstoreHead } from '@dailydotdev/shared/src/features/agentstore/components/AgentstoreHead';
 import { InvitePage } from '@dailydotdev/shared/src/features/agentstore/components/InvitePage';
 import type { AgentstoreInviteSender } from '@dailydotdev/shared/src/features/agentstore/graphql';
 import { getAgentstoreInviteSender } from '@dailydotdev/shared/src/features/agentstore/graphql';
@@ -15,7 +16,10 @@ interface InviteRouteProps {
 }
 
 const InviteRoute = (props: InviteRouteProps): ReactElement => (
-  <InvitePage {...props} />
+  <>
+    <AgentstoreHead />
+    <InvitePage {...props} />
+  </>
 );
 
 InviteRoute.layoutProps = { hideAppBanner: true };

@@ -53,13 +53,27 @@ export const comingSoonApps = [
 ];
 
 /** The daily.dev mark, folded from the same felt as the Agents. */
-export const logoPicture = getAssetUrl('logo.webp');
+export const logoPicture = {
+  src: getAssetUrl('logo.webp'),
+  width: 356,
+  height: 200,
+};
 
 export const fontUrl = getAssetUrl('plus-jakarta-sans.woff2');
 
-export const teamPicture = getAssetUrl('team.webp');
+export const teamPicture = {
+  src: getAssetUrl('team.webp'),
+  width: 2064,
+  height: 580,
+  media: '(min-width: 656px)',
+};
 
-export const teamPhonePicture = getAssetUrl('team-phone.webp');
+export const teamPhonePicture = {
+  src: getAssetUrl('team-phone.webp'),
+  width: 1200,
+  height: 1124,
+  media: '(max-width: 655.98px)',
+};
 
 export const getAvatar = (agentId: string): string =>
   getAssetUrl(`avatars/${agentId}.webp`);

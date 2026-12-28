@@ -1,5 +1,11 @@
-import type { MutableRefObject, ReactElement, ReactNode } from 'react';
+import type {
+  CSSProperties,
+  MutableRefObject,
+  ReactElement,
+  ReactNode,
+} from 'react';
 import React, { useEffect, useState } from 'react';
+import classNames from 'classnames';
 import dynamic from 'next/dynamic';
 import { useRouter } from 'next/router';
 import { useMutation } from '@tanstack/react-query';
@@ -26,11 +32,19 @@ import {
 } from '../signup';
 import { AgentstoreStage } from './AgentstoreStage';
 
+const CenteredLoader = (): ReactElement => (
+  <Loader
+    className="m-auto"
+    style={{ '--loader-color': 'var(--theme-text-primary)' } as CSSProperties}
+  />
+);
+
 const AuthOptions = dynamic(
   () =>
     import(
       /* webpackChunkName: "authOptions" */ '../../../components/auth/AuthOptions'
     ),
+  { loading: () => <CenteredLoader /> },
 );
 
 const signupProviders = [
@@ -41,9 +55,12 @@ const signupProviders = [
 
 const SignupStage = ({
   app,
+  className,
   children,
 }: {
   app?: string;
+  /** The height of the buttons, so nothing moves when they replace the loader. */
+  className: string;
   children: ReactNode;
 }): ReactElement => (
   <AgentstoreStage
@@ -54,7 +71,14 @@ const SignupStage = ({
     }
   >
     {app && (
-      <div className="flex w-full max-w-[22rem] flex-col gap-4">{children}</div>
+      <div
+        className={classNames(
+          'flex w-full max-w-[22rem] flex-col gap-4',
+          className,
+        )}
+      >
+        {children}
+      </div>
     )}
   </AgentstoreStage>
 );
@@ -87,10 +111,10 @@ export const AgentstoreSignup = ({
   const isWaiting = !isAuthReady || !!user;
 
   return (
-    <SignupStage app={app}>
-      {isWaiting && <Loader className="self-center" />}
+    <SignupStage app={app} className="min-h-[21.75rem]">
+      {isWaiting && <CenteredLoader />}
       {isAuthReady && !isDone && (
-        <div className={isWaiting ? 'hidden' : undefined}>
+        <div className={isWaiting ? 'hidden' : 'flex flex-1 flex-col'}>
           <AuthOptions
             formRef={null as unknown as MutableRefObject<HTMLFormElement>}
             trigger={AuthTriggers.Agentstore}
@@ -171,7 +195,7 @@ export const AgentstoreConnect = ({
       );
     }
     if (!user || isPressed !== false) {
-      return <Loader className="self-center" />;
+      return <CenteredLoader />;
     }
 
     return (
@@ -201,5 +225,9 @@ export const AgentstoreConnect = ({
     );
   };
 
-  return <SignupStage app={app}>{renderContent()}</SignupStage>;
+  return (
+    <SignupStage app={app} className="min-h-[9.125rem]">
+      {renderContent()}
+    </SignupStage>
+  );
 };

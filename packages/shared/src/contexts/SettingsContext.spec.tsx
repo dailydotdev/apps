@@ -9,7 +9,12 @@ import {
 } from '@testing-library/react';
 import type { AuthContextData } from './AuthContext';
 import AuthContext from './AuthContext';
-import { SettingsContextProvider, useSettingsContext } from './SettingsContext';
+import {
+  applyTheme,
+  SettingsContextProvider,
+  ThemeMode,
+  useSettingsContext,
+} from './SettingsContext';
 import type { RemoteSettings } from '../graphql/settings';
 import { UPDATE_USER_SETTINGS_MUTATION } from '../graphql/settings';
 import { defaultQueryClientTestingConfig } from '../../__tests__/helpers/tanstack-query';
@@ -179,4 +184,17 @@ it('should save and clear the streak goal', async () => {
   renderGoal(14);
   await act(async () => fireEvent.click(screen.getByText('clear goal')));
   await waitFor(() => expect(sent).toEqual([14, null]));
+});
+
+it('should keep the look a page forces when the stored theme arrives', () => {
+  const page = document.createElement('html');
+  page.classList.add('light');
+  page.dataset.forcedTheme = 'light';
+
+  applyTheme(ThemeMode.Dark, page);
+  expect(page).toHaveClass('light');
+
+  delete page.dataset.forcedTheme;
+  applyTheme(ThemeMode.Dark, page);
+  expect(page).not.toHaveClass('light');
 });
