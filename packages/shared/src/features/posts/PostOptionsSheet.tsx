@@ -124,7 +124,7 @@ export const PostOptionsSheet = ({
       >
         <div ref={rootRef} className="flex w-1/2 flex-col">
           {title && (
-            <p className="line-clamp-2 break-words px-4 pb-2 pt-3 font-bold text-text-primary typo-callout">
+            <p className="mb-2 line-clamp-2 break-words px-4 pt-3 font-bold text-text-primary typo-callout">
               {title}
             </p>
           )}
