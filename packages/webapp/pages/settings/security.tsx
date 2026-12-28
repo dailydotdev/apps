@@ -4,7 +4,13 @@ import TabContainer, {
 import type { ReactElement } from 'react';
 import React, { useRef, useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { AuthEvent } from '@dailydotdev/shared/src/lib/auth';
+import {
+  AuthEvent,
+  isNativeAuthSupported,
+  requestNativeAuth,
+} from '@dailydotdev/shared/src/lib/auth';
+import { isAndroidNative } from '@dailydotdev/shared/src/lib/func';
+import { labels } from '@dailydotdev/shared/src/lib/labels';
 import { useToastNotification } from '@dailydotdev/shared/src/hooks/useToastNotification';
 import { useEventListener } from '@dailydotdev/shared/src/hooks/useEventListener';
 import { broadcastChannel } from '@dailydotdev/shared/src/lib/constants';
@@ -18,6 +24,7 @@ import { useAuthContext } from '@dailydotdev/shared/src/contexts/AuthContext';
 import {
   getBetterAuthProviders,
   getBetterAuthLinkSocialUrl,
+  betterAuthLinkIdToken,
   unlinkBetterAuthAccount,
   betterAuthSetPassword,
   betterAuthChangeEmail,
@@ -109,8 +116,36 @@ const AccountSecurityPage = (): ReactElement => {
     }
   };
 
+  // Google refuses to sign anyone in inside a web view.
+  const linkGoogleNatively = async () => {
+    let hasFailed = false;
+    const res = await requestNativeAuth('google', {
+      allowBrowser: false,
+      onFailure: ({ cancelled }) => {
+        hasFailed = !cancelled;
+      },
+      onTimeout: () => {
+        hasFailed = true;
+      },
+    });
+    const result = res && 'token' in res && (await betterAuthLinkIdToken(res));
+    if (hasFailed || (result && result.error)) {
+      displayToast(labels.auth.error.generic);
+      return;
+    }
+    await client.invalidateQueries({ queryKey: providersKey });
+  };
+
   const updateSocialProviders = async (postData: UpdateProvidersParams) => {
     if ('link' in postData && postData.link) {
+      if (
+        isAndroidNative() &&
+        postData.link === 'google' &&
+        isNativeAuthSupported(postData.link)
+      ) {
+        await linkGoogleNatively();
+        return;
+      }
       const callbackURL = `${window.location.origin}/callback?login=true`;
       const url = await getBetterAuthLinkSocialUrl(postData.link, callbackURL);
       if (url) {

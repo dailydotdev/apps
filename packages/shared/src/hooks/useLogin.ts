@@ -8,13 +8,13 @@ import AuthContext from '../contexts/AuthContext';
 import {
   AuthEvent,
   AuthEventNames,
-  iosNativeAuth,
+  requestNativeAuth,
   isNativeAuthSupported,
 } from '../lib/auth';
 import {
   betterAuthSendVerificationOTP,
   betterAuthSignIn,
-  betterAuthSignInWithIdToken,
+  betterAuthSignInNatively,
   getBetterAuthErrorMessage,
   getBetterAuthSocialRedirectData,
 } from '../lib/betterAuth';
@@ -167,16 +167,15 @@ const useLogin = ({
   const onSubmitSocialLogin = useCallback(
     async (provider: string) => {
       if (isNativeAuthSupported(provider)) {
-        const res = await iosNativeAuth(provider);
+        const res = await requestNativeAuth(provider, { signupIntent });
         if (!res) {
           return;
         }
-        const result = await betterAuthSignInWithIdToken({
-          provider: provider.toLowerCase(),
-          token: res.token,
-          nonce: res.nonce,
-          ...(signupIntent && { additionalData: { signupIntent } }),
-        });
+        const result = await betterAuthSignInNatively(
+          provider,
+          res,
+          signupIntent && { signupIntent },
+        );
         if (result.error) {
           logEvent({
             event_name: AuthEventNames.LoginError,

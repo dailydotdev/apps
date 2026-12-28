@@ -21,6 +21,7 @@ jest.mock('../lib/func', () => ({
 
 jest.mock('../lib/ios', () => ({
   ...jest.requireActual('../lib/ios'),
+  messageHandlerExists: () => true,
   postWebKitMessage: jest.fn(),
 }));
 
@@ -138,6 +139,28 @@ it('restores the subscription when remounting with the cached SDK', async () => 
 
   await waitFor(() => expect(result.current.isSubscribed).toBe(true));
   expect(OneSignal.init).toHaveBeenCalledTimes(1);
+});
+
+it('subscribes through the Android app instead of the browser', async () => {
+  const runtime = globalThis as typeof globalThis & { DailyAndroid?: unknown };
+  const postMessage = jest.fn();
+  runtime.DailyAndroid = { postMessage, supports: () => true };
+  jest.mocked(OneSignal.init).mockClear();
+
+  const { result } = renderPushContext();
+  await waitFor(() =>
+    expect(postMessage).toHaveBeenCalledWith(
+      WebKitMessageHandlers.PushUserId,
+      '"u1"',
+    ),
+  );
+  act(() => {
+    window.dispatchEvent(new CustomEvent('push-state', { detail: true }));
+  });
+
+  await waitFor(() => expect(result.current.isSubscribed).toBe(true));
+  expect(OneSignal.init).not.toHaveBeenCalled();
+  delete runtime.DailyAndroid;
 });
 
 it('waits for the native push state before reporting readiness', async () => {

@@ -158,6 +158,7 @@ export enum Origin {
   BetterAuthNativeIdToken = 'betterauth native id token',
   BetterAuthNativeIdTokenBoot = 'betterauth native id token boot',
   IOSNativeAuth = 'ios native auth',
+  AndroidNativeAuth = 'android native auth',
   BetterAuthSocialUrl = 'betterauth social url',
   AuthOneTap = 'auth one tap',
   LoginTurnstile = 'login turnstile',
