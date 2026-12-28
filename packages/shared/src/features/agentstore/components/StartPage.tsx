@@ -19,7 +19,7 @@ const StartButtons = ({ invite }: { invite?: string }): ReactElement => {
 
   return (
     <div className="flex w-full flex-col items-center gap-6 tablet:gap-10">
-      <div className="flex w-full max-w-[22rem] flex-col gap-3 tablet:max-w-[34rem] tablet:flex-row">
+      <div className="flex w-full max-w-[22rem] flex-col gap-3">
         {chatApps.map(({ id, name, mark, getUrl }) => (
           <Button
             key={id}
@@ -34,7 +34,7 @@ const StartButtons = ({ invite }: { invite?: string }): ReactElement => {
                 glyphClassName="size-4"
               />
             }
-            className="w-full tablet:flex-1"
+            className="w-full"
             onClick={() =>
               logEvent({
                 event_name: LogEvent.StartAgentstore,
