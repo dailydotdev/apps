@@ -97,7 +97,6 @@ export const AgentstoreSignup = ({
             simplified
             isLoginFlow={false}
             hideRegistrationHeadline
-            hideLoginLink
             socialSignupOnly
             signUpTitle=""
             signupProviders={signupProviders}
