@@ -216,6 +216,44 @@
   user-select: none;
 }
 
+/* A feed card in the phone app is held for its post menu, so the same goes
+   for it, and for the menu: it comes up under the finger that is still down,
+   and iOS would start selecting its rows. A tablet has no hold and keeps the
+   system's own. */
+@screen phone {
+  .ios .shell-hold,
+  .ios .shell-hold *,
+  .shell-menu-sheet,
+  .shell-menu-sheet * {
+    -webkit-touch-callout: none;
+    -webkit-user-select: none;
+    user-select: none;
+  }
+
+  @media (display-mode: standalone) and (pointer: coarse) {
+    .shell-hold,
+    .shell-hold * {
+      -webkit-touch-callout: none;
+      -webkit-user-select: none;
+      user-select: none;
+    }
+  }
+
+  /* The held card sinks until its menu opens, as the system's do. It waits
+     out a tap and the start of a scroll first. */
+  .shell-hold[data-holding] {
+    transform: scale(0.97);
+    transition: transform 350ms var(--shell-ease-interaction) 150ms;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .shell-hold[data-holding] {
+      transform: none;
+      transition: none;
+    }
+  }
+}
+
 /* A 38px square the finger can hit at 44px; neighbours sit 8px apart so
    two hit areas never overlap. */
 .shell-hit::after {
