@@ -1,7 +1,6 @@
 import type { ReactElement } from 'react';
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import classNames from 'classnames';
-import { getDayOfYear } from 'date-fns';
 import { Button, ButtonVariant, ButtonSize } from '../buttons/Button';
 import { useAuthContext } from '../../contexts/AuthContext';
 import { useSettingsContext } from '../../contexts/SettingsContext';
@@ -9,7 +8,14 @@ import { useViewSize, ViewSize } from '../../hooks/useViewSize';
 import { useLazyModal } from '../../hooks/useLazyModal';
 import { LazyModal } from '../modals/common/types';
 import { ProfilePicture, ProfileImageSize } from '../ProfilePicture';
-import { TEAM_MEMBERS } from '../../lib/team';
+import { cloudinaryPatchyFace } from '../../lib/image';
+
+// The account that answers feedback (`patchyUser` in daily-api).
+const PATCHY = {
+  username: 'dailydev_patchy',
+  name: 'Patchy',
+  image: cloudinaryPatchyFace,
+};
 
 interface FeedbackWidgetProps {
   // `fixed` (default) — floating bottom-right pill (legacy/v1 chrome).
@@ -21,12 +27,6 @@ interface FeedbackWidgetProps {
   placement?: 'fixed' | 'sidebar' | 'support';
 }
 
-const getDailyTrio = (): ReadonlyArray<(typeof TEAM_MEMBERS)[number]> => {
-  const dayOfYear = getDayOfYear(new Date());
-  const len = TEAM_MEMBERS.length;
-  return [0, 1, 2].map((i) => TEAM_MEMBERS[(dayOfYear + i) % len]);
-};
-
 export function FeedbackWidget({
   placement = 'fixed',
 }: FeedbackWidgetProps = {}): ReactElement | null {
@@ -34,7 +34,6 @@ export function FeedbackWidget({
   const { showFeedbackButton } = useSettingsContext();
   const isMobile = useViewSize(ViewSize.MobileL);
   const { openModal } = useLazyModal();
-  const dailyTrio = useMemo(getDailyTrio, []);
   const [isCompact, setIsCompact] = useState(false);
 
   // Only show for authenticated users on desktop. The fixed/sidebar
@@ -73,26 +72,20 @@ export function FeedbackWidget({
         size={ButtonSize.Small}
         className="group !h-auto w-full justify-between !gap-0 border border-border-subtlest-tertiary !bg-transparent !px-3 py-2 !text-text-secondary shadow-none hover:!bg-surface-hover hover:!text-text-primary"
         onClick={() => openModal({ type: LazyModal.Feedback })}
-        aria-label="Send feedback. Real people reply."
+        aria-label="Send feedback. Usually replies in a day."
         aria-keyshortcuts="Control+Shift+F Meta+Shift+F"
       >
         <span className="flex min-w-0 flex-col items-start overflow-hidden whitespace-nowrap leading-tight">
           <span>Feedback</span>
-          <span className="font-normal typo-caption2">Real people reply</span>
+          <span className="font-normal typo-caption2">
+            Usually replies in a day
+          </span>
         </span>
-        <span className="ml-3 flex shrink-0">
-          {dailyTrio.map((member, index) => (
-            <ProfilePicture
-              key={member.username}
-              user={member}
-              size={ProfileImageSize.Small}
-              className={classNames(
-                'border-2 border-background-default group-hover:border-surface-hover',
-                index !== 0 && '-ml-3',
-              )}
-            />
-          ))}
-        </span>
+        <ProfilePicture
+          user={PATCHY}
+          size={ProfileImageSize.Small}
+          className="ml-3 shrink-0"
+        />
       </Button>
     );
   }
@@ -105,7 +98,7 @@ export function FeedbackWidget({
       // (see `sponsorStripOffset`), so this is the usual 1rem everywhere else.
       className="group fixed bottom-[calc(1rem_+_var(--sponsor-strip-height,0px))] right-4 z-max !h-auto !gap-0 !px-3 py-1.5 shadow-2 [&[inert]]:hidden [[inert]_&]:hidden"
       onClick={() => openModal({ type: LazyModal.Feedback })}
-      aria-label="Send feedback. Real people reply."
+      aria-label="Send feedback. Usually replies in a day."
       aria-keyshortcuts="Control+Shift+F Meta+Shift+F"
     >
       <span
@@ -118,21 +111,11 @@ export function FeedbackWidget({
         )}
       >
         <span>Feedback</span>
-        <span className="font-normal typo-caption2">Real people reply</span>
+        <span className="font-normal typo-caption2">
+          Usually replies in a day
+        </span>
       </span>
-      <span className="flex">
-        {dailyTrio.map((member, index) => (
-          <ProfilePicture
-            key={member.username}
-            user={member}
-            size={ProfileImageSize.Medium}
-            className={classNames(
-              'border-2 border-text-primary',
-              index !== 0 && '-ml-4',
-            )}
-          />
-        ))}
-      </span>
+      <ProfilePicture user={PATCHY} size={ProfileImageSize.Medium} />
     </Button>
   );
 }
