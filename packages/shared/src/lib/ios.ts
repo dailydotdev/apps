@@ -2,6 +2,8 @@ import { isIOSNative } from './func';
 
 export enum WebKitMessageHandlers {
   NativeAuth = 'native-auth',
+  SessionHandoff = 'session-handoff',
+  SessionHandoffDone = 'session-handoff-done',
   UpdateUserId = 'update-user-id',
   TrackEvent = 'track-event',
 

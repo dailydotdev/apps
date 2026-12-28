@@ -4,13 +4,13 @@ import { useMutation } from '@tanstack/react-query';
 import AuthContext from '../contexts/AuthContext';
 import type { RegistrationError, RegistrationParameters } from '../lib/auth';
 import {
-  iosNativeAuth,
+  requestNativeAuth,
   isNativeAuthSupported,
   AuthEventNames,
 } from '../lib/auth';
 import {
   betterAuthSignUp,
-  betterAuthSignInWithIdToken,
+  betterAuthSignInNatively,
   getBetterAuthErrorMessage,
   getBetterAuthSignUpErrorField,
   getBetterAuthSocialRedirectData,
@@ -175,16 +175,15 @@ const useRegistration = ({
     const additionalData = { timezone, signupIntent };
 
     if (isNativeAuthSupported(provider)) {
-      const res = await iosNativeAuth(provider);
+      const res = await requestNativeAuth(provider, { signupIntent });
       if (!res) {
         return;
       }
-      const result = await betterAuthSignInWithIdToken({
-        provider: provider.toLowerCase(),
-        token: res.token,
-        nonce: res.nonce,
+      const result = await betterAuthSignInNatively(
+        provider,
+        res,
         additionalData,
-      });
+      );
       if (result.error) {
         logEvent({
           event_name: AuthEventNames.RegistrationError,

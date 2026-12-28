@@ -120,6 +120,11 @@ export const isIOSNative = (): boolean => {
   );
 };
 
+// The Android app that wraps the webapp in a web view. The one before it was
+// Chrome in disguise: it has no bridge, and boot's `isAndroidApp` covers both.
+export const isAndroidNative = (): boolean =>
+  !!(globalThis as { DailyAndroid?: unknown }).DailyAndroid;
+
 const metaInAppBrowserMatch = /FBAN|FBAV|FB_IAB|Instagram/i;
 
 export const isAndroidMetaInAppBrowser = (): boolean => {

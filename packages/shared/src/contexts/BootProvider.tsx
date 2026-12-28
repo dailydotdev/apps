@@ -23,6 +23,7 @@ import { useHostStatus } from '../hooks/useHostPermissionStatus';
 import {
   checkIsExtension,
   getDailyClientPlatform,
+  isAndroidNative,
   isIOSNative,
 } from '../lib/func';
 import type { ApiErrorResult } from '../graphql/common';
@@ -319,7 +320,9 @@ export const BootDataProvider = ({
       let updatedData = {
         ...updatedBootData,
         isAndroidApp:
-          cachedData?.isAndroidApp || Boolean(params.get('android')),
+          cachedData?.isAndroidApp ||
+          Boolean(params.get('android')) ||
+          isAndroidNative(),
       };
 
       if (update) {
