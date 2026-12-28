@@ -5,7 +5,17 @@ import NextLink from 'next/link';
 import type { ComponentProps, ReactElement, ReactNode } from 'react';
 import React, { isValidElement } from 'react';
 
-interface LinkProps extends NextLinkProps {
+// legacyBehavior never calls these: they belong on the `a` inside.
+type DroppedHandler =
+  | 'onClick'
+  | 'onMouseEnter'
+  | 'onTouchStart'
+  | 'onNavigate';
+
+interface LinkProps
+  extends
+    Omit<NextLinkProps, DroppedHandler>,
+    Partial<Record<DroppedHandler, never>> {
   children?: ReactElement | ReactNode | string;
 }
 

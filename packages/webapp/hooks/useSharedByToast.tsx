@@ -63,7 +63,7 @@ const useSharedByToast = (): void => {
       hasShownToast.current = true;
       displayToast(
         <div className="flex items-center gap-4">
-          <Link href={`/${user.username}`}>
+          <Link href={`/${user.username || user.id}`}>
             <a className="flex items-center gap-2">
               <ProfilePicture user={user} size={ProfileImageSize.Medium} />
               <span>

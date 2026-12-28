@@ -13,7 +13,8 @@
       "specifier": "eslint-plugin-import"
     },
     "./oxlint-plugins/eslint-compat.mjs",
-    "./oxlint-plugins/page-weight.mjs"
+    "./oxlint-plugins/page-weight.mjs",
+    "./oxlint-plugins/links.mjs"
   ],
   "categories": {
     "correctness": "off"
@@ -630,6 +631,8 @@
         ]
       }
     ],
+    "links/no-trigger-around-link": "error",
+    "links/username-fallback": "error",
     "no-restricted-properties": [
       "error",
       {

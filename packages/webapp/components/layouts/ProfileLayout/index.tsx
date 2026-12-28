@@ -74,7 +74,7 @@ export const getProfileSeoDefaults = (
     title: profileSeoTitles.title,
     description: user.bio ? user.bio : `Check out ${user.name}'s profile`,
     // Intentionally canonicalize profile surfaces to the main username URL.
-    canonical: `${appOrigin}/${user.username}`,
+    canonical: `${appOrigin}/${user.username || user.id}`,
     twitter: {
       handle: getTwitterHandle(user),
     },

@@ -77,7 +77,7 @@ export const useStreakGoalCelebration = (): ((current?: number) => boolean) => {
       logEvent({
         event_name: LogEvent.HitStreakGoal,
         target_type: TargetType.StreakGoal,
-        target_id: goal,
+        target_id: String(goal),
         extra: JSON.stringify({ goal }),
       });
 
