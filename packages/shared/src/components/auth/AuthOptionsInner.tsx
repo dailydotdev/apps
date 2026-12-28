@@ -12,6 +12,7 @@ import {
   isNativeAuthSupported,
   AuthEventNames,
   AuthEvent,
+  AuthTriggers,
   autoProfileTriggers,
   isStartupsAuthTrigger,
 } from '../../lib/auth';
@@ -880,6 +881,7 @@ function AuthOptionsInner({
     !isNativeAuthSupported('google') &&
     hasLoggedAuthOpen &&
     !isEmailLogin &&
+    trigger !== AuthTriggers.Agentstore &&
     (activeDisplay === AuthDisplay.Default ||
       activeDisplay === AuthDisplay.OnboardingSignup);
   useGoogleOneTap({
