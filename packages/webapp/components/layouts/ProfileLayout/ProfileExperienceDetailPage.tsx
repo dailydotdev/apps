@@ -65,7 +65,7 @@ export function ProfileExperienceDetailPage({
       <div className="tablet:rounded-16 tablet:border tablet:border-border-subtlest-tertiary">
         {!isPhone && (
           <header className="hidden h-14 items-center gap-1 border-b border-border-subtlest-tertiary px-4 tablet:flex">
-            <Link href={`${webappUrl}${user.username}`} passHref>
+            <Link href={`${webappUrl}${user.username || user.id}`} passHref>
               <Button
                 size={ButtonSize.Small}
                 icon={<MoveToIcon className="rotate-180" />}

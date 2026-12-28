@@ -25,7 +25,7 @@ import { Loader } from '../Loader';
 import { webappUrl } from '../../lib/constants';
 
 const GifterProfile = ({ gifter }: { gifter: UserShortProfile }) => (
-  <Link href={`/${gifter.username}`} passHref>
+  <Link href={`/${gifter.username || gifter.id}`} passHref>
     <a
       className="flex items-center gap-2"
       title={`View ${gifter.username}'s profile`}

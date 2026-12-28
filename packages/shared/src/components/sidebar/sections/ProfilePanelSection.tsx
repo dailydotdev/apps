@@ -54,7 +54,7 @@ export const ProfilePanelSection = ({
   // look as the Explore/Squads rows) whenever you're on your profile page or
   // any of its sub-pages — mirrors how the rail resolves the Profile tab.
   const currentPath = (router?.asPath || '').split('?')[0];
-  const profileBase = user?.username ? `/${user.username}` : null;
+  const profileBase = user ? `/${user.username || user.id}` : null;
   const isProfileActive =
     !!profileBase &&
     (currentPath === profileBase || currentPath.startsWith(`${profileBase}/`));

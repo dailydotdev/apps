@@ -1208,7 +1208,7 @@ export const SidebarDesktopV2 = ({
     // Profile panel — the avatar navigates here, so it must resolve back to
     // Profile (otherwise the optimistic pending category never clears).
     const path = activePage.split('?')[0];
-    const ownProfileBase = user?.username ? `/${user.username}` : null;
+    const ownProfileBase = user ? `/${user.username || user.id}` : null;
     if (
       isLoggedIn &&
       ownProfileBase &&
@@ -1220,7 +1220,7 @@ export const SidebarDesktopV2 = ({
       return SidebarCategory.Main;
     }
     return getSidebarCategoryForPath(activePage);
-  }, [activePage, isFeedPage, isLoggedIn, user?.username]);
+  }, [activePage, isFeedPage, isLoggedIn, user]);
 
   // Opening a single post (`/posts/[id]`) shouldn't change the sidebar context
   // — the panel behind the post page keeps whatever you came from (History,
@@ -1492,7 +1492,7 @@ export const SidebarDesktopV2 = ({
     if (!user) {
       return;
     }
-    const targetPath = `${webappUrl}${user.username}`;
+    const targetPath = `${webappUrl}${user.username || user.id}`;
     Promise.resolve(router.push(targetPath)).catch(() => undefined);
   }, [router, user]);
 
