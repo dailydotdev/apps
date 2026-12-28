@@ -28,7 +28,15 @@ import {
 import { Checkbox } from '@dailydotdev/shared/src/components/fields/Checkbox';
 import { noindexSeoProps } from '../../next-seo';
 
-const OPTIONAL_SCOPES = ['write', 'reading_history', 'offline_access'];
+const OPTIONAL_SCOPES = [
+  'write',
+  'publish',
+  'reading_history',
+  'offline_access',
+];
+
+// Off until the person turns them on
+const OPT_IN_SCOPES = ['publish', 'reading_history'];
 
 const scopeDescriptions: Record<string, string> = {
   openid: 'Know who you are on daily.dev',
@@ -36,6 +44,8 @@ const scopeDescriptions: Record<string, string> = {
   read: 'Read content on daily.dev, like feeds, posts, comments and search, and your personal data: profile, bookmarks, custom feeds, followed and blocked tags and sources, notifications, tech stack and experiences',
   write:
     'Make changes on your behalf, like bookmarking posts and updating your feed settings',
+  publish:
+    'Publish posts as you on your profile and in your Squads, and edit or delete your posts',
   offline_access:
     "Stay connected when you're not using the app (refresh token)",
   reading_history:
@@ -59,9 +69,7 @@ const OAuthConsentPage = (): ReactElement => {
   const { showLogin, user, isAuthReady } = useAuthContext();
   const { logEvent } = useLogContext();
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const [declinedScopes, setDeclinedScopes] = useState<string[]>([
-    'reading_history',
-  ]);
+  const [declinedScopes, setDeclinedScopes] = useState<string[]>(OPT_IN_SCOPES);
   const [consentError, setConsentError] = useState<string>();
   const clientId = getFirstQueryParam(query.client_id);
   const requestedScopes = (getFirstQueryParam(query.scope) ?? '')

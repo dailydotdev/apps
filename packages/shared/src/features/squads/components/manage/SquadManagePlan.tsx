@@ -478,14 +478,14 @@ const SeatRowsLoading = (): ReactElement => (
 
 const getSeatsCopy = (left: number, isEnterprise: boolean): string => {
   if (left <= 0) {
-    return 'Seats can post and boost through the API. Every seat is taken, so remove one to give it to someone else.';
+    return 'Seats can read the weekly intel and spend the boost credits. Every seat is taken, so remove one to give it to someone else.';
   }
 
   const who = isEnterprise
     ? 'Every admin and moderator gets one by default.'
     : 'Give them to the admins and moderators who run the page.';
 
-  return `Seats can post and boost through the API. ${who} ${
+  return `Seats can read the weekly intel and spend the boost credits. ${who} ${
     left === 1 ? '1 seat left.' : `${left} seats left.`
   }`;
 };
