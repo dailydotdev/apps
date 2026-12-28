@@ -1,4 +1,10 @@
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import React, {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
 import type { ReactElement } from 'react';
 import {
   Typography,
@@ -69,7 +75,10 @@ const resolveAppIconPreview = (name: string): string => {
   return appIconPreviewMap[resolved] ?? cloudinaryAppIconMain;
 };
 
+const sectionId = 'app-icon';
+
 export const IOSIconPicker = (): ReactElement => {
+  const sectionRef = useRef<HTMLDivElement>(null);
   const [appIcons, setAppIcons] = useState<AppIconOption[]>([]);
   const [selectedIcon, setSelectedIcon] = useState<string | null>(null);
   const [supportsAlternateIcons, setSupportsAlternateIcons] = useState(false);
@@ -203,8 +212,21 @@ export const IOSIconPicker = (): ReactElement => {
     };
   }, [handleAppIconError, handleAppIconResult, requestAppIcons]);
 
+  // The section loads after the page, too late for the browser to find it from
+  // the address (the iOS app's Change App Icon quick action).
+  const hasIcons = appIcons.length > 0;
+  useEffect(() => {
+    if (hasIcons && window.location.hash === `#${sectionId}`) {
+      sectionRef.current?.scrollIntoView({ block: 'start' });
+    }
+  }, [hasIcons]);
+
   return (
-    <FlexCol className="gap-2">
+    <FlexCol
+      ref={sectionRef}
+      id={sectionId}
+      className="scroll-mt-[calc(var(--shell-top,0px)+1rem)] gap-2"
+    >
       <Typography bold type={TypographyType.Subhead}>
         App icon
       </Typography>
