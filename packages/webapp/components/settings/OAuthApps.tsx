@@ -378,7 +378,11 @@ const OAuthClientListItem = ({
         <AppLogo src={client.logo_uri} />
         <div className="flex min-w-0 flex-1 flex-col gap-1">
           <div className="flex min-w-0 items-center gap-2">
-            <Typography type={TypographyType.Body} bold className="truncate">
+            <Typography
+              type={TypographyType.Body}
+              bold
+              className="shrink truncate"
+            >
               {client.client_name || client.client_id}
             </Typography>
             {client.disabled && (
@@ -388,7 +392,7 @@ const OAuthClientListItem = ({
             )}
           </div>
           <div className="flex min-w-0 items-center gap-1 text-text-tertiary typo-footnote">
-            <code className="truncate">{client.client_id}</code>
+            <code className="shrink truncate">{client.client_id}</code>
             <Button
               variant={ButtonVariant.Tertiary}
               size={ButtonSize.XSmall}

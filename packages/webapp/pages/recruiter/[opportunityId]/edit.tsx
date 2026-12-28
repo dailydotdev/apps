@@ -119,7 +119,7 @@ function EditPageContent(): ReactElement {
         error.response?.errors?.[0]?.extensions?.code ===
         ApiError.PaymentRequired
       ) {
-        if (opportunity?.organization?.recruiterTotalSeats > 0) {
+        if ((opportunity?.organization?.recruiterTotalSeats ?? 0) > 0) {
           displayToast('You need more seats to publish this job.');
 
           openModal({
@@ -217,7 +217,7 @@ function EditPageContent(): ReactElement {
   const isSaveDisabled =
     isSaving || isPendingOpportunityState || hasIncompleteFields;
 
-  if (isLoading || !opportunity || isCheckingPayment) {
+  if (isLoading || !opportunity || !liveOpportunity || isCheckingPayment) {
     return (
       <div className="flex flex-1 items-center justify-center">
         <Loader />
@@ -236,11 +236,11 @@ function EditPageContent(): ReactElement {
               <HeaderLogo isRecruiter href="/recruiter" />
               <div className="mx-2 h-6 w-px bg-border-subtlest-tertiary" />
 
-              <div className="flex min-w-0 items-center gap-2">
+              <div className="flex min-w-0 shrink items-center gap-2">
                 <Typography
                   type={TypographyType.Body}
                   color={TypographyColor.Primary}
-                  className="truncate"
+                  className="shrink truncate"
                   bold
                 >
                   {form.watch('title') || opportunity.title || 'Untitled Job'}
@@ -332,14 +332,14 @@ function EditPageContent(): ReactElement {
       <div className="flex flex-1 flex-col">
         {/* Header */}
         <header className="sticky top-0 z-header flex h-14 items-center justify-between gap-2 border-b border-border-subtlest-tertiary bg-background-default px-4">
-          <div className="flex min-w-0 items-center gap-2">
+          <div className="flex min-w-0 shrink items-center gap-2">
             <HeaderLogo isRecruiter href="/recruiter" />
             <div className="mx-2 h-6 w-px bg-border-subtlest-tertiary" />
 
             <Typography
               type={TypographyType.Callout}
               color={TypographyColor.Primary}
-              className="truncate"
+              className="shrink truncate"
               bold
             >
               {form.watch('title') || opportunity.title || 'Untitled'}

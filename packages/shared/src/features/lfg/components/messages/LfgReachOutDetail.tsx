@@ -437,7 +437,7 @@ export const LfgReachOutDetail = ({
           sender && (
             <span className="flex min-w-0 items-center gap-2">
               <ProfilePicture user={sender} size={ProfileImageSize.Small} />
-              <span className="truncate">{sender.name}</span>
+              <span className="shrink truncate">{sender.name}</span>
             </span>
           )
         }
@@ -458,7 +458,7 @@ export const LfgReachOutDetail = ({
           <Link href={sender.permalink} passHref>
             <a className="flex min-w-0 flex-1 items-center gap-2">
               <ProfilePicture user={sender} size={ProfileImageSize.Medium} />
-              <FlexCol className="min-w-0">
+              <FlexCol className="min-w-0 shrink">
                 <span className="flex items-center gap-1">
                   <Typography type={TypographyType.Callout} bold truncate>
                     {sender.name}

@@ -101,7 +101,7 @@ export function BookmarkRow({
                     secondary
                   />
                 )}
-                <span className="truncate">{meta}</span>
+                <span className="shrink truncate">{meta}</span>
               </span>
             )}
             {note && (

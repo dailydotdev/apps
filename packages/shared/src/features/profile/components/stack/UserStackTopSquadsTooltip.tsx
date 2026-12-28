@@ -38,7 +38,7 @@ const ToolHeader = ({
         url={toolUrl}
         className="size-8 rounded-8 bg-surface-hover typo-footnote"
       />
-      <div className="flex min-w-0 flex-col">
+      <div className="flex min-w-0 shrink flex-col">
         <Typography
           type={TypographyType.Callout}
           color={TypographyColor.Primary}

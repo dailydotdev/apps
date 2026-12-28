@@ -82,7 +82,7 @@ export function RepostListItem({
               </a>
             </Link>
           ) : (
-            <span className="truncate text-text-secondary typo-callout">
+            <span className="shrink truncate text-text-secondary typo-callout">
               {source.name}
             </span>
           )}

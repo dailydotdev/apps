@@ -120,7 +120,7 @@ function CardActionComponent(
       {hasContent && (
         <span className="card-action-content inline-flex min-w-0 items-center gap-1 font-medium tabular-nums typo-footnote">
           {showLabel && (
-            <span className="card-action-label truncate">{label}</span>
+            <span className="card-action-label shrink truncate">{label}</span>
           )}
           {showCount && <InteractionCounter value={count ?? 0} />}
         </span>

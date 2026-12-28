@@ -276,6 +276,7 @@ export const RecruiterJobLinkModal = ({
           <div className="flex items-center justify-center gap-2">
             <ShieldIcon className="text-text-secondary" />
             <Typography
+              className="shrink"
               type={TypographyType.Subhead}
               color={TypographyColor.Tertiary}
               center

@@ -13,7 +13,8 @@
       "specifier": "eslint-plugin-import"
     },
     "./oxlint-plugins/eslint-compat.mjs",
-    "./oxlint-plugins/page-weight.mjs"
+    "./oxlint-plugins/page-weight.mjs",
+    "./oxlint-plugins/flex-shrink.mjs"
   ],
   "categories": {
     "correctness": "off"
@@ -630,6 +631,7 @@
         ]
       }
     ],
+    "flex-shrink/overflow": "error",
     "no-restricted-properties": [
       "error",
       {

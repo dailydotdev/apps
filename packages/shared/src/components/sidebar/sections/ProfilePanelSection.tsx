@@ -147,7 +147,7 @@ export const ProfilePanelSection = ({
                 size={ProfileImageSize.Medium}
                 className="!rounded-10 border-background-default"
               />
-              <div className="flex min-w-0 items-center gap-1">
+              <div className="flex min-w-0 shrink items-center gap-1">
                 <Typography
                   type={TypographyType.Subhead}
                   color={TypographyColor.Primary}

@@ -115,7 +115,7 @@ const IdentityRow = ({ identity }: { identity: Identity }): ReactElement => {
   return (
     <div className="flex min-w-0 flex-1 items-center gap-4">
       <IdentityAvatar identity={identity} shape={avatarShape} />
-      <span className="flex items-baseline gap-2 truncate text-[28px] text-text-secondary">
+      <span className="flex shrink items-baseline gap-2 truncate text-[28px] text-text-secondary">
         <strong className="font-bold text-text-primary">{identity.name}</strong>
         {!!identity.label && <span>{identity.label}</span>}
         {!!identity.meta && <span>· {identity.meta}</span>}
