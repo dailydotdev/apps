@@ -550,6 +550,7 @@ export enum LogEvent {
   // Start Brief
   ImpressionBrief = 'impression brief',
   ClickBrief = 'click brief',
+  ListenBrief = 'listen brief',
   StartBriefPurchase = 'start brief purchase',
   BriefPaywall = 'brief paywall',
   // End Brief

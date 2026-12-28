@@ -26,6 +26,7 @@ export enum WebKitMessageHandlers {
   StatusBar = 'status-bar',
   NavState = 'nav-state',
   Reading = 'reading',
+  BriefAudio = 'brief-audio',
 
   RequestTracking = 'request-tracking',
 
