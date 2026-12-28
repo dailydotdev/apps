@@ -74,7 +74,7 @@ const getFeedLabel = (label: string, link: string) => (
       target="_blank"
       href={link}
       icon={<OpenLinkIcon />}
-      aria-label={`Learn more about ${label}`}
+      aria-label="Open feed"
     />
   </span>
 );

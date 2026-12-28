@@ -40,7 +40,7 @@ export function ModalTabs({
             onClick={() => onClick(tabTitle)}
             type="button"
             role="tab"
-            aria-selected={tab === activeView}
+            aria-selected={tabTitle === activeView}
           >
             {tabTitle}
             {tabTitle === activeView && (
