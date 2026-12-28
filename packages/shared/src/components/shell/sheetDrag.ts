@@ -66,8 +66,9 @@ export const attachSheetDrag = (
     endSettle();
     panel.removeAttribute('data-dragging');
     // A tick when the sheet lands on the other stop, as the system's own
-    // sheets have; falling back to where it was is silent.
-    if (expanded !== startedExpanded) {
+    // sheets have; falling back to where it was, or having nowhere to go,
+    // is silent.
+    if (expanded !== startedExpanded && fullHeight - restHeight > 1) {
       playHaptic();
     }
     style.transition = `height ${motion.snap}ms ${motion.interaction}, transform ${motion.snap}ms ${motion.interaction}, padding-top ${motion.snap}ms ${motion.interaction}`;

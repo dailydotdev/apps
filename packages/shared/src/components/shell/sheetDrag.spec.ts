@@ -138,9 +138,16 @@ describe('attachSheetDrag', () => {
     expect(panel).toHaveAttribute('data-expanded', 'true');
     expect(playHaptic).toHaveBeenCalledTimes(1);
 
-    panel.removeAttribute('data-expanded');
+    drag(410);
+    expect(panel).toHaveAttribute('data-expanded', 'true');
+    expect(playHaptic).toHaveBeenCalledTimes(1);
+
     drag(640);
+    expect(panel).not.toHaveAttribute('data-expanded');
     expect(playHaptic).toHaveBeenCalledTimes(2);
+
+    drag(640);
+    expect(playHaptic).toHaveBeenCalledTimes(3);
     detach();
   });
 });
