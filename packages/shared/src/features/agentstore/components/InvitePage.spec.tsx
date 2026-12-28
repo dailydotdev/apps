@@ -66,7 +66,7 @@ describe('adding Agentstore to Claude', () => {
 
     expect(screen.getByRole('link', { name: /Add to Claude/ })).toHaveAttribute(
       'href',
-      'https://claude.ai/customize/connectors?modal=add-custom-connector&connectorName=Agentstore&connectorUrl=https%3A%2F%2Fapi.daily.dev%2Fmcp%2Fagentstore',
+      'https://claude.ai/customize/connectors?modal=add-custom-connector&connectorName=Agentstore&connectorUrl=https%3A%2F%2Fapi.daily.dev%2Fmcp%2Fagentstore%3Fsignin%3D1',
     );
     expect(
       screen.getByRole('link', { name: /Start in a new chat/ }),
