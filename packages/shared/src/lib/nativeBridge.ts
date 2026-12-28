@@ -5,9 +5,9 @@ import {
   WebKitMessageHandlers,
 } from './ios';
 
-// The Android wrapper has no bridge yet. When it ships one it is a
-// JavascriptInterface named DailyAndroid taking the same messages as the iOS
-// handlers, and answering which of them it handles.
+// The Android app injects DailyAndroid, which takes the same messages as the
+// iOS handlers and answers which of them it handles. The app before it has no
+// bridge at all.
 interface AndroidBridge {
   postMessage: (name: string, payload: string) => void;
   supports?: (name: string) => boolean;

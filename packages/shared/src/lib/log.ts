@@ -158,6 +158,7 @@ export enum Origin {
   BetterAuthNativeIdToken = 'betterauth native id token',
   BetterAuthNativeIdTokenBoot = 'betterauth native id token boot',
   IOSNativeAuth = 'ios native auth',
+  AndroidNativeAuth = 'android native auth',
   BetterAuthSocialUrl = 'betterauth social url',
   AuthOneTap = 'auth one tap',
   LoginTurnstile = 'login turnstile',
@@ -499,10 +500,6 @@ export enum LogEvent {
   ClickPickPost = 'click pick post',
   ClickMakeYourPicks = 'click make your picks',
   ClickAddToPicks = 'click add to picks',
-  // The home feed card: a nudge to make picks, or the live list's opens
-  ImpressionPicksHero = 'impression picks hero',
-  ClickPicksHero = 'click picks hero',
-  DismissPicksHero = 'dismiss picks hero',
   // End Weekly picks
   // The creator copied a link to, or downloaded the card of, one of their
   // achievements. Records the action, not that anything was posted anywhere.

@@ -8,7 +8,7 @@ import { Tab, TabContainer } from '../tabs/TabContainer';
 import type { RegistrationFormValues } from './RegistrationForm';
 import type { RegistrationError } from '../../lib/auth';
 import {
-  iosNativeAuth,
+  requestNativeAuth,
   isNativeAuthSupported,
   AuthEventNames,
   AuthEvent,
@@ -17,7 +17,7 @@ import {
 } from '../../lib/auth';
 import {
   getBetterAuthErrorMessage,
-  betterAuthSignInWithIdToken,
+  betterAuthSignInNatively,
   betterAuthOneTapCallback,
   betterAuthSendVerificationOTP,
   betterAuthVerifyEmailOTP,
@@ -42,6 +42,7 @@ import {
   checkIsExtension,
   getChromeIntentUrl,
   isAndroidMetaInAppBrowser,
+  isAndroidNative,
   isIOSNative,
   shouldUseSocialAuthPopup,
 } from '../../lib/func';
@@ -712,9 +713,10 @@ function AuthOptionsInner({
       // Why native sign-in ended without a token, when the app says so or
       // never answers. A cancel is the user's choice and stays quiet.
       let nativeFailure: { error: string; code?: string } | undefined;
-      const res = await iosNativeAuth(provider, {
+      const res = await requestNativeAuth(provider, {
+        signupIntent,
         onTimeout: () => {
-          nativeFailure = { error: 'No reply from the iOS app' };
+          nativeFailure = { error: 'No reply from the app' };
         },
         onFailure: ({ error, code, cancelled }) => {
           if (!cancelled) {
@@ -730,19 +732,20 @@ function AuthOptionsInner({
             extra: JSON.stringify({
               provider,
               ...nativeFailure,
-              origin: Origin.IOSNativeAuth,
+              origin: isAndroidNative()
+                ? Origin.AndroidNativeAuth
+                : Origin.IOSNativeAuth,
             }),
           });
           onSocialError(SOCIAL_AUTH_RETRY_MESSAGE);
         }
         return;
       }
-      const result = await betterAuthSignInWithIdToken({
-        provider: provider.toLowerCase(),
-        token: res.token,
-        nonce: res.nonce,
+      const result = await betterAuthSignInNatively(
+        provider,
+        res,
         additionalData,
-      });
+      );
       if (result.error) {
         logEvent({
           event_name: authErrorEventName,

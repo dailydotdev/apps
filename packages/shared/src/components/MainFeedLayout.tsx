@@ -100,8 +100,7 @@ import { isDevelopment, isProductionAPI, webappUrl } from '../lib/constants';
 import { checkIsExtension } from '../lib/func';
 import { useTrackQuestClientEvent } from '../hooks/useTrackQuestClientEvent';
 import { useLaptopLayout } from '../hooks/layout/useLaptopLayout';
-import { WeeklyPicksHero } from './picks/WeeklyPicksHero';
-import { useWeeklyPicksHero } from '../hooks/picks/useWeeklyPicksHero';
+import { useReadingReminderFeedHold } from '../hooks/notifications/useReadingReminderHero';
 import SearchMobileFiltersButton from './search/SearchMobileFiltersButton';
 
 import { ExploreSortMenu } from './shell/ExploreSortMenu';
@@ -421,10 +420,9 @@ export default function MainFeedLayout({
     [showExploreChips, exploreCategories, feeds],
   );
 
-  // The card sits above the feed, so the feed waits for its verdict the way
-  // it waits for the flags: painted once, in its final place.
-  const picksHero = useWeeklyPicksHero({ enabled: isHomePage });
-  const isAwaitingPicksHero = isHomePage && !picksHero.isSettled;
+  // The reading reminder sits above the feed, so the feed waits for its
+  // verdict the way it waits for the flags: painted once, in its final place.
+  const isAwaitingReminder = useReadingReminderFeedHold(isHomePage);
   const homeTabGapClassName =
     isHomeTabFeed && !isExtension && 'pt-2 tablet:pt-0';
   const { isSearchPageLaptop } = useSearchResultsLayout();
@@ -1035,19 +1033,18 @@ export default function MainFeedLayout({
             query={searchQuery}
           />
         )}
-        {isHomePage && <WeeklyPicksHero hero={picksHero} />}
         {feedProps && (
           <Feed
             {...feedProps}
             shortcuts={shortcuts}
             topContent={chipsTopContent}
             // This placement logs an impression, so it is held while the
-            // picks card decides, and the two land together.
-            disableTopHero={isAwaitingPicksHero}
+            // reading reminder decides, and the two land together.
+            disableTopHero={isAwaitingReminder}
             className={classNames(
               !isFinder && gutterClassName,
               homeTabGapClassName,
-              isAwaitingPicksHero && 'invisible',
+              isAwaitingReminder && 'invisible',
             )}
           />
         )}
@@ -1057,7 +1054,7 @@ export default function MainFeedLayout({
             className={classNames(
               !isFinder && gutterClassName,
               homeTabGapClassName,
-              isAwaitingPicksHero && 'invisible',
+              isAwaitingReminder && 'invisible',
             )}
           />
         )}
