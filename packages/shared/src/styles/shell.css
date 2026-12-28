@@ -208,9 +208,12 @@
 
 /* The bar's track is dragged along, so a held finger must stay a pointer:
    no link callout or preview on a long press (iOS Safari cancels the touch
-   to show it) and nothing to select. */
+   to show it) and nothing to select. A feed card in the app is held for its
+   post menu, so the same goes for it. */
 .shell-drag,
-.shell-drag * {
+.shell-drag *,
+.shell-hold,
+.shell-hold * {
   -webkit-touch-callout: none;
   -webkit-user-select: none;
   user-select: none;

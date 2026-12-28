@@ -16,6 +16,10 @@ import { useFeedPreviewMode, useBookmarkProvider } from '../../../../hooks';
 import { TypeLabel } from './TypeLabel';
 import { bookmarkProviderListBg } from '../../../../styles/custom';
 import { BookmarkNoteStrip } from '../../../bookmark/BookmarkNoteStrip';
+import {
+  CardMenuContext,
+  useCardHold,
+} from '../../../../hooks/feed/useCardHold';
 
 interface FeedItemContainerProps {
   flagProps?: FlagProps;
@@ -59,16 +63,19 @@ function FeedItemContainer(
   const typeLabelValue = adAttribution ?? type;
   const showTypeLabel = !!typeLabelValue;
   const [focus, setFocus] = useState(false);
+  const { menuRef, isHoldable, holdProps } = useCardHold();
 
   return (
     <ListCard
       {...domProps}
+      {...holdProps}
       data-testid="postItem"
       data-feed-item
       ref={ref}
       className={classNames(
         domProps?.className,
         focus && 'bg-surface-float',
+        isHoldable && 'shell-hold',
         highlightBookmarkedPost &&
           '!border-action-bookmark-active hover:!border-action-bookmark-default',
       )}
@@ -104,7 +111,9 @@ function FeedItemContainer(
           )}
         </fieldset>
       )}
-      {children}
+      <CardMenuContext.Provider value={menuRef}>
+        {children}
+      </CardMenuContext.Provider>
       {!!bookmarkNote && (
         <BookmarkNoteStrip note={bookmarkNote} className="mt-3" />
       )}
