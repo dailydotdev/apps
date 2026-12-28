@@ -29,7 +29,7 @@ export const getServerSideProps: GetServerSideProps<
     const sender = await getAgentstoreInviteSender(id);
     const title = `${sender.name.trim().split(/\s+/)[0]} invited you to Agentstore`;
     const description =
-      'Get the most out of your AI, with free Agents that are each great at one job';
+      'Get the most out of your AI with your own team of Agents, for free';
 
     return {
       props: {
