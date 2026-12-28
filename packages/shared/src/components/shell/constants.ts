@@ -7,6 +7,8 @@ export const swipe = {
   coneRatio: 2,
   velocity: 0.3,
   velocityDistance: 32,
+  // How far in from a side a touch still belongs to the system's own gesture.
+  edge: 32,
 };
 
 // A release settles on a light spring (320/24): one small overshoot, then

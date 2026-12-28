@@ -169,9 +169,9 @@ interface ChangeRowProps {
   isConfirming: boolean;
   canUndo: boolean;
   /** Takes focus when the button the reader used goes away. */
-  buttonRef: RefObject<HTMLButtonElement>;
+  buttonRef: RefObject<HTMLButtonElement | null>;
   /** Takes focus after a change with no undo. */
-  appliedRef: RefObject<HTMLSpanElement>;
+  appliedRef: RefObject<HTMLSpanElement | null>;
   onApply: () => void;
   onConfirm: (isConfirming: boolean) => void;
   onUndo: () => void;
@@ -621,6 +621,7 @@ export const WhatsOffBox = ({
     // Escape from the input or any button in the answer closes it.
     // eslint-disable-next-line jsx-a11y/no-static-element-interactions
     <div
+      data-keeps-page={isOpen || !!value || undefined}
       className={classNames(
         'flex w-full max-w-[40rem] flex-col overflow-hidden rounded-16 border border-border-subtlest-tertiary bg-background-popover shadow-2',
         className,

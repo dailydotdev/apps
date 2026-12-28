@@ -1,3 +1,4 @@
+import { playHaptic } from '../../lib/nativeBridge';
 import { motion } from './constants';
 
 // A bottom sheet is under the finger the whole time: it rides down 1:1,
@@ -64,6 +65,12 @@ export const attachSheetDrag = (
   const settleTo = (expanded: boolean) => {
     endSettle();
     panel.removeAttribute('data-dragging');
+    // A tick when the sheet lands on the other stop, as the system's own
+    // sheets have; falling back to where it was, or having nowhere to go,
+    // is silent.
+    if (expanded !== startedExpanded && fullHeight - restHeight > 1) {
+      playHaptic();
+    }
     style.transition = `height ${motion.snap}ms ${motion.interaction}, transform ${motion.snap}ms ${motion.interaction}, padding-top ${motion.snap}ms ${motion.interaction}`;
     style.transform = '';
     // The distance left to the top; a sheet that covers the status bar pads
@@ -227,6 +234,7 @@ export const attachSheetDrag = (
     ) {
       settle();
       style.setProperty('--sheet-drag', `${Math.max(0, below)}px`);
+      playHaptic();
       onDismiss(event);
       return;
     }

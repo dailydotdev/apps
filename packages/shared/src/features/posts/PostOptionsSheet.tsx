@@ -71,8 +71,11 @@ const destructive = (option: MenuItemProps): MenuItemProps =>
 
 export const PostOptionsSheet = ({
   options,
+  title,
 }: {
   options: MenuItemProps[];
+  // Names the post when the sheet was opened by holding its card.
+  title?: string;
 }): ReactElement => {
   const [level, setLevel] = useState<Level>('root');
   const rootRef = useRef<HTMLDivElement>(null);
@@ -120,6 +123,11 @@ export const PostOptionsSheet = ({
         }}
       >
         <div ref={rootRef} className="flex w-1/2 flex-col">
+          {title && (
+            <p className="line-clamp-2 break-words px-4 pb-2 pt-3 font-bold text-text-primary typo-callout">
+              {title}
+            </p>
+          )}
           <DropdownMenuOptions options={firstLevel} />
           {notInterested.length > 0 && (
             <LevelRow

@@ -26,6 +26,7 @@ import Link from '../utilities/Link';
 import { algorithmsList } from '../layout/common';
 import type { RowItem } from './ShellRow';
 import { Segments, SheetChoice, ShellRow } from './ShellRow';
+import { useSegmentSwipe } from './useSegmentSwipe';
 
 const highlightsUrl = `${webappUrl}highlights`;
 
@@ -274,6 +275,8 @@ export function HomeSegments({ forYou }: HomeSegmentsProps = {}): ReactElement {
       });
     });
   }
+
+  useSegmentSwipe(items);
 
   return (
     <>
