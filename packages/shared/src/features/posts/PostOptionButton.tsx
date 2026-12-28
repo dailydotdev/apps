@@ -13,6 +13,7 @@ import { PostOptionsSheet } from './PostOptionsSheet';
 import { CardMenuContext } from '../../hooks/feed/useCardHold';
 import { useVotePost } from '../../hooks/vote/useVotePost';
 import { useBookmarkPost } from '../../hooks/useBookmarkPost';
+import { useSmartTitle } from '../../hooks/post/useSmartTitle';
 import {
   AddUserIcon,
   BellAddIcon,
@@ -67,9 +68,10 @@ import {
   usePostById,
 } from '../../hooks';
 import { useActiveFeedContext } from '../../contexts';
+import { useActiveFeedNameContext } from '../../contexts/ActiveFeedNameContext';
 import useFeedSettings from '../../hooks/useFeedSettings';
 import { useLogContext } from '../../contexts/LogContext';
-import { usePostLogEvent } from '../../lib/feed';
+import { feedLogExtra, usePostLogEvent } from '../../lib/feed';
 import { useFeedCardContext } from './FeedCardContext';
 import { useHidePost } from '../../hooks/post/useHidePost';
 import { useSharePost } from '../../hooks/useSharePost';
@@ -478,7 +480,17 @@ const PostOptionButtonContent = ({
 
   const { toggleUpvote } = useVotePost();
   const { toggleBookmark } = useBookmarkPost();
-  const isUpvoted = post.userState?.vote === UserVote.Up;
+  // What the card under the menu shows, not the post fetched for the menu: a
+  // vote cast before that fetch lands would leave its answer a vote behind.
+  const heldPost = {
+    ...post,
+    userState: initialPost.userState,
+    bookmarked: initialPost.bookmarked,
+  } as Post;
+  const isUpvoted = heldPost.userState?.vote === UserVote.Up;
+  const { title: heldTitle } = useSmartTitle(initialPost as Post);
+  const { feedName } = useActiveFeedNameContext();
+  const heldLogOpts = feedLogExtra(feedName ?? '');
 
   const postOptions: MenuItemProps[] = [
     // A held card shows its own actions first; the menu button sits beside
@@ -490,16 +502,24 @@ const PostOptionButtonContent = ({
             id: 'upvote',
             label: isUpvoted ? 'Remove upvote' : 'Upvote',
             action: () =>
-              toggleUpvote({ payload: post, origin: Origin.PostContextMenu }),
+              toggleUpvote({
+                payload: heldPost,
+                origin: Origin.PostContextMenu,
+                opts: heldLogOpts,
+              }),
           },
           {
             icon: (
-              <MenuIcon Icon={BookmarkIcon} secondary={!!post.bookmarked} />
+              <MenuIcon Icon={BookmarkIcon} secondary={!!heldPost.bookmarked} />
             ),
             id: 'bookmark',
-            label: post.bookmarked ? 'Remove bookmark' : 'Bookmark',
+            label: heldPost.bookmarked ? 'Remove bookmark' : 'Bookmark',
             action: () =>
-              toggleBookmark({ post, origin: Origin.PostContextMenu }),
+              toggleBookmark({
+                post: heldPost,
+                origin: Origin.PostContextMenu,
+                opts: heldLogOpts,
+              }),
           },
         ]
       : []),
@@ -1030,7 +1050,7 @@ const PostOptionButtonContent = ({
       {isPhone ? (
         <PostOptionsSheet
           options={postOptions}
-          title={isHeld ? post.title : undefined}
+          title={isHeld ? heldTitle : undefined}
         />
       ) : (
         <DropdownMenuOptions options={postOptions} />

@@ -14,6 +14,7 @@ jest.mock('../../lib/func', () => ({
 const openMenu = jest.fn();
 const openPost = jest.fn();
 const onRow = jest.fn();
+const onCardClick = jest.fn();
 
 const Menu = (): ReactElement => {
   const menuRef = useContext(CardMenuContext);
@@ -31,9 +32,9 @@ const Menu = (): ReactElement => {
 };
 
 const Card = ({ hasMenu = true }: { hasMenu?: boolean }): ReactElement => {
-  const { menuRef, holdProps } = useCardHold();
+  const { menuRef, holdProps } = useCardHold({ onClickCapture: onCardClick });
   return (
-    <article {...holdProps}>
+    <article data-testid="card" {...holdProps}>
       <button type="button" onClick={openPost}>
         post
       </button>
@@ -109,6 +110,26 @@ describe('useCardHold', () => {
     press(600, undefined, 'row');
     expect(onRow).toHaveBeenCalledTimes(1);
     expect(openMenu).toHaveBeenCalledTimes(1);
+  });
+
+  it("runs the card's own click handler for every click but the lift", () => {
+    render(<Card />);
+
+    press(600);
+    expect(onCardClick).not.toHaveBeenCalled();
+
+    press(50);
+    expect(onCardClick).toHaveBeenCalledTimes(1);
+  });
+
+  it('shows the hold on the card until the finger moves away', () => {
+    render(<Card />);
+    const target = screen.getByRole('button', { name: 'post' });
+
+    fireEvent.touchStart(target, { touches: [{ clientX: 100, clientY: 100 }] });
+    expect(screen.getByTestId('card')).toHaveAttribute('data-holding');
+    fireEvent.touchMove(target, { touches: [{ clientX: 100, clientY: 130 }] });
+    expect(screen.getByTestId('card')).not.toHaveAttribute('data-holding');
   });
 
   it('leaves a card without a menu as it was', () => {

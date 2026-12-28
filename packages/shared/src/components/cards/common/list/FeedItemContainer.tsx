@@ -63,9 +63,11 @@ function FeedItemContainer(
   const typeLabelValue = adAttribution ?? type;
   const showTypeLabel = !!typeLabelValue;
   const [focus, setFocus] = useState(false);
-  const { menuRef, holdProps } = useCardHold();
-  // Posts describe themselves with flagProps, ads never do. An ad has no menu
-  // to open and brings its own click handlers.
+  const { menuRef, holdProps } = useCardHold({
+    onClickCapture: domProps?.onClickCapture,
+  });
+  // Posts describe themselves with flagProps, a boosted one included. An ad
+  // that is not a post does not, and has no menu to open.
   const isHoldable = !!flagProps;
 
   return (
