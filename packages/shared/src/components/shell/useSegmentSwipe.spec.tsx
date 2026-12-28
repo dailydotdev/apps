@@ -1,5 +1,6 @@
 import type { ReactElement } from 'react';
 import React from 'react';
+import mitt from 'next/dist/shared/lib/mitt';
 import { createEvent, fireEvent, render, screen } from '@testing-library/react';
 import { useRouter } from 'next/router';
 import { useIsPhone } from '../../hooks/useViewSize';
@@ -13,6 +14,7 @@ jest.mock('../../hooks/utils/useIsStandaloneApp', () => ({
 }));
 
 const replace = jest.fn();
+const routeEvents = mitt();
 const onFollowing = jest.fn();
 
 const Page = ({ active = ['b'] }: { active?: string[] }): ReactElement => {
@@ -79,9 +81,10 @@ describe('useSegmentSwipe', () => {
   beforeEach(() => {
     jest.clearAllMocks();
     window.innerWidth = 390;
-    jest
-      .mocked(useRouter)
-      .mockReturnValue({ replace } as unknown as ReturnType<typeof useRouter>);
+    jest.mocked(useRouter).mockReturnValue({
+      replace,
+      events: routeEvents,
+    } as unknown as ReturnType<typeof useRouter>);
     jest.mocked(useIsPhone).mockReturnValue(true);
     jest.mocked(useIsStandaloneApp).mockReturnValue(true);
   });
@@ -95,6 +98,7 @@ describe('useSegmentSwipe', () => {
     ]);
     expect(replace).toHaveBeenLastCalledWith('/c');
     expect(onFollowing).toHaveBeenCalledTimes(1);
+    routeEvents.emit('routeChangeComplete');
 
     swipe(screen.getByText('page'), [
       [100, 200],
@@ -163,6 +167,72 @@ describe('useSegmentSwipe', () => {
       [180, 210],
     ]);
     expect(replace).toHaveBeenLastCalledWith('/c');
+  });
+
+  it('goes on from where the last swipe is headed while that one loads', () => {
+    render(<Page active={['a']} />);
+    const left: [[number, number], [number, number]] = [
+      [300, 200],
+      [180, 210],
+    ];
+
+    swipe(screen.getByText('page'), left);
+    expect(replace).toHaveBeenLastCalledWith('/b');
+    routeEvents.emit('routeChangeError', { cancelled: true });
+    swipe(screen.getByText('page'), left);
+    expect(replace).toHaveBeenLastCalledWith('/c');
+
+    routeEvents.emit('routeChangeComplete');
+    swipe(screen.getByText('page'), left);
+    expect(replace).toHaveBeenLastCalledWith('/b');
+  });
+
+  it('moves the page with the finger and puts it back when let go early', () => {
+    jest.useFakeTimers();
+    render(
+      <main data-testid="main">
+        <Page active={['a']} />
+      </main>,
+    );
+    const page = screen.getByText('page');
+    const main = screen.getByTestId('main');
+    const move = (x: number) =>
+      fireEvent.touchMove(page, { touches: [{ clientX: x, clientY: 200 }] });
+
+    fireEvent.touchStart(page, { touches: [{ clientX: 300, clientY: 200 }] });
+    move(280);
+    move(200);
+    expect(main).toHaveStyle({ transform: 'translateX(-50px)' });
+
+    // Nothing before the first segment: the page barely gives.
+    move(400);
+    expect(main).toHaveStyle({ transform: 'translateX(12px)' });
+
+    move(299);
+    fireEvent.touchEnd(page, { touches: [] });
+    expect(main).toHaveStyle({ transform: 'translateX(0px)' });
+    jest.runAllTimers();
+    expect(main).not.toHaveAttribute(
+      'style',
+      expect.stringContaining('transform'),
+    );
+    expect(replace).not.toHaveBeenCalled();
+    jest.useRealTimers();
+  });
+
+  it('stays on a page that holds unsaved input', () => {
+    render(
+      <>
+        <Page />
+        <section data-keeps-page />
+      </>,
+    );
+
+    swipe(screen.getByText('page'), [
+      [300, 200],
+      [180, 210],
+    ]);
+    expect(replace).not.toHaveBeenCalled();
   });
 
   it('stays out of the way in a browser tab', () => {

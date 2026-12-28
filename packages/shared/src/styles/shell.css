@@ -666,6 +666,14 @@
   }
 }
 
+/* A page moved sideways by a swipe between segments (segmentDrag.ts) never
+   makes the document wider. */
+@screen phone {
+  .shell-layout {
+    overflow-x: clip;
+  }
+}
+
 /*
  * Moves (shellMove.ts): the page being left stays on screen as a still
  * copy (the ghost) until the next has arrived, then a page opened from
