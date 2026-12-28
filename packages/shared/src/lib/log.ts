@@ -44,6 +44,7 @@ export enum Origin {
   Share = 'share',
   Notification = 'notification',
   NotificationsPage = 'notifications page',
+  Push = 'push',
   Boot = 'boot',
   SquadMembersList = 'squad members list',
   SquadChecklist = 'squad checklist',
