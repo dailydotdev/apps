@@ -258,7 +258,6 @@ export function SortableUserStackItem({
     setActivatorNodeRef,
     transform,
     transition,
-    isDragging,
   } = useSortable({
     id: item.id,
     disabled: !isDraggable,
@@ -275,14 +274,7 @@ export function SortableUserStackItem({
   const title = item.title ?? item.tool.title;
 
   return (
-    <div
-      ref={setNodeRef}
-      style={style}
-      className={classNames(
-        'relative touch-none',
-        isDragging && 'z-10 opacity-70',
-      )}
-    >
+    <div ref={setNodeRef} style={style} className="relative touch-none">
       <UserStackItemBody
         item={item}
         {...props}

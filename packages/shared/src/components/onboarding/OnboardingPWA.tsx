@@ -69,7 +69,7 @@ export const OnboardingPWA = ({
 
   return (
     <>
-      <div className="rounded-lg pointer-events-none absolute top-0 z-2 flex h-screen w-screen flex-col gap-4 p-6 opacity-0 backdrop-blur transition-all duration-200" />
+      <div className="pointer-events-none absolute top-0 z-2 flex h-screen w-screen flex-col gap-4 p-6 opacity-0 backdrop-blur transition-all duration-200" />
       <video
         {...footage}
         className="absolute top-0 max-h-screen w-full"

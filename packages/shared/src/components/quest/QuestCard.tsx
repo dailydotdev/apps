@@ -408,7 +408,7 @@ export const QuestCard = ({
       </div>
 
       {shouldShowClaimedStamp && (
-        <div className="z-10 pointer-events-none absolute inset-0 overflow-hidden">
+        <div className="pointer-events-none absolute inset-0 overflow-hidden">
           <svg
             className={classNames(
               'absolute left-1/2 top-1/2 w-[13.25rem] -translate-x-1/2 -translate-y-1/2 -rotate-[12deg] text-accent-avocado-default',

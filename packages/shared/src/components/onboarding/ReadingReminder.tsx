@@ -70,7 +70,7 @@ export const ReadingReminder = ({
       <>
         <div className="flex flex-col items-center gap-4">
           <p className="text-center typo-mega1">⏰</p>
-          <h2 className="typo-bold text-center typo-large-title">
+          <h2 className="text-center typo-large-title">
             {headline || 'When do you need that reading nudge?'}
           </h2>
           <p className="text-center text-text-quaternary typo-callout">

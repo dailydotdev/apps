@@ -247,6 +247,7 @@ export const FormInputCheckboxGroup = ({
 
   return (
     <div
+      // eslint-disable-next-line tailwindcss/no-custom-classname
       className={classNames(
         `grid-cols-${cols} grid`,
         hasBadge ? 'gap-3 pt-3' : 'gap-2',

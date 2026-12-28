@@ -207,6 +207,7 @@ function ButtonV2Component<TagName extends AllowedTags>(
       aria-disabled={ariaDisabled}
       disabled={disabled}
       ref={ref}
+      // eslint-disable-next-line tailwindcss/no-custom-classname
       className={classNames(
         'btn-v2 inline-flex select-none flex-row items-center border no-underline shadow-none',
         useDefaultCursor ? 'cursor-default' : 'cursor-pointer',

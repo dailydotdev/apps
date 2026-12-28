@@ -148,7 +148,7 @@ const CorePageDesktop = (): ReactElement => {
   return (
     <>
       <div className="flex flex-1 flex-col items-center justify-center gap-4 bg-gradient-to-t from-theme-overlay-float-bun to-transparent pt-10">
-        <div className="mx-a mx-4 flex w-full max-w-[63.75rem] flex-1 gap-4">
+        <div className="mx-4 flex w-full max-w-[63.75rem] flex-1 gap-4">
           <PageCoreOptions />
           <BuyCoresCheckout
             className={classNames(

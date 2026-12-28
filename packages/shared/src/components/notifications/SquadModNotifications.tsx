@@ -156,7 +156,7 @@ const SquadModerationItem = ({
       <button
         type="button"
         onClick={() => onToggleExpanded(squad.id)}
-        className="rounded--4 flex flex-row items-center justify-start gap-4 rounded-4 py-2 hover:bg-surface-float"
+        className="flex flex-row items-center justify-start gap-4 rounded-4 py-2 hover:bg-surface-float"
       >
         <div className="flex min-h-0 min-w-0 grow basis-0 flex-row items-center justify-start gap-2">
           <Image

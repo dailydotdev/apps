@@ -43,7 +43,7 @@ export const UserIntegrationItem = ({
 
   return (
     <>
-      <div key={integration.id} className="space-between flex flex-1 gap-2">
+      <div key={integration.id} className="flex flex-1 gap-2">
         <div className="flex items-center gap-2 px-1">
           <Icon size={IconSize.Large} />
           <Typography
