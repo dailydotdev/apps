@@ -14,6 +14,7 @@ import {
 import type { RadioItemProps } from '@dailydotdev/shared/src/components/fields/Radio';
 import { Radio } from '@dailydotdev/shared/src/components/fields/Radio';
 import { FlexCol } from '@dailydotdev/shared/src/components/utilities';
+import { expectShellScroll } from '@dailydotdev/shared/src/components/shell/useShellScroll';
 import { Loader } from '@dailydotdev/shared/src/components/Loader';
 import { parseOrDefault } from '@dailydotdev/shared/src/lib/func';
 import {
@@ -91,8 +92,8 @@ export const IOSIconPicker = (): ReactElement => {
       const previewUrl = resolveAppIconPreview(iconName);
       return {
         label: (
-          <span className="flex items-center gap-2">
-            <span className="h-7 w-7 overflow-hidden rounded-10 border bg-surface-primary">
+          <span className="flex items-center gap-3">
+            <span className="size-11 overflow-hidden rounded-10 border bg-surface-primary">
               <img
                 src={previewUrl}
                 alt={`${icon.displayName} app icon`}
@@ -218,6 +219,8 @@ export const IOSIconPicker = (): ReactElement => {
   useEffect(() => {
     if (hasIcons && window.location.hash === `#${sectionId}`) {
       sectionRef.current?.scrollIntoView({ block: 'start' });
+      // The page went there itself, so its header stays.
+      expectShellScroll(window.scrollY);
     }
   }, [hasIcons]);
 
@@ -275,7 +278,7 @@ export const IOSIconPicker = (): ReactElement => {
           onChange={handleAppIconChange}
           disabled={appIconLoading}
           className={{
-            content: 'w-full justify-between !pr-0',
+            content: 'w-full justify-between py-1 !pr-0',
             container: '!gap-0',
             label: 'font-normal text-text-secondary typo-callout',
           }}
