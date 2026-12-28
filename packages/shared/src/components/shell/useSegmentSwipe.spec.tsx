@@ -15,15 +15,27 @@ jest.mock('../../hooks/utils/useIsStandaloneApp', () => ({
 const replace = jest.fn();
 const onFollowing = jest.fn();
 
-const Page = ({ active = 'b' }: { active?: string }): ReactElement => {
+const Page = ({ active = ['b'] }: { active?: string[] }): ReactElement => {
   useSegmentSwipe([
-    { key: 'a', label: 'A', href: '/a', active: active === 'a', replace: true },
-    { key: 'b', label: 'B', href: '/b', active: active === 'b', replace: true },
+    {
+      key: 'a',
+      label: 'A',
+      href: '/a',
+      active: active.includes('a'),
+      replace: true,
+    },
+    {
+      key: 'b',
+      label: 'B',
+      href: '/b',
+      active: active.includes('b'),
+      replace: true,
+    },
     {
       key: 'c',
       label: 'C',
       href: '/c',
-      active: active === 'c',
+      active: active.includes('c'),
       replace: true,
       onClick: onFollowing,
     },
@@ -31,8 +43,8 @@ const Page = ({ active = 'b' }: { active?: string }): ReactElement => {
   return (
     <>
       <p>page</p>
-      <div data-swipe-tabs data-swipe-first="true" data-swipe-last="false">
-        <p>inner tabs</p>
+      <div data-testid="scroller" style={{ overflowX: 'auto' }}>
+        <p>chips</p>
       </div>
     </>
   );
@@ -92,7 +104,7 @@ describe('useSegmentSwipe', () => {
   });
 
   it('stops at the last segment', () => {
-    render(<Page active="c" />);
+    render(<Page active={['c']} />);
 
     swipe(screen.getByText('page'), [
       [300, 200],
@@ -130,20 +142,27 @@ describe('useSegmentSwipe', () => {
     expect(replace).not.toHaveBeenCalled();
   });
 
-  it('leaves tabs inside the page their swipe until it runs past the end', () => {
+  it('leaves a row that scrolls sideways its own swipe', () => {
     render(<Page />);
+    const scroller = screen.getByTestId('scroller');
+    Object.defineProperty(scroller, 'scrollWidth', { value: 900 });
+    Object.defineProperty(scroller, 'clientWidth', { value: 390 });
 
-    swipe(screen.getByText('inner tabs'), [
+    swipe(screen.getByText('chips'), [
       [300, 200],
       [180, 210],
     ]);
     expect(replace).not.toHaveBeenCalled();
+  });
 
-    swipe(screen.getByText('inner tabs'), [
-      [100, 200],
-      [220, 210],
+  it('moves on from the custom default feed when For you is lit with it', () => {
+    render(<Page active={['a', 'b']} />);
+
+    swipe(screen.getByText('page'), [
+      [300, 200],
+      [180, 210],
     ]);
-    expect(replace).toHaveBeenLastCalledWith('/a');
+    expect(replace).toHaveBeenLastCalledWith('/c');
   });
 
   it('stays out of the way in a browser tab', () => {

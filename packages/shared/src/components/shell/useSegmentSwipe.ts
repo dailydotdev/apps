@@ -15,10 +15,7 @@ const scrollsSideways = (element: Element): boolean =>
   element.scrollWidth > element.clientWidth &&
   ['auto', 'scroll'].includes(getComputedStyle(element).overflowX);
 
-const isTakenTouch = (target: EventTarget | null): boolean => {
-  if (!(target instanceof Element) || target.closest(ownTouchSelector)) {
-    return true;
-  }
+const isInSidewaysScroller = (target: Element): boolean => {
   for (
     let node: Element | null = target;
     node && node !== document.body;
@@ -49,9 +46,6 @@ export const useSegmentSwipe = (items: RowItem[]): void => {
 
     let start: { x: number; y: number; at: number } | null = null;
     let isSideways = false;
-    // Tabs inside the page that swipe too (Happening now's channels) keep the
-    // gesture until it runs past their first or last one.
-    let innerTabs: { isFirst: boolean; isLast: boolean } | null = null;
     let last = { x: 0, y: 0 };
 
     const reset = () => {
@@ -70,17 +64,11 @@ export const useSegmentSwipe = (items: RowItem[]): void => {
         event.touches.length !== 1 ||
         isAtEdge ||
         hasOpenLayer() ||
-        isTakenTouch(event.target)
+        !(event.target instanceof Element) ||
+        event.target.closest(ownTouchSelector)
       ) {
         return;
       }
-      const inner = (event.target as Element).closest<HTMLElement>(
-        '[data-swipe-tabs]',
-      );
-      innerTabs = inner && {
-        isFirst: inner.dataset.swipeFirst === 'true',
-        isLast: inner.dataset.swipeLast === 'true',
-      };
       start = { x: touch.clientX, y: touch.clientY, at: event.timeStamp };
       last = { x: touch.clientX, y: touch.clientY };
     };
@@ -100,7 +88,7 @@ export const useSegmentSwipe = (items: RowItem[]): void => {
         return;
       }
       // The first movement picks the axis, as in TabContainer.
-      if (absY >= absX) {
+      if (absY >= absX || isInSidewaysScroller(event.target as Element)) {
         reset();
         return;
       }
@@ -129,12 +117,10 @@ export const useSegmentSwipe = (items: RowItem[]): void => {
       }
 
       const isForward = deltaX < 0;
-      if (innerTabs && !(isForward ? innerTabs.isLast : innerTabs.isFirst)) {
-        return;
-      }
-
       const { items: segments, router: currentRouter } = latest.current;
-      const lit = segments.findIndex((item) => item.active);
+      // A custom default feed lights For you as well; the feed on screen is
+      // the later of the two.
+      const lit = segments.map((item) => !!item.active).lastIndexOf(true);
       const next = segments[lit + (isForward ? 1 : -1)];
       if (lit === -1 || !next?.href) {
         return;
