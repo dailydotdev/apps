@@ -70,7 +70,7 @@ export const SquadManageAgent = (): ReactElement => {
         <div className="flex flex-col gap-4">
           <SectionTitle
             title={`Run ${squad.name} from your agent`}
-            description="Your plan includes the daily.dev MCP server and API. Use Claude Code, Cursor, Codex or your own scripts."
+            description="Connect the daily.dev MCP server or API. Use Claude Code, Cursor, Codex or your own scripts."
           />
           <ul className="flex flex-col gap-2">
             {squadAgentBenefits.map((benefit) => (
@@ -88,7 +88,8 @@ export const SquadManageAgent = (): ReactElement => {
           </ul>
           {!hasSeat && (
             <p className="text-pretty rounded-12 bg-surface-float p-3 text-text-tertiary typo-footnote">
-              Only paid seats can use it.{' '}
+              Your agent can post without a seat. The weekly intel and the page
+              wallet need one.{' '}
               <Link
                 href={getSquadManageUrl(squad.handle, SquadManageSection.Plan)}
                 passHref

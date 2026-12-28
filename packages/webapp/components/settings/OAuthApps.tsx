@@ -66,6 +66,7 @@ const OAUTH_REDIRECT_URIS_MAX_LENGTH = 2000;
 const scopeLabels: Record<string, string> = {
   read: 'Read',
   write: 'Write',
+  publish: 'Publish posts',
   reading_history: 'Reading history',
 };
 
