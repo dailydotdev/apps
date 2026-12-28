@@ -3,7 +3,6 @@ import React, { useMemo } from 'react';
 import type { NextSeoProps } from 'next-seo';
 import { useRouter } from 'next/router';
 import { useAuthContext } from '@dailydotdev/shared/src/contexts/AuthContext';
-import Unauthorized from '@dailydotdev/shared/src/components/errors/Unauthorized';
 import { WriteFreeFormSkeleton } from '@dailydotdev/shared/src/components/post/freeform';
 import { SmartComposerModal } from '@dailydotdev/shared/src/components/modals/post/SmartComposerModal';
 import type { ComposerKind } from '@dailydotdev/shared/src/components/post/composer/types';
@@ -15,6 +14,7 @@ import { getSquadsCreatePrefillState } from '../../lib/squadsCreatePrefill';
 import { getPageSeoTitles } from '../../components/layouts/utils';
 import { defaultOpenGraph, defaultSeo } from '../../next-seo';
 import { getLayout as getMainLayout } from '../../components/layouts/MainLayout';
+import ProtectedPage from '../../components/ProtectedPage';
 
 const seoTitles = getPageSeoTitles('Create post');
 const seo: NextSeoProps = {
@@ -49,8 +49,13 @@ function CreatePost(): ReactElement {
     return <WriteFreeFormSkeleton />;
   }
 
+  // Signing in comes first, and then back here.
   if (!user) {
-    return <Unauthorized />;
+    return (
+      <ProtectedPage>
+        <WriteFreeFormSkeleton />
+      </ProtectedPage>
+    );
   }
 
   return (

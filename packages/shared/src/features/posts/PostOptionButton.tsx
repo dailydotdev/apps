@@ -1,14 +1,25 @@
-import React, { useCallback, useMemo, useState } from 'react';
+import React, {
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useState,
+} from 'react';
 import type { ReactElement } from 'react';
 import { useRouter } from 'next/router';
 import classNames from 'classnames';
 import { useQueryClient } from '@tanstack/react-query';
 import { PostOptionsSheet } from './PostOptionsSheet';
+import { CardMenuContext } from '../../hooks/feed/useCardHold';
+import { useVotePost } from '../../hooks/vote/useVotePost';
+import { useBookmarkPost } from '../../hooks/useBookmarkPost';
+import { useSmartTitle } from '../../hooks/post/useSmartTitle';
 import {
   AddUserIcon,
   BellAddIcon,
   BellSubscribedIcon,
   BlockIcon,
+  BookmarkIcon,
   BringForwardIcon,
   DownvoteIcon,
   EditIcon,
@@ -57,9 +68,10 @@ import {
   usePostById,
 } from '../../hooks';
 import { useActiveFeedContext } from '../../contexts';
+import { useActiveFeedNameContext } from '../../contexts/ActiveFeedNameContext';
 import useFeedSettings from '../../hooks/useFeedSettings';
 import { useLogContext } from '../../contexts/LogContext';
-import { usePostLogEvent } from '../../lib/feed';
+import { feedLogExtra, usePostLogEvent } from '../../lib/feed';
 import { useFeedCardContext } from './FeedCardContext';
 import { useHidePost } from '../../hooks/post/useHidePost';
 import { useSharePost } from '../../hooks/useSharePost';
@@ -146,7 +158,10 @@ const getPostFromItem = (item: FeedItem) => {
 const PostOptionButtonContent = ({
   post: initialPost,
   origin: initialOrigin,
-}: Pick<PostOptionButtonProps, 'post' | 'origin'>): ReactElement => {
+  isHeld,
+}: Pick<PostOptionButtonProps, 'post' | 'origin'> & {
+  isHeld?: boolean;
+}): ReactElement => {
   const client = useQueryClient();
   const router = useRouter();
   const { user, isLoggedIn } = useAuthContext();
@@ -463,7 +478,51 @@ const PostOptionButtonContent = ({
       showMessageAndRemovePost(copy, postIndex, onUndo),
   });
 
+  const { toggleUpvote } = useVotePost();
+  const { toggleBookmark } = useBookmarkPost();
+  // What the card under the menu shows, not the post fetched for the menu: a
+  // vote cast before that fetch lands would leave its answer a vote behind.
+  const heldPost = {
+    ...post,
+    userState: initialPost.userState,
+    bookmarked: initialPost.bookmarked,
+  } as Post;
+  const isUpvoted = heldPost.userState?.vote === UserVote.Up;
+  const { title: heldTitle } = useSmartTitle(initialPost as Post);
+  const { feedName } = useActiveFeedNameContext();
+  const heldLogOpts = feedLogExtra(feedName ?? '');
+
   const postOptions: MenuItemProps[] = [
+    // A held card shows its own actions first; the menu button sits beside
+    // them on the card, so its menu does not repeat them.
+    ...(isHeld
+      ? [
+          {
+            icon: <MenuIcon Icon={UpvoteIcon} secondary={isUpvoted} />,
+            id: 'upvote',
+            label: isUpvoted ? 'Remove upvote' : 'Upvote',
+            action: () =>
+              toggleUpvote({
+                payload: heldPost,
+                origin: Origin.PostContextMenu,
+                opts: heldLogOpts,
+              }),
+          },
+          {
+            icon: (
+              <MenuIcon Icon={BookmarkIcon} secondary={!!heldPost.bookmarked} />
+            ),
+            id: 'bookmark',
+            label: heldPost.bookmarked ? 'Remove bookmark' : 'Bookmark',
+            action: () =>
+              toggleBookmark({
+                post: heldPost,
+                origin: Origin.PostContextMenu,
+                opts: heldLogOpts,
+              }),
+          },
+        ]
+      : []),
     {
       icon: <MenuIcon Icon={ShareIcon} />,
       id: 'share',
@@ -989,7 +1048,10 @@ const PostOptionButtonContent = ({
   return (
     <DropdownMenuContent>
       {isPhone ? (
-        <PostOptionsSheet options={postOptions} />
+        <PostOptionsSheet
+          options={postOptions}
+          title={isHeld ? heldTitle : undefined}
+        />
       ) : (
         <DropdownMenuOptions options={postOptions} />
       )}
@@ -1014,8 +1076,31 @@ export const PostOptionButton = (
     variant = ButtonVariant.Tertiary,
   } = props;
   const [open, setOpen] = useState(false);
+  const [isHeld, setIsHeld] = useState(false);
+  const cardMenuRef = useContext(CardMenuContext);
+
+  useEffect(() => {
+    if (!cardMenuRef) {
+      return undefined;
+    }
+    cardMenuRef.current = () => {
+      setIsHeld(true);
+      setOpen(true);
+    };
+    return () => {
+      cardMenuRef.current = null;
+    };
+  }, [cardMenuRef]);
+
+  const onOpenChange = (isOpen: boolean) => {
+    setOpen(isOpen);
+    if (!isOpen) {
+      setIsHeld(false);
+    }
+  };
+
   return (
-    <DropdownMenu open={open} onOpenChange={setOpen}>
+    <DropdownMenu open={open} onOpenChange={onOpenChange}>
       <DropdownMenuTrigger tooltip={{ content: 'Options' }} asChild>
         <Button
           variant={variant}
@@ -1024,7 +1109,7 @@ export const PostOptionButton = (
           className={classNames('my-auto', triggerClassName)}
         />
       </DropdownMenuTrigger>
-      {!!open && <PostOptionButtonContent {...props} />}
+      {!!open && <PostOptionButtonContent {...props} isHeld={isHeld} />}
     </DropdownMenu>
   );
 };
