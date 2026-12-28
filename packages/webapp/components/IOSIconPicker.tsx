@@ -228,7 +228,7 @@ export const IOSIconPicker = (): ReactElement => {
     <FlexCol
       ref={sectionRef}
       id={sectionId}
-      className="scroll-mt-[calc(var(--shell-top,0px)+1rem)] gap-2"
+      className="scroll-mt-[calc(var(--shell-top,0px)+env(safe-area-inset-top,0px)+1rem)] gap-2"
     >
       <Typography bold type={TypographyType.Subhead}>
         App icon
