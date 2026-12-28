@@ -4,8 +4,7 @@ import useLogEventOnce from '../../../hooks/log/useLogEventOnce';
 import { LogEvent } from '../../../lib/log';
 import type { AgentstoreInviteSender } from '../graphql';
 import { usePrivateHash } from '../hooks/usePrivateHash';
-import { AgentstoreStage } from './AgentstoreStage';
-import { StartButtons } from './StartButtons';
+import { StartPage } from './StartPage';
 
 /** Only a name: the link is easy to change, and this goes in the headline. */
 const getFriendName = (hash?: string): string | undefined =>
@@ -27,15 +26,14 @@ export const InvitePage = ({
   }));
 
   return (
-    <AgentstoreStage
+    <StartPage
+      invite={id}
       title={
         <>
           {friend && `${friend}, `}
           {senderName} invited you to Agentstore
         </>
       }
-    >
-      <StartButtons invite={id} />
-    </AgentstoreStage>
+    />
   );
 };

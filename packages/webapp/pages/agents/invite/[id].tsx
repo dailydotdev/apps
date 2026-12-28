@@ -18,6 +18,8 @@ const InviteRoute = (props: InviteRouteProps): ReactElement => (
   <InvitePage {...props} />
 );
 
+InviteRoute.layoutProps = { hideAppBanner: true };
+
 export default InviteRoute;
 
 export const getServerSideProps: GetServerSideProps<

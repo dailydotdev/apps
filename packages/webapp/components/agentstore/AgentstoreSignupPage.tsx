@@ -13,7 +13,10 @@ export const createAgentstoreSignupPage = (
     return isReady ? <Content search={window.location.search} /> : null;
   };
 
-  AgentstoreSignupPage.layoutProps = { seo: { ...noindexSeoProps } };
+  AgentstoreSignupPage.layoutProps = {
+    seo: { ...noindexSeoProps },
+    hideAppBanner: true,
+  };
 
   return AgentstoreSignupPage;
 };

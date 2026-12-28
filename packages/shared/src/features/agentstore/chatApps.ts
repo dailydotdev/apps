@@ -59,3 +59,6 @@ export const comingSoonApps = [
 
 export const getTeamPicture = (name: string): string =>
   getAssetUrl(`team/${name}.webp`);
+
+export const getAvatar = (agentId: string): string =>
+  getAssetUrl(`avatars/${agentId}.webp`);

@@ -1,4 +1,4 @@
-import type { ReactElement } from 'react';
+import type { ReactElement, ReactNode } from 'react';
 import React from 'react';
 import { useRouter } from 'next/router';
 import {
@@ -10,17 +10,12 @@ import { useLogContext } from '../../../contexts/LogContext';
 import { LogEvent } from '../../../lib/log';
 import { AgentMark } from '../../squads/components/checkout/AgentMark';
 import { chatApps, comingSoonApps, getStartMessage } from '../chatApps';
-import { ClaudeSteps } from './ClaudeSteps';
+import { AddToClaude } from './AddToClaude';
+import { AgentstoreStage } from './AgentstoreStage';
 
 /** Opens a chat that starts the onboarding by itself. */
-export const StartButtons = ({ invite }: { invite?: string }): ReactElement => {
+const StartButtons = ({ invite }: { invite?: string }): ReactElement => {
   const { logEvent } = useLogContext();
-  const { query } = useRouter();
-
-  // Where the guide sends people once they picked their Agents
-  if (query.add === 'claude') {
-    return <ClaudeSteps invite={invite} agents={query.agents} />;
-  }
 
   return (
     <div className="flex w-full flex-col items-center gap-6 tablet:gap-10">
@@ -66,5 +61,26 @@ export const StartButtons = ({ invite }: { invite?: string }): ReactElement => {
         </ul>
       </section>
     </div>
+  );
+};
+
+export const StartPage = ({
+  title,
+  invite,
+}: {
+  title: ReactNode;
+  invite?: string;
+}): ReactElement => {
+  const { query } = useRouter();
+
+  // Where the guide sends people once they picked their Agents
+  if (query.add === 'claude') {
+    return <AddToClaude invite={invite} agents={query.agents} />;
+  }
+
+  return (
+    <AgentstoreStage title={title}>
+      <StartButtons invite={invite} />
+    </AgentstoreStage>
   );
 };
