@@ -34,7 +34,7 @@ it('greets the friend and keeps their name to this page', async () => {
   ).toBeInTheDocument();
   expect(window.location.hash).toEqual('');
 
-  const start = screen.getByRole('link', { name: 'Start in ChatGPT' });
+  const start = screen.getByRole('link', { name: 'Start in Claude' });
   expect(start).toHaveAttribute('href', expect.stringContaining('inv1'));
   expect(start).toHaveAttribute('href', expect.not.stringContaining('Dana'));
 

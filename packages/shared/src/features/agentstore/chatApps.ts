@@ -2,7 +2,7 @@ import { agentMarks } from '../squads/components/checkout/agentMarks';
 import type { AgentMarkData } from '../squads/components/checkout/agentMarks';
 
 interface ChatApp {
-  id: 'chatgpt' | 'claude';
+  id: 'claude';
   name: string;
   mark: AgentMarkData;
   /** Opens a new chat with the message in it. */
@@ -10,13 +10,6 @@ interface ChatApp {
 }
 
 export const chatApps: ChatApp[] = [
-  {
-    id: 'chatgpt',
-    name: 'ChatGPT',
-    mark: agentMarks.chatgpt,
-    getUrl: (message) =>
-      `https://chatgpt.com/?q=${encodeURIComponent(message)}`,
-  },
   {
     id: 'claude',
     name: 'Claude',
@@ -53,6 +46,7 @@ export const claudeAddUrl = `https://claude.ai/customize/connectors?${new URLSea
 const getAssetUrl = (path: string): string => `/app/assets/agentstore/${path}`;
 
 export const comingSoonApps = [
+  { name: 'ChatGPT', logo: getAssetUrl('apps/chatgpt.svg') },
   { name: 'Grok', logo: getAssetUrl('apps/grok.svg') },
   { name: 'Muse', logo: getAssetUrl('apps/muse.svg') },
   { name: 'Gemini', logo: '/app/assets/agents/gemini.svg' },
