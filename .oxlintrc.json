@@ -12,9 +12,9 @@
       "name": "import-js",
       "specifier": "eslint-plugin-import"
     },
+    "./oxlint-plugins/links.mjs",
     "./oxlint-plugins/eslint-compat.mjs",
-    "./oxlint-plugins/page-weight.mjs",
-    "./oxlint-plugins/links.mjs"
+    "./oxlint-plugins/page-weight.mjs"
   ],
   "categories": {
     "correctness": "off"
@@ -622,6 +622,8 @@
         ]
       }
     ],
+    "links/no-trigger-around-link": "error",
+    "links/username-fallback": "error",
     "page-weight/no-static-heavy-import": [
       "error",
       {
@@ -631,8 +633,6 @@
         ]
       }
     ],
-    "links/no-trigger-around-link": "error",
-    "links/username-fallback": "error",
     "no-restricted-properties": [
       "error",
       {
