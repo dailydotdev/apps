@@ -11,6 +11,9 @@ const AgentstoreHomePage = (): ReactElement => (
 );
 
 /** Nothing about the store is in the page until it opens. */
-AgentstoreHomePage.layoutProps = { seo: { ...noindexSeoProps } };
+AgentstoreHomePage.layoutProps = {
+  seo: { ...noindexSeoProps },
+  hideAppBanner: true,
+};
 
 export default AgentstoreHomePage;

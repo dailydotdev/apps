@@ -61,6 +61,9 @@ describe('adding Agentstore to Claude', () => {
   it('saves the picked Agents in a new chat, with the invite', () => {
     renderSteps('landing-page,name-ideas');
 
+    expect(screen.getByText('Landing Page')).toBeInTheDocument();
+    expect(screen.getByText('Name Ideas')).toBeInTheDocument();
+
     expect(screen.getByRole('link', { name: /Add to Claude/ })).toHaveAttribute(
       'href',
       'https://claude.ai/customize/connectors?modal=add-custom-connector&connectorName=Agentstore&connectorUrl=https%3A%2F%2Fapi.daily.dev%2Fmcp%2Fagentstore',
