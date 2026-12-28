@@ -14,8 +14,7 @@ const picks = { id: 'picks-1', items: [] } as unknown as Picks;
 
 beforeEach(() => jest.clearAllMocks());
 
-// No GrowthBook provider, so weekly_picks_v2 stays at its default (off).
-it('should open the share sheet outside the weekly picks rollout', () => {
+it('should open the share sheet', () => {
   const { result } = renderHook(() => useSharePicks());
 
   result.current.openShareSheet(picks, Origin.PicksPage);

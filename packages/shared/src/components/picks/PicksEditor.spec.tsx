@@ -1,7 +1,6 @@
 import React from 'react';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { QueryClient } from '@tanstack/react-query';
-import { GrowthBook } from '@growthbook/growthbook-react';
 import nock from 'nock';
 import { PicksEditor } from './PicksEditor';
 import { TestBootProvider } from '../../../__tests__/helpers/boot';
@@ -56,21 +55,16 @@ const mockData = (current: Picks | null, list = suggestions) => {
   });
 };
 
-const renderEditor = (origin?: Origin, addPostId?: string) => {
-  const gb = new GrowthBook({
-    features: { weekly_picks_v2: { defaultValue: true } },
-  });
-  return render(
+const renderEditor = (origin?: Origin, addPostId?: string) =>
+  render(
     <TestBootProvider
       client={new QueryClient()}
       auth={{ user: loggedUser }}
       log={{ logEvent }}
-      gb={gb}
     >
       <PicksEditor origin={origin} addPostId={addPostId} />
     </TestBootProvider>,
   );
-};
 
 // Titles also render in the checkbox's screen-reader label, so target the row title
 const title = (text: string) =>
