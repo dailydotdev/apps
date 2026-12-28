@@ -1,6 +1,7 @@
 import type { ReactElement } from 'react';
 import React, { useCallback, useEffect } from 'react';
 import dynamic from 'next/dynamic';
+import { useRouter } from 'next/router';
 import { useLogContext } from '../../contexts/LogContext';
 import { LogEvent, TargetId, TargetType } from '../../lib/log';
 import { useSpotlight } from './SpotlightContext';
@@ -23,7 +24,26 @@ const Spotlight = dynamic(
  */
 export const SpotlightHost = (): ReactElement => {
   const { logEvent } = useLogContext();
-  const { isOpen, close } = useSpotlight();
+  const { isOpen, open, close } = useSpotlight();
+  const router = useRouter();
+  const isAskedFor = !!router?.query?.spotlight;
+
+  // `?spotlight=1` lands on a page ready to type (the iOS app's Search quick
+  // action). The mark leaves the address, so a reload or a step back does not
+  // open it again.
+  useEffect(() => {
+    if (!isAskedFor) {
+      return;
+    }
+
+    open();
+    const { spotlight, ...query } = router.query;
+    router.replace({ pathname: router.pathname, query }, undefined, {
+      shallow: true,
+      scroll: false,
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isAskedFor]);
 
   useEffect(() => {
     if (!isOpen) {
