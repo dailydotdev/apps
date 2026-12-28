@@ -8,6 +8,7 @@ import { hasOpenLayer } from './readingStore';
 import type { SegmentDrag } from './segmentDrag';
 import { startSegmentDrag } from './segmentDrag';
 import type { RowItem } from './ShellRow';
+import { revealShell } from './useShellScroll';
 
 // Chrome and fields answer a finger themselves.
 const ownTouchSelector =
@@ -127,6 +128,8 @@ export const useSegmentSwipe = (items: RowItem[]): void => {
       isSideways = true;
       const lit = findLit();
       if (lit !== -1) {
+        // Down the page the tabs are away; a swipe between them shows them.
+        revealShell();
         drag = startSegmentDrag(lit, latest.current.items.length);
       }
     };
