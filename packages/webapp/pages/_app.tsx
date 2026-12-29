@@ -52,6 +52,7 @@ import { DndContextProvider } from '@dailydotdev/shared/src/contexts/DndContext'
 import { structuredCloneJsonPolyfill } from '@dailydotdev/shared/src/lib/structuredClone';
 import { installDomMutationGuard } from '@dailydotdev/shared/src/lib/domMutationGuard';
 import { fromCDN } from '@dailydotdev/shared/src/lib';
+import { isAndroidNative } from '@dailydotdev/shared/src/lib/func';
 import { useOnboardingActions } from '@dailydotdev/shared/src/hooks/auth';
 import { useCheckCoresRole } from '@dailydotdev/shared/src/hooks/useCheckCoresRole';
 import {
@@ -176,9 +177,11 @@ const PageLayout = memo(function PageLayout({
         <meta
           name="viewport"
           // Pinch-zoom is kept in the browser for accessibility (WCAG 1.4.4)
-          // and only disabled when installed, to match native app behaviour.
+          // and only disabled when installed, to match native app behaviour. The
+          // Android app keeps it: it ignores the phone's font size, so zoom is
+          // the only way to enlarge text there.
           content={
-            isStandaloneApp
+            isStandaloneApp && !isAndroidNative()
               ? 'initial-scale=1.0, width=device-width, viewport-fit=cover, maximum-scale=1.0, user-scalable=no'
               : 'initial-scale=1.0, width=device-width, viewport-fit=cover'
           }

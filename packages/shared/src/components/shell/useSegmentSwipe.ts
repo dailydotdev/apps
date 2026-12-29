@@ -2,6 +2,7 @@ import { useEffect, useRef } from 'react';
 import { useRouter } from 'next/router';
 import { useIsPhone } from '../../hooks/useViewSize';
 import { useIsStandaloneApp } from '../../hooks/utils/useIsStandaloneApp';
+import { isPageZoomed } from '../../lib/func';
 import { playHaptic } from '../../lib/nativeBridge';
 import { swipe } from './constants';
 import { hasOpenLayer } from './readingStore';
@@ -92,6 +93,7 @@ export const useSegmentSwipe = (items: RowItem[]): void => {
       if (
         event.touches.length !== 1 ||
         isAtEdge ||
+        isPageZoomed() ||
         isPageKept() ||
         !(event.target instanceof Element) ||
         event.target.closest(ownTouchSelector)
