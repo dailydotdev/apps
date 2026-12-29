@@ -18,8 +18,8 @@ import { defaultBootData, getBootMock } from '../../../mock/boot';
 import ExtensionProviders from '../../extension/_providers';
 import { squad as data } from './data';
 
-// The Agent and API section of a verified company squad's Manage page: the
-// page's agent card, kept in settings so it is there after the card is dismissed.
+// The Agent and API section of a company page's Manage page: the page's agent
+// card, kept in settings so it is there after the card is dismissed.
 
 const makeSquad = (
   seat: boolean,
@@ -34,6 +34,7 @@ const makeSquad = (
     type: 'squad',
     public: true,
     features: isPaid ? features : {},
+    flags: { company: true },
     moderationPostCount: 0,
     currentMember: {
       role: SourceMemberRole.Admin,
@@ -45,19 +46,17 @@ const makeSquad = (
 const Page = ({
   seat,
   isPaid = true,
-  section = SquadManageSection.Agent,
   features,
 }: {
   seat: boolean;
   isPaid?: boolean;
-  section?: SquadManageSection;
   features?: Squad['features'];
 }): ReactElement => (
   <SquadPageContextProvider
     squad={makeSquad(seat, isPaid, features)}
     isViewerReady
   >
-    <SquadManagePage section={section} />
+    <SquadManagePage section={SquadManageSection.Agent} />
   </SquadPageContextProvider>
 );
 
@@ -103,11 +102,9 @@ export const AdminWithoutSeat: Story = {
   render: () => <Page seat={false} />,
 };
 
-// No plan at all: the section is locked in the menu and leads to Subscription
+// No plan at all: the section is open, and points to the plans for the rest
 export const FreeSquadAdmin: Story = {
-  render: () => (
-    <Page seat={false} isPaid={false} section={SquadManageSection.Rules} />
-  ),
+  render: () => <Page seat={false} isPaid={false} />,
 };
 
 // daily.dev for Startups Starter: not verified, but the plan includes the API
