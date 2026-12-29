@@ -9,7 +9,7 @@ import type { FlagProps } from './FeedItemContainer';
 import { getPostClassNames } from './Card';
 import CardOverlay from './CardOverlay';
 import { PostTagsPanel } from '../../post/block/PostTagsPanel';
-import { useBlockPostPanel } from '../../../hooks/post/useBlockPostPanel';
+import { useBlockPanelVisibility } from '../../../hooks/post/useBlockPostPanel';
 import { useHiddenFeedbackPanel } from '../../../hooks/post/useHiddenFeedbackPanel';
 import { WhyFeaturedButton } from './WhyFeaturedButton';
 
@@ -22,7 +22,6 @@ export type FeaturedWideCardShellProps = {
   flagProps?: FlagProps;
   bookmarked?: boolean;
   significance?: PostHeroSignificance | null;
-  hideWhyFeatured?: boolean;
   children: ReactNode;
 };
 
@@ -36,14 +35,13 @@ export const FeaturedWideCardShell = forwardRef(function FeaturedWideCardShell(
     flagProps,
     bookmarked,
     significance,
-    hideWhyFeatured,
     children,
   }: FeaturedWideCardShellProps,
   ref: Ref<HTMLElement>,
 ): ReactElement {
   const { className, style } = domProps;
   const { isHidden, content: hiddenPanel } = useHiddenFeedbackPanel(post);
-  const { data } = useBlockPostPanel(post);
+  const { data } = useBlockPanelVisibility(post);
   const onPostCardClick = () => onPostClick?.(post);
   const onPostCardAuxClick = () => onPostAuxClick?.(post);
 
@@ -97,7 +95,7 @@ export const FeaturedWideCardShell = forwardRef(function FeaturedWideCardShell(
         ariaLabel={overlayAriaLabel}
       />
       {children}
-      {!hideWhyFeatured && <WhyFeaturedButton significance={significance} />}
+      <WhyFeaturedButton significance={significance} />
     </FeedItemContainer>
   );
 });

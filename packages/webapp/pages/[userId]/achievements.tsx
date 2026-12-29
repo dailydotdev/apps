@@ -11,13 +11,11 @@ import type { ProfileLayoutProps } from '../../components/layouts/ProfileLayout'
 import {
   getLayout as getProfileLayout,
   getProfileSeoDefaults,
-  getStaticPaths as getProfileStaticPaths,
-  getStaticProps as getProfileStaticProps,
+  getServerSideProps as getProfileServerSideProps,
 } from '../../components/layouts/ProfileLayout';
 import { getPageSeoTitles } from '../../components/layouts/utils';
 
-export const getStaticProps = getProfileStaticProps;
-export const getStaticPaths = getProfileStaticPaths;
+export const getServerSideProps = getProfileServerSideProps;
 
 const ProfileAchievementsPage = ({
   user,

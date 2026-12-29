@@ -31,20 +31,6 @@ const renderPostPage = () =>
     </TestBootProvider>,
   );
 
-/** Anonymous visitors get in-content ads, and then the page renders the
-    summary itself through this prop rather than PostContent's own paragraph. */
-const renderWithAdSegments = () =>
-  render(
-    <TestBootProvider client={new QueryClient()}>
-      <PostContentRaw
-        post={{ ...postWithCommunitySentiment, summary: QUOTE }}
-        origin={Origin.ArticlePage}
-        isPostPage
-        renderSummarySegments={(summary) => <p>{summary}</p>}
-      />
-    </TestBootProvider>,
-  );
-
 /** No isPostPage: that is the post modal, the overlay opened from a feed. */
 const renderModal = () =>
   render(
@@ -136,14 +122,6 @@ describe('PostContent summary snapshot', () => {
     expect(screen.getByTestId('tldr-container')).toContainElement(
       screen.getByLabelText('Snapshot'),
     );
-  });
-});
-
-describe('PostContent summary snapshot with in-content ads', () => {
-  it('still offers the summary when the page renders it in segments', () => {
-    renderWithAdSegments();
-
-    expect(screen.getByLabelText('Snapshot')).toBeInTheDocument();
   });
 });
 

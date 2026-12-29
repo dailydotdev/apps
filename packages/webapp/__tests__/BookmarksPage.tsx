@@ -1,3 +1,4 @@
+import { MY_CURRENT_PICKS_QUERY } from '@dailydotdev/shared/src/graphql/picks';
 import type { FeedData, Post } from '@dailydotdev/shared/src/graphql/posts';
 import {
   BookmarkSort,
@@ -8,6 +9,8 @@ import {
 import {
   archivedBookmarksQueryOptions,
   BOOKMARK_FACETS_QUERY,
+  BOOKMARKS_COUNT_QUERY,
+  REMOVE_BOOKMARKS_MUTATION,
   SET_BOOKMARK_ARCHIVED,
   SET_BOOKMARK_READ_STATE,
 } from '@dailydotdev/shared/src/graphql/bookmarks';
@@ -32,10 +35,7 @@ import type { MockedGraphQLResponse } from '@dailydotdev/shared/__tests__/helper
 import { mockGraphQL } from '@dailydotdev/shared/__tests__/helpers/graphql';
 import { RequestKey, StaleTime } from '@dailydotdev/shared/src/lib/query';
 import { waitForNock } from '@dailydotdev/shared/__tests__/helpers/utilities';
-import {
-  createReadyGrowthBook,
-  TestBootProvider,
-} from '@dailydotdev/shared/__tests__/helpers/boot';
+import { TestBootProvider } from '@dailydotdev/shared/__tests__/helpers/boot';
 import * as viewSize from '@dailydotdev/shared/src/hooks/useViewSize';
 import type { ReactNode } from 'react';
 import BookmarksPage from '../pages/bookmarks';
@@ -178,7 +178,6 @@ function renderComponent(
   mocks: MockedGraphQLResponse[] = [createFeedMock()],
   user?: LoggedUser,
   seedCache?: (queryClient: QueryClient) => void,
-  gb?: ReturnType<typeof createReadyGrowthBook>,
 ): RenderResult {
   const resolvedUser = arguments.length < 2 ? defaultUser : user;
   client = new QueryClient();
@@ -187,7 +186,7 @@ function renderComponent(
   mocks.forEach(mockGraphQL);
 
   return render(
-    <TestBootProvider client={client} auth={{ user: resolvedUser }} gb={gb}>
+    <TestBootProvider client={client} auth={{ user: resolvedUser }}>
       {BookmarksPage.getLayout(
         <BookmarksPage />,
         {},
@@ -201,6 +200,14 @@ const useTablet = () => {
   jest.spyOn(viewSize, 'useViewSize').mockReturnValue(false);
   jest.spyOn(viewSize, 'useIsPhone').mockReturnValue(false);
 };
+
+// The page's menu, not a row's
+const getPageMenu = () =>
+  screen.getByRole('button', {
+    name: (name, element) =>
+      name === 'Options' &&
+      !element.getAttribute('data-testid')?.startsWith('bookmark-options-'),
+  });
 
 it('should request bookmarks feed', async () => {
   renderComponent();
@@ -226,23 +233,127 @@ it('should show empty screen when feed is empty', async () => {
   });
 });
 
+it('should unbookmark every post in the view once confirmed', async () => {
+  useTablet();
+  const countVariables = {
+    status: BookmarkStatus.All,
+    reminderOnly: false,
+  };
+  renderComponent([
+    createFeedMock(),
+    createFacetsMock(),
+    {
+      request: { query: BOOKMARKS_COUNT_QUERY, variables: countVariables },
+      result: { data: { bookmarksCount: 2 } },
+    },
+  ]);
+  await waitForNock();
+  expect(await screen.findByText('2 posts')).toBeInTheDocument();
+
+  let removed = false;
+  mockGraphQL({
+    request: { query: REMOVE_BOOKMARKS_MUTATION, variables: countVariables },
+    result: () => {
+      removed = true;
+      return { data: { removeBookmarks: { _: true } } };
+    },
+  });
+  mockGraphQL(createFeedMock(emptyPage));
+  mockGraphQL(createArchivedMock());
+  mockGraphQL({
+    request: { query: BOOKMARKS_COUNT_QUERY, variables: countVariables },
+    result: { data: { bookmarksCount: 0 } },
+  });
+  fireEvent.keyDown(getPageMenu(), { key: 'Enter' });
+  fireEvent.click(await screen.findByText('Unbookmark all'));
+  expect(
+    await screen.findByText('Unbookmark all 2 posts?'),
+  ).toBeInTheDocument();
+  fireEvent.click(screen.getByRole('button', { name: 'Unbookmark all' }));
+
+  await waitFor(() => expect(removed).toBe(true));
+  await screen.findByText('Your bookmark list is empty.');
+});
+
+it('should count and unbookmark only the posts a tag filter keeps', async () => {
+  useTablet();
+  const countVariables = {
+    status: BookmarkStatus.All,
+    reminderOnly: false,
+  };
+  const filteredVariables = { ...countVariables, tags: ['webdev'] };
+  renderComponent([
+    createFeedMock(),
+    createFacetsMock(),
+    {
+      request: { query: BOOKMARKS_COUNT_QUERY, variables: countVariables },
+      result: { data: { bookmarksCount: 2 } },
+    },
+  ]);
+  await waitForNock();
+  expect(await screen.findByText('2 posts')).toBeInTheDocument();
+
+  mockGraphQL(
+    createFeedMock(defaultFeedPage, BOOKMARKS_FEED_QUERY, {
+      ...feedVariables,
+      tags: ['webdev'],
+    }),
+  );
+  mockGraphQL({
+    request: { query: BOOKMARKS_COUNT_QUERY, variables: filteredVariables },
+    result: { data: { bookmarksCount: 1 } },
+  });
+  fireEvent.click(
+    await screen.findByRole('button', { name: 'Filter bookmarks' }),
+  );
+  fireEvent.click(await screen.findByRole('button', { name: '#webdev 2' }));
+  await waitForNock();
+  expect(await screen.findByText('1 post')).toBeInTheDocument();
+
+  let removed = false;
+  mockGraphQL({
+    request: { query: REMOVE_BOOKMARKS_MUTATION, variables: filteredVariables },
+    result: () => {
+      removed = true;
+      return { data: { removeBookmarks: { _: true } } };
+    },
+  });
+  fireEvent.keyDown(getPageMenu(), { key: 'Enter' });
+  fireEvent.click(await screen.findByText('Unbookmark all'));
+  expect(await screen.findByText('Unbookmark 1 post?')).toBeInTheDocument();
+  fireEvent.click(screen.getByRole('button', { name: 'Unbookmark all' }));
+
+  await waitFor(() => expect(removed).toBe(true));
+});
+
 describe('weekly picks entry point', () => {
-  const picksGrowthBook = (enabled: boolean) => {
-    const gb = createReadyGrowthBook();
-    gb.setFeatures({ weekly_picks: { defaultValue: enabled } });
-    return gb;
+  const currentPicksMock: MockedGraphQLResponse = {
+    request: { query: MY_CURRENT_PICKS_QUERY },
+    result: {
+      data: {
+        myCurrentPicks: {
+          id: 'picks-1',
+          weekStart: '2026-11-02',
+          author: {
+            id: defaultUser.id,
+            name: defaultUser.name,
+            username: defaultUser.username,
+            image: defaultUser.image,
+            permalink: '',
+          },
+          items: [],
+        },
+      },
+    },
   };
 
-  it('should link to the picks flow when the flag is on', async () => {
+  it('should offer the edit link to a user with picks this week', async () => {
     useTablet();
-    renderComponent(
-      [createFeedMock()],
-      defaultUser,
-      undefined,
-      picksGrowthBook(true),
-    );
+    renderComponent([createFeedMock(), currentPicksMock]);
     await waitForNock();
-    const link = await screen.findByRole('link', { name: 'Make your picks' });
+    const link = await screen.findByRole('link', {
+      name: "Edit this week's picks",
+    });
     expect(link).toHaveAttribute(
       'href',
       expect.stringContaining('picks/new?origin=bookmarks'),
@@ -253,17 +364,12 @@ describe('weekly picks entry point', () => {
     jest.spyOn(viewSize, 'useViewSize').mockReturnValue(true);
     jest.spyOn(viewSize, 'useIsPhone').mockReturnValue(true);
     mockInlineShellActions = true;
-    renderComponent(
-      [createFeedMock()],
-      defaultUser,
-      undefined,
-      picksGrowthBook(true),
-    );
+    renderComponent([createFeedMock(), currentPicksMock]);
     // The phone shell is the slowest first render in this file; on a loaded CI
     // runner it can take longer than the 1s default to reach the actions.
     const link = await screen.findByRole(
       'link',
-      { name: 'Make your picks' },
+      { name: "Edit this week's picks" },
       { timeout: 3000 },
     );
     await waitForNock();
@@ -271,27 +377,17 @@ describe('weekly picks entry point', () => {
       'href',
       expect.stringContaining('picks/new?origin=bookmarks'),
     );
-    expect(link).not.toHaveTextContent('Make your picks');
+    expect(link).not.toHaveTextContent("Edit this week's picks");
   });
 
-  it('should hide the button when the flag is off', async () => {
+  it('should hide the button for a user without picks this week', async () => {
     useTablet();
-    renderComponent(
-      [createFeedMock()],
-      defaultUser,
-      undefined,
-      picksGrowthBook(false),
-    );
+    renderComponent();
     await waitForNock();
     await screen.findByTestId('searchField');
-    expect(screen.queryByText('Make your picks')).not.toBeInTheDocument();
-  });
-
-  it('should hide the button when logged out', async () => {
-    useTablet();
-    renderComponent([], undefined, undefined, picksGrowthBook(true));
-    await waitFor(() => expect(routerReplace).toBeCalledWith('/'));
-    expect(screen.queryByText('Make your picks')).not.toBeInTheDocument();
+    expect(
+      screen.queryByText("Edit this week's picks"),
+    ).not.toBeInTheDocument();
   });
 });
 

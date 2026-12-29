@@ -40,6 +40,8 @@ export interface CommentMarkdownInputProps {
   parentCommentId?: string;
   initialContent?: string;
   replyTo?: string;
+  // The comment being replied to, used to rank mention suggestions
+  replyToCommentId?: string;
   className?: CommentClassName;
   onCommented?: (
     comment: Comment,
@@ -64,6 +66,7 @@ export function CommentMarkdownInputComponent(
     inputId,
     initialContent,
     replyTo,
+    replyToCommentId,
     editCommentId,
     parentCommentId,
     className = {},
@@ -203,6 +206,7 @@ export function CommentMarkdownInputComponent(
         initialContent={initialContent}
         editCommentId={editCommentId}
         parentCommentId={parentCommentId}
+        replyToCommentId={replyToCommentId}
         minHeightClassName="min-h-[6rem]"
         textareaProps={{
           name: 'content',

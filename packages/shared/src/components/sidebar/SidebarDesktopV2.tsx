@@ -99,6 +99,7 @@ import { Tooltip } from '../tooltip/Tooltip';
 import { TooltipLinkWrapper } from '../tooltip/TooltipLinkWrapper';
 import { RailHoverPanel } from './RailHoverPanel';
 import { StreakBadge } from './StreakBadge';
+import { getStreakGoalCopy } from '../../lib/streakGoal';
 import {
   SidebarShortcutsDock,
   useLegacyShortcutsMigration,
@@ -118,6 +119,7 @@ import { MailIcon } from '../icons/Mail';
 import { MessagesSection } from './sections/MessagesSection';
 import { useMessagesEnabled } from '../../features/messages/hooks/useMessagesEnabled';
 import { useUnreadMessagesCount } from '../../features/messages/hooks/useUnreadMessagesCount';
+import { isDmAvailable } from '../../features/messages/transport';
 import { useNotificationContext } from '../../contexts/NotificationsContext';
 import { getUnreadText } from '../notifications/utils';
 import { ProfilePicture, ProfileImageSize } from '../ProfilePicture';
@@ -125,6 +127,7 @@ import Link from '../utilities/Link';
 import { SharedFeedPage, HorizontalSeparator } from '../utilities';
 import {
   appsUrl,
+  boostManagerUrl,
   businessWebsiteUrl,
   docs,
   downloadBrowserExtension,
@@ -145,7 +148,7 @@ import { ProfileSection as ProfileMenuSection } from '../ProfileMenu/ProfileSect
 import type { ProfileSectionItemProps } from '../ProfileMenu/ProfileSectionItem';
 import { ThemeSection } from '../ProfileMenu/sections/ThemeSection';
 import { LogoutReason } from '../../lib/user';
-import { useLazyModal } from '../../hooks/useLazyModal';
+import { useActiveModal, useLazyModal } from '../../hooks/useLazyModal';
 import { LazyModal } from '../modals/common/types';
 import { useCanPurchaseCores } from '../../hooks/useCoresFeature';
 import useCustomDefaultFeed from '../../hooks/feed/useCustomDefaultFeed';
@@ -259,6 +262,7 @@ const PINNED_RAIL_IDS: RailItemId[] = [RAIL_CREATE_ID, SidebarCategory.Profile];
 // Home sits above the tab strip rather than in it, so the rail's selection is
 // "Home, or one of the tabs" rather than a category on its own.
 const RAIL_HOME = 'home' as const;
+
 type RailSelection = SidebarCategoryId | typeof RAIL_HOME;
 
 const railButtonClass =
@@ -385,7 +389,7 @@ const SortableRailTab = ({
 interface RailHoverCardProps {
   label: string;
   children: ReactNode;
-  panel: ReactElement;
+  panel: ReactElement | ((close: () => void) => ReactElement);
   enabled?: boolean;
   alignOffset?: number;
 }
@@ -427,6 +431,8 @@ const RailHoverCard = ({
     suppressOpenRef.current = false;
   }, []);
 
+  const close = useCallback(() => setOpen(false), []);
+
   if (!enabled) {
     return <>{children}</>;
   }
@@ -453,7 +459,9 @@ const RailHoverCard = ({
           collisionPadding={12}
           className="rail-popup-panel z-tooltip"
         >
-          <RailHoverPanel title={label}>{panel}</RailHoverPanel>
+          <RailHoverPanel title={label}>
+            {typeof panel === 'function' ? panel(close) : panel}
+          </RailHoverPanel>
         </HoverCardPrimitive.Content>
       </HoverCardPrimitive.Portal>
     </HoverCardPrimitive.Root>
@@ -610,7 +618,6 @@ const SidebarSettingsButton = (): ReactElement => {
   const { logout } = useAuthContext();
   const { isOpen, onUpdate, wrapHandler } =
     useInteractivePopup(RAIL_POPUP_GROUP);
-  const { openModal } = useLazyModal();
   const canPurchaseCores = useCanPurchaseCores();
 
   const settingsItems: ProfileSectionItemProps[] = [
@@ -627,9 +634,9 @@ const SidebarSettingsButton = (): ReactElement => {
     ...(canPurchaseCores
       ? [
           {
-            title: 'Ads dashboard',
+            title: 'Boost manager',
             icon: TrendingIcon,
-            onClick: () => openModal({ type: LazyModal.AdsDashboard }),
+            href: boostManagerUrl,
           } satisfies ProfileSectionItemProps,
         ]
       : []),
@@ -786,17 +793,21 @@ export const SidebarDesktopV2 = ({
     loadedSettings,
     optOutQuestSystem,
     optOutReadingStreak,
-    isGamificationEnabled,
   } = useSettingsContext();
   const { isLoggedIn, user } = useAuthContext();
-  // The reading-streak rail tab: signed-in only, and hidden entirely when all
-  // gamification is off; when only streaks are off (but quests/levels/etc.
-  // remain) it stays but reads as the broader "Quests" / Game Center tab
-  // instead of a streak.
-  const showGameCenterTab = isLoggedIn && isGamificationEnabled;
-  const { isEnabled: showMessagesTab } = useMessagesEnabled();
+  // The reading-streak rail tab: signed-in only, and hidden when its panel
+  // would be empty (both streaks and quests off); when only streaks are off it
+  // stays but reads as the broader "Quests" / Game Center tab instead of a
+  // streak.
+  const showGameCenterTab =
+    isLoggedIn && (!optOutReadingStreak || !optOutQuestSystem);
+  // The tab paints with the other signed-in tabs, from the cached session.
+  // useMessagesEnabled waits for boot to land, which inserted the tab late and
+  // pushed the rail down. Only the count waits for it.
+  const showMessagesTab = isLoggedIn && isDmAvailable;
+  const { isEnabled: isMessagesEnabled } = useMessagesEnabled();
   const { total: unreadMessagesCount } =
-    useUnreadMessagesCount(showMessagesTab);
+    useUnreadMessagesCount(isMessagesEnabled);
   const { unreadCount: unreadNotificationsCount } = useNotificationContext();
   const isStreakTabAStreak = !optOutReadingStreak;
   // Short label under the rail tab icon (and the More-menu row): "Streak" /
@@ -811,7 +822,8 @@ export const SidebarDesktopV2 = ({
   const { logEvent } = useLogContext();
   const { isAvailable: isBannerAvailable } = useBanner();
   const { open: openSpotlight, prefetch: prefetchSpotlight } = useSpotlight();
-  const { openModal, modal } = useLazyModal();
+  const { openModal } = useLazyModal();
+  const modal = useActiveModal();
   const { isCustomDefaultFeed } = useCustomDefaultFeed();
   // The brand mark targets the "For You" feed. On extension there's no router,
   // so it always uses the explicit my-feed path — absolute, so opening it in a
@@ -842,6 +854,7 @@ export const SidebarDesktopV2 = ({
     count: streakCount,
     hasReadToday: streakReadToday,
     copy: streakCopy,
+    goalProgress: streakGoalProgress,
   } = useStreakRingState();
 
   // The reorderable rail items: the tabs (each opens a panel), including the
@@ -1085,7 +1098,7 @@ export const SidebarDesktopV2 = ({
     railDragClickGuardRef.current = false;
     return true;
   }, []);
-  const railDragClickGuardCleanupRef = useRef<() => void>();
+  const railDragClickGuardCleanupRef = useRef<() => void>(undefined);
   const releaseRailDragClickGuard = useCallback(() => {
     railDragClickGuardCleanupRef.current?.();
     const disarm = () => {
@@ -1195,7 +1208,7 @@ export const SidebarDesktopV2 = ({
     // Profile panel — the avatar navigates here, so it must resolve back to
     // Profile (otherwise the optimistic pending category never clears).
     const path = activePage.split('?')[0];
-    const ownProfileBase = user?.username ? `/${user.username}` : null;
+    const ownProfileBase = user ? `/${user.username || user.id}` : null;
     if (
       isLoggedIn &&
       ownProfileBase &&
@@ -1207,7 +1220,7 @@ export const SidebarDesktopV2 = ({
       return SidebarCategory.Main;
     }
     return getSidebarCategoryForPath(activePage);
-  }, [activePage, isFeedPage, isLoggedIn, user?.username]);
+  }, [activePage, isFeedPage, isLoggedIn, user]);
 
   // Opening a single post (`/posts/[id]`) shouldn't change the sidebar context
   // — the panel behind the post page keeps whatever you came from (History,
@@ -1479,7 +1492,7 @@ export const SidebarDesktopV2 = ({
     if (!user) {
       return;
     }
-    const targetPath = `${webappUrl}${user.username}`;
+    const targetPath = `${webappUrl}${user.username || user.id}`;
     Promise.resolve(router.push(targetPath)).catch(() => undefined);
   }, [router, user]);
 
@@ -1593,6 +1606,15 @@ export const SidebarDesktopV2 = ({
     setHoveredCategory(null);
     setIsCreateHovered(false);
     lastPointerRef.current = null;
+    exitSafeZone();
+  }, [exitSafeZone]);
+
+  // Closes the collapsed-rail peek from inside its panel, and keeps it closed
+  // until the pointer leaves the rail, like the collapse toggle does.
+  const closeHoverPeek = useCallback(() => {
+    peekSuppressedRef.current = true;
+    setIsRailHovered(false);
+    setHoveredCategory(null);
     exitSafeZone();
   }, [exitSafeZone]);
 
@@ -1741,7 +1763,10 @@ export const SidebarDesktopV2 = ({
 
   useEffect(() => () => exitSafeZone(), [exitSafeZone]);
 
-  const renderCategorySection = (category: SidebarCategoryId): ReactElement => {
+  const renderCategorySection = (
+    category: SidebarCategoryId,
+    onClose?: () => void,
+  ): ReactElement => {
     if (category === SidebarCategory.Squads) {
       return (
         <NetworkSection
@@ -1770,7 +1795,7 @@ export const SidebarDesktopV2 = ({
       );
     }
     if (category === SidebarCategory.GameCenter) {
-      return <StreakQuestsSection />;
+      return <StreakQuestsSection onClose={onClose} />;
     }
     if (category === SidebarCategory.Profile) {
       return (
@@ -1842,6 +1867,7 @@ export const SidebarDesktopV2 = ({
           state={streakState}
           hasReadToday={streakReadToday}
           selected={isSelected}
+          goalProgress={streakGoalProgress?.ratio}
         />
       );
     } else if (isStreakTab && !isStreakTabAStreak) {
@@ -1857,11 +1883,16 @@ export const SidebarDesktopV2 = ({
     }
     const labelText =
       showStreakBadge && streakCount > 0 ? `${streakCount}` : displayLabel;
-    const ariaLabel = showStreakBadge ? streakCopy : panelTitle;
+    let ariaLabel = panelTitle;
+    if (showStreakBadge) {
+      ariaLabel = streakGoalProgress
+        ? `${streakCopy} ${getStreakGoalCopy(streakGoalProgress)}`
+        : streakCopy;
+    }
     return (
       <RailHoverCard
         label={panelTitle}
-        panel={renderCategorySection(category.id)}
+        panel={(close) => renderCategorySection(category.id, close)}
         enabled={!isExpanded}
       >
         <button
@@ -1872,7 +1903,9 @@ export const SidebarDesktopV2 = ({
           aria-controls="sidebar-context-panel"
           aria-label={ariaLabel}
           aria-selected={isSelected}
-          onClick={() => onSelectCategory(category.id)}
+          onClick={() => {
+            onSelectCategory(category.id);
+          }}
           onMouseEnter={() => {
             onPrefetchCategory(category.id);
             commitPreview(category.id);
@@ -1978,7 +2011,10 @@ export const SidebarDesktopV2 = ({
         isItemsButton={false}
       />
     ) : (
-      renderCategorySection(activeCategory)
+      renderCategorySection(
+        activeCategory,
+        isHoverExpanded ? closeHoverPeek : undefined,
+      )
     );
 
   const activeCategoryConfig = sidebarCategories.find(

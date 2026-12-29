@@ -17,7 +17,10 @@ import {
 import type {
   OAuthClient,
   OAuthClientInput,
+  OAuthConsent,
 } from '@dailydotdev/shared/src/lib/oauthApps';
+import { useLogContext } from '@dailydotdev/shared/src/contexts/LogContext';
+import { LogEvent, TargetType } from '@dailydotdev/shared/src/lib/log';
 import { useToastNotification } from '@dailydotdev/shared/src/hooks/useToastNotification';
 import { useCopyText } from '@dailydotdev/shared/src/hooks/useCopy';
 import { usePrompt } from '@dailydotdev/shared/src/hooks/usePrompt';
@@ -50,6 +53,7 @@ import { ModalBody } from '@dailydotdev/shared/src/components/modals/common/Moda
 import { ModalFooter } from '@dailydotdev/shared/src/components/modals/common/ModalFooter';
 import {
   formatDate,
+  oneDay,
   TimeFormatType,
 } from '@dailydotdev/shared/src/lib/dateFormat';
 import { oauthAppsDocs } from '@dailydotdev/shared/src/lib/constants';
@@ -62,6 +66,8 @@ const OAUTH_REDIRECT_URIS_MAX_LENGTH = 2000;
 const scopeLabels: Record<string, string> = {
   read: 'Read',
   write: 'Write',
+  publish: 'Publish posts',
+  reading_history: 'Reading history',
 };
 
 const formatRelative = (value: Date): string =>
@@ -224,30 +230,59 @@ const CredentialRow = ({ label, value }: CredentialRowProps): ReactElement => {
   const [, copy] = useCopyText();
 
   return (
-    <div className="flex flex-col gap-1">
-      <Typography type={TypographyType.Footnote} bold>
-        {label}
-      </Typography>
-      <div className="flex items-center gap-2 rounded-12 bg-surface-float p-3">
-        <code className="min-w-0 flex-1 break-all text-text-primary">
+    <div className="flex items-center gap-2 py-1.5 pl-3 pr-1.5">
+      <div className="flex min-w-0 flex-1 flex-col gap-0.5 tablet:flex-row tablet:items-center tablet:gap-3">
+        <Typography
+          type={TypographyType.Footnote}
+          color={TypographyColor.Tertiary}
+          className="shrink-0 tablet:w-32"
+        >
+          {label}
+        </Typography>
+        <code
+          className="min-w-0 flex-1 truncate text-text-primary typo-footnote"
+          title={value}
+        >
           {value}
         </code>
-        <Button
-          variant={ButtonVariant.Tertiary}
-          size={ButtonSize.Small}
-          icon={<CopyIcon />}
-          onClick={() =>
-            copy({
-              textToCopy: value,
-              message: `${label} copied to clipboard`,
-            })
-          }
-          className="shrink-0"
-        />
       </div>
+      <Button
+        variant={ButtonVariant.Tertiary}
+        size={ButtonSize.Small}
+        icon={<CopyIcon />}
+        aria-label={`Copy ${label}`}
+        onClick={() =>
+          copy({
+            textToCopy: value,
+            message: `${label} copied to clipboard`,
+          })
+        }
+        className="shrink-0"
+      />
     </div>
   );
 };
+
+interface CredentialGroupProps {
+  title: string;
+  rows: CredentialRowProps[];
+}
+
+const CredentialGroup = ({
+  title,
+  rows,
+}: CredentialGroupProps): ReactElement => (
+  <div className="flex flex-col gap-2">
+    <Typography type={TypographyType.Footnote} bold>
+      {title}
+    </Typography>
+    <div className="flex flex-col divide-y divide-border-subtlest-tertiary rounded-12 bg-surface-float">
+      {rows.map((row) => (
+        <CredentialRow key={row.label} label={row.label} value={row.value} />
+      ))}
+    </div>
+  </div>
+);
 
 interface OAuthCredentialsModalProps {
   client: OAuthClient;
@@ -260,31 +295,40 @@ const OAuthCredentialsModal = ({
   title,
   onClose,
 }: OAuthCredentialsModalProps): ReactElement => {
+  const [, copy] = useCopyText();
+  const credentials: CredentialRowProps[] = [
+    { label: 'Client ID', value: client.client_id },
+    ...(client.client_secret
+      ? [{ label: 'Client secret', value: client.client_secret }]
+      : []),
+  ];
+  const endpoints: CredentialRowProps[] = [
+    { label: 'Authorize URL', value: oauthEndpoints.authorize },
+    { label: 'Token URL', value: oauthEndpoints.token },
+    { label: 'REST API resource', value: oauthEndpoints.publicApiResource },
+    { label: 'MCP resource', value: oauthEndpoints.mcpResource },
+    { label: 'Scopes', value: OAUTH_SCOPES.join(' ') },
+  ];
+  const copyAll = () =>
+    copy({
+      textToCopy: [...credentials, ...endpoints]
+        .map(({ label, value }) => `${label}: ${value}`)
+        .join('\n'),
+      message: 'Credentials copied to clipboard',
+    });
+
   return (
-    <Modal isOpen onRequestClose={onClose} size={ModalSize.Small}>
+    <Modal isOpen onRequestClose={onClose} size={ModalSize.Medium}>
       <ModalHeader title={title} />
       <ModalBody className="flex flex-col gap-4">
         <div className="flex items-center gap-2 rounded-12 bg-status-warning p-3">
           <LockIcon size={IconSize.Small} className="shrink-0" />
-          <Typography type={TypographyType.Callout}>
+          <Typography type={TypographyType.Callout} className="min-w-0 flex-1">
             Copy the secret now. You can rotate it to get a new one.
           </Typography>
         </div>
-        <CredentialRow label="Client ID" value={client.client_id} />
-        {client.client_secret && (
-          <CredentialRow label="Client secret" value={client.client_secret} />
-        )}
-        <CredentialRow label="Authorize URL" value={oauthEndpoints.authorize} />
-        <CredentialRow label="Token URL" value={oauthEndpoints.token} />
-        <CredentialRow
-          label="REST API resource"
-          value={oauthEndpoints.publicApiResource}
-        />
-        <CredentialRow
-          label="MCP resource"
-          value={oauthEndpoints.mcpResource}
-        />
-        <CredentialRow label="Scopes" value={OAUTH_SCOPES.join(' ')} />
+        <CredentialGroup title="Credentials" rows={credentials} />
+        <CredentialGroup title="Endpoints" rows={endpoints} />
         <Typography
           type={TypographyType.Footnote}
           color={TypographyColor.Tertiary}
@@ -294,6 +338,14 @@ const OAuthCredentialsModal = ({
         </Typography>
       </ModalBody>
       <ModalFooter>
+        <Button
+          variant={ButtonVariant.Secondary}
+          size={ButtonSize.Medium}
+          icon={<CopyIcon />}
+          onClick={copyAll}
+        >
+          Copy all
+        </Button>
         <Button
           variant={ButtonVariant.Primary}
           size={ButtonSize.Medium}
@@ -327,7 +379,11 @@ const OAuthClientListItem = ({
         <AppLogo src={client.logo_uri} />
         <div className="flex min-w-0 flex-1 flex-col gap-1">
           <div className="flex min-w-0 items-center gap-2">
-            <Typography type={TypographyType.Body} bold className="truncate">
+            <Typography
+              type={TypographyType.Body}
+              bold
+              className="shrink truncate"
+            >
               {client.client_name || client.client_id}
             </Typography>
             {client.disabled && (
@@ -337,11 +393,12 @@ const OAuthClientListItem = ({
             )}
           </div>
           <div className="flex min-w-0 items-center gap-1 text-text-tertiary typo-footnote">
-            <code className="truncate">{client.client_id}</code>
+            <code className="shrink truncate">{client.client_id}</code>
             <Button
               variant={ButtonVariant.Tertiary}
               size={ButtonSize.XSmall}
               icon={<CopyIcon />}
+              aria-label="Copy client ID"
               onClick={() =>
                 copy({
                   textToCopy: client.client_id,
@@ -574,8 +631,12 @@ export const ConnectedAppsSection = (): ReactElement => {
   const { mutateAsync: deleteConsent } = useDeleteOAuthConsent();
   const { displayToast } = useToastNotification();
   const { showPrompt } = usePrompt();
+  const { logEvent } = useLogContext();
 
-  const handleDisconnect = async (id: string, appName: string) => {
+  const handleDisconnect = async (
+    { id, clientId, createdAt }: OAuthConsent,
+    appName: string,
+  ) => {
     const confirmed = await showPrompt({
       title: 'Disconnect app',
       description: `${appName} will lose access to your daily.dev account.`,
@@ -587,6 +648,17 @@ export const ConnectedAppsSection = (): ReactElement => {
 
     try {
       await deleteConsent(id);
+      logEvent({
+        event_name: LogEvent.DisconnectConnector,
+        target_type: TargetType.Connector,
+        target_id: clientId,
+        extra: JSON.stringify({
+          tool: appName,
+          days_connected: Math.floor(
+            (Date.now() - new Date(createdAt).getTime()) / (oneDay * 1000),
+          ),
+        }),
+      });
       displayToast('App disconnected');
     } catch (err) {
       displayToast(getErrorMessage(err, 'Failed to disconnect the app'));
@@ -657,7 +729,7 @@ export const ConnectedAppsSection = (): ReactElement => {
                 <Button
                   variant={ButtonVariant.Secondary}
                   size={ButtonSize.Small}
-                  onClick={() => handleDisconnect(consent.id, appName)}
+                  onClick={() => handleDisconnect(consent, appName)}
                   className="shrink-0"
                 >
                   Disconnect

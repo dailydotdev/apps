@@ -19,10 +19,6 @@ import { ProfileViewsWidget } from './ProfileViewsWidget';
 import { useProfileCompletionIndicator } from '../../../../hooks/profile/useProfileCompletionIndicator';
 import { ProfilePreviewToggle } from '../../../../components/profile/ProfilePreviewToggle';
 import { useProfilePreview } from '../../../../hooks/profile/useProfilePreview';
-import { useConditionalFeature } from '../../../../hooks/useConditionalFeature';
-import { achievementTrackingWidgetFeature } from '../../../../lib/featureManagement';
-import { useProfileAchievements } from '../../../../hooks/profile/useProfileAchievements';
-import { shouldShowAchievementTracker } from '../../../../lib/achievements';
 import { profileStripBleed } from '../../common';
 
 const BadgesAndAwards = dynamic(() =>
@@ -36,12 +32,6 @@ const AchievementsWidget = dynamic(() =>
 const AchievementSyncPromptCheck = dynamic(() =>
   import('./AchievementSyncPromptCheck').then(
     (mod) => mod.AchievementSyncPromptCheck,
-  ),
-);
-
-const AchievementTrackingWidget = dynamic(() =>
-  import('./AchievementTrackingWidget').then(
-    (mod) => mod.AchievementTrackingWidget,
   ),
 );
 
@@ -72,34 +62,9 @@ export function ProfileWidgets({
     useProfileCompletionIndicator();
   const { isPreviewMode, isOwner, togglePreview } = useProfilePreview(user);
   const isSameUser = loggedUser?.id === user.id;
-  const {
-    value: isAchievementTrackingWidgetEnabled,
-    isLoading: isAchievementTrackingWidgetLoading,
-  } = useConditionalFeature({
-    feature: achievementTrackingWidgetFeature,
-    shouldEvaluate: isOwner,
-  });
-  const {
-    unlockedCount,
-    totalCount,
-    isPending: isAchievementsPending,
-  } = useProfileAchievements(
-    isOwner ? user : null,
-    isOwner && isAchievementTrackingWidgetEnabled === true,
-  );
-  const shouldRenderTrackingWidget = shouldShowAchievementTracker({
-    isExperimentEnabled: isAchievementTrackingWidgetEnabled === true,
-    unlockedCount,
-    totalCount,
-  });
-  const shouldShowTrackingWidget =
-    isOwner &&
-    !isAchievementTrackingWidgetLoading &&
-    !isAchievementsPending &&
-    shouldRenderTrackingWidget;
 
   const { before, after } = getProfileReadingWindow();
-  const { data: readingHistory, isLoading: isReadingHistoryLoading } = useQuery(
+  const { data: readingHistory, isPending: isReadingHistoryPending } = useQuery(
     profileReadingHistoryQueryOptions({ user, enabled: tokenRefreshed }),
   );
   const squads = sources?.edges?.map((s) => s.node.source) ?? [];
@@ -138,13 +103,10 @@ export function ProfileWidgets({
         readHistory={readingHistory?.userReadHistory}
         before={before}
         after={after}
-        streak={readingHistory?.userStreakProfile}
+        streak={readingHistory?.userStreakProfile ?? undefined}
         mostReadTags={readingHistory?.userMostReadTags}
-        isLoading={isReadingHistoryLoading}
+        isLoading={isReadingHistoryPending}
       />
-      {shouldShowTrackingWidget && !optOutAchievements && (
-        <AchievementTrackingWidget user={user} />
-      )}
       {(isOwner || squads.length > 0) && (
         <ActiveOrRecomendedSquads userId={user.id} squads={squads} />
       )}

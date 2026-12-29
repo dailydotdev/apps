@@ -74,7 +74,10 @@ const CandidateCard = ({
     : 0;
 
   const cvUrl = candidatePreferences?.cv?.signedUrl;
-  const profileUrl = `${webappUrl}${user.username}`;
+  const profileUrl = `${webappUrl}${user.username || user.id}`;
+  const linkedInUrl = user.socialLinks?.find(
+    (link) => link.platform === 'linkedin',
+  )?.url;
 
   return (
     <div className="rounded-16 border border-border-subtlest-tertiary bg-surface-float p-6">
@@ -115,15 +118,10 @@ const CandidateCard = ({
                   icon={<DailyIcon />}
                   aria-label="View daily.dev profile"
                 />
-                {user.socialLinks?.find((link) => link.platform === 'linkedin')
-                  ?.url && (
+                {linkedInUrl && (
                   <Button
                     tag="a"
-                    href={
-                      user.socialLinks.find(
-                        (link) => link.platform === 'linkedin',
-                      ).url
-                    }
+                    href={linkedInUrl}
                     target="_blank"
                     rel={anchorDefaultRel}
                     variant={ButtonVariant.Tertiary}
@@ -298,7 +296,7 @@ const CandidateCard = ({
   );
 };
 
-const OpportunityDetailPage = (): ReactElement => {
+const OpportunityDetailPage = (): ReactElement | null => {
   const router = useRouter();
   const { id } = router.query;
   const { user, isAuthReady } = useAuthContext();

@@ -35,6 +35,7 @@ import { SourcePermissions } from '../../graphql/sources';
 import { LazyModal } from '../modals/common/types';
 import { useLazyModal } from '../../hooks/useLazyModal';
 import { labels, largeNumberFormat } from '../../lib';
+import { pluralize } from '../../lib/strings';
 import { useToastNotification } from '../../hooks/useToastNotification';
 import type { VoteEntityPayload } from '../../hooks';
 import {
@@ -62,8 +63,6 @@ import {
 import type { MenuItemProps } from '../dropdown/common';
 import { useReplyPrivately } from '../../features/messages/hooks/useReplyPrivately';
 import { MailIcon } from '../icons/Mail';
-import { useEngagementBarV2 } from '../../hooks/useEngagementBarV2';
-import CommentActionButtonsV2 from './CommentActionButtons.v2';
 
 export interface CommentActionProps {
   onComment: (comment: Comment, parentId: string | null) => void;
@@ -84,7 +83,7 @@ export interface Props extends CommentActionProps {
   threadRepliesControl?: ReactNode;
 }
 
-function CommentActionButtonsV1({
+export default function CommentActionButtons({
   post,
   comment,
   origin,
@@ -442,6 +441,10 @@ function CommentActionButtonsV1({
       {numUpvotes > 0 && (
         <Tooltip content="See who upvoted">
           <ClickableText
+            aria-label={`${largeNumberFormat(numUpvotes)} ${pluralize(
+              'upvote',
+              numUpvotes,
+            )}, see who upvoted`}
             className={classNames('ml-auto !block', truncateTextClassNames)}
             onClick={() => onShowUpvotes(comment.id, numUpvotes)}
           >
@@ -452,12 +455,4 @@ function CommentActionButtonsV1({
       )}
     </div>
   );
-}
-
-export default function CommentActionButtons(props: Props): ReactElement {
-  const useV2 = useEngagementBarV2();
-  if (useV2) {
-    return <CommentActionButtonsV2 {...props} />;
-  }
-  return <CommentActionButtonsV1 {...props} />;
 }

@@ -1,0 +1,74 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="none" viewBox="0 0 24 24"><defs>
+<linearGradient id="outlook-linear-0" gradientUnits="userSpaceOnUse" x1="9.99" y1="22.36" x2="30.93" y2="9.37" gradientTransform="matrix(15,0,0,15,0,0)">
+<stop offset="0" stop-color="#20a7fa"/>
+<stop offset="0.4" stop-color="#3bd5ff"/>
+<stop offset="1" stop-color="#c4b0ff"/>
+</linearGradient>
+<linearGradient id="outlook-linear-1" gradientUnits="userSpaceOnUse" x1="17.2" y1="26.79" x2="28.86" y2="8.13" gradientTransform="matrix(15,0,0,15,0,0)">
+<stop offset="0" stop-color="#165ad9"/>
+<stop offset="0.501" stop-color="#1880e5"/>
+<stop offset="1" stop-color="#8587ff"/>
+</linearGradient>
+<linearGradient id="outlook-linear-2" gradientUnits="userSpaceOnUse" x1="25.7" y1="27.05" x2="12.76" y2="16.5" gradientTransform="matrix(15,0,0,15,0,0)">
+<stop offset="0.237" stop-color="#448aff" stop-opacity="0"/>
+<stop offset="0.792" stop-color="#0032b1" stop-opacity="0.2"/>
+</linearGradient>
+<linearGradient id="outlook-linear-3" gradientUnits="userSpaceOnUse" x1="24.05" y1="31.11" x2="44.51" y2="18.02" gradientTransform="matrix(15,0,0,15,0,0)">
+<stop offset="0" stop-color="#1a43a6"/>
+<stop offset="0.492" stop-color="#2052cb"/>
+<stop offset="1" stop-color="#5f20cb"/>
+</linearGradient>
+<linearGradient id="outlook-linear-4" gradientUnits="userSpaceOnUse" x1="29.83" y1="30.33" x2="17.4" y2="19.57" gradientTransform="matrix(15,0,0,15,0,0)">
+<stop offset="0" stop-color="#0045b9" stop-opacity="0"/>
+<stop offset="0.67" stop-color="#0d1f69" stop-opacity="0.2"/>
+</linearGradient>
+<radialGradient id="outlook-radial-0" gradientUnits="userSpaceOnUse" cx="0" cy="0" fx="0" fy="0" r="1" gradientTransform="matrix(0,-405.04,438.39,0,360.03,102.27)">
+<stop offset="0.568" stop-color="#275ff0" stop-opacity="0"/>
+<stop offset="0.992" stop-color="#002177"/>
+</radialGradient>
+<linearGradient id="outlook-linear-5" gradientUnits="userSpaceOnUse" x1="42" y1="29.94" x2="23.85" y2="29.94" gradientTransform="matrix(15,0,0,15,0,0)">
+<stop offset="0" stop-color="#4dc4ff"/>
+<stop offset="0.196" stop-color="#0fafff"/>
+</linearGradient>
+<radialGradient id="outlook-radial-1" gradientUnits="userSpaceOnUse" cx="0" cy="0" fx="0" fy="0" r="1" gradientTransform="matrix(122.74,-122.74,122.74,122.74,421.39,568.68)">
+<stop offset="0.259" stop-color="#0060d1" stop-opacity="0.4"/>
+<stop offset="0.908" stop-color="#0383f1" stop-opacity="0"/>
+</radialGradient>
+<radialGradient id="outlook-radial-2" gradientUnits="userSpaceOnUse" cx="0" cy="0" fx="0" fy="0" r="1" gradientTransform="matrix(357.41,-468.45,423.59,323.19,159.47,697.08)">
+<stop offset="0.732" stop-color="#f4a7f7" stop-opacity="0"/>
+<stop offset="1" stop-color="#f4a7f7" stop-opacity="0.5"/>
+</radialGradient>
+<radialGradient id="outlook-radial-3" gradientUnits="userSpaceOnUse" cx="0" cy="0" fx="0" fy="0" r="1" gradientTransform="matrix(-170.86,259.73,-674.02,-443.4,278.56,412.98)">
+<stop offset="0" stop-color="#49deff"/>
+<stop offset="0.724" stop-color="#29c3ff"/>
+</radialGradient>
+<linearGradient id="outlook-linear-6" gradientUnits="userSpaceOnUse" x1="3.46" y1="37.87" x2="20.93" y2="37.86" gradientTransform="matrix(15,0,0,15,0,0)">
+<stop offset="0.206" stop-color="#6ce0ff"/>
+<stop offset="0.535" stop-color="#50d5ff" stop-opacity="0"/>
+</linearGradient>
+<radialGradient id="outlook-radial-4" gradientUnits="userSpaceOnUse" cx="0" cy="0" fx="0" fy="0" r="1" gradientTransform="matrix(215.77,230.77,-230.77,215.77,59.14,354.23)">
+<stop offset="0.039" stop-color="#0091ff"/>
+<stop offset="0.919" stop-color="#183dad"/>
+</radialGradient>
+<radialGradient id="outlook-radial-5" gradientUnits="userSpaceOnUse" cx="0" cy="0" fx="0" fy="0" r="1" gradientTransform="matrix(0,168,-193.78,0,180,491.16)">
+<stop offset="0.558" stop-color="#0fa5f7" stop-opacity="0"/>
+<stop offset="1" stop-color="#74c6ff" stop-opacity="0.5"/>
+</radialGradient>
+</defs>
+<g transform="translate(-0.105 -0.639) scale(0.03509)">
+<path fill="url(#outlook-linear-0)" d="M 463.98 140.14 L 119.64 358.41 L 90.02 311.7 L 90.02 271.44 C 90.02 256.78 97.45 243.12 109.74 235.14 L 309.91 105.26 C 340.41 85.47 379.69 85.46 410.19 105.25 Z"/>
+<path fill="url(#outlook-linear-1)" d="M 407.1 103.34 C 408.14 103.95 409.16 104.59 410.18 105.25 L 566.4 206.59 L 179.06 452.11 L 119.62 358.34 L 403.89 177.8 C 430.82 160.7 432 122.23 407.1 103.34 Z"/>
+<path fill="url(#outlook-linear-2)" d="M 407.1 103.34 C 408.14 103.95 409.16 104.59 410.18 105.25 L 566.4 206.59 L 179.06 452.11 L 119.62 358.34 L 403.89 177.8 C 430.82 160.7 432 122.23 407.1 103.34 Z"/>
+<path fill="url(#outlook-linear-3)" d="M 333.6 498.99 L 179.07 452.11 L 507.63 243.84 C 535.3 226.3 535.23 185.9 507.5 168.46 L 506.02 167.53 L 510.28 170.18 L 610.27 235.04 C 622.57 243.02 630 256.68 630 271.34 L 630 310.3 Z"/>
+<path fill="url(#outlook-linear-4)" d="M 333.6 498.99 L 179.07 452.11 L 507.63 243.84 C 535.3 226.3 535.23 185.9 507.5 168.46 L 506.02 167.53 L 510.28 170.18 L 610.27 235.04 C 622.57 243.02 630 256.68 630 271.34 L 630 310.3 Z"/>
+<path fill="url(#outlook-radial-0)" d="M 410.19 105.25 C 379.69 85.46 340.41 85.47 309.91 105.26 L 109.74 235.14 C 97.45 243.12 90.02 256.78 90.02 271.44 L 90.02 273.41 C 90.51 288.12 98.25 301.68 110.76 309.57 L 359.64 466.48 L 609.16 309.8 C 622.12 301.67 629.98 287.44 629.98 272.14 L 629.98 310.31 L 629.99 271.34 C 629.99 256.68 622.57 243.02 610.27 235.04 Z"/>
+<path fill="url(#outlook-linear-5)" d="M 315.77 630.05 L 536.22 630.05 C 588 630.05 629.97 588.08 629.97 536.3 L 629.97 272.14 C 629.97 287.44 622.11 301.67 609.15 309.8 L 281.24 515.7 C 263.55 526.8 252.82 546.22 252.82 567.11 C 252.82 601.87 281 630.05 315.77 630.05 Z"/>
+<path fill="url(#outlook-radial-1)" d="M 315.77 630.05 L 536.22 630.05 C 588 630.05 629.97 588.08 629.97 536.3 L 629.97 272.14 C 629.97 287.44 622.11 301.67 609.15 309.8 L 281.24 515.7 C 263.55 526.8 252.82 546.22 252.82 567.11 C 252.82 601.87 281 630.05 315.77 630.05 Z"/>
+<path fill="url(#outlook-radial-2)" d="M 315.77 630.05 L 536.22 630.05 C 588 630.05 629.97 588.08 629.97 536.3 L 629.97 272.14 C 629.97 287.44 622.11 301.67 609.15 309.8 L 281.24 515.7 C 263.55 526.8 252.82 546.22 252.82 567.11 C 252.82 601.87 281 630.05 315.77 630.05 Z"/>
+<path fill="url(#outlook-radial-3)" d="M 405.4 630.04 L 183.74 630.04 C 131.96 630.04 89.99 588.06 89.99 536.29 L 89.99 271.95 C 89.99 287.22 97.82 301.42 110.74 309.57 L 438.32 516.09 C 456.26 527.39 467.13 547.11 467.13 568.31 C 467.13 602.4 439.49 630.04 405.4 630.04 Z"/>
+<path fill="url(#outlook-linear-6)" d="M 405.4 630.04 L 183.74 630.04 C 131.96 630.04 89.99 588.06 89.99 536.29 L 89.99 271.95 C 89.99 287.22 97.82 301.42 110.74 309.57 L 438.32 516.09 C 456.26 527.39 467.13 547.11 467.13 568.31 C 467.13 602.4 439.49 630.04 405.4 630.04 Z"/>
+<path fill="url(#outlook-radial-4)" d="M 108.75 345 L 251.25 345 C 278.18 345 300 366.82 300 393.75 L 300 536.25 C 300 563.18 278.18 585 251.25 585 L 108.75 585 C 81.82 585 60 563.18 60 536.25 L 60 393.75 C 60 366.82 81.82 345 108.75 345 Z"/>
+<path fill="url(#outlook-radial-5)" d="M 108.75 345 L 251.25 345 C 278.18 345 300 366.82 300 393.75 L 300 536.25 C 300 563.18 278.18 585 251.25 585 L 108.75 585 C 81.82 585 60 563.18 60 536.25 L 60 393.75 C 60 366.82 81.82 345 108.75 345 Z"/>
+<path fill="#fefefe" d="M 179.33 535.85 C 159.56 535.85 143.33 529.47 130.64 516.72 C 117.95 503.96 111.61 487.32 111.61 466.79 C 111.61 445.11 118.05 427.57 130.93 414.18 C 143.81 400.79 160.68 394.09 181.53 394.09 C 201.23 394.09 217.27 400.5 229.64 413.32 C 242.08 426.14 248.3 443.04 248.3 464.02 C 248.3 485.57 241.86 502.95 228.98 516.14 C 216.16 529.28 199.61 535.85 179.33 535.85 Z M 179.9 508.78 C 190.68 508.78 199.36 504.98 205.92 497.4 C 212.49 489.81 215.77 479.25 215.77 465.73 C 215.77 451.64 212.59 440.68 206.21 432.83 C 199.83 424.99 191.32 421.07 180.67 421.07 C 169.7 421.07 160.87 425.11 154.17 433.21 C 147.48 441.25 144.13 451.9 144.13 465.16 C 144.13 478.62 147.48 489.27 154.17 497.11 C 160.87 504.89 169.45 508.78 179.9 508.78 Z"/>
+</g>
+</svg>

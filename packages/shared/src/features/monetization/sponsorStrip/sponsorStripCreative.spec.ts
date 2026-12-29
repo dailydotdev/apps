@@ -1,8 +1,11 @@
 import { REFERENCE_RATIO } from './sponsorLogoSizing';
 import {
   SponsorTier,
+  getSponsorLogo,
+  GOLD_LOGO_WIDTH,
   parseSponsors,
   resolveSponsor,
+  WALL_LOGO_WIDTH,
 } from './sponsorStripCreative';
 
 const advertiser = (overrides: Record<string, unknown> = {}) => ({
@@ -122,6 +125,32 @@ describe('resolveSponsor', () => {
         pixel: ['https://api.daily.dev/px'],
         tier: SponsorTier.Gold,
       }),
+    );
+  });
+});
+
+describe('getSponsorLogo', () => {
+  it('should serve an uploaded logo at the width its slot draws', () => {
+    const [creative] = parseSponsors(
+      bar({
+        pinned: [
+          advertiser({
+            icon: undefined,
+            icon_light:
+              'https://media.daily.dev/image/upload/s--a1--/f_auto/q_auto/advertiser_bar_icon_light.svg',
+            icon_dark:
+              'https://media.daily.dev/image/upload/s--b2--/f_auto/q_auto/advertiser_bar_icon_dark.svg',
+          }),
+        ],
+      }),
+    );
+    const sponsor = resolveSponsor(creative);
+
+    expect(getSponsorLogo(sponsor, true, WALL_LOGO_WIDTH)).toBe(
+      'https://media.daily.dev/image/upload/c_limit,f_auto,q_auto,w_320/advertiser_bar_icon_light.svg',
+    );
+    expect(getSponsorLogo(sponsor, false, GOLD_LOGO_WIDTH)).toBe(
+      'https://media.daily.dev/image/upload/c_limit,f_auto,q_auto,w_640/advertiser_bar_icon_dark.svg',
     );
   });
 });

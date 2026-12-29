@@ -65,7 +65,7 @@ export const AllTwelve: Story = {
         <p>
           The gradient placeholder is gone. Every brand mark here is the
           brand&apos;s own icon, pulled into the repo, and the photo layouts use
-          real photography rather than a coloured rectangle. A coupon that looks
+          real photography rather than a colored rectangle. A coupon that looks
           invented is a coupon nobody trusts enough to claim.
         </p>
         <p>
@@ -172,7 +172,7 @@ export const AllTwelve: Story = {
 
       <Section
         title="List mode, which is what actually ships"
-        description="The programme hands over three or more gifts at a time, so the right side of the popup is a list, not a card. One line per gift, a small button on the end, and the disclosure once underneath. Past four rows the list scrolls inside itself instead of growing the popup."
+        description="The program hands over three or more gifts at a time, so the right side of the popup is a list, not a card. One line per gift, a small button on the end, and the disclosure once underneath. Past four rows the list scrolls inside itself instead of growing the popup."
       >
         <div className="flex flex-wrap gap-10">
           <div className="w-[22.5rem]">
@@ -271,17 +271,17 @@ export const EveryBrand: Story = {
     <Page>
       <PageHeader
         eyebrow="Real logos"
-        title="The winning layout across the whole catalogue"
+        title="The winning layout across the whole catalog"
       >
         <p>
           Each mark is the brand&apos;s own icon at 128px, stored in
           public/brand-logos. This is the test that matters for realism: ten
           different brands, no gradient, nothing invented, and each one still
-          recognisable at 56px.
+          recognizable at 56px.
         </p>
       </PageHeader>
 
-      <Section title="Catalogue">
+      <Section title="Catalog">
         <div className="flex flex-wrap gap-8">
           {offerList.map((offer) => (
             <div key={offer.id} className="w-[22.5rem]">

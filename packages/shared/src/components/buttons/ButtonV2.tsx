@@ -1,4 +1,5 @@
 import type {
+  ComponentProps,
   HTMLAttributes,
   MouseEvent as ReactMouseEvent,
   ReactElement,
@@ -11,7 +12,8 @@ import type { IconProps } from '../Icon';
 import { Loader } from '../Loader';
 import { combinedClicks } from '../../lib/click';
 
-import { ColorName as ButtonColor } from '../../styles/colors';
+import type { ButtonV2Color } from '../../styles/buttonColors';
+import { ButtonColor } from '../../styles/buttonColors';
 import {
   ButtonIconPosition,
   ButtonSize,
@@ -75,29 +77,6 @@ const VariantToClassNameV2: Record<ButtonVariant, string> = {
   [ButtonVariant.Quiz]: 'btn-v2-quiz',
 };
 
-// `Quiz` excluded — visuals come from buttons-v2.css @apply rules, not per-color tokens.
-const ColorableVariants: ReadonlyArray<ButtonVariant> = [
-  ButtonVariant.Primary,
-  ButtonVariant.Secondary,
-  ButtonVariant.Tertiary,
-  ButtonVariant.Float,
-  ButtonVariant.Subtle,
-  ButtonVariant.Option,
-];
-
-const variantColorClass = (
-  variant: ButtonVariant,
-  color: ButtonColor,
-): string | undefined => {
-  if (!ColorableVariants.includes(variant)) {
-    return undefined;
-  }
-  if (variant === ButtonVariant.Float) {
-    return `btn-v2-tertiaryFloat-${color}`;
-  }
-  return `btn-v2-${variant}-${color}`;
-};
-
 interface CommonButtonProps {
   size?: ButtonSize;
   loading?: boolean;
@@ -113,7 +92,7 @@ interface CommonButtonProps {
 }
 
 type ColorButtonProps =
-  | { color: ButtonColor; variant: ButtonVariant }
+  | { color: ButtonV2Color; variant: ButtonVariant.Tertiary }
   | { color?: never; variant?: ButtonVariant };
 
 type IconButtonProps =
@@ -126,7 +105,7 @@ type IconButtonProps =
 
 type BaseButtonProps = CommonButtonProps & ColorButtonProps & IconButtonProps;
 
-export type AllowedTags = keyof Pick<JSX.IntrinsicElements, 'a' | 'button'>;
+export type AllowedTags = 'a' | 'button';
 export type AllowedElements = HTMLButtonElement | HTMLAnchorElement;
 export type ButtonElementType<Tag extends AllowedTags> = Tag extends 'a'
   ? HTMLAnchorElement
@@ -134,7 +113,7 @@ export type ButtonElementType<Tag extends AllowedTags> = Tag extends 'a'
 
 export type ButtonV2Props<T extends AllowedTags> = BaseButtonProps &
   HTMLAttributes<AllowedElements> &
-  JSX.IntrinsicElements[T] & {
+  ComponentProps<T> & {
     ref?: Ref<ButtonElementType<T>>;
   };
 
@@ -224,10 +203,13 @@ function ButtonV2Component<TagName extends AllowedTags>(
       {...props}
       {...(isAnchor ? anchorClickProps : { onClick })}
       aria-busy={loading}
-      aria-pressed={pressed}
+      {...(isAnchor
+        ? { 'data-pressed': pressed }
+        : { 'aria-pressed': pressed })}
       aria-disabled={ariaDisabled}
       disabled={disabled}
       ref={ref}
+      // eslint-disable-next-line tailwindcss/no-custom-classname
       className={classNames(
         'btn-v2 inline-flex select-none flex-row items-center border no-underline shadow-none',
         useDefaultCursor ? 'cursor-default' : 'cursor-pointer',
@@ -247,7 +229,7 @@ function ButtonV2Component<TagName extends AllowedTags>(
         !iconOnly && icon && hasChildren && SizeToGapV2[size],
         iconPosition === ButtonIconPosition.Top && 'flex-col !gap-0.5 !px-2',
         variant && !color && VariantToClassNameV2[variant],
-        variant && color && variantColorClass(variant, color),
+        variant && color && `btn-v2-${variant}-${color}`,
         className,
       )}
       onMouseEnter={(event: ReactMouseEvent<AllowedElements>) => {

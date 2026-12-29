@@ -21,7 +21,7 @@ export const AllWidths: StoryObj = {
           label: 'In the app',
           title: titles.welcomePopup,
           story: 'InTheApp',
-          note: 'A small centred modal from tablet up, a bottom drawer on the phone.',
+          note: 'A small centered modal from tablet up, a bottom drawer on the phone.',
         },
         {
           label: 'The pop-up, longest copy',

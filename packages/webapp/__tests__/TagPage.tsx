@@ -156,7 +156,7 @@ const renderComponent = (
   mockGraphQL(createArchiveIndexMock());
   nock('http://localhost:3000')
     .get(
-      `/v1/a?active=false&allow_post_boost=true&allow_squad_boost=true&registered=${!!user}&gdpr=1&consent_exists=NONE_CONSENT`,
+      `/v1/a?active=false&allow_post_boost=true&allow_squad_boost=true&registered=${!!user}&platform=web_mobile&refresh=0&gdpr=1&consent_exists=NONE_CONSENT`,
     )
     .reply(200, [ad]);
   const settingsContext: SettingsContextData = {
@@ -178,6 +178,8 @@ const renderComponent = (
     optOutReadingStreak: false,
     optOutStreakFreeze: false,
     toggleOptOutStreakFreeze: jest.fn().mockResolvedValue(undefined),
+    streakGoal: null,
+    updateStreakGoal: jest.fn().mockResolvedValue(undefined),
     optOutLevelSystem: false,
     optOutQuestSystem: false,
     optOutAchievements: false,

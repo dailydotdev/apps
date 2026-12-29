@@ -1,5 +1,7 @@
+// eslint-disable-next-line no-restricted-imports
 import { apiUrl, graphqlUrl } from './config';
 import type { ProfileV2 } from '../graphql/users';
+import { persistedFetch } from '../graphql/persistedQueries';
 import {
   PROFILE_V2_EXTRA_QUERY,
   USER_BY_ID_STATIC_FIELDS_QUERY,
@@ -164,6 +166,12 @@ export type UserFlagsPublic = Partial<{
   // Set once the API has seeded the user's tag chip feeds, so asking for them
   // is side-effect free even before the onboarding actions land.
   tagChipFeedsSeededAt: string | null;
+  // Until when a new user gets Clickbait Shield without Plus
+  // (clickbait_shield_new_users experiment)
+  clickbaitShieldTrialUntil: string | null;
+  // Until when this user can be enrolled in clickbait_shield_new_users (both
+  // arms). Set by the API at signup only while the experiment runs.
+  clickbaitShieldExperimentUntil: string | null;
 }>;
 
 export type UserSubscriptionFlags = Partial<{
@@ -291,7 +299,7 @@ export const classifyProfileRequest = (
 };
 
 const getProfileRequest = async (id: string): Promise<ProfileRequestResult> => {
-  const userRes = await fetch(graphqlUrl, {
+  const userRes = await persistedFetch(graphqlUrl, {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',
@@ -317,7 +325,7 @@ const getProfileRequest = async (id: string): Promise<ProfileRequestResult> => {
 const getProfileV2ExtraRequest = async (
   id: string,
 ): Promise<Omit<ProfileV2, 'user'>> => {
-  const userRes = await fetch(graphqlUrl, {
+  const userRes = await persistedFetch(graphqlUrl, {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',

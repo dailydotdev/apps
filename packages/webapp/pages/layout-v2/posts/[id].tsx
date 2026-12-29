@@ -2,9 +2,9 @@ import type { ReactElement } from 'react';
 import React from 'react';
 import type { MainLayoutProps } from '@dailydotdev/shared/src/components/MainLayout';
 import type { Props } from '../../posts/[id]';
-import { PostPage, getStaticPaths, getStaticProps } from '../../posts/[id]';
+import { PostPage, getServerSideProps } from '../../posts/[id]';
 
-export { getStaticPaths, getStaticProps };
+export { getServerSideProps };
 
 // Reachable only through the proxy rewrite; next.config.ts redirects direct
 // access back to `/posts/[id]`.

@@ -7,7 +7,7 @@ import type {
 import { MutationCache } from '@tanstack/react-query';
 import type { ClientError } from 'graphql-request';
 
-import { GARMR_ERROR } from '../graphql/common';
+import { ApiError, GARMR_ERROR } from '../graphql/common';
 import type { PageInfo, Connection } from '../graphql/common';
 import type { EmptyObjectLiteral } from './func';
 import type { LoggedUser } from './user';
@@ -117,6 +117,7 @@ export enum RequestKey {
   Squad = 'squad',
   SquadPostRequests = 'squad_post_requests',
   SquadMembers = 'squad_members',
+  CompanyPageRequest = 'company_page_request',
   SquadMutedAuthors = 'squad_muted_authors',
   MySquadsMembersCount = 'my_squads_members_count',
   Search = 'search',
@@ -135,6 +136,7 @@ export enum RequestKey {
   UserStreakRecover = 'user_streak_recover',
   StreakFreezeProducts = 'streak_freeze_products',
   StreakFreezeDates = 'streak_freeze_dates',
+  StreakPause = 'streak_pause',
   StreakFreezePurchase = 'streak_freeze_purchase',
   PersonalizedDigest = 'personalizedDigest',
   Changelog = 'changelog',
@@ -173,10 +175,7 @@ export enum RequestKey {
   SquadStatus = 'squad_status',
   PublicSquadRequests = 'public_squad_requests',
   Feeds = 'feeds',
-  Interests = 'interests',
-  InterestFindings = 'interest_findings',
   DirectMessages = 'direct_messages',
-  ChatRooms = 'chat_rooms',
   Lfg = 'lfg',
   DirectMessagePeer = 'direct_message_peer',
   DirectMessagePostPreview = 'direct_message_post_preview',
@@ -185,10 +184,8 @@ export enum RequestKey {
   FeedProfile = 'feed_profile',
   FeedControls = 'feed_controls',
   FeedPostExplanation = 'feed_post_explanation',
-  FeedWidgetData = 'feed_widget_data',
   Ads = 'ads',
   FeedByIds = 'feedByIds',
-  FeedHero = 'feedHero',
   SlackChannels = 'slack_channels',
   IntegrationRecentChannels = 'integration_recent_channels',
   UserIntegrations = 'user_integrations',
@@ -203,7 +200,6 @@ export enum RequestKey {
   ArchiveIndex = 'archiveIndex',
   FeaturedArchives = 'featuredArchives',
   UserCompanies = 'user_companies',
-  PostCodeSnippets = 'post_code_snippets',
   ContentPreference = 'content_preference',
   UserFollowers = 'user_followers',
   UserFollowStats = 'user_follow_stats',
@@ -221,6 +217,7 @@ export enum RequestKey {
   UserShortById = 'user_short_by_id',
   BookmarkFolders = 'bookmark_folders',
   BookmarkFacets = 'bookmark_facets',
+  BookmarksCount = 'bookmarks_count',
   FetchedOriginalTitle = 'fetched_original_title',
   GifterUser = 'gifter_user',
   PostActions = 'post_actions',
@@ -231,7 +228,10 @@ export enum RequestKey {
   Campaigns = 'campaigns',
   SquadWallet = 'squad_wallet',
   SquadSubscription = 'squad_subscription',
+  SquadFreeBoost = 'squad_free_boost',
+  StartupsCashbackPromo = 'startups_cashback_promo',
   SquadSeats = 'squad_seats',
+  SquadIntel = 'squad_intel',
   CheckCoresRole = 'check_cores_role',
   Awards = 'awards',
   CampaignReach = 'campaignReach',
@@ -253,11 +253,17 @@ export enum RequestKey {
   Picks = 'picks',
   CreatorPerformance = 'creator_performance',
   CreatorPostPerformance = 'creator_post_performance',
+  ReputationOverview = 'reputation_overview',
+  ReputationTopSources = 'reputation_top_sources',
+  ReputationEvents = 'reputation_events',
   SquadAnalytics = 'squad_analytics',
   SquadAnalyticsHistory = 'squad_analytics_history',
+  SquadAgentAnalytics = 'squad_agent_analytics',
+  SquadAgentAnalyticsHistory = 'squad_agent_analytics_history',
   SquadPerformance = 'squad_performance',
   SquadPostPerformance = 'squad_post_performance',
   CheckLocation = 'check_location',
+  EnsureUserTimezone = 'ensure_user_timezone',
   GenerateBrief = 'generate_brief',
   Opportunity = 'opportunity',
   Opportunities = 'opportunities',
@@ -283,6 +289,7 @@ export enum RequestKey {
   OAuthClients = 'oauth_clients',
   OAuthConsents = 'oauth_consents',
   OAuthPublicClient = 'oauth_public_client',
+  AgentClaim = 'agent_claim',
   Plugins = 'plugins',
   Plugin = 'plugin',
   MyPlugins = 'my_plugins',
@@ -300,7 +307,7 @@ export enum RequestKey {
   BrowserExtensionInstalled = 'browser_extension_installed',
   LeaderboardPosition = 'leaderboard_position',
   ShellState = 'shell_state',
-  AchievementTracker = 'achievement_tracker',
+  EngagementCreatives = 'engagement_creatives',
 }
 
 export const getPostByIdKey = (id: string): QueryKey => [RequestKey.Post, id];
@@ -388,8 +395,11 @@ export const defaultQueryClientConfig: QueryClientConfig = {
     queries: {
       retry: (failureCount, error) => {
         const clientError = error as ClientError;
+        const code = clientError?.response?.errors?.[0]?.extensions?.code;
         if (
-          clientError?.response?.errors?.[0]?.extensions?.code === GARMR_ERROR
+          code === GARMR_ERROR ||
+          code === ApiError.NotFound ||
+          code === ApiError.Forbidden
         ) {
           return false;
         }
@@ -405,7 +415,9 @@ export const updateCachedPage = (
   feedQueryKey: QueryKey,
   queryClient: QueryClient,
   pageIndex: number,
-  manipulate: (page: AnyFeedConnection) => AnyFeedConnection,
+  manipulateEdges: (
+    edges: AnyFeedConnection['edges'],
+  ) => AnyFeedConnection['edges'],
 ): void => {
   queryClient.setQueryData<InfiniteData<AnyFeedData>>(
     feedQueryKey,
@@ -420,13 +432,15 @@ export const updateCachedPage = (
       }
 
       const { pages } = currentData;
-      const currentPage = structuredClone(currentPageData);
-      currentPage.page = manipulate(
-        currentPage.page as AnyFeedConnection,
-      ) as typeof currentPage.page;
       const newPages = [
         ...pages.slice(0, pageIndex),
-        currentPage,
+        {
+          ...currentPageData,
+          page: {
+            ...currentPageData.page,
+            edges: manipulateEdges(currentPageData.page.edges),
+          },
+        } as AnyFeedData,
         ...pages.slice(pageIndex + 1),
       ];
       return { pages: newPages, pageParams: currentData.pageParams };
@@ -437,8 +451,8 @@ export const updateCachedPage = (
 export const updateCachedPagePost =
   (feedQueryKey: QueryKey, queryClient: QueryClient) =>
   (pageIndex: number, index: number, post: Post): void => {
-    updateCachedPage(feedQueryKey, queryClient, pageIndex, (page) => {
-      const edge = page.edges[index];
+    updateCachedPage(feedQueryKey, queryClient, pageIndex, (edges) => {
+      const edge = edges[index];
 
       if (!edge) {
         throw new Error(
@@ -446,30 +460,18 @@ export const updateCachedPagePost =
         );
       }
 
-      if (isFeedApiPostItem(edge.node)) {
-        // eslint-disable-next-line no-param-reassign
-        edge.node = {
-          ...edge.node,
-          post,
-        };
+      const node = isFeedApiPostItem(edge.node) ? { ...edge.node, post } : post;
 
-        return page;
-      }
-
-      // eslint-disable-next-line no-param-reassign
-      edge.node = post;
-      return page;
+      return edges.map((item) => (item === edge ? { ...edge, node } : item));
     });
   };
 
 export const removeCachedPagePost =
   (feedQueryKey: QueryKey, queryClient: QueryClient) =>
   (pageIndex: number, index: number): void => {
-    updateCachedPage(feedQueryKey, queryClient, pageIndex, (page) => {
-      // eslint-disable-next-line no-param-reassign
-      page.edges.splice(index, 1);
-      return page;
-    });
+    updateCachedPage(feedQueryKey, queryClient, pageIndex, (edges) =>
+      edges.filter((_, edgeIndex) => edgeIndex !== index),
+    );
   };
 
 export const updateAuthorContentPreference = ({

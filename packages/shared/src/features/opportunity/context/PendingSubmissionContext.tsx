@@ -1,5 +1,5 @@
 import { useState, useCallback } from 'react';
-import { createContextProvider } from '@kickass-coderz/react';
+import { createContextProvider } from '../../../lib/createContextProvider';
 
 export interface PendingSubmissionUrl {
   type: 'url';

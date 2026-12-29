@@ -1,9 +1,10 @@
-import type { ReactNode } from 'react';
+import type { HTMLAttributes, ReactNode } from 'react';
 import React, {
   createContext,
   useCallback,
   isValidElement,
   useContext,
+  useMemo,
   useRef,
   useState,
 } from 'react';
@@ -32,6 +33,7 @@ import { useRequestProtocol } from '../../hooks/useRequestProtocol';
 import { getCompanionWrapper } from '../../lib/extension';
 import { useScrollFade } from '../../hooks/useScrollFade';
 import { useIsPhone } from '../../hooks/useViewSize';
+import { useStableCallback } from '../../hooks/useStableCallback';
 import { attachSheetDrag } from '../shell/sheetDrag';
 
 export const DropdownMenuItem = classed(
@@ -70,7 +72,7 @@ export const DropdownMenuTrigger = React.forwardRef<
   const { toggle } = useContext(DropdownMenuRootContext);
   const isTouch = useRef(false);
 
-  if (!isValidElement(children)) {
+  if (!isValidElement<HTMLAttributes<HTMLElement>>(children)) {
     return undefined;
   }
 
@@ -114,7 +116,8 @@ export const DropdownMenuTrigger = React.forwardRef<
         {React.cloneElement(children, {
           onMouseEnter: () => setTooltipVisible(true),
           onMouseLeave: () => setTooltipVisible(false),
-          'aria-label': tooltip?.content,
+          'aria-label':
+            typeof tooltip?.content === 'string' ? tooltip.content : undefined,
           ...children?.props,
         })}
       </DropdownMenuTriggerRoot>
@@ -156,21 +159,25 @@ export const DropdownMenu = React.forwardRef<HTMLDivElement, DropdownMenuProps>(
       setOpen(false);
     });
 
-    const close = () => {
+    const close = useStableCallback(() => {
       props.onOpenChange?.(false);
       setOpen(false);
-    };
+    });
 
     // A controlled root's open prop wins over the local state, as it does
     // in Radix below.
-    const toggle = () => {
+    const toggle = useStableCallback(() => {
       const next = !(props.open ?? open);
       props.onOpenChange?.(next);
       setOpen(next);
-    };
+    });
+    const rootContext = useMemo(
+      () => ({ close, toggle, isPhone }),
+      [close, toggle, isPhone],
+    );
 
     return (
-      <DropdownMenuRootContext.Provider value={{ close, toggle, isPhone }}>
+      <DropdownMenuRootContext.Provider value={rootContext}>
         <DropdownMenuRoot
           open={props.open || open}
           onOpenChange={(value) => {
@@ -213,7 +220,7 @@ export const DropdownMenuContent = React.forwardRef<
     const closeRef = useRef(close);
     closeRef.current = close;
     const scrollRef = useRef<HTMLDivElement | null>(null);
-    const detachDrag = useRef<() => void>();
+    const detachDrag = useRef<() => void>(undefined);
     const setScrollRef = (node: HTMLDivElement | null) => {
       scrollRef.current = node;
       scrollFadeRef(node);
@@ -327,14 +334,9 @@ export const DropdownMenuOptions = ({
                 aria-label={ariaLabel}
               >
                 {anchorProps?.href ? (
-                  <Link
-                    href={anchorProps.href}
-                    passHref
-                    className={className}
-                    role="menuitem"
-                    {...anchorProps}
-                  >
+                  <Link href={anchorProps.href} passHref>
                     <a
+                      data-ad-click={anchorProps['data-ad-click']}
                       className={className}
                       target={anchorProps?.target}
                       rel={anchorProps?.rel}

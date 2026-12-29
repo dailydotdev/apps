@@ -11,8 +11,9 @@ import { IconSize } from '../Icon';
 import { ButtonV2 } from './ButtonV2';
 import type { AllowedElements } from './ButtonV2';
 import { ButtonSize, ButtonVariant, ButtonIconPosition } from './common';
-import type { ColorName } from '../../styles/colors';
+import type { ButtonV2Color } from '../../styles/buttonColors';
 import InteractionCounter from '../InteractionCounter';
+import { largeNumberFormat } from '../../lib/numberFormat';
 
 export type CardActionDensity = 'comfortable' | 'compact' | 'tight';
 
@@ -26,7 +27,7 @@ const densityToSize: Record<CardActionDensity, ButtonSize> = {
 // to a 60% ratio (Material 3, Instagram, Reddit) so they read at a glance.
 // `tight` is the feed-card tier, sized so six actions with counters fit the
 // 272px min card width without shrinking.
-export const densityToIconSize: Record<CardActionDensity, IconSize> = {
+const densityToIconSize: Record<CardActionDensity, IconSize> = {
   comfortable: IconSize.Small,
   compact: IconSize.XSmall,
   tight: IconSize.Size16,
@@ -50,7 +51,7 @@ type CardActionBaseProps = CardActionPassthroughProps & {
   iconPressed?: IconElement;
   label: string;
   count?: number | null;
-  color?: ColorName;
+  color?: ButtonV2Color;
   pressed?: boolean;
   loading?: boolean;
   disabled?: boolean;
@@ -106,7 +107,11 @@ function CardActionComponent(
       icon={renderIcon}
       iconPosition={ButtonIconPosition.Left}
       onClick={onClick}
-      aria-label={label}
+      aria-label={
+        showCount && !showLabel
+          ? `${label}, ${largeNumberFormat(count)}`
+          : label
+      }
       className={classNames(
         hasContent && density === 'comfortable' && 'min-w-[2.5rem]',
         // Counter-only buttons tighten padding+gap to fit 5 actions
@@ -118,12 +123,9 @@ function CardActionComponent(
       )}
     >
       {hasContent && (
-        // `card-action-content` is the hook target for responsive
-        // collapse (see usePostActionsLabelVisibility + the
-        // `.btn-v2:has(> .card-action-content.hidden)` rule).
         <span className="card-action-content inline-flex min-w-0 items-center gap-1 font-medium tabular-nums typo-footnote">
           {showLabel && (
-            <span className="card-action-label truncate">{label}</span>
+            <span className="card-action-label shrink truncate">{label}</span>
           )}
           {showCount && <InteractionCounter value={count ?? 0} />}
         </span>

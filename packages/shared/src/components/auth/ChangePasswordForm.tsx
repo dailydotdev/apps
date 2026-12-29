@@ -9,18 +9,34 @@ import AuthForm from './AuthForm';
 import { PasswordField } from '../fields/PasswordField';
 import { useToastNotification } from '../../hooks/useToastNotification';
 import { betterAuthResetPassword } from '../../lib/betterAuth';
+import { PASSWORD_MAX_LENGTH, PASSWORD_MIN_LENGTH } from '../../lib/auth';
+import { getAuthRequestErrorMessage } from '../../lib/authErrors';
+import Alert, { AlertType } from '../widgets/Alert';
 
 interface ChangePasswordFormProps extends AuthFormProps {
   onSubmit: () => void;
   token?: string;
+  // Lets someone whose link expired while the page was open ask for another
+  onRequestNewLink?: () => void;
 }
+
+// Better Auth's answer to an expired or already used reset link
+const isExpiredTokenError = ({
+  code,
+  error,
+}: {
+  code?: string;
+  error?: string;
+}): boolean => code === 'INVALID_TOKEN' || /^invalid token$/i.test(error ?? '');
 
 function ChangePasswordForm({
   onSubmit,
   simplified,
   token,
+  onRequestNewLink,
 }: ChangePasswordFormProps): ReactElement {
   const [hint, setHint] = useState('');
+  const [isLinkExpired, setIsLinkExpired] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const { displayToast } = useToastNotification();
 
@@ -38,11 +54,16 @@ function ChangePasswordForm({
     setIsLoading(false);
 
     if (res.error) {
-      setHint(res.error);
+      if (isExpiredTokenError(res)) {
+        setIsLinkExpired(true);
+        return;
+      }
+
+      setHint(getAuthRequestErrorMessage(res.error) ?? res.error);
       return;
     }
 
-    displayToast('Password changed successfully!');
+    displayToast('Password changed. Log in to continue.');
     onSubmit();
   };
 
@@ -63,7 +84,9 @@ function ChangePasswordForm({
         </AuthModalText>
         <PasswordField
           required
-          minLength={8}
+          minLength={PASSWORD_MIN_LENGTH}
+          maxLength={PASSWORD_MAX_LENGTH}
+          helperText={`At least ${PASSWORD_MIN_LENGTH} characters`}
           hint={hint}
           showStrength={!hint}
           onChange={() => hint && setHint('')}
@@ -73,9 +96,22 @@ function ChangePasswordForm({
           name="password"
           className={{ container: 'w-full' }}
         />
-        <AuthActionBar type="submit" disabled={isLoading}>
-          Change password
-        </AuthActionBar>
+        {isLinkExpired && (
+          <Alert
+            className="mt-4 w-full"
+            type={AlertType.Error}
+            title="This reset link expired. Send yourself a new one."
+          />
+        )}
+        {isLinkExpired && onRequestNewLink ? (
+          <AuthActionBar type="button" onClick={onRequestNewLink}>
+            Send a new link
+          </AuthActionBar>
+        ) : (
+          <AuthActionBar type="submit" disabled={isLoading} loading={isLoading}>
+            Change password
+          </AuthActionBar>
+        )}
       </AuthForm>
     </>
   );

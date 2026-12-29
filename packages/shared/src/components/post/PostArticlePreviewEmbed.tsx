@@ -491,7 +491,7 @@ export function PostArticlePreviewEmbed({
         <div
           aria-busy
           aria-live="polite"
-          className="z-10 pointer-events-none absolute inset-0 flex flex-col gap-4 overflow-hidden bg-background-default px-4 pb-6 pt-6 tablet:px-8"
+          className="pointer-events-none absolute inset-0 flex flex-col gap-4 overflow-hidden bg-background-default px-4 pb-6 pt-6 tablet:px-8"
         >
           <ElementPlaceholder className="h-8 w-3/5 rounded-10" />
           <div className="flex flex-col gap-2">

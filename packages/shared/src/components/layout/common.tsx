@@ -26,10 +26,9 @@ import type { AllowedTags, TypographyProps } from '../typography/Typography';
 import { Typography } from '../typography/Typography';
 import { ToggleClickbaitShield } from '../buttons/ToggleClickbaitShield';
 import { Origin } from '../../lib/log';
-import { AchievementTrackerButton } from '../filters/AchievementTrackerButton';
 import { IntroQuestButton } from '../filters/IntroQuestButton';
-import { LuckyButton } from '../filters/LuckyButton';
 import { useLaptopLayout } from '../../hooks/layout/useLaptopLayout';
+import { DEFAULT_ALGORITHM_INDEX } from '../../hooks/feed/useFeedAlgorithm';
 import { FeedExplainSwitch } from '../../features/feedExplain/components/FeedExplainSwitch';
 
 type State<T> = [T, Dispatch<SetStateAction<T>>];
@@ -56,9 +55,6 @@ export const periods = [
   { value: 365, text: 'Last year' },
 ];
 export const periodTexts = periods.map((period) => period.text);
-
-export const DEFAULT_ALGORITHM_KEY = 'feed:algorithm';
-export const DEFAULT_ALGORITHM_INDEX = 0;
 
 export const SearchControlHeader = ({
   feedName,
@@ -201,19 +197,11 @@ export const SearchControlHeader = ({
     hasFeedActions && !isLaptopLayout && (
       <IntroQuestButton key="intro-quests" />
     ),
-    hasFeedActions && !isLaptopLayout && (
-      <AchievementTrackerButton key="achievement-tracker-inline" />
-    ),
-    hasFeedActions && !isLaptopLayout && <LuckyButton key="lucky" />,
   ];
-  // Laptop: the intro quests and achievement / track CTAs are right-aligned
-  // so they stay balanced against the primary controls. Tablet keeps them
-  // inline above.
+  // Laptop: the intro quests CTA is right-aligned so it stays balanced
+  // against the primary controls. Tablet keeps it inline above.
   const rightActions = [
     hasFeedActions && isLaptopLayout && <IntroQuestButton key="intro-quests" />,
-    hasFeedActions && isLaptopLayout && (
-      <AchievementTrackerButton key="achievement-tracker" />
-    ),
   ];
   const actions = primaryActions.filter(Boolean);
   const trailingActions = rightActions.filter(Boolean);
@@ -223,7 +211,7 @@ export const SearchControlHeader = ({
   //   - With chips: chips fill the left (flex-1, scrollable), all
   //     actions sit on the right as icon-only buttons.
   //   - Without chips: primary cluster on the left, trailing cluster
-  //     (intro quests + achievement tracker) docked right.
+  //     (intro quests) docked right.
   if (isLaptopLayout) {
     if (hasV2Chips) {
       return (
@@ -238,7 +226,7 @@ export const SearchControlHeader = ({
     }
     return (
       <div className="flex w-full items-center gap-2">
-        <div className="flex min-w-0 items-center gap-1">{actions}</div>
+        <div className="flex min-w-0 shrink items-center gap-1">{actions}</div>
         {trailingActions.length > 0 && (
           <div className="ml-auto flex items-center gap-1">
             {trailingActions}
@@ -257,7 +245,7 @@ export const SearchControlHeader = ({
       </div>
 
       {isStreaksEnabled && streak && (
-        <div className="flex-0">
+        <div>
           <ReadingStreakButton streak={streak} isLoading={isLoading} />
         </div>
       )}

@@ -11,6 +11,7 @@ import {
 import type { LoggedUser, UserFlagsPublic, UserProfile } from '../lib/user';
 import type { ResponseError } from '../graphql/common';
 import { errorMessage, gqlClient } from '../graphql/common';
+import { getAuthRequestErrorMessage } from '../lib/authErrors';
 
 export interface UpdateProfileParameters extends Partial<UserProfile> {
   upload?: File;
@@ -34,6 +35,8 @@ interface UseProfileFormProps {
   onSuccess?: () => void;
   onError?: (error: ResponseError) => void;
 }
+
+const profileFormErrorMessage = "Couldn't save your details. Try again.";
 
 type Handles = Pick<UserProfile, 'username'>;
 const minUsernameLength = 3;
@@ -80,21 +83,27 @@ const useProfileForm = ({
     ResponseError,
     UpdateProfileParameters
   >({
-    mutationFn: ({ upload, coverUpload, onUpdateSuccess, ...data }) =>
-      gqlClient.request(UPDATE_USER_PROFILE_MUTATION, {
-        data,
-        upload,
-        coverUpload,
-      }),
+    mutationFn: async ({ upload, coverUpload, onUpdateSuccess, ...data }) => {
+      const res = await gqlClient.request<{ updateUserProfile: LoggedUser }>(
+        UPDATE_USER_PROFILE_MUTATION,
+        {
+          data,
+          upload,
+          coverUpload,
+        },
+      );
+
+      return res?.updateUserProfile;
+    },
 
     onSuccess: async (
-      _,
+      updatedUser,
       { onUpdateSuccess, upload, coverUpload, ...userUpdates },
     ) => {
       setHint({});
 
       if (user) {
-        await updateUser({ ...user, ...userUpdates });
+        await updateUser({ ...user, ...userUpdates, ...updatedUser });
       }
 
       onUpdateSuccess?.();
@@ -103,17 +112,14 @@ const useProfileForm = ({
     onError: (err) => {
       onError?.(err);
 
-      if (!err?.response?.errors?.length) {
-        return;
-      }
+      const data = parseProfileFormHint(err?.response?.errors?.[0]?.message);
 
-      const data = parseProfileFormHint(err.response.errors[0]?.message);
-
-      if (!data) {
-        return;
-      }
-
-      setHint(data);
+      // No field to point at (network, server), so the form says it instead
+      setHint(
+        data ?? {
+          form: getAuthRequestErrorMessage(err) ?? profileFormErrorMessage,
+        },
+      );
     },
   });
 

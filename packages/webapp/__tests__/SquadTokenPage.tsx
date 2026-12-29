@@ -4,6 +4,7 @@ import React from 'react';
 import type { RenderResult } from '@testing-library/react';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { ActionsProvider } from '@dailydotdev/shared/src/contexts/ActionsContext';
 import { defaultTestSettings } from '@dailydotdev/shared/__tests__/fixture/settings';
 import type { NextRouter } from 'next/router';
 import SettingsContext from '@dailydotdev/shared/src/contexts/SettingsContext';
@@ -101,10 +102,12 @@ const renderComponent = (
           isAuthReadyOrCached: true,
         }}
       >
-        <SettingsContext.Provider value={defaultTestSettings}>
-          <Toast autoDismissNotifications={false} />
-          <SquadPage {...props} />
-        </SettingsContext.Provider>
+        <ActionsProvider>
+          <SettingsContext.Provider value={defaultTestSettings}>
+            <Toast autoDismissNotifications={false} />
+            <SquadPage {...props} />
+          </SettingsContext.Provider>
+        </ActionsProvider>
       </AuthContext.Provider>
     </QueryClientProvider>,
   );

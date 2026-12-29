@@ -34,6 +34,8 @@ import {
   SquadViewer,
 } from '../../lib/viewer';
 import { getSquadPendingPostsUrl, getSquadRulesUrl } from '../../lib/routes';
+import { useIsFirstPostShown } from '../firstPost/SquadFirstPost';
+import type { IconProps } from '../../../../components/Icon';
 
 const pendingStatus = [SourcePostModerationStatus.Pending];
 
@@ -68,7 +70,11 @@ const SquadOwnPendingPosts = (): ReactElement | null => {
   );
 };
 
-const shortcuts: { kind: ComposerKind; label: string; icon: ReactElement }[] = [
+const shortcuts: {
+  kind: ComposerKind;
+  label: string;
+  icon: ReactElement<IconProps>;
+}[] = [
   { kind: 'link', label: 'Share a link', icon: <LinkIcon /> },
   { kind: 'poll', label: 'Poll', icon: <PollIcon /> },
 ];
@@ -177,9 +183,15 @@ const ComposerEntry = ({
   );
 };
 
-export const SquadComposer = (): ReactElement => {
+export const SquadComposer = (): ReactElement | null => {
   const { squad, viewer } = useSquadPageContext();
   const { canPost, reason, isReviewed } = getSquadPostingState(squad, viewer);
+  // The first post card above is the composer until the page has a post
+  const isFirstPostShown = useIsFirstPostShown();
+
+  if (isFirstPostShown) {
+    return null;
+  }
 
   return (
     <div className="flex flex-col gap-3">

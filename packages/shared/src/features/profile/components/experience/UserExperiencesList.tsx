@@ -170,7 +170,7 @@ export function UserExperienceList<T extends UserExperience>({
     return null;
   }
 
-  const showMoreUrl = `${webappUrl}${user.username}/${experienceType}`;
+  const showMoreUrl = `${webappUrl}${user.username || user.id}/${experienceType}`;
   const editBaseUrl = `${webappUrl}settings/profile/experience/edit`;
   const addUrl = `${editBaseUrl}?type=${experienceType}`;
   const settingsUrl = `${webappUrl}settings/profile/experience/${experienceType}`;

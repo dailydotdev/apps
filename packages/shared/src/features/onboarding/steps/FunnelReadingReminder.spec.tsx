@@ -28,10 +28,6 @@ jest.mock('../../../components/onboarding', () => ({
   ),
 }));
 
-jest.mock('../../../components/onboarding/FeedPatchy/FeedPatchy', () => ({
-  FeedPatchy: () => <div data-testid="feed-patchy" />,
-}));
-
 jest.mock(
   '../../../components/onboarding/ReminderPushOnly/ReminderPushOnly',
   () => ({
@@ -55,19 +51,12 @@ jest.mock('../../../hooks', () => ({
 
 type FeatureArgs = { feature: { id: string }; shouldEvaluate?: boolean };
 type FeatureResult = { value: boolean; isLoading: boolean };
-const mockCommitment = jest.fn<FeatureResult, [FeatureArgs]>(() => ({
-  value: false,
-  isLoading: false,
-}));
 const mockPushOnly = jest.fn<FeatureResult, [FeatureArgs]>(() => ({
   value: false,
   isLoading: false,
 }));
 jest.mock('../../../hooks/useConditionalFeature', () => ({
-  useConditionalFeature: (args: FeatureArgs) =>
-    args.feature.id === 'onboarding_reminder_push_only'
-      ? mockPushOnly(args)
-      : mockCommitment(args),
+  useConditionalFeature: (args: FeatureArgs) => mockPushOnly(args),
 }));
 
 const defaultProps: FunnelStepReadingReminder = {
@@ -97,7 +86,6 @@ describe('FunnelReadingReminder', () => {
     jest.clearAllMocks();
     mockUseViewSize.mockReturnValue(true);
     mockIsPushSupported.mockReturnValue(true);
-    mockCommitment.mockReturnValue({ value: false, isLoading: false });
     mockPushOnly.mockReturnValue({ value: false, isLoading: false });
   });
 
@@ -133,58 +121,6 @@ describe('FunnelReadingReminder', () => {
     expect(screen.queryByTestId('paid-reminder')).not.toBeInTheDocument();
   });
 
-  describe('commitment experiment', () => {
-    beforeEach(() => {
-      mockCommitment.mockReturnValue({ value: true, isLoading: false });
-    });
-
-    it('replaces the reminder with Feed Patchy', () => {
-      renderStep(true);
-
-      expect(screen.getByTestId('feed-patchy')).toBeInTheDocument();
-      expect(screen.queryByTestId('funnel-reminder')).not.toBeInTheDocument();
-      expect(useReadingReminder).not.toHaveBeenCalled();
-    });
-
-    // Feed Patchy only changes what the step shows, never whether it shows.
-    it('shows Feed Patchy on desktop in onboarding too', () => {
-      mockUseViewSize.mockReturnValue(false);
-
-      renderStep(true);
-
-      expect(screen.getByTestId('feed-patchy')).toBeInTheDocument();
-    });
-
-    it('keeps the step skipped where push is unsupported', () => {
-      mockIsPushSupported.mockReturnValue(false);
-
-      renderStep(true);
-
-      expect(screen.queryByTestId('feed-patchy')).not.toBeInTheDocument();
-      expect(mockCommitment).not.toHaveBeenCalled();
-      expect(mockPushOnly).not.toHaveBeenCalled();
-    });
-
-    it('renders neither arm until the flag settles', () => {
-      mockCommitment.mockReturnValue({ value: false, isLoading: true });
-
-      renderStep(true);
-
-      expect(screen.queryByTestId('feed-patchy')).not.toBeInTheDocument();
-      expect(screen.queryByTestId('funnel-reminder')).not.toBeInTheDocument();
-      expect(useReadingReminder).not.toHaveBeenCalled();
-    });
-
-    it('stays out of the paid funnel', () => {
-      renderStep(false);
-
-      expect(screen.getByTestId('paid-reminder')).toBeInTheDocument();
-      expect(mockCommitment).toHaveBeenCalledWith(
-        expect.objectContaining({ shouldEvaluate: false }),
-      );
-    });
-  });
-
   describe('push-only experiment', () => {
     beforeEach(() => {
       mockPushOnly.mockReturnValue({ value: true, isLoading: false });
@@ -198,26 +134,12 @@ describe('FunnelReadingReminder', () => {
       expect(useReadingReminder).not.toHaveBeenCalled();
     });
 
-    // Its readers must never count toward Feed Patchy's experiment.
-    it('never buckets its readers into Feed Patchy', () => {
-      mockCommitment.mockReturnValue({ value: true, isLoading: false });
-
-      renderStep(true);
-
-      expect(screen.getByTestId('push-only')).toBeInTheDocument();
-      expect(screen.queryByTestId('feed-patchy')).not.toBeInTheDocument();
-      expect(mockCommitment).toHaveBeenCalledWith(
-        expect.objectContaining({ shouldEvaluate: false }),
-      );
-    });
-
     it('renders no arm until its flag settles', () => {
       mockPushOnly.mockReturnValue({ value: false, isLoading: true });
 
       renderStep(true);
 
       expect(screen.queryByTestId('push-only')).not.toBeInTheDocument();
-      expect(screen.queryByTestId('feed-patchy')).not.toBeInTheDocument();
       expect(useReadingReminder).not.toHaveBeenCalled();
     });
   });

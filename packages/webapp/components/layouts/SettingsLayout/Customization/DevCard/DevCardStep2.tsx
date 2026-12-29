@@ -372,7 +372,7 @@ export const DevCardStep2 = ({
 
                 <Typography
                   color={TypographyColor.Tertiary}
-                  className="white-space-pre-wrap mt-4 break-words rounded-10 bg-surface-float px-4 py-2"
+                  className="mt-4 break-words rounded-10 bg-surface-float px-4 py-2"
                 >
                   {embedCode}
                 </Typography>

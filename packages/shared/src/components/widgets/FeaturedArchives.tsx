@@ -14,7 +14,7 @@ import {
   getArchiveUrlFromArchive,
   getArchiveIndexUrl,
 } from '../../lib/archive';
-import { gqlBatchRequest } from '../../graphql/batch';
+import { gqlClient } from '../../graphql/common';
 import { RequestKey, StaleTime } from '../../lib/query';
 import Link from '../utilities/Link';
 import { ArrowIcon } from '../icons';
@@ -90,7 +90,7 @@ export function FeaturedArchives({
   const { data } = useQuery({
     queryKey: [RequestKey.FeaturedArchives, postId],
     queryFn: () =>
-      gqlBatchRequest<FeaturedArchivesData>(FEATURED_ARCHIVES_QUERY, {
+      gqlClient.request<FeaturedArchivesData>(FEATURED_ARCHIVES_QUERY, {
         subjectType: ArchiveSubjectType.Post,
         subjectId: postId,
       }),

@@ -1,7 +1,6 @@
 import type { ReactElement } from 'react';
-import React, { useCallback, useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import classnames from 'classnames';
-import { ReadingStreakPopup } from './popup/ReadingStreakPopup';
 import type { ButtonIconPosition } from '../buttons/Button';
 import { Button, ButtonSize, ButtonVariant } from '../buttons/Button';
 import { ReadingStreakIcon, WarningIcon } from '../icons';
@@ -12,6 +11,7 @@ import { useIsPhone } from '../../hooks/useViewSize';
 import { isTesting } from '../../lib/constants';
 import { useLogContext } from '../../contexts/LogContext';
 import { LogEvent } from '../../lib/log';
+import { pluralize } from '../../lib/strings';
 import { RootPortal } from '../tooltips/Portal';
 import { Drawer } from '../drawers';
 import ConditionalWrapper from '../ConditionalWrapper';
@@ -22,6 +22,15 @@ import { IconSize, IconWrapper } from '../Icon';
 import { useStreakTimezoneOk } from '../../hooks/streaks/useStreakTimezoneOk';
 import { useLaptopLayout } from '../../hooks/layout/useLaptopLayout';
 import { StreakQuestsSection } from '../sidebar/sections/StreakQuestsSection';
+import { StreakSoftBreakSurface } from './StreakSoftBreakHero';
+import { lazyComponent, preloadOnIdle } from '../../lib/lazyComponent';
+
+// Opens on click, so it loads once the browser is idle, or on hover.
+const ReadingStreakPopup = lazyComponent(() =>
+  import(
+    /* webpackChunkName: "readingStreakPopup" */ './popup/ReadingStreakPopup'
+  ).then((mod) => mod.ReadingStreakPopup),
+);
 
 interface ReadingStreakButtonProps {
   streak: UserStreak;
@@ -70,7 +79,12 @@ function CustomStreaksTooltip({
         textClassName: 'text-text-primary typo-callout',
         className: 'border border-border-subtlest-tertiary rounded-16',
       }}
-      content={<ReadingStreakPopup streak={streak} />}
+      content={
+        <ReadingStreakPopup
+          streak={streak}
+          onClose={() => setShouldShowStreaks(false)}
+        />
+      }
       onClickOutside={() => setShouldShowStreaks(false)}
     >
       {children}
@@ -109,6 +123,16 @@ export function ReadingStreakButton({
     }
   }, [shouldShowStreaks, logEvent]);
 
+  const closeStreaks = useCallback(() => setShouldShowStreaks(false), []);
+  const hasStreak = !!streak;
+  const showsPopup = hasStreak && !isPhone;
+
+  useEffect(() => {
+    if (showsPopup) {
+      preloadOnIdle(ReadingStreakPopup);
+    }
+  }, [showsPopup]);
+
   const Tooltip = shouldShowStreaks ? CustomStreaksTooltip : SimpleTooltip;
 
   if (isLoading) {
@@ -140,6 +164,10 @@ export function ReadingStreakButton({
         <Button
           id="reading-streak-header-button"
           type="button"
+          aria-label={`${streak.current} reading ${pluralize(
+            'day',
+            streak.current,
+          )}, current streak`}
           iconPosition={iconPosition}
           icon={
             compact ? (
@@ -173,6 +201,7 @@ export function ReadingStreakButton({
               : ButtonVariant.Float
           }
           onClick={handleToggle}
+          onPointerEnter={showsPopup ? ReadingStreakPopup.preload : undefined}
           className={classnames(
             isLaptopLayout ? 'gap-0.5' : 'gap-1',
             className,
@@ -191,7 +220,12 @@ export function ReadingStreakButton({
             isOpen={shouldShowStreaks}
             onClose={handleToggle}
           >
-            <ReadingStreakPopup streak={streak} fullWidth />
+            <ReadingStreakPopup
+              streak={streak}
+              fullWidth
+              surface={StreakSoftBreakSurface.Drawer}
+              onClose={closeStreaks}
+            />
           </Drawer>
         </RootPortal>
       )}
@@ -203,7 +237,10 @@ export function ReadingStreakButton({
           title="Current Streak"
           className={{ drawer: 'p-0' }}
         >
-          <StreakQuestsSection />
+          <StreakQuestsSection
+            softBreakSurface={StreakSoftBreakSurface.Drawer}
+            onClose={closeStreaks}
+          />
         </Drawer>
       )}
     </>

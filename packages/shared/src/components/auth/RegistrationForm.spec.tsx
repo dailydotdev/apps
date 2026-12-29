@@ -101,6 +101,22 @@ describe('RegistrationForm', () => {
     ).not.toBeInTheDocument();
   });
 
+  it('offers to fix a mistyped email domain', () => {
+    renderForm();
+    const emailInput = document.querySelector<HTMLInputElement>(
+      'input[name="traits.email"]',
+    ) as HTMLInputElement;
+    emailInput.value = 'ada@gmial.com';
+    fireEvent.blur(emailInput);
+
+    fireEvent.click(screen.getByRole('button', { name: 'ada@gmail.com' }));
+
+    expect(emailInput).toHaveValue('ada@gmail.com');
+    expect(
+      screen.queryByRole('button', { name: 'ada@gmail.com' }),
+    ).not.toBeInTheDocument();
+  });
+
   it('shows a password error on the password field, not under email', () => {
     const onUpdateHints = jest.fn();
     renderForm({ hints: { password: 'Password too short' }, onUpdateHints });

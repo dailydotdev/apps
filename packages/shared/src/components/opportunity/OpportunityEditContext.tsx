@@ -1,9 +1,9 @@
-import { createContextProvider } from '@kickass-coderz/react';
 import type { ReactNode } from 'react';
 import { useEffect, useMemo } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import type z from 'zod';
 import { useRouter } from 'next/router';
+import { createContextProvider } from '../../lib/createContextProvider';
 import { opportunityByIdOptions } from '../../features/opportunity/queries';
 import { useAuthContext } from '../../contexts/AuthContext';
 import { OpportunityState } from '../../features/opportunity/protobuf/opportunity';

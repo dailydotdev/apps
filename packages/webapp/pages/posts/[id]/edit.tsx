@@ -256,7 +256,7 @@ function WritePageEditPost(): ReactElement {
               push(
                 // @ts-expect-error temporary fix for TS error
                 squad?.type === SourceType.User
-                  ? `${webappUrl}${user.username}/posts`
+                  ? `${webappUrl}${user?.username || user?.id}/posts`
                   : squad.permalink,
               );
             }}

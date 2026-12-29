@@ -1,4 +1,10 @@
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import React, {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
 import type { ReactElement } from 'react';
 import {
   Typography,
@@ -8,6 +14,7 @@ import {
 import type { RadioItemProps } from '@dailydotdev/shared/src/components/fields/Radio';
 import { Radio } from '@dailydotdev/shared/src/components/fields/Radio';
 import { FlexCol } from '@dailydotdev/shared/src/components/utilities';
+import { expectShellScroll } from '@dailydotdev/shared/src/components/shell/useShellScroll';
 import { Loader } from '@dailydotdev/shared/src/components/Loader';
 import { parseOrDefault } from '@dailydotdev/shared/src/lib/func';
 import {
@@ -69,7 +76,10 @@ const resolveAppIconPreview = (name: string): string => {
   return appIconPreviewMap[resolved] ?? cloudinaryAppIconMain;
 };
 
+const sectionId = 'app-icon';
+
 export const IOSIconPicker = (): ReactElement => {
+  const sectionRef = useRef<HTMLDivElement>(null);
   const [appIcons, setAppIcons] = useState<AppIconOption[]>([]);
   const [selectedIcon, setSelectedIcon] = useState<string | null>(null);
   const [supportsAlternateIcons, setSupportsAlternateIcons] = useState(false);
@@ -82,8 +92,8 @@ export const IOSIconPicker = (): ReactElement => {
       const previewUrl = resolveAppIconPreview(iconName);
       return {
         label: (
-          <span className="flex items-center gap-2">
-            <span className="border-border-subtle h-7 w-7 overflow-hidden rounded-10 border bg-surface-primary">
+          <span className="flex items-center gap-3">
+            <span className="size-11 overflow-hidden rounded-10 border bg-surface-primary">
               <img
                 src={previewUrl}
                 alt={`${icon.displayName} app icon`}
@@ -203,8 +213,23 @@ export const IOSIconPicker = (): ReactElement => {
     };
   }, [handleAppIconError, handleAppIconResult, requestAppIcons]);
 
+  // The section loads after the page, too late for the browser to find it from
+  // the address (the iOS app's Change App Icon quick action).
+  const hasIcons = appIcons.length > 0;
+  useEffect(() => {
+    if (hasIcons && window.location.hash === `#${sectionId}`) {
+      sectionRef.current?.scrollIntoView({ block: 'start' });
+      // The page went there itself, so its header stays.
+      expectShellScroll(window.scrollY);
+    }
+  }, [hasIcons]);
+
   return (
-    <FlexCol className="gap-2">
+    <FlexCol
+      ref={sectionRef}
+      id={sectionId}
+      className="scroll-mt-[calc(var(--shell-top,0px)+env(safe-area-inset-top,0px)+1rem)] gap-2"
+    >
       <Typography bold type={TypographyType.Subhead}>
         App icon
       </Typography>
@@ -253,7 +278,7 @@ export const IOSIconPicker = (): ReactElement => {
           onChange={handleAppIconChange}
           disabled={appIconLoading}
           className={{
-            content: 'w-full justify-between !pr-0',
+            content: 'w-full justify-between py-1 !pr-0',
             container: '!gap-0',
             label: 'font-normal text-text-secondary typo-callout',
           }}

@@ -1,9 +1,12 @@
 import type { ReactElement } from 'react';
 import React from 'react';
+import { preload } from 'react-dom';
 import dynamic from 'next/dynamic';
 import { useViewSize, ViewSize } from '../../hooks/useViewSize';
 import { useAuthContext } from '../../contexts/AuthContext';
 import useLogEventOnce from '../../hooks/log/useLogEventOnce';
+import { useIsLightTheme } from '../../hooks/utils/useThemedAsset';
+import { authBannerArt } from '../../lib/image';
 import { LogEvent, TargetId, TargetType } from '../../lib/log';
 
 const PostAuthBanner = dynamic(() =>
@@ -37,6 +40,7 @@ export const usePublicPageSignupBannerGate = (): PublicPageSignupBannerGate => {
 // content reachable above it.
 export function PublicPageSignupBanner(): ReactElement | null {
   const { shouldShow } = usePublicPageSignupBannerGate();
+  const isLightTheme = useIsLightTheme();
 
   useLogEventOnce(
     () => ({
@@ -49,6 +53,15 @@ export function PublicPageSignupBanner(): ReactElement | null {
 
   if (!shouldShow) {
     return null;
+  }
+
+  // The banner's code loads first and only then asks for its picture.
+  if (!isLightTheme) {
+    preload(authBannerArt.src, {
+      as: 'image',
+      imageSrcSet: authBannerArt.srcSet,
+      imageSizes: authBannerArt.sizes,
+    });
   }
 
   return (

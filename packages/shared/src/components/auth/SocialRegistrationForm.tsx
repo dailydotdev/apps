@@ -28,7 +28,10 @@ import { Loader } from '../Loader';
 import { labels } from '../../lib';
 import { generateNameFromEmail } from '../../lib/strings';
 import { onValidateHandles } from '../../hooks/useProfileForm';
+import { ClickableText } from '../buttons/ClickableText';
+import { LogoutReason } from '../../lib/user';
 import SignupDisclaimer from './SignupDisclaimer';
+import Alert, { AlertType } from '../widgets/Alert';
 import {
   FunnelGlassBar,
   funnelGlassBarCta,
@@ -68,12 +71,13 @@ export const SocialRegistrationForm = ({
   isOnboardingFunnel,
 }: SocialRegistrationFormProps): ReactElement => {
   const { logEvent } = useLogContext();
-  const { user } = useContext(AuthContext);
+  const { user, logout } = useContext(AuthContext);
   const isAppleRegistration = provider === SocialProvider.Apple;
   const shouldShowAppleEmail = isAppleRegistration && !user?.email;
   const [nameHint, setNameHint] = useState<string>(null);
   const [usernameHint, setUsernameHint] = useState<string>(null);
   const [experienceLevelHint, setExperienceLevelHint] = useState<string>(null);
+  const [emailHint, setEmailHint] = useState<string>();
   const [name, setName] = useState(user?.name);
   const [email, setEmail] = useState(user?.email);
   const currentName = name || user?.name;
@@ -132,6 +136,7 @@ export const SocialRegistrationForm = ({
 
     if (!submittedEmail) {
       logError('Email not provided');
+      setEmailHint('Enter your email');
       return;
     }
 
@@ -258,7 +263,21 @@ export const SocialRegistrationForm = ({
           readOnly={!isAppleRegistration}
           rightIcon={!isAppleRegistration ? <LockIcon /> : undefined}
           onBlur={(e) => setEmail(e.target.value)}
+          valid={!emailHint}
+          hint={emailHint}
+          valueChanged={() => emailHint && setEmailHint(undefined)}
         />
+      )}
+      {!isAppleRegistration && (
+        <p className="-mt-2 mb-2 w-full text-text-tertiary typo-footnote">
+          Not you?{' '}
+          <ClickableText
+            className="-my-1 inline-flex py-1 font-bold !text-text-primary underline hover:no-underline"
+            onClick={() => logout(LogoutReason.IncomleteOnboarding)}
+          >
+            Use another account
+          </ClickableText>
+        </p>
       )}
       {!isAppleRegistration && (
         <TextField
@@ -323,6 +342,9 @@ export const SocialRegistrationForm = ({
       <Checkbox name="optOutMarketing" className="font-normal">
         I don’t want to receive updates and promotions via email
       </Checkbox>
+      {hints?.form && !isLoading && (
+        <Alert className="w-full" type={AlertType.Error} title={hints.form} />
+      )}
     </>
   );
 

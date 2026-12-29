@@ -1,9 +1,15 @@
 import {
   getAbsoluteWebappUrl,
+  getBuyCoresUrl,
   getPathnameWithQuery,
   getPostPath,
+  getRedirectNextPath,
+  getSameOriginPath,
+  getShortcutIconUrl,
+  getSiteIconUrl,
   withHttps,
 } from './links';
+import { apiUrl } from './config';
 
 describe('lib/links tests', () => {
   it('should return links as https links', () => {
@@ -97,5 +103,82 @@ describe('getPostPath', () => {
 
   it('should fall back to the id when the post has no slug', () => {
     expect(getPostPath({ id: 'p1' })).toBe('/posts/p1');
+  });
+});
+
+describe('getBuyCoresUrl', () => {
+  it('should send the purchase back to where it started', () => {
+    expect(
+      getBuyCoresUrl({ origin: 'wallet page cta', next: '/wallet' }),
+    ).toMatch(/cores\?origin=wallet\+page\+cta&next=%2Fwallet$/);
+  });
+});
+
+describe('icon urls', () => {
+  it('should keep the minimum size for site icons without a fallback param', () => {
+    expect(getSiteIconUrl({ url: 'daily.dev', size: 32 })).toEqual(
+      `${apiUrl}/icon?url=daily.dev&size=96`,
+    );
+  });
+
+  it('should request shortcut icons at the given size without the globe', () => {
+    expect(getShortcutIconUrl('https://daily.dev/a?b=c', 32)).toEqual(
+      `${apiUrl}/icon?url=${encodeURIComponent(
+        'https://daily.dev/a?b=c',
+      )}&size=32&fallback=none`,
+    );
+  });
+});
+
+describe('getSameOriginPath', () => {
+  it('should keep same-origin paths', () => {
+    expect(getSameOriginPath('/following?sort=latest')).toBe(
+      '/following?sort=latest',
+    );
+    expect(getSameOriginPath('/settings#plus')).toBe('/settings#plus');
+    expect(getSameOriginPath(`${window.location.origin}/picks/1`)).toBe(
+      '/picks/1',
+    );
+  });
+
+  it('should fall back for targets that leave the origin', () => {
+    [
+      'https://evil.com',
+      'https://evil.com/onboarding',
+      '//evil.com',
+      '/\\evil.com',
+      '\\\\evil.com',
+      '\t//evil.com',
+      '/.//evil.com',
+      '/x/..//evil.com',
+      // eslint-disable-next-line no-script-url
+      'javascript:alert(1)',
+      'data:text/html,hi',
+    ].forEach((target) => {
+      expect(getSameOriginPath(target)).toBe('/');
+    });
+  });
+
+  it('should return the fallback for an empty target', () => {
+    expect(getSameOriginPath(null)).toBe('/');
+    expect(getSameOriginPath(undefined, '')).toBe('');
+    expect(getSameOriginPath('https://evil.com', '')).toBe('');
+  });
+});
+
+describe('getRedirectNextPath', () => {
+  it('should keep the path of next and drop its origin', () => {
+    expect(
+      getRedirectNextPath(new URLSearchParams({ next: '/posts/1?a=1' })),
+    ).toBe('/posts/1?a=1');
+    expect(
+      getRedirectNextPath(new URLSearchParams({ next: 'https://evil.com/x' })),
+    ).toBe('/x');
+  });
+
+  it('should not return a protocol-relative path', () => {
+    expect(
+      getRedirectNextPath(new URLSearchParams({ next: '/.//evil.com' })),
+    ).toBe('/');
   });
 });

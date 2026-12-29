@@ -15,6 +15,8 @@ import { CameraIcon, MiniCloseIcon } from '../../icons';
 import { IconSize } from '../../Icon';
 import { Tooltip } from '../../tooltip/Tooltip';
 import { useFileInput } from '../../../hooks/utils/useFileInput';
+import { useToastNotification } from '../../../hooks/useToastNotification';
+import { copyFileToMemory } from '../../../lib/blob';
 import {
   acceptedTypesList,
   ACCEPTED_TYPES,
@@ -24,6 +26,10 @@ import { useAutoResizeTextarea } from '../../../hooks/utils/useAutoResizeTextare
 import { TITLE_MAX_LENGTH, type TextFormState } from './types';
 import { normalizeSingleLineComposerText } from './utils';
 import { useDuplicateCover } from './useDuplicateCover';
+import {
+  EMOJI_FREE_TITLE_HINT,
+  useEmojiFreeInput,
+} from '../../../hooks/input/useEmojiFreeInput';
 
 export interface TextFormCover {
   preview: string;
@@ -68,10 +74,13 @@ export const TextForm = forwardRef<TextFormHandle, TextFormProps>(
     const titleRef = useRef<HTMLTextAreaElement>(null);
     const fileInputRef = useRef<HTMLInputElement>(null);
     const editorRef = useRef<RichTextInputRef>(null);
+    const { displayToast } = useToastNotification();
     const { isDuplicateCover, onImageUpload } = useDuplicateCover({
       body: value.body,
       cover,
     });
+    const { hasStrippedEmojis, onEmojiFreeInput, resetEmojiHint } =
+      useEmojiFreeInput();
 
     useImperativeHandle(ref, () => ({
       focus: () => titleRef.current?.focus(),
@@ -109,25 +118,19 @@ export const TextForm = forwardRef<TextFormHandle, TextFormProps>(
       [],
     );
 
-    const setCoverFile = useCallback(
-      (file?: File) => {
-        if (!file) {
-          onCoverChange?.(null);
-          return;
-        }
-        const reader = new FileReader();
-        reader.onload = () => {
-          onCoverChange?.({ preview: reader.result as string, file });
-        };
-        reader.readAsDataURL(file);
-      },
-      [onCoverChange],
-    );
+    const onCoverPicked = async (preview: string, file: File) => {
+      try {
+        const copy = await copyFileToMemory(file);
+        onCoverChange?.({ preview, file: copy });
+      } catch {
+        displayToast("Couldn't read this image. Try picking it again.");
+      }
+    };
 
     const { onFileChange } = useFileInput({
       acceptedTypes: acceptedTypesList,
       limitMb: imageSizeLimitMB,
-      onChange: (_, file) => setCoverFile(file),
+      onChange: onCoverPicked,
     });
 
     const onFileInputChange = useCallback(
@@ -154,18 +157,25 @@ export const TextForm = forwardRef<TextFormHandle, TextFormProps>(
                 maxLength={TITLE_MAX_LENGTH}
                 rows={1}
                 value={value.title}
-                onChange={(e) =>
+                onChange={(e) => {
+                  onEmojiFreeInput(e);
                   onChange({
                     ...value,
                     title: normalizeSingleLineComposerText(
                       e.currentTarget.value,
                     ),
-                  })
-                }
+                  });
+                }}
+                onBlur={resetEmojiHint}
                 onKeyDown={onTitleKeyDown}
                 aria-label="Post title"
                 className="max-h-36 w-full resize-none overflow-y-auto break-words bg-transparent font-bold leading-tight text-text-primary outline-none typo-title2 placeholder:text-text-quaternary"
               />
+              {hasStrippedEmojis && (
+                <p role="status" className="text-text-secondary typo-caption1">
+                  {EMOJI_FREE_TITLE_HINT}
+                </p>
+              )}
               {cover ? (
                 <div className="group relative w-fit max-w-full">
                   <img
@@ -195,7 +205,7 @@ export const TextForm = forwardRef<TextFormHandle, TextFormProps>(
                     type="button"
                     onClick={() => fileInputRef.current?.click()}
                     className="inline-flex w-fit items-center gap-1.5 rounded-12 border border-dashed border-border-subtlest-tertiary px-3 py-1.5 text-text-tertiary transition-colors typo-callout hover:border-border-subtlest-secondary hover:bg-surface-float hover:text-text-primary"
-                    aria-label="Add a cover image"
+                    aria-label="Add cover image"
                   >
                     <CameraIcon size={IconSize.Size16} />
                     Add cover

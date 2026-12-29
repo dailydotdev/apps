@@ -151,9 +151,9 @@ function BasePostModal({
               <PostNavigation
                 className={{
                   container: classNames('px-4', navigationContainerClassName),
-                  actions: navigationContentOwnsActions
-                    ? 'laptop:hidden'
-                    : undefined,
+                  actions: classNames(
+                    navigationContentOwnsActions && 'laptop:hidden',
+                  ),
                 }}
                 postPosition={postPosition}
                 onPreviousPost={onPreviousPost}

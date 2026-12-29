@@ -207,6 +207,7 @@ export default function ProfileButton({
           variant={ButtonVariant.Tertiary}
           onClick={wrapHandler(() => onUpdate(!isOpen))}
           icon={<SettingsIcon />}
+          aria-label="Settings"
         />
       ) : (
         <div className="relative">

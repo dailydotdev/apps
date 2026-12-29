@@ -7,7 +7,9 @@ interface UseOnboarding {
   shouldShowAuthBanner: boolean;
   isOnboardingActionsReady: boolean;
   isOnboardingComplete: boolean;
-  completeStep: (action: ActionType) => void;
+  isOnboardingActionsError: boolean;
+  retryOnboardingActions: () => Promise<unknown>;
+  completeStep: (action: ActionType) => Promise<void>;
 }
 
 export const onboardingCompletedActions = {
@@ -18,7 +20,13 @@ export const onboardingCompletedActions = {
 export const DATE_SINCE_ACTIONS_REQUIRED = new Date('2025-01-20');
 
 export const useOnboardingActions = (): UseOnboarding => {
-  const { checkHasCompleted, isActionsFetched, completeAction } = useActions();
+  const {
+    checkHasCompleted,
+    isActionsFetched,
+    isActionsError,
+    refetchActions,
+    completeAction,
+  } = useActions();
   const { isAuthReady, user } = useAuthContext();
   const shouldShowAuthBanner = isAuthReady && !user;
 
@@ -46,6 +54,8 @@ export const useOnboardingActions = (): UseOnboarding => {
     shouldShowAuthBanner,
     isOnboardingActionsReady: isActionsFetched && isAuthReady,
     isOnboardingComplete,
+    isOnboardingActionsError: isActionsError,
+    retryOnboardingActions: refetchActions,
     completeStep: (action: ActionType) => completeAction(action),
   };
 };

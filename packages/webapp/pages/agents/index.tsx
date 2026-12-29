@@ -1,16 +1,19 @@
-import type { GetServerSideProps } from 'next';
 import type { ReactElement } from 'react';
-import { agentsHighlightsPath } from '@dailydotdev/shared/src/lib/links';
+import React from 'react';
+import { AgentstoreGate } from '@dailydotdev/shared/src/features/agentstore/AgentstoreGate';
+import { AgentstoreHome } from '@dailydotdev/shared/src/features/agentstore/components/AgentstoreHome';
+import { noindexSeoProps } from '../../next-seo';
 
-const AgentsPageRedirect = (): ReactElement | null => null;
+const AgentstoreHomePage = (): ReactElement => (
+  <AgentstoreGate>
+    <AgentstoreHome />
+  </AgentstoreGate>
+);
 
-export const getServerSideProps: GetServerSideProps = async () => {
-  return {
-    redirect: {
-      destination: agentsHighlightsPath,
-      permanent: false,
-    },
-  };
+/** Nothing about the store is in the page until it opens. */
+AgentstoreHomePage.layoutProps = {
+  seo: { ...noindexSeoProps },
+  hideAppBanner: true,
 };
 
-export default AgentsPageRedirect;
+export default AgentstoreHomePage;

@@ -141,6 +141,7 @@ export const AccountPageContainer = ({
               hidden: onBack,
             })}
             icon={<ArrowIcon className="-rotate-90" />}
+            aria-label="Settings menu"
             variant={ButtonVariant.Tertiary}
             size={ButtonSize.XSmall}
             onClick={() => setIsOpen(true)}
@@ -150,6 +151,7 @@ export const AccountPageContainer = ({
               type="button"
               className="mr-2"
               icon={<ArrowIcon className="-rotate-90" />}
+              aria-label="Back"
               variant={ButtonVariant.Tertiary}
               size={ButtonSize.XSmall}
               onClick={onBack}

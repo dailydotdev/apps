@@ -1,4 +1,4 @@
-import { useCallback, useContext, useEffect, useMemo, useRef } from 'react';
+import { useCallback, useContext, useMemo } from 'react';
 import type {
   InfiniteData,
   QueryKey,
@@ -16,6 +16,7 @@ import { POSTS_ENGAGED_SUBSCRIPTION } from '../graphql/posts';
 import type { FeedData, FeedItemData, FeedV2Data } from '../graphql/feed';
 import { getFeedApiItemPost, normalizeFeedPage } from '../graphql/feed';
 import type { PostHighlight } from '../graphql/highlights';
+import type { FeedSurvey } from '../graphql/feedSurvey';
 import AuthContext from '../contexts/AuthContext';
 import FeedContext from '../contexts/FeedContext';
 import useSubscription from './useSubscription';
@@ -141,9 +142,15 @@ export const HERO_ELIGIBLE_FEEDS = new Set<AllFeedPages>([
   OtherFeedPage.SourceArchive,
 ]);
 
+export interface SurveyItem extends FeedItemBase<FeedItemType.Survey> {
+  survey: FeedSurvey;
+  feedMeta: string | null;
+}
+
 export type FeedItem =
   | PostItem
   | HighlightItem
+  | SurveyItem
   | AdItem
   | AdSquadItem
   | PlaceholderItem;
@@ -228,13 +235,7 @@ type UseFeedSettingParams = {
   disableAds?: boolean;
   /** The surface shows the highlights itself, so keep them out of the grid. */
   disableHighlightCards?: boolean;
-  /** The surface shows an ad above the feed, so drop the grid's first slot. */
-  skipFirstAd?: boolean;
-  /** The surface leads with a featured card, so keep wide ones out of row one. */
-  deferWideCards?: boolean;
   feedName?: string;
-  /** Posts a surface above the feed already shows, kept out of the grid. */
-  excludedPostIds?: string[];
   staticAd?: { ad: Ad; index: number };
   /** Set on search feeds so every fetch can be logged as a search execution. */
   searchId?: string;
@@ -356,21 +357,8 @@ export default function useFeed<T>(
   const avoidRetry =
     params?.settings?.feedName === SharedFeedPage.Custom && !isPlus;
   const isFeedQueryEnabled = !!query && isTokenValid;
-  // An excluded post never renders, so pages holding only excluded posts
-  // are empty once no page follows them.
-  const hasNoShownPosts = (pages: FeedItemData['page'][] = []): boolean => {
-    if (!pages.some((page) => page?.edges?.length)) {
-      return true;
-    }
-    const excluded = new Set(settings?.excludedPostIds);
-    const hasShownPost = pages.some((page) =>
-      page?.edges?.some(({ node }) => {
-        const post = getFeedApiItemPost(node);
-        return !post || !excluded.has(post.id);
-      }),
-    );
-    return !hasShownPost && !pages[pages.length - 1]?.pageInfo?.hasNextPage;
-  };
+  const hasNoPosts = (pages: FeedItemData['page'][] = []): boolean =>
+    !pages.some((page) => page?.edges?.length);
 
   const feedQuery = useInfiniteQuery<
     FeedItemData,
@@ -398,7 +386,7 @@ export default function useFeed<T>(
       const requestLatencyMs = Math.round(performance.now() - requestStartedAt);
       const res = normalizeFeedPage(rawResult);
 
-      const isEmpty = hasNoShownPosts([
+      const isEmpty = hasNoPosts([
         ...(feedQuery?.data?.pages ?? []).map(({ page }) => page),
         res?.page,
       ]);
@@ -507,7 +495,7 @@ export default function useFeed<T>(
       feedQuery.data?.pages.some(({ page }) =>
         page.edges.some(
           ({ node }) =>
-            node.itemType !== 'highlight' && isHeroEligiblePost(node.post),
+            node.itemType === 'post' && isHeroEligiblePost(node.post),
         ),
       ) ?? false
     );
@@ -627,36 +615,28 @@ export default function useFeed<T>(
         return undefined;
       }
 
-      // Shifted rather than skipped, so the creative the first slot would have
-      // shown moves down to the second instead of being fetched and discarded.
-      const adPage = settings?.skipFirstAd ? slot - 1 : slot;
-
-      if (adPage < 0) {
-        return undefined;
+      if (isLoading || (!isAdConsentReady && !adsData?.pages[slot])) {
+        return createPlaceholderItem(slot);
       }
 
-      if (isLoading || (!isAdConsentReady && !adsData?.pages[adPage])) {
-        return createPlaceholderItem(adPage);
-      }
-
-      const nextAd = adsData?.pages[adPage];
+      const nextAd = adsData?.pages[slot];
 
       if (!nextAd) {
         fetchNextAd({ cancelRefetch: false });
 
-        return createPlaceholderItem(adPage);
+        return createPlaceholderItem(slot);
       }
 
       // for now we return placeholder when no ad is available
       // this can be replace with some local replacements in the future
       if (nextAd.source === AD_PLACEHOLDER_SOURCE_ID) {
-        return createPlaceholderItem(adPage);
+        return createPlaceholderItem(slot);
       }
 
       return {
         type: FeedItemType.Ad,
         ad: nextAd,
-        index: adPage,
+        index: slot,
         updatedAt: adsUpdatedAt,
       } as AdItem;
     },
@@ -672,7 +652,6 @@ export default function useFeed<T>(
       adJitterSeed,
       adsUpdatedAt,
       pageSize,
-      settings?.skipFirstAd,
     ],
   );
 
@@ -697,11 +676,6 @@ export default function useFeed<T>(
     ],
   );
 
-  // The posts the grid last rendered. An exclusion that arrives once a post
-  // is already in the grid leaves it where it is: the surface above the feed
-  // may learn its post late (a first visit), and nothing on screen moves.
-  const renderedPostIds = useRef(new Set<string>());
-
   const items = useMemo(() => {
     const newItems: FeedItem[] = [];
 
@@ -711,7 +685,6 @@ export default function useFeed<T>(
       // The builder returns colSpan=1 when the layout is disabled
       // (mobile/list/single-col), so we never need to special-case those.
       const seenPostIds = new Set<string>();
-      const excludedPostIds = new Set<string>(settings?.excludedPostIds);
       let visualCellsSoFar = 0;
 
       const placementBuilder = createPlacementBuilder({
@@ -723,7 +696,6 @@ export default function useFeed<T>(
         startIndex: heroCardsConfig.startIndex,
         widenableTypes,
         firstSlotOffset: effectiveFirstSlotOffset,
-        minWideCardRow: settings?.deferWideCards ? 1 : 0,
       });
 
       const staticAd = settings?.staticAd;
@@ -761,15 +733,6 @@ export default function useFeed<T>(
           if (excludePinnedPosts && getFeedApiItemPost(node)?.pinnedAt) {
             return;
           }
-          // Shown above the feed already, so it never claims a slot either.
-          const nodePost = getFeedApiItemPost(node);
-          if (
-            nodePost &&
-            excludedPostIds.has(nodePost.id) &&
-            !renderedPostIds.current.has(nodePost.id)
-          ) {
-            return;
-          }
 
           const adItem = getAd({ index: visualCellsSoFar });
 
@@ -785,6 +748,16 @@ export default function useFeed<T>(
               type: FeedItemType.Highlight,
               highlights: node.highlights,
               feedMeta: node.feedMeta ?? null,
+              dataUpdatedAt: feedQuery.dataUpdatedAt,
+            });
+            return;
+          }
+
+          if (node.itemType === 'survey') {
+            pushAndAdvance({
+              type: FeedItemType.Survey,
+              survey: node.survey,
+              feedMeta: node.feedMeta,
               dataUpdatedAt: feedQuery.dataUpdatedAt,
             });
             return;
@@ -836,7 +809,6 @@ export default function useFeed<T>(
     placeholdersPerPage,
     getAd,
     settings?.disableHighlightCards,
-    settings?.excludedPostIds,
     settings?.staticAd,
     heroCardsConfig,
     virtualizedNumCards,
@@ -848,16 +820,7 @@ export default function useFeed<T>(
     widenableTypes,
     excludePinnedPosts,
     effectiveFirstSlotOffset,
-    settings?.deferWideCards,
   ]);
-
-  useEffect(() => {
-    renderedPostIds.current = new Set(
-      items.flatMap((item) =>
-        item.type === FeedItemType.Post ? [item.post.id] : [],
-      ),
-    );
-  }, [items]);
 
   const placements = useMemo(
     () =>
@@ -872,7 +835,6 @@ export default function useFeed<T>(
         fullRowInsertionBeforeIndex,
         cadence,
         firstSlotOffset: effectiveFirstSlotOffset,
-        minWideCardRow: settings?.deferWideCards ? 1 : 0,
       }),
     [
       items,
@@ -884,7 +846,6 @@ export default function useFeed<T>(
       cadence,
       widenableTypes,
       effectiveFirstSlotOffset,
-      settings?.deferWideCards,
     ],
   );
 
@@ -968,7 +929,7 @@ export default function useFeed<T>(
     removePost: removeCachedPagePost(feedQueryKey, queryClient),
     canFetchMore: feedQuery.hasNextPage,
     emptyFeed:
-      (hasNoShownPosts(feedQuery?.data?.pages.map(({ page }) => page)) &&
+      (hasNoPosts(feedQuery?.data?.pages.map(({ page }) => page)) &&
         !feedQuery.isFetching) ||
       didJustCreateFeed,
     isError:

@@ -35,7 +35,7 @@ const searchSuggestions = [
 type GifPopoverProps = {
   buttonProps: Pick<ButtonProps<'button'>, 'size' | 'variant' | 'icon'>;
   onGifCommand: (gifUrl: string, altText: string) => Promise<void>;
-  textareaRef?: React.RefObject<HTMLTextAreaElement>;
+  textareaRef?: React.RefObject<HTMLTextAreaElement | null>;
 };
 
 type GifPickerContentProps = {
@@ -104,6 +104,11 @@ const GifPickerContent = ({
                         className="text-accent-cheese-bolder"
                       />
                     }
+                    aria-label={`${
+                      favorites?.some((f) => f.id === gif.id)
+                        ? 'Remove from favorites'
+                        : 'Add to favorites'
+                    }: ${gif.title}`}
                     onClick={() => favorite(gif)}
                   />
                 </div>

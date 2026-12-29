@@ -3,27 +3,7 @@ import React, { useCallback, useMemo, useState } from 'react';
 import { useRouter } from 'next/router';
 import dynamic from 'next/dynamic';
 import { POST_CONTENT_MAP } from '@dailydotdev/shared/src/components/post/postContentMap';
-import {
-  ReadAdFormat,
-  ReadAdSlot,
-} from '@dailydotdev/shared/src/components/post/read/ReadAdSlot';
-import { ReadTopLeaderboard } from '@dailydotdev/shared/src/components/post/read/ReadTopLeaderboard';
-import { PhoneTopAdStrip } from '@dailydotdev/shared/src/components/post/read/PhoneTopAdStrip';
-import { PostWidgetPosition } from '@dailydotdev/shared/src/components/post/PostWidgets';
-import {
-  hasLiveAdSlots,
-  COMMENTS_PER_INTERLEAVED_AD,
-  CONTENT_CHARS_PER_AD,
-  MAX_CONTENT_ADS_PER_SECTION,
-  ORGANIC_SLOT,
-} from '@dailydotdev/shared/src/components/post/read/slots';
-import { splitTextForAds } from '@dailydotdev/shared/src/components/post/read/splitContentForAds';
-import { useOrganicAdSlots } from '@dailydotdev/shared/src/components/post/read/useReadAdSlots';
-import type {
-  GetStaticPathsResult,
-  GetStaticPropsContext,
-  GetStaticPropsResult,
-} from 'next';
+import type { GetServerSidePropsContext, GetServerSidePropsResult } from 'next';
 import type { ParsedUrlQuery } from 'querystring';
 import type { Post, PostData } from '@dailydotdev/shared/src/graphql/posts';
 import {
@@ -45,18 +25,7 @@ import {
 } from '@dailydotdev/shared/src/components/shell/readingStore';
 import { SCROLL_OFFSET } from '@dailydotdev/shared/src/components/post/PostContent';
 import { useScrollTopOffset } from '@dailydotdev/shared/src/hooks/useScrollTopOffset';
-import {
-  LogEvent,
-  Origin,
-  TargetId,
-  TargetType,
-} from '@dailydotdev/shared/src/lib/log';
-import { useConditionalFeature } from '@dailydotdev/shared/src/hooks/useConditionalFeature';
-import {
-  featurePostPageFeed,
-  featurePostSignupStrip,
-} from '@dailydotdev/shared/src/lib/featureManagement';
-import { useAuthContext } from '@dailydotdev/shared/src/contexts/AuthContext';
+import { LogEvent, Origin, TargetType } from '@dailydotdev/shared/src/lib/log';
 import {
   useEventListener,
   useJoinReferral,
@@ -87,7 +56,6 @@ import useDebounceFn from '@dailydotdev/shared/src/hooks/useDebounceFn';
 import { useEngagementAdsContext } from '@dailydotdev/shared/src/contexts/EngagementAdsContext';
 import { getEngagementLogExtra } from '@dailydotdev/shared/src/lib/engagementAds';
 import { isSourceAdFree } from '@dailydotdev/shared/src/lib/ads';
-import { CompanionDemoWidget } from '@dailydotdev/shared/src/components/post/CompanionDemoWidget';
 import { getShareImageUrl, noindexSeoProps } from '../../../next-seo';
 import { getPageSeoTitles } from '../../../components/layouts/utils';
 import { getLayout } from '../../../components/layouts/MainLayout';
@@ -97,6 +65,7 @@ import {
   PostSEOSchema,
 } from '../../../components/PostSEOSchema';
 import type { DynamicSeoProps } from '../../../components/common';
+import { setPublicPageCacheControl } from '../../../lib/cacheControl';
 import useSharedByToast from '../../../hooks/useSharedByToast';
 import {
   getPostCanonicalUrl,
@@ -118,18 +87,6 @@ const PostAuthBanner = dynamic(() =>
   import(
     /* webpackChunkName: "postAuthBanner" */ '@dailydotdev/shared/src/components/auth/PostAuthBanner'
   ).then((module) => module.PostAuthBanner),
-);
-
-const PostPageFeed = dynamic(() =>
-  import(
-    /* webpackChunkName: "postPageFeed" */ '@dailydotdev/shared/src/components/post/feed/PostPageFeed'
-  ).then((module) => module.PostPageFeed),
-);
-
-const PinnedSignupStrip = dynamic(() =>
-  import(
-    /* webpackChunkName: "pinnedSignupStrip" */ '@dailydotdev/shared/src/components/auth/PinnedSignupStrip'
-  ).then((module) => module.PinnedSignupStrip),
 );
 
 export interface Props extends DynamicSeoProps {
@@ -186,127 +143,6 @@ export const PostPage = ({
     ? queryClient.getQueryState(getPostByIdKey(id))?.error
     : undefined) as unknown as ApiErrorResult;
   const showLaptopAuthBanner = shouldShowAuthBanner && isLaptop;
-  const { value: isSignupStripOn, isLoading: isSignupStripLoading } =
-    useConditionalFeature({
-      feature: featurePostSignupStrip,
-      shouldEvaluate: showLaptopAuthBanner,
-    });
-  const showPostAuthBanner =
-    showLaptopAuthBanner && !isSignupStripLoading && !isSignupStripOn;
-  // The feed after the comments is for signed-in readers: signed-out readers
-  // keep the comments and the sign-up footer, and never enter the
-  // experiment. Briefs and digests have no comments, so no feed either.
-  const { isLoggedIn } = useAuthContext();
-  const { value: isPostPageFeedOn } = useConditionalFeature({
-    feature: featurePostPageFeed,
-    shouldEvaluate:
-      isLoggedIn &&
-      !!post?.id &&
-      ![PostType.Brief, PostType.Digest].includes(post.type),
-  });
-  const showSignupStrip =
-    showLaptopAuthBanner && !isSignupStripLoading && isSignupStripOn;
-  // Empty for every logged-in visitor and for posts in ad-free squads; the
-  // slot components check the same hook, so with it empty neither anchors nor
-  // the ad tag exist.
-  const adSlots = useOrganicAdSlots(post);
-  const adsActive = hasLiveAdSlots(adSlots);
-  // The same in-content treatment the /articles template ships, reused on
-  // the organic page: the TLDR splits at the shared cadence with an MPU
-  // between segments (phones keep only the first), an MPU sits above the
-  // comments, and a long thread carries one per interval — all only while
-  // ads are live, so members and modal/extension surfaces keep the
-  // untouched production markup.
-  const summarySegments = useMemo(
-    () =>
-      adsActive && post?.summary
-        ? splitTextForAds(
-            post.summary,
-            CONTENT_CHARS_PER_AD,
-            MAX_CONTENT_ADS_PER_SECTION + 1,
-          )
-        : null,
-    [adsActive, post?.summary],
-  );
-  const renderSummarySegments = useMemo(() => {
-    if (!summarySegments) {
-      return undefined;
-    }
-    // A render prop, not a component: PostContent calls it as a function.
-    // eslint-disable-next-line react/display-name
-    return () => (
-      <>
-        {summarySegments.map((segment, index, segments) => (
-          // eslint-disable-next-line react/no-array-index-key
-          <React.Fragment key={index}>
-            <div className="mb-6 overflow-hidden text-text-secondary">
-              <p
-                className="select-text break-words typo-markdown"
-                data-testid={index === 0 ? 'tldr-container' : undefined}
-              >
-                {segment}
-              </p>
-            </div>
-            {index < segments.length - 1 && (
-              <ReadAdSlot
-                surface="organic"
-                slot={ORGANIC_SLOT.inContentMpu}
-                format={ReadAdFormat.MediumRectangle}
-                className="my-6"
-                hideOnPhone={index > 0}
-              />
-            )}
-          </React.Fragment>
-        ))}
-      </>
-    );
-  }, [summarySegments]);
-  // Only the article and video templates carry in-page units; squad and
-  // collection posts keep the pinned phone strip alone.
-  const carriesInPageAds =
-    post?.type === PostType.Article || post?.type === PostType.VideoYouTube;
-  const organicAds = useMemo(
-    () =>
-      adsActive && carriesInPageAds
-        ? {
-            contentLeading: (
-              <ReadTopLeaderboard
-                surface="organic"
-                slot={ORGANIC_SLOT.topLeaderboard}
-              />
-            ),
-            renderSummarySegments,
-            railAd: (
-              <ReadAdSlot
-                surface="organic"
-                slot={ORGANIC_SLOT.railAfterDirectAd}
-                format={ReadAdFormat.MediumRectangle}
-              />
-            ),
-            aboveComments: (
-              <ReadAdSlot
-                surface="organic"
-                slot={ORGANIC_SLOT.aboveCommentsMpu}
-                format={ReadAdFormat.MediumRectangle}
-                className="my-6"
-              />
-            ),
-            commentAds: {
-              interleaveEvery: COMMENTS_PER_INTERLEAVED_AD,
-              renderInterleaved: () => (
-                <ReadAdSlot
-                  surface="organic"
-                  slot={ORGANIC_SLOT.commentMpu}
-                  format={ReadAdFormat.MediumRectangle}
-                  hideOnPhone
-                />
-              ),
-            },
-          }
-        : undefined,
-    [adsActive, carriesInPageAds, renderSummarySegments],
-  );
-
   const featureTheme = useFeatureTheme();
   const containerClass = classNames(
     'mb-16 min-h-page max-w-[69.25rem] tablet:mb-8 laptop:mb-0 laptop:pb-6 laptopL:pb-0',
@@ -398,7 +234,9 @@ export const PostPage = ({
         <LogExtraContextProvider selector={logExtra}>
           <FooterNavBarLayout post={post}>
             <Head>
-              <link rel="preload" as="image" href={post?.image} />
+              {!!post?.image && (
+                <link rel="preload" as="image" href={post.image} />
+              )}
             </Head>
             <PostSEOSchema post={post} topComments={topComments} />
             <Content
@@ -410,26 +248,6 @@ export const PostPage = ({
               shouldOnboardAuthor={!!router.query?.author}
               origin={Origin.ArticlePage}
               isBannerVisible={shouldShowAuthBanner && !isLaptop}
-              contentLeading={organicAds?.contentLeading}
-              renderSummarySegments={organicAds?.renderSummarySegments}
-              aboveComments={organicAds?.aboveComments}
-              belowComments={
-                isPostPageFeedOn && post ? (
-                  <PostPageFeed post={post} />
-                ) : undefined
-              }
-              commentAds={organicAds?.commentAds}
-              // Only while ads are actually live: a truthy hook flattens the
-              // further-reading widget around the slot, and without an ad that
-              // changes rail spacing for members who never see one.
-              getWidgetRailAd={
-                organicAds
-                  ? (widgetPosition) =>
-                      widgetPosition === PostWidgetPosition.DirectAd
-                        ? organicAds.railAd
-                        : null
-                  : undefined
-              }
               className={{
                 container: containerClass,
                 fixedNavigation: { container: 'flex laptop:hidden' },
@@ -439,13 +257,7 @@ export const PostPage = ({
                 },
               }}
             />
-            {showSignupStrip && (
-              <div className="m-auto w-full max-w-[69.25rem]">
-                <PinnedSignupStrip targetId={TargetId.PostStrip} />
-              </div>
-            )}
-            {showPostAuthBanner && <PostAuthBanner />}
-            <CompanionDemoWidget />
+            {showLaptopAuthBanner && <PostAuthBanner />}
           </FooterNavBarLayout>
         </LogExtraContextProvider>
       </ActivePostContextProvider>
@@ -455,19 +267,14 @@ export const PostPage = ({
 };
 
 const getPostPageLayout: typeof getLayout = (page, pageProps, layoutProps) => {
-  const { id, initialData } = (pageProps ?? {}) as Partial<Props>;
+  const { id } = (pageProps ?? {}) as Partial<Props>;
 
   return getLayout(
-    // A post opened from another post reuses this route, and an ad slot runs
-    // its auction once per mount, so the page and the strip remount per post.
+    // A post opened from another post reuses this route, so the page
+    // remounts per post.
     <React.Fragment key={id}>{page}</React.Fragment>,
     pageProps,
-    {
-      ...layoutProps,
-      customBanner: (
-        <PhoneTopAdStrip key={id} surface="organic" post={initialData?.post} />
-      ),
-    },
+    layoutProps,
   );
 };
 
@@ -476,17 +283,17 @@ PostPage.layoutProps = {};
 
 export default PostPage;
 
-export async function getStaticPaths(): Promise<GetStaticPathsResult> {
-  return { paths: [], fallback: 'blocking' };
-}
-
-export async function getStaticProps({
+export async function getServerSideProps({
   params,
-}: GetStaticPropsContext<PostParams>): Promise<GetStaticPropsResult<Props>> {
+  res,
+}: GetServerSidePropsContext<PostParams>): Promise<
+  GetServerSidePropsResult<Props>
+> {
+  setPublicPageCacheControl(res);
+
   if (!params?.id) {
     return {
       notFound: true,
-      revalidate: 60,
     };
   }
 
@@ -501,7 +308,6 @@ export async function getStaticProps({
     if (post?.slug && id !== post.id && id !== post.slug) {
       return {
         redirect: { destination: `/posts/${post.slug}`, permanent: true },
-        revalidate: 60,
       };
     }
 
@@ -521,16 +327,16 @@ export async function getStaticProps({
       title: pageSeoTitles.title,
       description: getSeoDescription(post),
       noindex,
-      additionalLinkTags:
-        post && !noindex
-          ? [
-              {
-                rel: 'alternate',
-                type: 'text/markdown',
-                href: getPostMarkdownUrl({ post }),
-              },
-            ]
-          : undefined,
+      ...(post &&
+        !noindex && {
+          additionalLinkTags: [
+            {
+              rel: 'alternate',
+              type: 'text/markdown',
+              href: getPostMarkdownUrl({ post }),
+            },
+          ],
+        }),
       openGraph: {
         ...pageSeoTitles.openGraph,
         images: [
@@ -558,7 +364,6 @@ export async function getStaticProps({
         topComments,
         seo,
       },
-      revalidate: 60,
     };
   } catch (err) {
     const clientError = err as ClientError;
@@ -575,15 +380,15 @@ export async function getStaticProps({
 
       const { postId } = responseErrors?.[0]?.extensions ?? {};
 
-      // FORBIDDEN lands here for every post in a private squad, since the ISR
-      // fetch is unauthenticated. Without seo these fell back to index,follow.
+      // FORBIDDEN lands here for every post in a private squad, since the
+      // server-side fetch is unauthenticated. Without seo these fell back to
+      // index,follow.
       return {
         props: {
           id: postId || id,
           error: errorCode,
           seo: { ...noindexSeoProps },
         },
-        revalidate: 60,
       };
     }
     throw err;

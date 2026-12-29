@@ -1,6 +1,9 @@
 const SQUAD_INVITE_PAGE = '/squads/[handle]/[token]';
 
 export const SENSITIVE_PAGES = [
+  '/agents/claim',
+  '/agents/signup',
+  '/agents/signup/connect',
   '/callback',
   '/join/organization',
   '/oauth/consent',

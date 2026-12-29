@@ -13,7 +13,9 @@ import type {
 import type { Feed } from '../graphql/feed';
 import type { Continent } from './geo';
 import type { EngagementCreative } from './engagementAds';
-import { getStoredTcString } from './tcf';
+import type { BootAdEvent } from './bootAdEvents';
+import { getStoredConsentHeaders, TCF_COOKIE } from './tcf';
+import { BOOT_LOCAL_KEY } from '../contexts/common';
 
 interface NotificationsBootData {
   unreadNotificationsCount: number;
@@ -83,7 +85,10 @@ export type Boot = {
     region?: string;
     continent?: Continent;
   };
+  /** Absent when the API honored `engagement=lazy` */
   engagementCreatives?: EngagementCreative[];
+  /** Browser copies of server ad events, absent when there are none */
+  adEvents?: BootAdEvent[];
 };
 
 export type BootCacheData = Pick<
@@ -125,6 +130,8 @@ const getBootURL = (
   if (process.env.CURRENT_VERSION) {
     params.append('v', process.env.CURRENT_VERSION);
   }
+  // EngagementAdsProvider fetches the creatives once boot lands
+  params.append('engagement', 'lazy');
   if (featuresVersion) {
     params.append('fv', featuresVersion);
   }
@@ -162,22 +169,76 @@ interface GetBootDataParams {
   cachedExp?: Boot['exp'];
 }
 
+declare global {
+  interface Window {
+    earlyBoot?: { url: string; response: Promise<Response> };
+  }
+}
+
+/**
+ * Inline script for the document head. It sends the webapp's first boot
+ * request while the bundle is still downloading, and `fetchBoot` picks the
+ * response up. It has to build the same request as `getBootData`: on any
+ * difference in the URL the response is dropped and boot is requested again.
+ */
+export const getEarlyBootScript = (): string =>
+  `(function(){try{
+var u=${JSON.stringify(getBootURL(BootApp.Webapp))},b=null,h={app:"${BootApp.Webapp}","Content-Type":"application/json"};
+try{b=JSON.parse(localStorage.getItem("${BOOT_LOCAL_KEY}"))}catch(e){}
+var x=b&&b.exp;
+if(x&&x.fv&&Object.keys(x.features||{}).length)u+="&"+new URLSearchParams({fv:x.fv});
+if(location.pathname.indexOf("/recruiter")===0)u+="&referrer=recruiter";
+var c=document.cookie.match(/(?:^|; )${TCF_COOKIE}=([^;]+)/);
+if(c)h["x-gdpr-consent"]=decodeURIComponent(c[1]);
+var r=fetch(u,{method:"GET",credentials:"include",headers:h});
+r.catch(function(){});
+window.earlyBoot={url:u,response:r};
+}catch(e){}})()`;
+
+/**
+ * Inline script for the document head. Marks a page opened with a signed-in
+ * session in the boot cache, so the prerendered HTML, which is the same for
+ * everyone, can leave out signed-out chrome before the first paint.
+ */
+export const getCachedSessionScript = (): string =>
+  `(function(){try{
+var u=(JSON.parse(localStorage.getItem("${BOOT_LOCAL_KEY}"))||{}).user;
+if(u&&u.id&&u.providers)document.documentElement.classList.add("cached-session");
+}catch(e){}})()`;
+
+const takeEarlyBoot = (bootURL: string): Promise<Response> | undefined => {
+  const early = globalThis.window?.earlyBoot;
+
+  if (!early) {
+    return undefined;
+  }
+
+  delete window.earlyBoot;
+
+  return early.url === bootURL ? early.response : undefined;
+};
+
 const fetchBoot = async (
   bootURL: string,
   app: string,
   cookies?: string,
 ): Promise<Boot> => {
+  const earlyResponse = await takeEarlyBoot(bootURL);
+
+  if (earlyResponse) {
+    return earlyResponse.json();
+  }
+
   // Persisted by the CMP in the euconsent-v2 cookie on a previous page view —
   // the CMP script loads after boot fires, so the live __tcfapi is never
   // available here.
-  const tcString = getStoredTcString();
   const res = await fetch(bootURL, {
     method: 'GET',
     credentials: 'include',
     headers: {
       app,
       'Content-Type': 'application/json',
-      ...(tcString && { 'x-gdpr-consent': tcString }),
+      ...getStoredConsentHeaders(),
       ...(cookies && { Cookie: cookies }),
     },
   });

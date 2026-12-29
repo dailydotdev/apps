@@ -37,26 +37,23 @@ import Toast from '@dailydotdev/shared/src/components/notifications/Toast';
 import type { GetServerSideProps } from 'next';
 import type { DehydratedState } from '@tanstack/react-query';
 import { dehydrate, QueryClient } from '@tanstack/react-query';
+import { redirectToApp } from '@dailydotdev/shared/src/features/onboarding/lib/utils';
+import { ONBOARDING_FUNNEL } from '@dailydotdev/shared/src/features/onboarding/config/onboardingFunnel';
+import type { FunnelSession } from '@dailydotdev/shared/src/features/onboarding/lib/funnelSession';
 import {
-  FunnelBootFeatureKey,
-  getFunnelBootData,
-} from '@dailydotdev/shared/src/features/onboarding/funnelBoot';
-import { BootApp } from '@dailydotdev/shared/src/lib/boot';
-import { GdprConsentKey } from '@dailydotdev/shared/src/hooks/useCookieBanner';
-import {
-  ONBOARDING_BOOT_QUERY_KEY,
-  useOnboardingBoot,
-} from '@dailydotdev/shared/src/features/onboarding/hooks/useOnboardingBoot';
-import {
-  getCookiesAndHeadersFromRequest,
-  redirectToApp,
-  setResponseHeaderFromBoot,
-} from '@dailydotdev/shared/src/features/onboarding/lib/utils';
+  clearFunnelSession,
+  getOrCreateFunnelSession,
+  saveFunnelSessionStep,
+} from '@dailydotdev/shared/src/features/onboarding/lib/funnelSession';
 import { Provider as JotaiProvider, useAtom } from 'jotai/react';
 
 import { authAtom } from '@dailydotdev/shared/src/features/onboarding/store/onboarding.store';
 import { FunnelStepTopBar } from '@dailydotdev/shared/src/features/onboarding/shared/FunnelStepTopBar';
 import { FunnelStepper } from '@dailydotdev/shared/src/features/onboarding/shared/FunnelStepper';
+import {
+  OnboardingError,
+  OnboardingLoading,
+} from '@dailydotdev/shared/src/features/onboarding/components/OnboardingPageState';
 import { useOnboardingActions } from '@dailydotdev/shared/src/hooks/auth';
 import { ActionType } from '@dailydotdev/shared/src/graphql/actions';
 import { isLocalhost } from '@dailydotdev/shared/src/lib/config';
@@ -100,44 +97,21 @@ const getInviteSeo = (
 
 type PageProps = {
   dehydratedState: DehydratedState;
-  initialStepId: string | null;
-  showCookieBanner?: boolean;
   seo?: NextSeoProps;
 };
 
 export const getServerSideProps: GetServerSideProps<PageProps> = async ({
   query,
-  req,
-  res,
 }) => {
   if (isLocalhost) {
     return { redirect: { destination: '/', permanent: false } };
   }
 
-  const { id, version } = query;
-  const { cookies, forwardedHeaders } = getCookiesAndHeadersFromRequest(req);
   const referral = getInviteReferral(query);
-
-  const [boot, referringUser] = await Promise.all([
-    getFunnelBootData({
-      app: BootApp.Webapp,
-      cookies,
-      id: id ? `${id}` : undefined,
-      version: version ? `${version}` : undefined,
-      forwardedHeaders,
-      featureKey: FunnelBootFeatureKey.Onboarding,
-    }),
-    referral && getBasicUserInfo(referral.userId).catch(() => null),
-  ]);
-
-  // Handle any cookies from the response
-  setResponseHeaderFromBoot(boot, res);
+  const referringUser =
+    referral && (await getBasicUserInfo(referral.userId).catch(() => null));
 
   const queryClient = new QueryClient();
-  await queryClient.prefetchQuery({
-    queryKey: ONBOARDING_BOOT_QUERY_KEY,
-    queryFn: () => boot.data,
-  });
 
   if (referral) {
     queryClient.setQueryData(
@@ -146,18 +120,9 @@ export const getServerSideProps: GetServerSideProps<PageProps> = async ({
     );
   }
 
-  // Check if the user already accepted cookies
-  const hasAcceptedCookies = cookies.includes(GdprConsentKey.Marketing);
-
-  // Determine the initial step ID
-  const initialStepId: string | null =
-    boot.data?.funnelState?.session?.currentStep;
-
   return {
     props: {
       dehydratedState: dehydrate(queryClient),
-      showCookieBanner: !hasAcceptedCookies,
-      initialStepId,
       ...(referringUser && { seo: getInviteSeo(referringUser) }),
     },
   };
@@ -218,9 +183,6 @@ const useOnboardingAuth = () => {
   const action = isValidAction(router.query.action)
     ? router.query.action
     : undefined;
-  const { data } = useOnboardingBoot();
-  const funnelState = data?.funnelState;
-
   const [auth, setAuth] = useAtom(authAtom);
   const { isLoginFlow, defaultDisplay } = auth;
   const updateAuth = useCallback(
@@ -350,7 +312,6 @@ const useOnboardingAuth = () => {
   return {
     auth,
     authOptionProps,
-    funnelState,
     isAuthReady,
     isAuthenticating: auth.isAuthenticating,
     isLoggedIn,
@@ -359,8 +320,9 @@ const useOnboardingAuth = () => {
   };
 };
 
-function Onboarding({ initialStepId }: PageProps): ReactElement | null {
+function Onboarding(): ReactElement | null {
   const router = useRouter();
+  const { trackingId, user } = useAuthContext();
   // Capture a campaign referral from the onboarding link (e.g.
   // /onboarding?id=…&cid=<campaign>) into referralOrigin, so downstream
   // (engagement-ad skadi request) can target the campaign.
@@ -369,25 +331,68 @@ function Onboarding({ initialStepId }: PageProps): ReactElement | null {
     isAuthenticating,
     isAuthReady,
     authOptionProps,
-    funnelState,
     isLoggedIn,
     screenBack,
     shouldVerify,
   } = useOnboardingAuth();
-  const { isOnboardingComplete, isOnboardingActionsReady, completeStep } =
-    useOnboardingActions();
-  const [isFunnelReady, setFunnelReady] = useState(false);
+  const {
+    isOnboardingComplete,
+    isOnboardingActionsReady,
+    isOnboardingActionsError,
+    retryOnboardingActions,
+    completeStep,
+  } = useOnboardingActions();
+  const [isRetryingActions, setIsRetryingActions] = useState(false);
+  const isCompletingRef = useRef(false);
+  // Ties the funnel analytics events together, across reloads like the
+  // server-side sessions did. Set once the funnel starts.
+  const [funnelSession, setFunnelSession] = useState<FunnelSession | null>(
+    null,
+  );
+  const isFunnelReady = !!funnelSession;
+
+  const onStepChange = useCallback(
+    (stepId: string) => {
+      if (funnelSession) {
+        saveFunnelSessionStep(funnelSession.id, stepId);
+      }
+    },
+    [funnelSession],
+  );
 
   const onComplete = useCallback(async () => {
-    completeStep(ActionType.CompletedOnboarding);
+    if (isCompletingRef.current) {
+      return;
+    }
+
+    isCompletingRef.current = true;
+    clearFunnelSession();
 
     // todo: remove the completeStep for EditTag & ContentTypes
     //       once the extension will be adopted enough after the merge.
-    completeStep(ActionType.EditTag);
-    completeStep(ActionType.ContentTypes);
+    const completeOnboarding = () =>
+      Promise.all(
+        [
+          ActionType.CompletedOnboarding,
+          ActionType.EditTag,
+          ActionType.ContentTypes,
+        ].map((action) => completeStep(action)),
+      );
+
+    // The app sends anyone without these actions back here, so they are
+    // saved before leaving: one retry, then on regardless.
+    await completeOnboarding()
+      .catch(completeOnboarding)
+      .catch(() => undefined);
 
     await redirectToApp(router);
   }, [router, completeStep]);
+
+  const onRetryActions = useCallback(async () => {
+    setIsRetryingActions(true);
+    await retryOnboardingActions();
+    setIsRetryingActions(false);
+  }, [retryOnboardingActions]);
 
   useEffect(() => {
     const {
@@ -426,9 +431,23 @@ function Onboarding({ initialStepId }: PageProps): ReactElement | null {
       // 1. If the user is not onboarded still, we activate the funnel.
       // 2. FunnelStepper will router.replace to the first step
       //    to avoid conflicts, we need to keep this flow detached other redirects
-      setFunnelReady(true);
+      // A step in the URL resumes the funnel, but only past the signup wall
+      // for someone who has finished signing up.
+      const { stepId } = router.query;
+      setFunnelSession(
+        getOrCreateFunnelSession({
+          funnel: ONBOARDING_FUNNEL,
+          userKey: trackingId,
+          urlStepId:
+            isLoggedIn && user?.infoConfirmed && typeof stepId === 'string'
+              ? stepId
+              : null,
+        }),
+      );
     }
   }, [
+    trackingId,
+    user?.infoConfirmed,
     isOnboardingComplete,
     isAuthReady,
     isAuthenticating,
@@ -456,15 +475,27 @@ function Onboarding({ initialStepId }: PageProps): ReactElement | null {
     );
   }
 
-  if (!isFunnelReady || !funnelState) {
-    return null;
+  // Nothing else can tell a signed-in user where they are in onboarding.
+  if (isLoggedIn && isOnboardingActionsError && !isOnboardingActionsReady) {
+    return (
+      <OnboardingError
+        onRetry={onRetryActions}
+        isRetrying={isRetryingActions}
+      />
+    );
+  }
+
+  if (!funnelSession) {
+    return <OnboardingLoading />;
   }
 
   return (
     <div className="flex min-h-dvh min-w-full flex-col">
       <FunnelStepper
-        {...funnelState}
-        initialStepId={initialStepId}
+        funnel={ONBOARDING_FUNNEL}
+        sessionId={funnelSession.id}
+        initialStepId={funnelSession.initialStepId}
+        onStepChange={onStepChange}
         onComplete={onComplete}
         isOnboarding
       />
@@ -473,13 +504,17 @@ function Onboarding({ initialStepId }: PageProps): ReactElement | null {
   );
 }
 
-function Page(props: PageProps) {
+function Page() {
   const { autoDismissNotifications } = useSettingsContext();
 
   return (
     <JotaiProvider>
-      <ErrorBoundary feature="onboarding">
-        <Onboarding {...props} />
+      <ErrorBoundary
+        feature="onboarding"
+        // A reload keeps ?stepId, so the funnel picks up at the same step.
+        fallback={<OnboardingError onRetry={() => window.location.reload()} />}
+      >
+        <Onboarding />
       </ErrorBoundary>
       <Toast autoDismissNotifications={autoDismissNotifications} />
     </JotaiProvider>

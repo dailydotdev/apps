@@ -36,7 +36,7 @@ export function WritePreviewSkeleton({
           Fetching preview, please hold...
         </span>
         <div className="flex flex-1 flex-col typo-footnote">
-          <div className="flex-flex-col relative">
+          <div className="relative">
             <ElementPlaceholder className="h-2 w-5/6 rounded-12" />
             <ElementPlaceholder className="mt-3 h-2 w-1/2 rounded-12" />
           </div>

@@ -1,9 +1,7 @@
 import { getTimezoneOffset } from 'date-fns-tz';
-import type { FC } from 'react';
-import formatInTimeZone from 'date-fns-tz/formatInTimeZone';
-import { DaytimeIcon, NighttimeIcon } from '../components/icons/TimeZone';
-import type { IconProps } from '../components/Icon';
 import { MILLISECONDS_IN_MINUTE, MINUTES_IN_HOUR } from './time';
+import type { DatePattern } from './dateFormat';
+import { formatDatePattern } from './dateFormat';
 
 interface TimeZoneItem {
   value: string;
@@ -630,18 +628,77 @@ export const getHourTimezone = (timeZone: string): number => {
   );
 };
 
-export const getTimeZoneIcon = (timezone: string): FC<IconProps> => {
-  const hour = getHourTimezone(timezone);
+const zonedPartsFormats = new Map<string, Intl.DateTimeFormat>();
 
-  return hour >= 6 && hour < 18 ? DaytimeIcon : NighttimeIcon;
+const getZonedPartsFormat = (timeZone: string): Intl.DateTimeFormat => {
+  let zonedPartsFormat = zonedPartsFormats.get(timeZone);
+
+  if (!zonedPartsFormat) {
+    zonedPartsFormat = new Intl.DateTimeFormat('en-US', {
+      hourCycle: 'h23',
+      timeZone,
+      year: 'numeric',
+      month: '2-digit',
+      day: '2-digit',
+      hour: '2-digit',
+      minute: '2-digit',
+      second: '2-digit',
+    });
+    zonedPartsFormats.set(timeZone, zonedPartsFormat);
+  }
+
+  return zonedPartsFormat;
 };
+
+// The wall-clock time of `date` in `timeZone`, as a device-zone Date carrying
+// those fields. Same construction as date-fns-tz `utcToZonedTime`.
+export const toZonedTime = (date: Date, timeZone: string): Date => {
+  const parts: Partial<Record<Intl.DateTimeFormatPartTypes, number>> = {};
+  getZonedPartsFormat(timeZone)
+    .formatToParts(date)
+    .forEach(({ type, value }) => {
+      parts[type] = parseInt(value, 10);
+    });
+
+  const time = date.getTime();
+  const milliseconds = ((time % 1000) + 1000) % 1000;
+  const zoned = new Date(
+    Date.UTC(
+      parts.year ?? NaN,
+      (parts.month ?? NaN) - 1,
+      parts.day,
+      (parts.hour ?? NaN) % 24,
+      parts.minute,
+      parts.second,
+    ) + milliseconds,
+  );
+
+  return new Date(
+    zoned.getUTCFullYear(),
+    zoned.getUTCMonth(),
+    zoned.getUTCDate(),
+    zoned.getUTCHours(),
+    zoned.getUTCMinutes(),
+    zoned.getUTCSeconds(),
+    zoned.getUTCMilliseconds(),
+  );
+};
+
+// The zone offset token would print the device offset, not the zone's.
+export type ZonedDatePattern = Exclude<
+  DatePattern,
+  'EEE MMM dd yyyy HH:mm:ss OOOO'
+>;
 
 export const dateFormatInTimezone = (
   date: Date,
-  format: string,
+  format: ZonedDatePattern,
   timezone?: string,
 ): string => {
-  return formatInTimeZone(date, timezone || DEFAULT_TIMEZONE, format);
+  return formatDatePattern(
+    toZonedTime(date, timezone || DEFAULT_TIMEZONE),
+    format,
+  );
 };
 
 export const isSameDayInTimezone = (
@@ -661,6 +718,21 @@ export const isSameDayInTimezone = (
   );
 };
 
+// Whether `date` falls on the calendar day `localDate` (YYYY-MM-DD) in
+// `timezone`. The API reports streak days as local date strings, so compare
+// the day in that zone instead of turning the string into a UTC instant.
+export const isLocalDateInTimezone = (
+  date: Date,
+  localDate: string,
+  timezone?: string,
+): boolean => {
+  if (Number.isNaN(date.getTime())) {
+    return false;
+  }
+
+  return dateFormatInTimezone(date, 'yyyy-MM-dd', timezone) === localDate;
+};
+
 export const getTimezoneOffsetLabel = (timezone: string): string => {
   const resolvedTimezone = timezone || DEFAULT_TIMEZONE;
   const timezoneOffset = getTimezoneOffsetInMinutes(resolvedTimezone);
@@ -668,9 +740,12 @@ export const getTimezoneOffsetLabel = (timezone: string): string => {
   return `(UTC ${formatTimezoneOffset(timezoneOffset)}) ${resolvedTimezone}`;
 };
 
-export const getTimezoneNameWithOffset = (timezone: string): string => {
+export const getTimezoneNameWithOffset = (
+  timezone: string,
+  date = new Date(),
+): string => {
   const resolvedTimezone = timezone || DEFAULT_TIMEZONE;
-  const timezoneOffset = getTimezoneOffsetInMinutes(resolvedTimezone);
+  const timezoneOffset = getTimezoneOffsetInMinutes(resolvedTimezone, date);
 
   return `${resolvedTimezone} (UTC ${formatTimezoneOffset(timezoneOffset)})`;
 };

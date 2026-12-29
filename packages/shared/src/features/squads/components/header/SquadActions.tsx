@@ -12,16 +12,16 @@ import {
 } from '../../../../components/buttons/Button';
 import {
   BellIcon,
-  EditIcon,
   LinkIcon,
   OpenLinkIcon,
   SearchIcon,
+  SettingsIcon,
   TourIcon,
 } from '../../../../components/icons';
 import { Tooltip } from '../../../../components/tooltip/Tooltip';
 import { SquadActionButton } from '../../../../components/squads/SquadActionButton';
 import { BoostSourceButton } from '../../../boost/BoostSourceButton';
-import { useLazyModal } from '../../../../hooks/useLazyModal';
+import { useActiveModal, useLazyModal } from '../../../../hooks/useLazyModal';
 import { LazyModal } from '../../../../components/modals/common/types';
 import { useShareOrCopyLink } from '../../../../hooks/useShareOrCopyLink';
 import { useSpotlight } from '../../../../components/spotlight/SpotlightContext';
@@ -38,6 +38,7 @@ import type { SquadBrandingButton } from '../../../../graphql/squadBranding';
 import { useSquadBranding } from '../../hooks/useSquadBranding';
 import { getBrandButtonStyle, getBrandColor } from '../../lib/branding';
 import { canSetSquadButton } from '../../lib/features';
+import { isCompanyPage } from '../../lib/companyPage';
 import { squadLinkRel } from '../../lib/links';
 import { useMobileAppHeader } from '../../../getApp/hooks/useMobileAppHeader';
 import { ShellSquare } from '../../../../components/shell/ShellSquare';
@@ -169,30 +170,38 @@ const SquadJoinButton = ({
 const canBoost = (
   squad: ReturnType<typeof useSquadPageContext>['squad'],
 ): boolean =>
-  squad.public && verifyPermission(squad, SourcePermissions.BoostSquad);
+  squad.public &&
+  verifyPermission(squad, SourcePermissions.BoostSquad) &&
+  // A company page leads with its first post, which gets a free boost
+  !(isCompanyPage(squad) && !squad.flags?.totalPosts);
 
 export const SquadActions = (): ReactElement => {
   const router = useRouter();
   const { squad, viewer } = useSquadPageContext();
-  const { openModal, modal } = useLazyModal();
+  const { openModal } = useLazyModal();
+  const modal = useActiveModal();
   const { openWithSource } = useSpotlight();
   const [, onShare] = useSquadShare();
   const isAdminView = viewer === SquadViewer.Admin;
   const canEdit = verifyPermission(squad, SourcePermissions.Edit);
-  const editUrl = getSquadManageUrl(squad.handle, SquadManageSection.Details);
   const isPhone = useIsPhone();
+  // A phone has no Manage side menu, so the gear opens the list of sections;
+  // Details alone would leave the rest unreachable.
+  const editUrl = isPhone
+    ? getSquadManageUrl(squad.handle)
+    : getSquadManageUrl(squad.handle, SquadManageSection.Details);
 
   return (
     <div className="flex items-center gap-2 pb-1">
       {canEdit && (
-        <Tooltip content="Edit page">
+        <Tooltip content="Squad settings">
           <Button
             tag="a"
             href={editUrl}
             variant={ButtonVariant.Subtle}
             size={ButtonSize.Small}
-            icon={<EditIcon />}
-            aria-label="Edit page"
+            icon={<SettingsIcon />}
+            aria-label="Squad settings"
             onClick={(event: MouseEvent) => {
               event.preventDefault();
               router.push(editUrl);
@@ -299,12 +308,12 @@ export const SquadBlockActions = ({
 
 /** On phones the primary actions leave the icon row for full width buttons. */
 export const SquadPhoneActions = (): ReactElement => {
-  const { squad, viewer } = useSquadPageContext();
+  const { squad, viewer, isViewerKnown } = useSquadPageContext();
   const [, onShare] = useSquadShare();
   const { openModal } = useLazyModal();
   const isMobileAppHeader = useMobileAppHeader();
 
-  if (viewer !== SquadViewer.Admin) {
+  if (!isViewerKnown || viewer !== SquadViewer.Admin) {
     return (
       <div className="mt-4 flex flex-col gap-2 empty:hidden tablet:hidden">
         <SquadJoinButton size={ButtonSize.Medium} className="w-full" />

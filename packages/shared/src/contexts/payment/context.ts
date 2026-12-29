@@ -55,10 +55,3 @@ export interface PaymentContextProviderProps<T = unknown, E = unknown> {
    */
   discountId?: string;
 }
-
-export const FunnelPaymentPricingContext = createContext<{
-  pricing: ProductPricingPreview[] | null;
-}>({ pricing: null });
-
-export const useFunnelPaymentPricingContext = () =>
-  useContext(FunnelPaymentPricingContext);

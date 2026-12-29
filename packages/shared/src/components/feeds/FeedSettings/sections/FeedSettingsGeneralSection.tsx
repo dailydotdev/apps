@@ -4,7 +4,11 @@ import classNames from 'classnames';
 import Link from '../../../utilities/Link';
 import { FeedSettingsEditContext } from '../FeedSettingsEditContext';
 import { Button } from '../../../buttons/Button';
-import { ButtonSize, ButtonVariant } from '../../../buttons/common';
+import {
+  ButtonSize,
+  ButtonVariant,
+  buttonVariantColor,
+} from '../../../buttons/common';
 import { LockIcon, StarIcon, TrashIcon, VIcon } from '../../../icons';
 import {
   Typography,
@@ -137,10 +141,12 @@ export const FeedSettingsGeneralSection = (): ReactElement => {
               type="button"
               pressed
               size={ButtonSize.Small}
-              color={isDefaultFeed ? ColorName.Avocado : undefined}
-              variant={
-                isDefaultFeed ? ButtonVariant.Tertiary : ButtonVariant.Secondary
-              }
+              {...buttonVariantColor(
+                isDefaultFeed
+                  ? ButtonVariant.Tertiary
+                  : ButtonVariant.Secondary,
+                isDefaultFeed ? ColorName.Avocado : undefined,
+              )}
               icon={isDefaultFeed ? <VIcon /> : <StarIcon />}
               onClick={async () =>
                 editFeedSettings(() =>
@@ -164,12 +170,12 @@ export const FeedSettingsGeneralSection = (): ReactElement => {
                   type="button"
                   pressed
                   size={ButtonSize.Small}
-                  color={isDefaultFeed ? ColorName.Avocado : undefined}
-                  variant={
+                  {...buttonVariantColor(
                     user?.defaultFeedId === null
                       ? ButtonVariant.Tertiary
-                      : ButtonVariant.Secondary
-                  }
+                      : ButtonVariant.Secondary,
+                    isDefaultFeed ? ColorName.Avocado : undefined,
+                  )}
                   icon={isDefaultFeed ? <VIcon /> : <StarIcon />}
                   disabled={user?.defaultFeedId === null}
                   onClick={async () => {

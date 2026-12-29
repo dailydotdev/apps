@@ -65,6 +65,7 @@ export function MobileFeedActions(): ReactElement {
           <>
             <Button
               icon={<SettingsIcon />}
+              aria-label="Settings"
               variant={ButtonVariant.Tertiary}
               className="shell-press"
               onClick={() => setIsMenuOpen(true)}

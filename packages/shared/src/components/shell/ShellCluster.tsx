@@ -533,7 +533,11 @@ export function ShellCluster(): ReactElement | null {
               return (
                 <Link key={tab.root} href={tab.href} passHref>
                   <a
-                    aria-label={tab.label}
+                    aria-label={
+                      tab.root === ShellRoot.Activity && unreadCount
+                        ? `${tab.label}, ${getUnreadText(unreadCount)} unread`
+                        : tab.label
+                    }
                     aria-current={isActive ? 'page' : undefined}
                     // eslint-disable-next-line jsx-a11y/no-redundant-roles
                     role="link"
@@ -550,7 +554,7 @@ export function ShellCluster(): ReactElement | null {
                   >
                     <span className="relative flex">
                       {/* The rest take the secondary grey on the glyph only; the
-                      count bubble keeps its colour whether or not the tab is
+                      count bubble keeps its color whether or not the tab is
                       lit. */}
                       <span
                         className={classNames(

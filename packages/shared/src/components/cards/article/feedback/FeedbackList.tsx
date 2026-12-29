@@ -19,7 +19,7 @@ export const FeedbackList = ({
   return (
     <div className="flex-1 space-y-4">
       <div className="relative flex justify-between">
-        <p className="font-bold typo-callout">
+        <p className="shrink font-bold typo-callout">
           Want to see more posts like this?
         </p>
         <CloseButton

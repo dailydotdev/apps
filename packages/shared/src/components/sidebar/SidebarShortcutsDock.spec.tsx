@@ -8,7 +8,7 @@ import {
   useLegacyShortcutsMigration,
   useSidebarShortcutItems,
 } from './SidebarShortcutsDock';
-import { webappUrl } from '../../lib/constants';
+import { walletUrl, webappUrl } from '../../lib/constants';
 import type { SidebarShortcut } from '../../features/shortcuts/types';
 import { useJobsFeature } from '../../hooks/useJobsFeature';
 
@@ -24,20 +24,37 @@ jest.mock('../../hooks/usePersistentContext', () => ({
   default: () => [mockLegacy, mockSetLegacy, true, false],
 }));
 
-jest.mock('../../contexts/SettingsContext', () => ({
-  ...jest.requireActual('../../contexts/SettingsContext'),
-  useSettingsContext: () => ({
-    flags: { sidebarShortcuts: mockStored },
-    updateFlag: mockUpdateFlag,
-    isRemoteSettingsLoaded: mockRemoteSettingsLoaded,
-  }),
-}));
+jest.mock('../../contexts/SettingsContext', () =>
+  // Copy the export getters instead of spreading them: a spread reads every
+  // export while the module may still be mid-evaluation in an import cycle.
+  Object.defineProperties(
+    {},
+    {
+      ...Object.getOwnPropertyDescriptors(
+        jest.requireActual('../../contexts/SettingsContext'),
+      ),
+      useSettingsContext: {
+        value: () => ({
+          flags: { sidebarShortcuts: mockStored },
+          updateFlag: mockUpdateFlag,
+          isRemoteSettingsLoaded: mockRemoteSettingsLoaded,
+        }),
+        enumerable: true,
+      },
+    },
+  ),
+);
 
 jest.mock('../../hooks/useToastNotification', () => ({
   useToastNotification: () => ({ displayToast: jest.fn() }),
 }));
 
 jest.mock('../../hooks/useJobsFeature');
+
+let mockHasCoresAccess = true;
+jest.mock('../../hooks/useCoresFeature', () => ({
+  useHasAccessToCores: () => mockHasCoresAccess,
+}));
 
 describe('useSidebarShortcutItems stored entry handling', () => {
   const mockUseJobsFeature = useJobsFeature as jest.MockedFunction<
@@ -49,6 +66,7 @@ describe('useSidebarShortcutItems stored entry handling', () => {
     mockLegacy = [];
     mockUpdateFlag.mockClear();
     mockSetLegacy.mockClear();
+    mockHasCoresAccess = true;
     mockUseJobsFeature.mockReturnValue({
       isJobsEnabled: true,
       isLoading: false,
@@ -86,6 +104,14 @@ describe('useSidebarShortcutItems stored entry handling', () => {
     const { result } = renderHook(() => useSidebarShortcutItems());
 
     expect(result.current.items).toEqual([]);
+  });
+
+  it('filters the Cores shortcut without Cores access', () => {
+    mockHasCoresAccess = false;
+    mockStored = ['cores', { title: 'Core wallet', path: walletUrl }, 'tags'];
+    const { result } = renderHook(() => useSidebarShortcutItems());
+
+    expect(result.current.items).toEqual(['tags']);
   });
 
   it('still drops an id that was never a catalog entry', () => {

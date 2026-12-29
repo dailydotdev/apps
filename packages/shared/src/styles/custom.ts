@@ -26,15 +26,6 @@ export const cvUploadBannerBg =
 export const recruiterPremiumPlanBg =
   'radial-gradient(76.99% 27.96% at 53.99% 54.97%, #BA56E1 0%, rgba(114, 41, 240, 0.08) 50%)';
 
-export const profileCompletionCardBorder =
-  '1px solid color-mix(in srgb, var(--theme-accent-cabbage-subtler), transparent 50%)';
-
-export const profileCompletionCardBg =
-  'linear-gradient(180deg, color-mix(in srgb, var(--theme-accent-cabbage-bolder), transparent 92%) 0%, color-mix(in srgb, var(--theme-accent-cabbage-bolder), transparent 96%) 100%)';
-
-export const profileCompletionButtonBg =
-  'color-mix(in srgb, var(--theme-accent-cabbage-default), transparent 20%)';
-
 // Plus sale: a dusk-to-sunset wash behind a faded Plus mark. The Plus page
 // forces dark theme, so these are tuned against a dark surface only.
 export const plusSaleBannerBg =
@@ -53,6 +44,25 @@ export const plusSaleMarkColor =
 
 export const plusSaleLabelBg =
   'linear-gradient(90deg, #F4A83A 0%, #E05C4B 100%)';
+
+// Black Friday: a near-black panel lit by a Plus-pink glow, with a gold
+// eyebrow and badge. Also tuned for the dark theme the Plus page forces.
+export const plusBlackFridayBannerBg =
+  'linear-gradient(110deg, #050505 0%, #0E0A14 55%, #24092F 100%)';
+
+export const plusBlackFridayBannerGlow =
+  'radial-gradient(55% 140% at 92% 110%, rgba(206, 61, 243, 0.55) 0%, rgba(206, 61, 243, 0) 70%)';
+
+export const plusBlackFridayBannerScrim =
+  'repeating-linear-gradient(135deg, rgba(255, 255, 255, 0.025) 0 0.5rem, rgba(255, 255, 255, 0) 0.5rem 1rem)';
+
+export const plusBlackFridayAccent = '#FFD24D';
+
+export const plusBlackFridayMarkColor =
+  'color-mix(in srgb, var(--theme-actions-plus-default), transparent 70%)';
+
+export const plusBlackFridayLabelBg =
+  'linear-gradient(90deg, #FFD24D 0%, #F59E0B 100%)';
 
 // Third-party brand colours for the onboarding acquisition channel marks.
 export const acquisitionBrandColors = {
@@ -80,6 +90,8 @@ export const verifiedSquadCardGlow =
 // The top of a cover that runs behind the phone's status bar and block:
 // dark enough for light status text and the floating squares to read.
 export const shellCoverScrim = `linear-gradient(to bottom, color-mix(in srgb, ${colors.pepper[90]}, transparent 65%), transparent)`;
+
+export const imageCropShade = `0 0 0 100rem color-mix(in srgb, ${colors.pepper[90]}, transparent 36%)`;
 
 // Marketplace hero behind card copy: dark on the left where the words sit,
 // clear on the right so the illustration still shows.
@@ -114,22 +126,23 @@ export const squadRailFadeMask = ({
   return `linear-gradient(to right, transparent, black ${start}, black calc(100% - ${end}), transparent)`;
 };
 
-// A daily.dev tip: its accent glows behind the icon on the rail's strip, and
-// tints a soft tile behind the glyph on the tips page.
-export const feedWidgetTipAccent = (tone: string): string =>
-  `var(--theme-accent-${tone}-default)`;
+// daily.dev for Startups: the lavender of its checklists and offers, softer
+// than the cabbage accent.
+export const startupsLavender = '#D8B4FE';
 
-const feedWidgetTipMix = (tone: string, percent: number): string =>
-  `color-mix(in srgb, ${feedWidgetTipAccent(tone)} ${percent}%, transparent)`;
+// Text and glyphs on a lavender or green fill, in both themes
+export const startupsLavenderInk = '#111827';
 
-export const feedWidgetTipGlow = (tone: string): string =>
-  `radial-gradient(110% 100% at 0% 0%, ${feedWidgetTipMix(
-    tone,
-    22,
-  )} 0%, transparent 60%), radial-gradient(70% 70% at 100% 100%, ${feedWidgetTipMix(
-    tone,
-    6,
-  )} 0%, transparent 70%)`;
+export const startupsLavenderTint = `color-mix(in srgb, ${startupsLavender} 10%, transparent)`;
 
-export const feedWidgetTipTile = (tone: string): string =>
-  feedWidgetTipMix(tone, 16);
+export const startupsLavenderBorder = `color-mix(in srgb, ${startupsLavender} 32%, transparent)`;
+
+export const startupsLavenderWash = `linear-gradient(100deg, color-mix(in srgb, ${startupsLavender} 20%, transparent), color-mix(in srgb, ${startupsLavender} 6%, transparent))`;
+
+export const startupsLavenderGlow = `linear-gradient(180deg, color-mix(in srgb, ${startupsLavender} 9%, transparent), transparent 160px)`;
+
+// The Agents are photographed on this cream, so the page continues it.
+export const agentstoreBg = '#FEF7F3';
+
+// A shade deeper than the page, for the small app tiles on it
+export const agentstoreTile = '#FAEDE5';

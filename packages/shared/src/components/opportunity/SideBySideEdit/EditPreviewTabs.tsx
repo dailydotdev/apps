@@ -41,7 +41,7 @@ export function EditPreviewTabs({
   return (
     <div
       className={classNames(
-        'z-10 sticky top-0 flex border-b border-border-subtlest-tertiary bg-background-default',
+        'sticky top-0 flex border-b border-border-subtlest-tertiary bg-background-default',
         className,
       )}
     >

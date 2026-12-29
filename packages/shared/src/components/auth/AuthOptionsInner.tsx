@@ -8,24 +8,28 @@ import { Tab, TabContainer } from '../tabs/TabContainer';
 import type { RegistrationFormValues } from './RegistrationForm';
 import type { RegistrationError } from '../../lib/auth';
 import {
-  iosNativeAuth,
+  requestNativeAuth,
   isNativeAuthSupported,
   AuthEventNames,
   AuthEvent,
+  AuthTriggers,
   autoProfileTriggers,
+  isStartupsAuthTrigger,
 } from '../../lib/auth';
 import {
   getBetterAuthErrorMessage,
-  betterAuthSignInWithIdToken,
+  betterAuthSignInNatively,
   betterAuthOneTapCallback,
   betterAuthSendVerificationOTP,
   betterAuthVerifyEmailOTP,
   getBetterAuthSocialRedirectData,
+  SignupIntent,
 } from '../../lib/betterAuth';
 import {
   getSocialAuthCallbackError,
-  GITHUB_EMAIL_NOT_VERIFIED_ERROR,
+  getSocialAuthErrorMessage,
   hasSocialAuthBootUser,
+  IN_APP_BROWSER_AUTH_MESSAGE,
   refetchSocialAuthBoot,
   SOCIAL_AUTH_CALLBACK_BOOT_RETRY_DELAYS_MS,
   SOCIAL_AUTH_POPUP_CLOSED_ERROR,
@@ -37,6 +41,9 @@ import { webappUrl, broadcastChannel, isTesting } from '../../lib/constants';
 import { getUserDefaultTimezone } from '../../lib/timezones';
 import {
   checkIsExtension,
+  getChromeIntentUrl,
+  isAndroidMetaInAppBrowser,
+  isAndroidNative,
   isIOSNative,
   shouldUseSocialAuthPopup,
 } from '../../lib/func';
@@ -67,7 +74,9 @@ import { MailIcon } from '../icons';
 import { usePixelsContext } from '../../contexts/PixelsContext';
 import { useAuthData } from '../../contexts/AuthDataContext';
 import { getUserActions } from '../../graphql/actions';
+import { optOutGamification } from '../../graphql/settings';
 import { redirectToApp } from '../../features/onboarding/lib/utils';
+import { ClickableText } from '../buttons/ClickableText';
 import {
   DATE_SINCE_ACTIONS_REQUIRED,
   onboardingCompletedActions,
@@ -148,6 +157,7 @@ function AuthOptionsInner({
   hideLoginLink,
   isOnboardingFunnel,
   onScreenBackChange,
+  onLogInChange,
   compact,
   signupStyle,
   inlineProviders,
@@ -157,6 +167,12 @@ function AuthOptionsInner({
   socialProviderScopes,
   registrationExtraFields,
   hideRegistrationHeadline,
+  logInTitle,
+  signUpTitle,
+  logInDescription,
+  signUpDescription,
+  signupProviders,
+  socialSignupOnly,
 }: AuthOptionsProps): ReactElement {
   const { displayToast } = useToastNotification();
   const { syncSettings } = useSettingsContext();
@@ -166,13 +182,33 @@ function AuthOptionsInner({
   const [registrationHints, setRegistrationHints] = useState<RegistrationError>(
     {},
   );
-  const { refetchBoot, user, isFunnel, isAndroidApp, isAuthReady } =
-    useAuthContext();
+  const { refetchBoot, user, isAndroidApp, isAuthReady } = useAuthContext();
   const router = useRouter();
-  const isOnboardingOrFunnel =
-    !!router?.pathname?.startsWith('/onboarding') || isFunnel;
+  const isOnboardingOrFunnel = !!router?.pathname?.startsWith('/onboarding');
+  const isStartups = isStartupsAuthTrigger(trigger);
+  const signupIntent = isStartups ? SignupIntent.Company : undefined;
+  const [socialError, setSocialError] = useState<string>();
+  const socialProviderRef = useRef<string>(undefined);
+  const onSocialError = (message: string) => {
+    if (!isStartups) {
+      displayToast(message);
+      return;
+    }
+
+    if (message !== SOCIAL_AUTH_RETRY_MESSAGE) {
+      setSocialError(message);
+      return;
+    }
+
+    const label = providers.find(
+      ({ value }) => value === socialProviderRef.current,
+    )?.label;
+    setSocialError(
+      `${label ?? 'Your provider'} didn't finish signing you in. Try again, or use another option.`,
+    );
+  };
   const [activeDisplay, setActiveDisplay] = useState(() =>
-    storage.getItem(SIGNIN_METHOD_KEY) && !forceDefaultDisplay
+    storage.getItem(SIGNIN_METHOD_KEY) && !forceDefaultDisplay && !isStartups
       ? AuthDisplay.SignBack
       : defaultDisplay,
   );
@@ -312,13 +348,23 @@ function AuthOptionsInner({
         }
       },
       keepSession: isOnboardingOrFunnel,
+      signupIntent,
     });
 
   const onProfileSuccess = async (
-    options: { redirect?: string; setSignBack?: boolean } = {},
+    options: {
+      redirect?: string;
+      setSignBack?: boolean;
+      isPasswordReset?: boolean;
+    } = {},
   ) => {
     setIsRegistration(true);
-    const { redirect, setSignBack = true } = options;
+    const { redirect, setSignBack = true, isPasswordReset } = options;
+
+    if (isStartups && !isPasswordReset) {
+      await optOutGamification().catch(() => undefined);
+    }
+
     const { data } = await refetchBoot();
 
     const isLoggedUser = 'infoConfirmed' in data.user;
@@ -352,11 +398,19 @@ function AuthOptionsInner({
     isLoading: isProfileUpdateLoading,
   } = useProfileForm({ onSuccess: onProfileSuccess });
 
+  const isAutoCompletingProfileRef = useRef(false);
   const autoCompleteProfile = async (
     userEmail: string,
     name?: string,
-    marketing = false,
+    // The Startups signup skips the social profile form and its opt-out, so
+    // it keeps the default: opted in
+    marketing = isStartupsAuthTrigger(trigger),
   ) => {
+    if (isAutoCompletingProfileRef.current) {
+      return;
+    }
+    isAutoCompletingProfileRef.current = true;
+
     try {
       const displayName = name || generateNameFromEmail(userEmail, 'User');
 
@@ -368,6 +422,7 @@ function AuthOptionsInner({
         acceptedMarketing: marketing,
       });
     } catch (error) {
+      isAutoCompletingProfileRef.current = false;
       logEvent({
         event_name: AuthEventNames.SubmitSignUpFormError,
         extra: JSON.stringify({
@@ -413,7 +468,7 @@ function AuthOptionsInner({
         onSuccessfulLogin?.();
       }
     } else if (autoProfileTriggers.includes(trigger)) {
-      await autoCompleteProfile(user.email, user.name, false);
+      await autoCompleteProfile(user.email, user.name);
     } else {
       onSetActiveDisplay(AuthDisplay.SocialRegistration);
     }
@@ -434,6 +489,7 @@ function AuthOptionsInner({
     onSuccessfulLogin: onLoginCheck,
     trigger,
     provider: chosenProvider,
+    signupIntent,
   });
 
   const isReady = isTesting ? true : isLoginReady && isRegistrationReady;
@@ -445,7 +501,7 @@ function AuthOptionsInner({
   const completeSocialAuthRef =
     useRef<
       (user: SocialAuthBootUser, provider?: string | null) => Promise<void>
-    >();
+    >(undefined);
 
   const completeSocialAuth = async (
     bootUser: SocialAuthBootUser,
@@ -477,7 +533,7 @@ function AuthOptionsInner({
     if (autoProfileTriggers.includes(trigger)) {
       setIsSocialAuthLoading(false);
       const loggedUser = bootUser as LoggedUser;
-      await autoCompleteProfile(loggedUser.email, loggedUser.name, false);
+      await autoCompleteProfile(loggedUser.email, loggedUser.name);
       return;
     }
 
@@ -538,10 +594,7 @@ function AuthOptionsInner({
     const callbackError = getSocialAuthCallbackError(e?.data);
     const callbackData =
       typeof e?.data === 'object' ? JSON.stringify(e.data) : undefined;
-    const socialErrorMessage =
-      callbackError === GITHUB_EMAIL_NOT_VERIFIED_ERROR
-        ? labels.auth.error.githubEmailNotVerified
-        : SOCIAL_AUTH_RETRY_MESSAGE;
+    const socialErrorMessage = getSocialAuthErrorMessage(callbackError);
 
     let boot;
     try {
@@ -568,7 +621,7 @@ function AuthOptionsInner({
         }),
       });
       if (!authFlowSucceededRef.current) {
-        displayToast(socialErrorMessage);
+        onSocialError(socialErrorMessage);
       }
       return;
     }
@@ -608,7 +661,7 @@ function AuthOptionsInner({
         }),
       });
       if (!authFlowSucceededRef.current) {
-        displayToast(socialErrorMessage);
+        onSocialError(socialErrorMessage);
       }
       return;
     }
@@ -622,6 +675,8 @@ function AuthOptionsInner({
     if (isSocialAuthLoading) {
       return;
     }
+    socialProviderRef.current = provider;
+    setSocialError(undefined);
     const authErrorEventName = login
       ? AuthEventNames.LoginError
       : AuthEventNames.RegistrationError;
@@ -634,6 +689,15 @@ function AuthOptionsInner({
       target_id: provider,
       extra: JSON.stringify({ trigger }),
     });
+    if (isAndroidMetaInAppBrowser()) {
+      window.location.href = getChromeIntentUrl(window.location.href);
+      setTimeout(() => {
+        if (document.visibilityState === 'visible') {
+          onSocialError(IN_APP_BROWSER_AUTH_MESSAGE);
+        }
+      }, 2000);
+      return;
+    }
     socialErrorEventName.current = authErrorEventName;
     authFlowSucceededRef.current = false;
     socialAuthAttemptRef.current += 1;
@@ -641,20 +705,48 @@ function AuthOptionsInner({
     setActiveSocialProvider(provider);
     setIsSocialAuthLoading(true);
 
-    const additionalData = { timezone: getUserDefaultTimezone() };
+    const additionalData = {
+      timezone: getUserDefaultTimezone(),
+      signupIntent,
+    };
 
     if (isNativeAuthSupported(provider)) {
-      const res = await iosNativeAuth(provider);
+      // Why native sign-in ended without a token, when the app says so or
+      // never answers. A cancel is the user's choice and stays quiet.
+      let nativeFailure: { error: string; code?: string } | undefined;
+      const res = await requestNativeAuth(provider, {
+        signupIntent,
+        onTimeout: () => {
+          nativeFailure = { error: 'No reply from the app' };
+        },
+        onFailure: ({ error, code, cancelled }) => {
+          if (!cancelled) {
+            nativeFailure = { error, code };
+          }
+        },
+      });
       if (!res) {
         setIsSocialAuthLoading(false);
+        if (nativeFailure) {
+          logEvent({
+            event_name: authErrorEventName,
+            extra: JSON.stringify({
+              provider,
+              ...nativeFailure,
+              origin: isAndroidNative()
+                ? Origin.AndroidNativeAuth
+                : Origin.IOSNativeAuth,
+            }),
+          });
+          onSocialError(SOCIAL_AUTH_RETRY_MESSAGE);
+        }
         return;
       }
-      const result = await betterAuthSignInWithIdToken({
-        provider: provider.toLowerCase(),
-        token: res.token,
-        nonce: res.nonce,
+      const result = await betterAuthSignInNatively(
+        provider,
+        res,
         additionalData,
-      });
+      );
       if (result.error) {
         logEvent({
           event_name: authErrorEventName,
@@ -665,7 +757,7 @@ function AuthOptionsInner({
           }),
         });
         setIsSocialAuthLoading(false);
-        displayToast(SOCIAL_AUTH_RETRY_MESSAGE);
+        onSocialError(SOCIAL_AUTH_RETRY_MESSAGE);
         return;
       }
       await setChosenProvider(provider);
@@ -696,7 +788,7 @@ function AuthOptionsInner({
       windowPopup.current?.close();
       windowPopup.current = null;
       setIsSocialAuthLoading(false);
-      displayToast(SOCIAL_AUTH_RETRY_MESSAGE);
+      onSocialError(SOCIAL_AUTH_RETRY_MESSAGE);
       onAuthStateUpdate?.({ isLoading: false });
       return;
     }
@@ -751,6 +843,7 @@ function AuthOptionsInner({
     const result = await betterAuthOneTapCallback({
       idToken,
       timezone: getUserDefaultTimezone(),
+      signupIntent,
     });
 
     if (result.error) {
@@ -763,7 +856,7 @@ function AuthOptionsInner({
         }),
       });
       setIsSocialAuthLoading(false);
-      displayToast(SOCIAL_AUTH_RETRY_MESSAGE);
+      onSocialError(SOCIAL_AUTH_RETRY_MESSAGE);
       return;
     }
 
@@ -788,6 +881,7 @@ function AuthOptionsInner({
     !isNativeAuthSupported('google') &&
     hasLoggedAuthOpen &&
     !isEmailLogin &&
+    trigger !== AuthTriggers.Agentstore &&
     (activeDisplay === AuthDisplay.Default ||
       activeDisplay === AuthDisplay.OnboardingSignup);
   useGoogleOneTap({
@@ -825,6 +919,17 @@ function AuthOptionsInner({
   useEventListener(broadcastChannel, 'message', onProviderMessage);
 
   useEventListener(globalThis, 'message', onProviderMessage);
+
+  // Without a popup the provider opens in this page. Going back can restore the
+  // page exactly as it was left, with the buttons still waiting for a sign-in
+  // that was abandoned.
+  useEventListener(globalThis, 'pageshow', (e: PageTransitionEvent) => {
+    if (!e.persisted || !isSocialAuthLoading || windowPopup.current) {
+      return;
+    }
+    setIsSocialAuthLoading(false);
+    onAuthStateUpdate?.({ isLoading: false });
+  });
 
   const onEmailRegistration = (emailAd: string) => {
     // before displaying registration, ensure the email doesn't exist
@@ -915,6 +1020,19 @@ function AuthOptionsInner({
     onSetActiveDisplay(defaultDisplay);
   };
 
+  const onExistingEmailLogin = (existingEmail?: string) => {
+    if (existingEmail) {
+      setEmail(existingEmail);
+      setIsEmailLogin(true);
+    }
+    onAuthStateUpdate?.({
+      isLoginFlow: true,
+      defaultDisplay: AuthDisplay.Default,
+      ...(existingEmail && { email: existingEmail }),
+    });
+    setActiveDisplay(AuthDisplay.Default);
+  };
+
   const onEmailLogin: typeof onPasswordLogin = (params) => {
     setEmail(params.identifier);
     onPasswordLogin(params);
@@ -923,7 +1041,8 @@ function AuthOptionsInner({
   return (
     <div
       className={classNames(
-        'z-1 flex w-full max-w-[26.25rem] flex-col overflow-y-auto rounded-16',
+        'z-1 flex w-full flex-col rounded-16',
+        isStartups ? 'max-w-full' : 'max-w-[26.25rem] overflow-y-auto',
         !simplified && 'bg-background-default',
         defaultDisplay === AuthDisplay.OnboardingSignup && !compact
           ? 'min-h-[21.25rem]'
@@ -958,6 +1077,16 @@ function AuthOptionsInner({
             hasTopBarBack={!!onScreenBackChange}
             isSocialAuthLoading={isSocialAuthLoading}
             providers={providers}
+            logInTitle={logInTitle}
+            signUpTitle={signUpTitle}
+            logInDescription={logInDescription}
+            signUpDescription={signUpDescription}
+            signupProviders={signupProviders}
+            socialSignupOnly={socialSignupOnly}
+            hideLoginLink={hideLoginLink}
+            isStartups={isStartups}
+            onLogInChange={onLogInChange}
+            socialError={socialError}
             simplified={simplified}
             trigger={trigger}
             onAuthOpenLogged={() => setHasLoggedAuthOpen(true)}
@@ -981,6 +1110,7 @@ function AuthOptionsInner({
         <Tab label={AuthDisplay.Registration}>
           <RegistrationForm
             formRef={formRef}
+            isStartups={isStartups}
             simplified={simplified}
             showHeadline={!hideRegistrationHeadline}
             isOnboardingFunnel={isOnboardingFunnel}
@@ -1005,21 +1135,10 @@ function AuthOptionsInner({
                   }
                 : undefined
             }
-            onExistingEmailLoginClick={(existingEmail) => {
-              if (existingEmail) {
-                setEmail(existingEmail);
-                setIsEmailLogin(true);
-              }
-              onAuthStateUpdate?.({
-                isLoginFlow: true,
-                defaultDisplay: AuthDisplay.Default,
-                ...(existingEmail && { email: existingEmail }),
-              });
-              setActiveDisplay(AuthDisplay.Default);
-            }}
+            onExistingEmailLoginClick={onExistingEmailLogin}
             onSignup={(params) => {
               setEmail(params['traits.email']);
-              onRegister(params);
+              return onRegister(params);
             }}
             onUpdateHints={setRegistrationHints}
             trigger={trigger}
@@ -1112,6 +1231,7 @@ function AuthOptionsInner({
         </Tab>
         <Tab label={AuthDisplay.ForgotPassword}>
           <ForgotPasswordForm
+            isStartups={isStartups}
             hasTopBarBack={!!onScreenBackChange}
             onBack={onBackToLogin}
             simplified={simplified}
@@ -1125,24 +1245,29 @@ function AuthOptionsInner({
         </Tab>
         <Tab label={AuthDisplay.ChangePassword}>
           <ChangePasswordForm
-            onSubmit={() => onProfileSuccess({ redirect: '/' })}
+            onSubmit={() =>
+              onProfileSuccess({ redirect: '/', isPasswordReset: true })
+            }
             simplified={simplified}
           />
         </Tab>
         <Tab label={AuthDisplay.EmailVerification}>
-          {simplified && (
+          {simplified && !isStartups && (
             <MailIcon size={IconSize.XXLarge} className="mx-auto mb-2" />
           )}
-          <AuthHeader
-            simplified={simplified}
-            onboardingHeadline={isOnboardingFunnel}
-            title="Verify your email"
-            onBack={simplified ? undefined : onBackFromVerify}
-          />
+          {!isStartups && (
+            <AuthHeader
+              simplified={simplified}
+              onboardingHeadline={isOnboardingFunnel}
+              title="Verify your email"
+              onBack={simplified ? undefined : onBackFromVerify}
+            />
+          )}
           {!simplified && (
             <MailIcon size={IconSize.XXLarge} className="mx-auto mt-8" />
           )}
           <EmailCodeVerification
+            isStartups={isStartups}
             className={simplified ? undefined : '!pt-4'}
             isOnboardingFunnel={isOnboardingFunnel}
             onChangeEmail={onBackFromVerify}
@@ -1154,9 +1279,31 @@ function AuthOptionsInner({
               }
             }}
             onResendCode={async () => {
-              await betterAuthSendVerificationOTP(email);
+              const res = await betterAuthSendVerificationOTP(email);
+              if (res.error) {
+                throw new Error(res.error);
+              }
             }}
+            // An unverified login lands here without a code on its way
+            canResendImmediately={
+              emailVerificationReturn === AuthDisplay.Default
+            }
           />
+          {emailVerificationReturn === AuthDisplay.Registration &&
+            !isStartups && (
+              // Signing up with an email that already has an account lands
+              // here too, since the API won't say the account exists, and no
+              // code is ever sent.
+              <p className="mt-4 text-center text-text-tertiary typo-callout">
+                Already have an account?{' '}
+                <ClickableText
+                  className="inline-flex font-bold !text-text-primary underline hover:no-underline"
+                  onClick={() => onExistingEmailLogin(email)}
+                >
+                  Log in
+                </ClickableText>
+              </p>
+            )}
         </Tab>
       </TabContainer>
     </div>

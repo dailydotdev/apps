@@ -26,9 +26,13 @@ import {
   SquadManageProductForm,
   SquadManageProducts,
 } from './SquadManageProducts';
+import { SquadManageJobForm, SquadManageJobs } from './SquadManageJobs';
 import { SquadManageAnalytics } from './SquadManageAnalytics';
 import { SquadManageIntegrations } from './SquadManageIntegrations';
 import { SquadManagePlan } from './SquadManagePlan';
+import { SquadManageIntel } from './SquadManageIntel';
+import { SquadManageAgent } from './SquadManageAgent';
+import { SquadManageAutoPosting } from './SquadManageAutoPosting';
 
 const SectionContent = ({
   section,
@@ -40,6 +44,8 @@ const SectionContent = ({
   switch (section) {
     case SquadManageSection.Products:
       return <SquadManageProducts />;
+    case SquadManageSection.Jobs:
+      return <SquadManageJobs />;
     case SquadManageSection.Links:
       return <SquadManageLinks />;
     case SquadManageSection.Branding:
@@ -64,8 +70,14 @@ const SectionContent = ({
       return <SquadManageAnalytics />;
     case SquadManageSection.Integrations:
       return <SquadManageIntegrations />;
+    case SquadManageSection.Agent:
+      return <SquadManageAgent />;
+    case SquadManageSection.AutoPosting:
+      return <SquadManageAutoPosting />;
     case SquadManageSection.Plan:
       return <SquadManagePlan />;
+    case SquadManageSection.Intel:
+      return <SquadManageIntel />;
     case SquadManageSection.DangerZone:
       return (
         <SquadManageSectionPanel section={section}>
@@ -83,21 +95,30 @@ interface SquadManagePageProps {
   section?: SquadManageSection;
   /** Set on the product form routes: an id edits, `null` adds. */
   productId?: string | null;
+  /** Set on the job form routes: an id edits, `null` adds. */
+  jobId?: string | null;
 }
 
 export const SquadManagePage = ({
   section,
   productId,
+  jobId,
 }: SquadManagePageProps): ReactElement | null => {
   const router = useRouter();
   const { squad, viewer, isViewerReady } = useSquadPageContext();
-  const { groups, isLoading: isGroupsLoading } = useSquadManageGroups();
-  const sections = groups.flatMap(({ items }) => items.map(({ id }) => id));
-  const isReady = isViewerReady && !isGroupsLoading;
+  const groups = useSquadManageGroups();
+  const items = groups.flatMap((group) => group.items);
+  // Locked sections only lead to Subscription
+  const sections = items
+    .filter(({ lockedPlan }) => !lockedPlan)
+    .map(({ id }) => id);
+  const isLocked = items.some(
+    ({ id, lockedPlan }) => id === section && !!lockedPlan,
+  );
   const isAllowed = !section || sections.includes(section);
 
   useEffect(() => {
-    if (!isReady) {
+    if (!isViewerReady) {
       return;
     }
 
@@ -114,23 +135,41 @@ export const SquadManagePage = ({
     }
 
     if (!isAllowed) {
-      router.replace(getSquadManageUrl(squad.handle));
+      router.replace(
+        getSquadManageUrl(
+          squad.handle,
+          isLocked ? SquadManageSection.Plan : undefined,
+        ),
+      );
     }
-  }, [isAllowed, isReady, router, section, sections.length, squad, viewer]);
+  }, [
+    isAllowed,
+    isLocked,
+    isViewerReady,
+    router,
+    section,
+    sections.length,
+    squad,
+    viewer,
+  ]);
 
-  if (!isReady || !sections.length || !isAllowed) {
+  if (!isViewerReady || !sections.length || !isAllowed) {
     return null;
   }
 
-  const isProductForm = productId !== undefined;
+  const getContent = (): ReactElement => {
+    if (productId !== undefined) {
+      return <SquadManageProductForm productId={productId ?? undefined} />;
+    }
+
+    if (jobId !== undefined) {
+      return <SquadManageJobForm jobId={jobId ?? undefined} />;
+    }
+
+    return <SectionContent section={section ?? sections[0]} />;
+  };
 
   return (
-    <SquadManageLayout section={section}>
-      {isProductForm ? (
-        <SquadManageProductForm productId={productId ?? undefined} />
-      ) : (
-        <SectionContent section={section ?? sections[0]} />
-      )}
-    </SquadManageLayout>
+    <SquadManageLayout section={section}>{getContent()}</SquadManageLayout>
   );
 };

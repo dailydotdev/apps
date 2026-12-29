@@ -1,7 +1,7 @@
 import type { ReactElement } from 'react';
 import React from 'react';
 import type { Post } from '../../graphql/posts';
-import { useBlockPostPanel } from './useBlockPostPanel';
+import { useBlockPanelVisibility } from './useBlockPostPanel';
 import { PostHiddenPanel } from '../../components/post/block/PostHiddenPanel';
 
 interface UseHiddenFeedbackPanel {
@@ -17,7 +17,7 @@ interface UseHiddenFeedbackPanel {
  * identical to the regular post card and there is no layout shift.
  */
 export const useHiddenFeedbackPanel = (post: Post): UseHiddenFeedbackPanel => {
-  const { data } = useBlockPostPanel(post);
+  const { data } = useBlockPanelVisibility(post);
   const isHidden = !!(data?.showTagsPanel && data?.mode === 'hide');
 
   return {

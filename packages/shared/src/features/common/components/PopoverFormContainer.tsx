@@ -7,7 +7,7 @@ import {
 } from '@radix-ui/react-popover';
 import classNames from 'classnames';
 import { PopoverContent } from '../../../components/popover/Popover';
-import type { ButtonProps } from '../../../components/buttons/Button';
+import type { ButtonPropsWithoutColor } from '../../../components/buttons/Button';
 import {
   Button,
   ButtonIconPosition,
@@ -22,8 +22,8 @@ interface OptionsPopoverProps extends PropsWithChildren {
   className?: string;
   onReset?: () => void;
   onSubmit?: () => void;
-  resetProps?: ButtonProps<'button'>;
-  submitProps?: ButtonProps<'button'>;
+  resetProps?: ButtonPropsWithoutColor<'button'>;
+  submitProps?: ButtonPropsWithoutColor<'button'>;
   triggerChildren: ReactNode;
 }
 

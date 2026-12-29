@@ -39,6 +39,7 @@ export const SquadDirectoryNavbar = (
           className="absolute right-full top-1/2 -translate-y-1/2"
           disabled={isAtStart}
           icon={<ArrowIcon className="-rotate-90" />}
+          aria-label="Scroll back"
           onClick={onClickPrevious}
           size={ButtonSize.XSmall}
           variant={ButtonVariant.Option}
@@ -55,6 +56,7 @@ export const SquadDirectoryNavbar = (
           className="absolute left-full top-1/2 -translate-y-1/2 translate-x-2"
           disabled={isAtEnd}
           icon={<ArrowIcon className="rotate-90" />}
+          aria-label="Scroll forward"
           onClick={onClickNext}
           size={ButtonSize.XSmall}
           variant={ButtonVariant.Option}

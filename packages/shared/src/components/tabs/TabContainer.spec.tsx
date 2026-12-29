@@ -53,6 +53,17 @@ describe('tab container component', () => {
     expect(inactive2).not.toHaveClass('bg-theme-active');
   });
 
+  it('should expose the tabs and which one is selected', () => {
+    renderComponent();
+
+    const [active, ...inactive] = screen.getAllByRole('tab');
+    expect(screen.getByRole('tablist')).toContainElement(active);
+    expect(active).toHaveAttribute('aria-selected', 'true');
+    inactive.forEach((tab) =>
+      expect(tab).toHaveAttribute('aria-selected', 'false'),
+    );
+  });
+
   it('should switch between tabs', async () => {
     renderComponent();
     await screen.findByText('Sample');
@@ -67,7 +78,7 @@ describe('tab container component', () => {
       tabListProps: { dragScroll: true },
     });
 
-    const list = screen.getByRole('list');
+    const list = screen.getByRole('tablist');
     const scrollableParent = list.parentElement as HTMLElement;
 
     Object.defineProperty(scrollableParent, 'scrollWidth', {
@@ -158,7 +169,7 @@ describe('tab container component', () => {
         tabListProps: { dragScroll: true },
       });
 
-      const list = screen.getByRole('list');
+      const list = screen.getByRole('tablist');
       const first = await screen.findByText('First');
       const scrollableParent = list.parentElement as HTMLElement;
 

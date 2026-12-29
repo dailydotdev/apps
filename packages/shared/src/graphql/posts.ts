@@ -6,7 +6,6 @@ import type { Source, Squad } from './sources';
 import { SourceType } from './sources';
 import type { EmptyResponse } from './emptyResponse';
 import {
-  POST_CODE_SNIPPET_FRAGMENT,
   RELATED_POST_FRAGMENT,
   SHARED_POST_INFO_FRAGMENT,
   CONTENT_EMBED_FRAGMENT,
@@ -17,19 +16,14 @@ import type { SourcePostModeration } from './squads';
 import type { FeaturedAward } from './njord';
 import { useCanPurchaseCores } from '../hooks/useCoresFeature';
 import { useAuthContext } from '../contexts/AuthContext';
-import { gqlBatchRequest } from './batch';
 import type { LoggedUser } from '../lib/user';
 import { PostType } from '../types';
 import { FEED_POST_CONNECTION_FRAGMENT } from './feed';
-import {
-  generateQueryKey,
-  getPostByIdKey,
-  RequestKey,
-  StaleTime,
-} from '../lib/query';
+import { getPostByIdKey, RequestKey, StaleTime } from '../lib/query';
 import type { PostHero } from './types';
 import type { FeedItemExplain } from '../features/feedExplain/types';
 import type { CommunitySentimentPost } from '../components/post/focus/CommunitySentiment';
+import type { AdSlotLifecycle } from '../features/monetization/adSlotLifecycle';
 
 export const ACCEPTED_TYPES = 'image/png,image/jpeg,image/webp,image/avif';
 export const acceptedTypesList = ACCEPTED_TYPES.split(',');
@@ -137,6 +131,19 @@ export const getReadArticleHref = (
   post: Pick<Post, 'type' | 'subType' | 'sharedPost' | 'permalink'>,
 ): string | undefined =>
   getPostReadTarget(post).target?.permalink ?? post.permalink;
+
+/**
+ * A share without commentary has nothing of its own to reshare, so resharing
+ * it shares the post it wraps, the same way the API resolves it.
+ */
+export const getPostToShare = <
+  T extends Pick<Post, 'type' | 'title' | 'sharedPost'>,
+>(
+  post: T,
+): T | SharedPost =>
+  post.type === PostType.Share && !post.title && post.sharedPost
+    ? post.sharedPost
+    : post;
 
 export const getPostTitle = (
   post:
@@ -254,17 +261,6 @@ export interface PostUserState {
   pollOption?: { id: string };
 }
 
-/**
- * A question this post answers, with a standalone answer and a short pointer
- * back to daily.dev. Surfaced as FAQPage structured data and in the markdown
- * twin, so answer engines can attribute an extracted answer.
- */
-export interface AnsweredQuestion {
-  question: string;
-  answer: string;
-  cta: string;
-}
-
 export interface Post {
   __typename?: string;
   id: string;
@@ -296,7 +292,6 @@ export interface Post {
   trending?: number;
   description?: string;
   summary?: string;
-  answeredQuestions?: AnsweredQuestion[] | null;
   toc?: Toc;
   impressionStatus?: number;
   isAuthor?: number;
@@ -336,10 +331,6 @@ export interface Post {
   /** LLM-generated digest of what the developer community outside daily.dev
    * (HN, Lobsters) thinks about this post. `null` when no take exists yet. */
   communitySentiment?: CommunitySentimentPost | null;
-  /** The EX.CO playlist for the post's primary niche, or the default one.
-   * Only the post query selects it, so it is undefined on feed and
-   * server-rendered posts; `null` means no playlists are configured. */
-  excoPlaylistId?: string | null;
 }
 
 export type RelatedPost = Pick<
@@ -349,8 +340,18 @@ export type RelatedPost = Pick<
   source: Pick<Source, 'id' | 'handle' | 'name' | 'image'>;
 };
 
+export interface AdRefreshConfig {
+  id: string;
+  intervalSec: number;
+  maxPerSlot: number;
+  maxPerSession: number;
+  idleAfterSec?: number;
+  minVisiblePercent?: number;
+}
+
 export interface Ad {
   pixel?: string[];
+  lifecycle?: AdSlotLifecycle;
   source: string;
   company: string;
   link: string;
@@ -365,6 +366,7 @@ export interface Ad {
   backgroundColor?: string;
   data?: { post?: Post; source?: Squad };
   generationId?: string;
+  refresh?: AdRefreshConfig | null;
   matchingTags?: string[];
   adDomain?: string;
   companyLogo?: string;
@@ -421,7 +423,6 @@ export const POST_BY_ID_QUERY = gql`
     post(id: $id) {
       ...SharedPostInfo
       trending
-      excoPlaylistId
       content
       contentHtml
       contentEmbeds {
@@ -439,11 +440,6 @@ export const POST_BY_ID_QUERY = gql`
       }
       description
       summary
-      answeredQuestions {
-        question
-        answer
-        cta
-      }
       toc {
         text
         id
@@ -533,11 +529,6 @@ export const POST_BY_ID_STATIC_FIELDS_QUERY = gql`
       ...SharedPostInfo
       contentHtml
       description
-      answeredQuestions {
-        question
-        answer
-        cta
-      }
       toc {
         text
         id
@@ -713,9 +704,6 @@ export const VIEW_POST_MUTATION = gql`
     }
   }
 `;
-
-export const sendViewPost = (id: string): Promise<void> =>
-  gqlClient.request(VIEW_POST_MUTATION, { id });
 
 export const LATEST_CHANGELOG_POST_QUERY = gql`
   query LatestChangelogPost {
@@ -1322,29 +1310,6 @@ export const SCHEDULED_POSTS_QUERY = gql`
   }
 `;
 
-export const POST_CODE_SNIPPETS_PER_PAGE_DEFAULT = 5;
-
-export type PostCodeSnippet = {
-  content: string;
-};
-
-export const POST_CODE_SNIPPETS_QUERY = gql`
-  query postCodeSnippets($id: ID!, $after: String, $first: Int) {
-    postCodeSnippets(id: $id, after: $after, first: $first) {
-      edges {
-        node {
-          ...PostCodeSnippet
-        }
-      }
-      pageInfo {
-        endCursor
-        hasNextPage
-      }
-    }
-  }
-  ${POST_CODE_SNIPPET_FRAGMENT}
-`;
-
 export type PostSmartTitle = Pick<Post, 'title' | 'translation'>;
 
 export const SMART_TITLE_MONTHLY_FREE_TRIES = 5;
@@ -1429,7 +1394,10 @@ export const useCanBoostPost = (post: Post) => {
   }
 
   const canBoost =
-    canBuy && checkCanBoostByUser(post, user.id) && !post?.private;
+    canBuy &&
+    checkCanBoostByUser(post, user.id) &&
+    !post?.private &&
+    post?.type !== PostType.Brief;
 
   return { canBoost };
 };
@@ -1448,71 +1416,6 @@ export const BRIEFING_POSTS_QUERY = gql`
   }
   ${FEED_POST_CONNECTION_FRAGMENT}
 `;
-
-export const LATEST_BRIEFING_QUERY = gql`
-  query LatestBriefing {
-    briefingPosts(first: 1) {
-      edges {
-        node {
-          id
-          slug
-          title
-          summary
-          contentHtml
-          readTime
-          createdAt
-          read
-          flags {
-            posts
-            sources
-            savedTime
-            generatedAt
-          }
-          collectionSources {
-            id
-            handle
-            name
-            image
-            permalink
-            type
-          }
-        }
-      }
-    }
-  }
-`;
-
-export type LatestBriefing = Pick<
-  Post,
-  | 'id'
-  | 'slug'
-  | 'title'
-  | 'summary'
-  | 'contentHtml'
-  | 'readTime'
-  | 'createdAt'
-  | 'read'
-  | 'collectionSources'
-> & {
-  flags?: Pick<PostFlags, 'posts' | 'sources' | 'savedTime' | 'generatedAt'>;
-};
-
-/**
- * The reader's newest briefing. Keyed under the briefing feed, so generating
- * one, which removes that feed's queries, drops this too.
- */
-export const latestBriefingQueryOptions = (user?: Pick<LoggedUser, 'id'>) => ({
-  queryKey: generateQueryKey(RequestKey.Feeds, user, 'briefing', 'latest'),
-  queryFn: async (): Promise<LatestBriefing | null> => {
-    const { briefingPosts } = await gqlBatchRequest<{
-      briefingPosts: Connection<LatestBriefing>;
-    }>(LATEST_BRIEFING_QUERY);
-
-    return briefingPosts.edges[0]?.node ?? null;
-  },
-  staleTime: StaleTime.Default,
-  enabled: !!user?.id,
-});
 
 export enum BriefingType {
   Daily = 'daily',
@@ -1548,6 +1451,15 @@ export const getGenerateBriefingMutationOptions = () => {
 export const defautRefetchMs = 4000;
 export const briefRefetchIntervalMs = defautRefetchMs;
 
+export enum LimitedReachReason {
+  AiWritten = 'ai_written',
+  Promotional = 'promotional',
+  OversoldTitle = 'oversold_title',
+  Language = 'language',
+  // Free company pages learn reach is limited, a plan shows the reason
+  Locked = 'locked',
+}
+
 export const POST_ANALYTICS_QUERY = gql`
   query PostAnalytics($id: ID!) {
     postAnalytics(id: $id) {
@@ -1568,6 +1480,20 @@ export const POST_ANALYTICS_QUERY = gql`
       reachAds
       impressionsAds
       clicks
+      agentViews
+      agentViewsClaude
+      agentViewsChatgpt
+      agentViewsGemini
+      agentViewsPerplexity
+      agentViewsExa
+      agentViewsMeta
+      agentViewsBot
+      agentViewsClaudeBot
+      agentViewsChatgptBot
+      agentViewsPerplexityBot
+      agentViewsExaBot
+      agentViewsMetaBot
+      limitedReachReason
     }
   }
 `;
@@ -1590,6 +1516,20 @@ export type PostAnalytics = {
   reachAds: number;
   impressionsAds: number;
   clicks: number;
+  agentViews: number | null;
+  agentViewsClaude: number | null;
+  agentViewsChatgpt: number | null;
+  agentViewsGemini: number | null;
+  agentViewsPerplexity: number | null;
+  agentViewsExa: number | null;
+  agentViewsMeta: number | null;
+  agentViewsBot: number | null;
+  agentViewsClaudeBot: number | null;
+  agentViewsChatgptBot: number | null;
+  agentViewsPerplexityBot: number | null;
+  agentViewsExaBot: number | null;
+  agentViewsMetaBot: number | null;
+  limitedReachReason: LimitedReachReason | null;
 };
 
 export const postAnalyticsQueryOptions = ({ id }: { id?: string }) => {
@@ -1621,18 +1561,49 @@ export const POST_ANALYTICS_HISTORY_QUERY = gql`
           date
           impressions
           impressionsAds
+          agentViews
+          agentViewsClaude
+          agentViewsChatgpt
+          agentViewsGemini
+          agentViewsPerplexity
+          agentViewsExa
+          agentViewsMeta
+          agentViewsBot
+          agentViewsClaudeBot
+          agentViewsChatgptBot
+          agentViewsPerplexityBot
+          agentViewsExaBot
+          agentViewsMetaBot
         }
       }
     }
   }
 `;
 
+export type PostAgentViews = Pick<
+  PostAnalytics,
+  | 'agentViews'
+  | 'agentViewsClaude'
+  | 'agentViewsChatgpt'
+  | 'agentViewsGemini'
+  | 'agentViewsPerplexity'
+  | 'agentViewsExa'
+  | 'agentViewsMeta'
+  | 'agentViewsBot'
+  | 'agentViewsClaudeBot'
+  | 'agentViewsChatgptBot'
+  | 'agentViewsPerplexityBot'
+  | 'agentViewsExaBot'
+  | 'agentViewsMetaBot'
+>;
+
 export type PostAnalyticsHistory = Pick<
   PostAnalytics,
   'id' | 'impressions' | 'impressionsAds'
-> & {
-  date: Date;
-};
+> &
+  PostAgentViews & {
+    date: Date;
+  };
 
 export const postAnalyticsHistoryQuery = ({
   id,

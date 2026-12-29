@@ -1,6 +1,6 @@
 import type { ReactElement } from 'react';
 import { useContext, useEffect, useRef } from 'react';
-import { useLazyModal } from '../../../hooks/useLazyModal';
+import { useActiveModal, useLazyModal } from '../../../hooks/useLazyModal';
 import { useActions } from '../../../hooks';
 import { ActionType } from '../../../graphql/actions';
 import { LazyModal } from '../common/types';
@@ -16,7 +16,8 @@ import { isNullOrUndefined } from '../../../lib/func';
  * (alerts loaded, streak data loaded, user eligible).
  */
 export const StreakMilestonePopup = (): ReactElement | null => {
-  const { openModal, modal } = useLazyModal();
+  const { openModal } = useLazyModal();
+  const modal = useActiveModal();
   const { checkHasCompleted, isActionsFetched } = useActions();
   const { alerts, loadedAlerts, updateAlerts } = useContext(AlertContext);
   const { streak, isStreaksEnabled } = useReadingStreak();

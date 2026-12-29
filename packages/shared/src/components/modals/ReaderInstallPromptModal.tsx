@@ -179,15 +179,15 @@ function BlurredArticleBackdrop(): ReactElement {
           </div>
           <div className="flex flex-col gap-3">
             <div
-              className="rounded-md h-9 w-11/12"
+              className="h-9 w-11/12"
               style={{ backgroundColor: '#1f2937' }}
             />
             <div
-              className="rounded-md h-9 w-9/12"
+              className="h-9 w-9/12"
               style={{ backgroundColor: '#1f2937' }}
             />
             <div
-              className="rounded-md h-9 w-7/12"
+              className="h-9 w-7/12"
               style={{ backgroundColor: '#1f2937' }}
             />
           </div>
@@ -208,7 +208,7 @@ function BlurredArticleBackdrop(): ReactElement {
             </div>
           </div>
           <div
-            className="rounded-xl mt-1 h-64 w-full"
+            className="mt-1 h-64 w-full"
             style={{ backgroundColor: '#e2e6ee' }}
           />
           {ARTICLE_PARAGRAPHS.map((id) => (
@@ -487,7 +487,7 @@ function ReaderInstallPromptModal({
         />
         <div className="relative flex min-h-0 w-full flex-1 overflow-hidden">
           {isPreparingReader && canRequestPermissions && embedExtensionId ? (
-            <div className="z-10 relative flex min-h-0 w-full flex-1 flex-col">
+            <div className="relative flex min-h-0 w-full flex-1 flex-col">
               <ExtensionSiteEmbed
                 extensionId={embedExtensionId}
                 targetUrl={targetPost.permalink ?? ''}
@@ -502,7 +502,7 @@ function ReaderInstallPromptModal({
           ) : (
             <>
               <BlurredArticleBackdrop />
-              <div className="z-10 relative m-auto flex w-full max-w-[34rem] flex-col items-stretch p-6">
+              <div className="relative m-auto flex w-full max-w-[34rem] flex-col items-stretch p-6">
                 <div
                   className={classNames(
                     'flex flex-col items-center gap-5 rounded-24 bg-background-default p-8 text-center',

@@ -532,7 +532,7 @@ export const couponMeta: Record<
   [CouponLayout.Bullets]: {
     number: '10',
     name: 'Bullets',
-    note: 'Three facts a sceptic wants before clicking.',
+    note: 'Three facts a skeptic wants before clicking.',
   },
   [CouponLayout.CodeVoucher]: {
     number: '11',

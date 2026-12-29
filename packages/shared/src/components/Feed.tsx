@@ -10,7 +10,11 @@ import React, {
 import dynamic from 'next/dynamic';
 import { useRouter } from 'next/router';
 import type { QueryKey } from '@tanstack/react-query';
-import type { PostItem, UseFeedOptionalParams } from '../hooks/useFeed';
+import type {
+  FeedItem,
+  PostItem,
+  UseFeedOptionalParams,
+} from '../hooks/useFeed';
 import useFeed, { isBoostedPostAd } from '../hooks/useFeed';
 import type { Ad, Post } from '../graphql/posts';
 import { PostType } from '../graphql/posts';
@@ -42,7 +46,6 @@ import { useConditionalFeature } from '../hooks/useConditionalFeature';
 import { useFeedLayout } from '../hooks/useFeedLayout';
 import { useFeedVotePost } from '../hooks/vote/useFeedVotePost';
 import { useMutationSubscription } from '../hooks/mutationSubscription/useMutationSubscription';
-import { useProfileCompletionCard } from '../hooks/profile/useProfileCompletionCard';
 import type { AllFeedPages } from '../lib/query';
 import { OtherFeedPage, RequestKey } from '../lib/query';
 
@@ -53,7 +56,6 @@ import { MarketingCtaYearInReview } from './marketing/cta/MarketingCtaYearInRevi
 import { MarketingCtaVideo } from './marketing/cta/MarketingCtaVideo';
 import { AcquisitionFormGrid } from './cards/AcquisitionForm/AcquisitionFormGrid';
 import { AcquisitionFormList } from './cards/AcquisitionForm/AcquisitionFormList';
-import PlusGrid from './cards/plus/PlusGrid';
 import { isNullOrUndefined } from '../lib/func';
 import { useSearchResultsLayout } from '../hooks/search/useSearchResultsLayout';
 import { SearchResultsLayout } from './search/SearchResults/SearchResultsLayout';
@@ -62,7 +64,6 @@ import type { PostClick } from '../lib/click';
 
 import { useFeedContentPreferenceMutationSubscription } from './feeds/useFeedContentPreferenceMutationSubscription';
 import { useFeedBookmarkPost } from '../hooks/bookmark/useFeedBookmarkPost';
-import usePlusEntry from '../hooks/usePlusEntry';
 import { FeedCardContext } from '../features/posts/FeedCardContext';
 import {
   briefCardFeedFeature,
@@ -72,7 +73,7 @@ import { useHasIntroQuests } from '../hooks/useHasIntroQuests';
 import type { AwardProps } from '../graphql/njord';
 import { getProductsQueryOptions } from '../graphql/njord';
 import { useUpdateQuery } from '../hooks/useUpdateQuery';
-import { FeedPromoBannerSlot } from './plus/FeedPromoBannerSlot';
+import { BriefBannerFeed } from './cards/brief/BriefBanner/BriefBannerFeed';
 import { ActionType } from '../graphql/actions';
 import ReadingReminderFeedHero from './marketing/banners/ReadingReminderFeedHero';
 import { TopHero } from './marketing/banners/HeroBottomBanner';
@@ -80,6 +81,7 @@ import { TopHeroPortal } from '../contexts/TopHeroSlotContext';
 import { useIsPhone } from '../hooks/useViewSize';
 import { PlaceholderFeed } from './cards/placeholder/PlaceholderFeed';
 import { useLaptopLayout } from '../hooks/layout/useLaptopLayout';
+import { useStableCallback } from '../hooks/useStableCallback';
 import { useReaderModalEligibility } from './post/reader/hooks/useReaderModalEligibility';
 import { useQuestDashboard } from '../hooks/useQuestDashboard';
 
@@ -104,18 +106,8 @@ export interface FeedProps<T>
   showSearch?: boolean;
   actionButtons?: ReactNode;
   disableAds?: boolean;
-  /** The surface shows the highlights itself, so keep them out of the grid. */
-  disableHighlightCards?: boolean;
   /** The surface owns the top slot, so the feed must not render or measure its own hero. */
   disableTopHero?: boolean;
-  /** The top content stacks under the feed's own hero instead of replacing it. */
-  keepTopHero?: boolean;
-  /** The surface shows an ad above the feed, so drop the grid's first one. */
-  skipFirstAd?: boolean;
-  /** The surface leads with a featured card, so keep wide ones out of row one. */
-  deferWideCards?: boolean;
-  /** Posts a surface above the feed already shows, kept out of the grid. */
-  excludedPostIds?: string[];
   staticAd?: { ad: Ad; index: number };
   disableAdRefresh?: boolean;
   allowFetchMore?: boolean;
@@ -124,16 +116,6 @@ export interface FeedProps<T>
   feedContainerRef?: React.Ref<HTMLDivElement>;
   disableListFrame?: boolean;
   topContent?: ReactNode;
-  /**
-   * The empty screen is at least a screen tall: the page above the feed stays
-   * when the feed changes under it (the home tabs under the widget rail), so
-   * switching to an empty feed must not pull that page back into view.
-   */
-  fillEmptyScreen?: boolean;
-  /** Rendered after the last post once the feed cannot fetch more. */
-  footer?: ReactNode;
-  /** Shown instead of the feed when its first page fails to load. */
-  errorScreen?: ReactNode;
   /**
    * Search feeds only: correlation id for the query execution and the backend
    * search version behind it. Both ride along on every engagement event so the
@@ -146,6 +128,9 @@ export interface FeedProps<T>
   /** The post menu explains a post on request, outside Debug mode. */
   canExplainPosts?: boolean;
 }
+
+// Shorter feeds keep every card.
+const WINDOWED_FEED_MIN_ITEMS = 50;
 
 interface RankVariables {
   ranking?: string;
@@ -163,12 +148,25 @@ const BriefCardFeed = dynamic(
     ),
 );
 
-const ProfileCompletionCard = dynamic(
-  () =>
-    import(
-      /* webpackChunkName: "profileCompletionCard" */ './cards/ProfileCompletionCard'
-    ),
-);
+const FeedCard = ({
+  item,
+  children,
+}: {
+  item: FeedItem;
+  children: ReactNode;
+}): ReactElement => {
+  const boostedBy = isBoostedPostAd(item)
+    ? item.ad.data?.post?.author || item.ad.data?.post?.scout
+    : undefined;
+  const isAd = item.type === 'ad';
+  const value = useMemo(() => ({ boostedBy, isAd }), [boostedBy, isAd]);
+
+  return (
+    <FeedCardContext.Provider value={value}>
+      {children}
+    </FeedCardContext.Provider>
+  );
+};
 
 export default function Feed<T>({
   feedName,
@@ -186,12 +184,7 @@ export default function Feed<T>({
   shortcuts,
   actionButtons,
   disableAds,
-  disableHighlightCards,
   disableTopHero,
-  keepTopHero = false,
-  skipFirstAd,
-  deferWideCards,
-  excludedPostIds,
   staticAd,
   disableAdRefresh = false,
   allowFetchMore,
@@ -201,9 +194,6 @@ export default function Feed<T>({
   disableListFrame = false,
   excludePinnedPosts = false,
   topContent: topContentProp,
-  fillEmptyScreen = false,
-  footer,
-  errorScreen,
   searchId,
   searchVersion,
   isExplaining = false,
@@ -230,25 +220,15 @@ export default function Feed<T>({
     getMarketingCta(MarketingCtaVariant.Card) ||
     getMarketingCta(MarketingCtaVariant.YearInReview) ||
     getMarketingCta(MarketingCtaVariant.Video);
-  const { plusEntryFeed } = usePlusEntry();
   const { isSearchPageLaptop } = useSearchResultsLayout();
   const hasNoBriefAction =
     isActionsFetched && !checkHasCompleted(ActionType.GeneratedBrief);
-
-  const {
-    showProfileCompletionCard,
-    isLoading: isProfileCompletionCardLoading,
-  } = useProfileCompletionCard({ isMyFeed });
 
   const hasDismissedBriefCard =
     isActionsFetched && checkHasCompleted(ActionType.DismissBriefCard);
 
   const shouldEvaluateBriefCard =
-    isMyFeed &&
-    hasNoBriefAction &&
-    !hasDismissedBriefCard &&
-    !showProfileCompletionCard &&
-    !isProfileCompletionCardLoading;
+    isMyFeed && hasNoBriefAction && !hasDismissedBriefCard;
   const { value: briefCardFeatureValue } = useConditionalFeature({
     feature: briefCardFeedFeature,
     shouldEvaluate: shouldEvaluateBriefCard,
@@ -278,9 +258,6 @@ export default function Feed<T>({
       feedQueryKey?.[0] !== RequestKey.FeedPreview;
     const canShowNonPlusCta = canShowGrowthCta && !user?.isPlus;
 
-    if (canShowNonPlusCta && plusEntryFeed) {
-      return <PlusGrid {...plusEntryFeed} />;
-    }
     if (canShowGrowthCta && marketingCta) {
       if (marketingCta.variant === MarketingCtaVariant.YearInReview) {
         return <MarketingCtaYearInReview marketingCta={marketingCta} />;
@@ -298,9 +275,6 @@ export default function Feed<T>({
         ? AcquisitionFormList
         : AcquisitionFormGrid;
       return <Component />;
-    }
-    if (showProfileCompletionCard) {
-      return <ProfileCompletionCard className={{ container: 'p-4 pt-0' }} />;
     }
     if (showBriefCard) {
       return (
@@ -351,10 +325,6 @@ export default function Feed<T>({
       excludePinnedPosts,
       settings: {
         disableAds,
-        disableHighlightCards,
-        skipFirstAd,
-        deferWideCards,
-        excludedPostIds,
         staticAd,
         adPostLength: isSquadFeed ? 2 : undefined,
         feedName,
@@ -364,6 +334,7 @@ export default function Feed<T>({
     },
   );
   const canFetchMore = allowFetchMore ?? queryCanFetchMore;
+  const isWindowed = !isHorizontal && items.length >= WINDOWED_FEED_MIN_ITEMS;
   const [postModalIndex, setPostModalIndex] = useState<PostLocation | null>(
     null,
   );
@@ -477,16 +448,15 @@ export default function Feed<T>({
     };
   }, [postMenuLocation, virtualizedNumCards, postModalIndex, selectedPostIsAd]);
 
-  const onRemovePost = useCallback(
-    async (removePostIndex: number) => {
-      const item = items[removePostIndex] as PostItem;
-      removePost(item.page, item.index);
-    },
-    [items, removePost],
-  );
+  const onRemovePost = useStableCallback(async (removePostIndex: number) => {
+    const item = items[removePostIndex] as PostItem;
+    removePost(item.page, item.index);
+  });
 
   const { version: feedVersion, supportedTypes } =
     (variables as ExplainVariables) || {};
+  const getItems = useStableCallback(() => items);
+  const getLoadedPageRequest = useStableCallback(getPageRequest);
   // The feed service finds a post by its page's request: the hash of what the
   // page was asked with, page size included, and the generation in its cursor.
   const getExplainRequest = useCallback(
@@ -494,22 +464,28 @@ export default function Feed<T>({
       if (!canExplainPosts || !feedVersion) {
         return undefined;
       }
-      const postItem = items.find(
+      const postItem = getItems().find(
         (item): item is PostItem =>
           item.type === 'post' && item.post.id === postId,
       );
-      const pageRequest = postItem && getPageRequest(postItem.page);
+      const pageRequest = postItem && getLoadedPageRequest(postItem.page);
       return (
         pageRequest && { version: feedVersion, supportedTypes, ...pageRequest }
       );
     },
-    [canExplainPosts, feedVersion, supportedTypes, items, getPageRequest],
+    [
+      canExplainPosts,
+      feedVersion,
+      supportedTypes,
+      getItems,
+      getLoadedPageRequest,
+    ],
   );
 
   const feedContextValue = useMemo(() => {
     return {
       queryKey: feedQueryKey,
-      items,
+      getItems,
       logOpts,
       allowPin,
       origin,
@@ -518,7 +494,7 @@ export default function Feed<T>({
     };
   }, [
     feedQueryKey,
-    items,
+    getItems,
     logOpts,
     allowPin,
     origin,
@@ -611,10 +587,9 @@ export default function Feed<T>({
     }
   }, [selectedPost]);
 
-  const onShareClick = useCallback(
+  const onShareClick = useStableCallback(
     (post: Post, row?: number, column?: number) =>
       openSharePost({ post, columns: virtualizedNumCards, column, row }),
-    [openSharePost, virtualizedNumCards],
   );
 
   const PostModal = useMemo(() => {
@@ -623,10 +598,6 @@ export default function Feed<T>({
     }
     return PostModalMap[selectedPost.type];
   }, [selectedPost]);
-
-  if (!loadedSettings || isFallback) {
-    return isPhone ? <PlaceholderFeed className={className} /> : <></>;
-  }
 
   const onPostModalOpen = ({
     index,
@@ -650,14 +621,10 @@ export default function Feed<T>({
     onCloseModal(false);
   };
 
-  const onPostCardClick: PostClick = async (
-    post,
-    index,
-    row,
-    column,
-    isAuxClick,
-    event,
-  ) => {
+  const onPostCardClick = useStableCallback<
+    Parameters<PostClick>,
+    ReturnType<PostClick>
+  >(async (post, index, row, column, isAuxClick, event) => {
     const isMiddleClick = event?.type === 'auxclick' || event?.button === 1;
     const isModifierClick = !!(event && (event.ctrlKey || event.metaKey));
     const readerEligible = isReaderEligiblePost(post);
@@ -675,54 +642,60 @@ export default function Feed<T>({
     if (shouldOpenModal) {
       onPostModalOpen({ index, row, column });
     }
-  };
+  });
 
-  const onCopyLinkClickLogged = (
-    e: React.MouseEvent,
-    post: Post,
-    index: number,
-    row: number,
-    column: number,
-  ) => {
-    copyLink({ post, columns: virtualizedNumCards, row, column });
-  };
+  const onCopyLinkClickLogged = useStableCallback(
+    (
+      e: React.MouseEvent,
+      post: Post,
+      index: number,
+      row: number,
+      column: number,
+    ) => {
+      copyLink({ post, columns: virtualizedNumCards, row, column });
+    },
+  );
 
-  const onCommentClick = (
-    post: Post,
-    index: number,
-    row: number,
-    column: number,
-    isAd?: boolean,
-  ): void => {
-    logEvent(
-      postLogEvent(LogEvent.CommentsClick, post, {
-        columns: virtualizedNumCards,
-        column,
-        row,
-        index,
-        ...feedLogExtra(feedName, ranking, searchLogExtra),
-        is_ad: isAd,
-      }),
-    );
-    if (!shouldUseListFeedLayout || isReaderEligiblePost(post)) {
-      onPostModalOpen({ index, row, column });
-    }
-  };
+  const onCommentClick = useStableCallback(
+    (
+      post: Post,
+      index: number,
+      row: number,
+      column: number,
+      isAd?: boolean,
+    ): void => {
+      logEvent(
+        postLogEvent(LogEvent.CommentsClick, post, {
+          columns: virtualizedNumCards,
+          column,
+          row,
+          index,
+          ...feedLogExtra(feedName, ranking, searchLogExtra),
+          is_ad: isAd,
+        }),
+      );
+      if (!shouldUseListFeedLayout || isReaderEligiblePost(post)) {
+        onPostModalOpen({ index, row, column });
+      }
+    },
+  );
 
-  if (errorScreen && feedError && !items.length) {
-    return <>{errorScreen}</>;
+  const onCardMenuClick = useStableCallback(onMenuClick);
+  const onCardReadArticleClick = useStableCallback(onReadArticleClick);
+  const onToggleUpvote = useStableCallback(toggleUpvote);
+  const onToggleDownvote = useStableCallback(toggleDownvote);
+  const onToggleBookmark = useStableCallback(toggleBookmark);
+
+  if (!loadedSettings || isFallback) {
+    return isPhone ? <PlaceholderFeed className={className} /> : <></>;
   }
 
   if (isError) {
-    return <FeedErrorScreen error={feedError} />;
+    return <FeedErrorScreen error={feedError} feedQueryKey={feedQueryKey} />;
   }
 
   if (emptyScreen && emptyFeed && !isSearchPageLaptop) {
-    return fillEmptyScreen ? (
-      <div className="min-h-screen">{emptyScreen}</div>
-    ) : (
-      <>{emptyScreen}</>
-    );
+    return <>{emptyScreen}</>;
   }
 
   const isValidFeed = Object.values(SharedFeedPage).includes(
@@ -732,8 +705,7 @@ export default function Feed<T>({
   const FeedWrapperComponent = isSearchPageLaptop
     ? SearchResultsLayout
     : FeedContainer;
-  const showReadingReminder =
-    shouldShowTopHero && (keepTopHero || !topContentProp);
+  const showReadingReminder = shouldShowTopHero && !topContentProp;
   const inlineReadingReminder =
     showReadingReminder && !isLaptopLayout ? (
       <ReadingReminderFeedHero
@@ -748,15 +720,7 @@ export default function Feed<T>({
   const containerProps = isSearchPageLaptop
     ? {}
     : {
-        topContent:
-          keepTopHero && inlineReadingReminder ? (
-            <>
-              {inlineReadingReminder}
-              {topContentProp}
-            </>
-          ) : (
-            (topContentProp ?? inlineReadingReminder)
-          ),
+        topContent: topContentProp ?? inlineReadingReminder,
         header,
         inlineHeader,
         className,
@@ -805,39 +769,33 @@ export default function Feed<T>({
                   column={placement.column}
                   columns={virtualizedNumCards}
                   openNewTab={openNewTab}
-                  postMenuIndex={postMenuIndex}
+                  menuOpened={postMenuIndex === index}
                   user={user}
                   feedName={feedName}
                   ranking={ranking}
-                  toggleBookmark={toggleBookmark}
-                  toggleUpvote={toggleUpvote}
-                  toggleDownvote={toggleDownvote}
+                  toggleBookmark={onToggleBookmark}
+                  toggleUpvote={onToggleUpvote}
+                  toggleDownvote={onToggleDownvote}
                   onPostClick={onPostCardClick}
                   onShare={onShareClick}
-                  onMenuClick={onMenuClick}
+                  onMenuClick={onCardMenuClick}
                   onCopyLinkClick={onCopyLinkClickLogged}
                   onCommentClick={onCommentClick}
-                  onReadArticleClick={onReadArticleClick}
+                  onReadArticleClick={onCardReadArticleClick}
                   virtualizedNumCards={virtualizedNumCards}
                   disableAdRefresh={disableAdRefresh}
                   wideColSpan={wideColSpan}
                   searchLogExtra={searchLogExtra}
                   isExplaining={isExplaining}
+                  isWindowed={isWindowed}
+                  isDeferred={isHorizontal && index > virtualizedNumCards}
                 />
               );
 
               return (
-                <FeedCardContext.Provider
-                  key={getFeedItemKey(item, index)}
-                  value={{
-                    boostedBy: isBoostedPostAd(item)
-                      ? item.ad.data?.post?.author || item.ad.data?.post?.scout
-                      : undefined,
-                    isAd: item.type === 'ad',
-                  }}
-                >
+                <FeedCard key={getFeedItemKey(item, index)} item={item}>
                   {showPromoBanner && index === indexWhenShowingPromoBanner && (
-                    <FeedPromoBannerSlot
+                    <BriefBannerFeed
                       style={{
                         gridColumn: !shouldUseListFeedLayout
                           ? `span ${virtualizedNumCards}`
@@ -856,14 +814,11 @@ export default function Feed<T>({
                   ) : (
                     itemNode
                   )}
-                </FeedCardContext.Provider>
+                </FeedCard>
               );
             })}
             {!isFetching && !isInitialLoading && !isHorizontal && (
               <InfiniteScrollScreenOffset ref={infiniteScrollRef} />
-            )}
-            {!!footer && !canFetchMore && !isFetching && !isInitialLoading && (
-              <div className="col-span-full">{footer}</div>
             )}
             {selectedPost &&
               PostModal &&

@@ -6,7 +6,7 @@ import { cloudinaryHijackingCoverArt } from '../../lib/image';
 export const hijackingPrimaryCta =
   'transition-transform duration-200 ease-out hover:-translate-y-0.5';
 
-export interface HijackingCoverCopy {
+interface HijackingCoverCopy {
   heading: string;
   body: string;
 }
@@ -22,7 +22,7 @@ interface HijackingCoverCardProps {
 }
 
 // The cover art card; children lay out the content over it.
-export function HijackingCoverCard({
+function HijackingCoverCard({
   children,
   className,
 }: HijackingCoverCardProps): ReactElement {
@@ -40,17 +40,17 @@ export function HijackingCoverCard({
           style={coverArtPosition}
         />
         <div className="cover-hero-dome pointer-events-none absolute inset-0" />
-        <div className="from-raw-pepper-90/70 pointer-events-none absolute inset-x-0 bottom-0 h-12 bg-gradient-to-t to-transparent" />
+        <div className="pointer-events-none absolute inset-x-0 bottom-0 h-12 bg-gradient-to-t to-transparent" />
         {children}
       </div>
     </section>
   );
 }
 
-export const hijackingCoverHeadingClassName =
+const hijackingCoverHeadingClassName =
   'font-bold text-white typo-title2 [text-shadow:0_2px_18px_rgba(0,0,0,0.6)]';
 
-export const hijackingCoverBodyClassName =
+const hijackingCoverBodyClassName =
   'text-white/80 text-balance text-sm [text-shadow:0_1px_12px_rgba(0,0,0,0.6)]';
 
 interface HijackingCoverStripProps {

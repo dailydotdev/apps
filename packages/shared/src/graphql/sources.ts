@@ -2,7 +2,6 @@ import { gql } from 'graphql-request';
 import type { UserShortProfile } from '../lib/user';
 import type { Connection } from './common';
 import { gqlClient } from './common';
-import { gqlBatchRequest } from './batch';
 import {
   SOURCE_CATEGORY_FRAGMENT,
   SOURCE_DIRECTORY_INFO_FRAGMENT,
@@ -50,6 +49,8 @@ export interface SourceMember {
   referralToken: string;
   permissions?: SourcePermissions[];
   flags?: SourceMemberFlag;
+  // A paid daily.dev for Startups seat
+  seat?: boolean;
 }
 
 export interface BasicSourceMember {
@@ -110,6 +111,10 @@ interface SourceFlags {
   totalUpvotes: number;
   totalAwards: number;
   campaignId?: string;
+  /** A company page, with or without a plan */
+  company?: boolean;
+  /** A company page jev reviewed and kept, so its ad events count */
+  companyPageReviewed?: boolean;
 }
 
 // A missing key comes back as null and means off
@@ -120,6 +125,11 @@ export interface SourceFeatures {
   products: boolean | null;
   /** The header button without the brand color, on the Startups Team plan */
   cta?: boolean | null;
+  jobs?: boolean | null;
+  /** Verified and its admins show the badge. Falls back to verified */
+  showVerifiedBadge?: boolean | null;
+  /** Ad-free and its admins keep the ads off. Falls back to adFree */
+  hideAds?: boolean | null;
 }
 
 export interface Source {
@@ -304,7 +314,7 @@ export const sourceImageQueryOptions = ({
   return {
     queryKey: [RequestKey.Source, null, handle, 'image'],
     queryFn: async () => {
-      const res = await gqlBatchRequest<{
+      const res = await gqlClient.request<{
         source: Pick<Source, 'id' | 'handle' | 'image'>;
       }>(SOURCE_IMAGE_QUERY, { id: handle });
 
@@ -319,7 +329,7 @@ export const sourceQueryOptions = ({ sourceId }: { sourceId: string }) => {
   return {
     queryKey: [RequestKey.Source, null, sourceId],
     queryFn: async () => {
-      const res = await gqlBatchRequest<SourceData>(SOURCE_QUERY, {
+      const res = await gqlClient.request<SourceData>(SOURCE_QUERY, {
         id: sourceId,
       });
 

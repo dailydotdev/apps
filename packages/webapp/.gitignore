@@ -6,3 +6,7 @@ public/sw.js
 workbox-*.js
 
 certificates
+# icon sprite that next.config.ts generates on build
+public/app/assets/icons.svg
+# GraphQL document texts that next.config.ts generates on build
+public/app/assets/persisted-documents.json

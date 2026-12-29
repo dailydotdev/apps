@@ -1,16 +1,27 @@
 import type { ReactElement } from 'react';
-import React from 'react';
-import { useLazyModal } from '../../hooks/useLazyModal';
-import type { LazyPropTypes } from './common';
-import { modals } from './common';
+import React, { useEffect } from 'react';
+import { useActiveModal, useFeedbackModal } from '../../hooks/useLazyModal';
+import { lazyComponent, preloadOnIdle } from '../../lib/lazyComponent';
+
+// The map of every lazy modal is a chunk of its own, loaded when the browser
+// is idle, so the pages that never open a modal skip it.
+const ActiveLazyModals = lazyComponent(() =>
+  import(/* webpackChunkName: "activeLazyModals" */ './ActiveLazyModals').then(
+    (mod) => mod.ActiveLazyModals,
+  ),
+);
 
 export function LazyModalElement(): ReactElement | null {
-  const { modal, closeModal } = useLazyModal();
-  if (!modal) {
+  const modal = useActiveModal();
+  const { modal: feedbackModal } = useFeedbackModal();
+
+  useEffect(() => {
+    preloadOnIdle(ActiveLazyModals);
+  }, []);
+
+  if (!modal && !feedbackModal) {
     return null;
   }
 
-  const { type, props } = modal;
-  const ActiveModal = modals[type] as React.FC<LazyPropTypes>;
-  return <ActiveModal isOpen onRequestClose={closeModal} {...props} />;
+  return <ActiveLazyModals />;
 }

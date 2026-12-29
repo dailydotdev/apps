@@ -1,6 +1,7 @@
 import type { ReactElement } from 'react';
 import React, { useMemo } from 'react';
 import classNames from 'classnames';
+import { useRouter } from 'next/router';
 import Feed from '../../../components/Feed';
 import type { FeedProps } from '../../../components/Feed';
 import {
@@ -24,11 +25,18 @@ import { getSquadSpotlightSource } from '../lib/spotlight';
 import { SquadPageLayout } from './SquadPageLayout';
 import { SquadProfileHeader } from './header/SquadProfileHeader';
 import { SquadComposer } from './feed/SquadComposer';
+import { SquadCompanyValue } from './valuePanel/SquadCompanyValue';
+import { SquadSetupWidget } from './widgets/SquadSetupWidget';
+import { SquadPlanWidget } from './widgets/SquadPlanWidget';
 import { SquadPinnedPosts } from './feed/SquadPinnedPosts';
 import { SquadEmptyFeed, SquadSearchEmpty } from './feed/SquadEmptyFeed';
 import { SquadSearchHeader } from './feed/SquadSearchHeader';
 import { SquadProductsShelf } from './products/SquadProductsShelf';
 import { SquadJoinSuggestionsInline } from './joinSuggestions/SquadJoinSuggestionsInline';
+import { SquadJobsTab } from './jobs/SquadJobs';
+import { useSquadJobs } from '../hooks/useSquadJobs';
+import { SourcePermissions } from '../../../graphql/sources';
+import { verifyPermission } from '../../../graphql/squads';
 
 // Two cards a row at most: the feed shares the page with the right column.
 const MAX_FEED_COLUMNS = 2;
@@ -42,8 +50,25 @@ export const SquadHome = ({
   searchQuery,
   onClearSearch,
 }: SquadHomeProps): ReactElement => {
-  const { squad } = useSquadPageContext();
+  const router = useRouter();
+  const { squad, isViewerKnown } = useSquadPageContext();
   const { user } = useAuthContext();
+  const {
+    jobs,
+    isEnabled: isJobsEnabled,
+    isPending: isJobsPending,
+  } = useSquadJobs(squad);
+  // Editors see the tab empty too, as a nudge to add a role. A tab asked for
+  // in the address shows while the roles load, so the feed never mounts just
+  // to be swapped out.
+  const isJobsRequested = /\/jobs$/.test(
+    (router?.asPath ?? '').split(/[?#]/)[0],
+  );
+  const hasJobsTab =
+    isJobsEnabled &&
+    (!!jobs.length ||
+      (isViewerKnown && verifyPermission(squad, SourcePermissions.Edit)) ||
+      (isJobsPending && isJobsRequested));
   const { shouldUseListFeedLayout } = useFeedLayout();
   const { postTypesFilter } = useSearchContextProvider();
   const isSearching = searchQuery.length > 0;
@@ -160,8 +185,15 @@ export const SquadHome = ({
         </>
       }
       hasAboutTab
+      jobs={hasJobsTab ? <SquadJobsTab /> : undefined}
     >
       <div className="flex flex-col gap-4 border-border-subtlest-tertiary pt-4 tablet:px-6 tablet:pt-6 laptop:border-t">
+        <SquadCompanyValue />
+        {/* The side column is the About tab below laptop */}
+        <div className="mx-4 flex flex-col gap-4 empty:hidden tablet:mx-0 laptop:hidden">
+          <SquadSetupWidget />
+          <SquadPlanWidget />
+        </div>
         <SquadComposer />
         <SquadPinnedPosts />
       </div>

@@ -10,8 +10,6 @@
  * `localConsentDomain`, so the two lists must agree.
  */
 export const tcfVendors: ReadonlyArray<{ id: number; name: string }> = [
-  // the video player on the post page and its programmatic ad breaks
-  { id: 444, name: 'EX.CO Technologies Ltd' },
   { id: 42, name: 'Taboola Europe Limited' },
   { id: 263, name: 'Nativo, Inc.' },
 ];

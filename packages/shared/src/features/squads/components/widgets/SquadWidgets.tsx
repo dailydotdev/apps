@@ -11,26 +11,47 @@ import { SquadTeamWidget } from './SquadTeamWidget';
 import { SquadAnalyticsWidget } from './SquadAnalyticsWidget';
 import { SquadLinksWidget } from './SquadLinksWidget';
 import { SquadRulesWidget } from './SquadRulesWidget';
+import { SquadJobsWidget } from './SquadJobsWidget';
 import { SimilarSquadsWidget } from './SimilarSquadsWidget';
-import { SquadPlanUpsellWidget } from './SquadPlanUpsellWidget';
+import { SquadAgentWidget } from './SquadAgentWidget';
+import { isCompanyPage } from '../../lib/companyPage';
+import { SquadSupportWidget } from './SquadSupportWidget';
+import { SquadSetupWidget } from './SquadSetupWidget';
+import { SquadIntelWidget } from './SquadIntelWidget';
+import { SquadPlanWidget } from './SquadPlanWidget';
 
 export const SquadWidgets = (): ReactElement => {
   const { squad, viewer, isViewerKnown } = useSquadPageContext();
   const isStaff = isViewerKnown && isStaffViewer(viewer);
+  // Until the first post, the page's admins see only what gets them to it;
+  // View as a visitor shows the rest
+  const isBeforeFirstPost =
+    isStaff && isCompanyPage(squad) && !squad.flags?.totalPosts;
 
   return (
     <>
       <SquadPreviewToggle />
-      <SquadPlanUpsellWidget />
       {hasSquadFeature(squad, 'verified') && <VerifiedCompanySquadCard />}
       {squad.flags?.featured && <FeaturedSquadCard />}
-      {isStaff && <SquadShareWidget squad={squad} />}
-      <SquadRulesWidget squad={squad} />
+      {isStaff && !isBeforeFirstPost && <SquadShareWidget squad={squad} />}
+      <div className="hidden laptop:contents">
+        <SquadSetupWidget shouldRefresh />
+        <SquadIntelWidget />
+        <SquadPlanWidget />
+      </div>
+      <SquadAgentWidget />
+      <SquadSupportWidget />
+      <SquadJobsWidget />
       <SquadTeamWidget squad={squad} />
-      <SquadStack squad={squad} />
-      <SimilarSquadsWidget key={squad.id} squad={squad} />
-      {isStaff && <SquadAnalyticsWidget squad={squad} />}
+      <SquadRulesWidget squad={squad} />
       <SquadLinksWidget squad={squad} />
+      {!isBeforeFirstPost && <SquadStack squad={squad} />}
+      {!isBeforeFirstPost && (
+        <SimilarSquadsWidget key={squad.id} squad={squad} />
+      )}
+      {isStaff && !isCompanyPage(squad) && (
+        <SquadAnalyticsWidget squad={squad} />
+      )}
     </>
   );
 };

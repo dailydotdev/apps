@@ -29,7 +29,6 @@ import { Typography, TypographyType } from '../../typography/Typography';
 import { DiscussIcon } from '../../icons';
 import { Button, ButtonSize, ButtonVariant } from '../../buttons/Button';
 import type { Post } from '../../../graphql/posts';
-import { getPostWidgetsClassName } from '../common';
 
 type PollPostContentRawProps = Omit<PostContentProps, 'post'> & { post: Post };
 
@@ -49,7 +48,6 @@ function PollPostContentRaw({
   onClose,
   isBannerVisible,
   isPostPage,
-  belowComments,
   shouldTrackView = true,
 }: PollPostContentRawProps): ReactElement {
   const [justVoted, setJustVoted] = useState(false);
@@ -59,7 +57,7 @@ function PollPostContentRaw({
   const hasPollResults = !!post?.numPollVotes;
   const router = useRouter();
   const isBoostButtonVisible = useShowBoostButton({ post });
-  const { user } = useAuthContext();
+  const { user, isTokenValid } = useAuthContext();
   const { checkHasCompleted, isActionsFetched } = useActions();
   const hasClosedBanner = checkHasCompleted(
     ActionType.ClosedNewPostBoostBanner,
@@ -124,12 +122,12 @@ function PollPostContentRaw({
   };
 
   useEffect(() => {
-    if (!shouldTrackView || !post?.id || !user?.id) {
+    if (!shouldTrackView || !post?.id || !user?.id || !isTokenValid) {
       return;
     }
 
     onSendViewPost(post.id);
-  }, [post.id, onSendViewPost, user?.id, shouldTrackView]);
+  }, [post.id, onSendViewPost, user?.id, shouldTrackView, isTokenValid]);
 
   return (
     <PostContentContainer
@@ -167,7 +165,6 @@ function PollPostContentRaw({
             },
           }}
           isPostPage={isPostPage}
-          belowComments={belowComments}
           isFallback={isFallback}
           customNavigation={customNavigation}
           shouldOnboardAuthor={shouldOnboardAuthor}
@@ -178,7 +175,7 @@ function PollPostContentRaw({
           post={post}
         >
           {shouldShowBanner && !isLaptop && (
-            <BoostNewPostStrip className="-mt-2 mb-4" />
+            <BoostNewPostStrip post={post} className="-mt-2 mb-4" />
           )}
           <div
             className={
@@ -195,7 +192,7 @@ function PollPostContentRaw({
               className={sourceInfoClassName}
             />
             {shouldShowBanner && !isUserSource && isLaptop && (
-              <BoostNewPostStrip />
+              <BoostNewPostStrip post={post} />
             )}
             <SquadPostAuthor
               author={post?.author}
@@ -209,7 +206,7 @@ function PollPostContentRaw({
             />
           </div>
           {shouldShowBanner && isUserSource && isLaptop && (
-            <BoostNewPostStrip className="mt-2" />
+            <BoostNewPostStrip post={post} className="mt-2" />
           )}
           <div className={pollTitleClassName}>
             <Typography
@@ -275,10 +272,7 @@ function PollPostContentRaw({
         onCopyPostLink={onCopyPostLink}
         onReadArticle={onReadArticle}
         post={post}
-        className={getPostWidgetsClassName(
-          'mb-6 !gap-2 border-l border-border-subtlest-tertiary pt-4 laptop:mb-0',
-          !!belowComments,
-        )}
+        className="mb-6 !gap-2 border-l border-border-subtlest-tertiary pt-4 laptop:mb-0"
         onClose={onClose}
         origin={origin}
       />

@@ -36,6 +36,7 @@ import {
   DropdownMenuTrigger,
 } from '../dropdown/DropdownMenu';
 import type { MenuItemProps } from '../dropdown/common';
+import type { ButtonColorOf } from '../buttons/common';
 
 interface SquadMemberMenuProps extends Pick<UseSquadActions, 'onUpdateRole'> {
   squad: Squad;
@@ -70,7 +71,9 @@ const promptDescription: Record<
     `${memberName} will be blocked and will no longer have access to ${squadName}. They will not be able to rejoin unless you unblock them.`,
 };
 
-const promptColor: Partial<Record<MenuItemTitle, ButtonColor>> = {
+const promptColor: Partial<
+  Record<MenuItemTitle, ButtonColorOf<ButtonVariant.Primary>>
+> = {
   [MenuItemTitle.BlockMember]: ButtonColor.Ketchup,
 };
 

@@ -9,6 +9,12 @@ jest.mock('../../hooks/comments/usePostComments', () => ({
   usePostComments: jest.fn(),
 }));
 
+const mockAuth: { user: { id: string } | null } = { user: null };
+
+jest.mock('../../contexts/AuthContext', () => ({
+  useAuthContext: () => mockAuth,
+}));
+
 jest.mock('../../hooks/comments/useDeleteComment', () => ({
   useDeleteComment: () => ({ deleteComment: jest.fn() }),
 }));
@@ -55,44 +61,8 @@ const setComments = (count: number): void => {
 
 const renderThread = (count: number) => {
   setComments(count);
-  return render(
-    <PostComments
-      post={post}
-      origin={Origin.ArticlePage}
-      interleaveEvery={5}
-      renderInterleaved={() => <div data-testid="interleaved" />}
-    />,
-  );
+  return render(<PostComments post={post} origin={Origin.ArticlePage} />);
 };
-
-describe('PostComments interleaving', () => {
-  it('leaves a short thread untouched', () => {
-    renderThread(4);
-
-    expect(screen.getAllByTestId('comment')).toHaveLength(4);
-    expect(screen.queryByTestId('interleaved')).not.toBeInTheDocument();
-  });
-
-  it('breaks a long thread up on the interval', () => {
-    renderThread(11);
-
-    expect(screen.getAllByTestId('interleaved')).toHaveLength(2);
-  });
-
-  it('never renders after the last comment, where the block below already sits', () => {
-    renderThread(10);
-
-    expect(screen.getAllByTestId('interleaved')).toHaveLength(1);
-  });
-
-  it('renders no interleaved node without the props', () => {
-    setComments(11);
-    render(<PostComments post={post} origin={Origin.ArticlePage} />);
-
-    expect(screen.queryByTestId('interleaved')).not.toBeInTheDocument();
-    expect(screen.getAllByTestId('comment')).toHaveLength(11);
-  });
-});
 
 describe('PostComments hash scrolling', () => {
   let scrollIntoView: jest.Mock;
@@ -203,5 +173,41 @@ describe('PostComments hash scrolling', () => {
 
     expect(scrollIntoView).toHaveBeenCalledTimes(2);
     expect(scrollIntoView.mock.instances[1]).toBe(screen.getByText('c0'));
+  });
+});
+
+describe('PostComments own comments', () => {
+  afterEach(() => {
+    mockAuth.user = null;
+  });
+
+  const setAuthoredComments = (authors: string[]): void => {
+    const edges = authors.map((author, index) => ({
+      node: { id: `c${index}`, author: { id: author } },
+    }));
+    mockUsePostComments.mockReturnValue({
+      queryKey: ['post-comments', post.id],
+      comments: { postComments: { edges } },
+      isLoading: false,
+      commentsCount: edges.length,
+    } as unknown as ReturnType<typeof usePostComments>);
+  };
+
+  const renderedIds = () =>
+    screen.getAllByTestId('comment').map((node) => node.textContent);
+
+  it("moves the reader's comments to the top, keeping the order of the rest", () => {
+    mockAuth.user = { id: 'me' };
+    setAuthoredComments(['a', 'me', 'b', 'me', 'c']);
+    render(<PostComments post={post} origin={Origin.ArticlePage} />);
+
+    expect(renderedIds()).toEqual(['c1', 'c3', 'c0', 'c2', 'c4']);
+  });
+
+  it('keeps the loaded order when logged out', () => {
+    setAuthoredComments(['a', 'me', 'b']);
+    render(<PostComments post={post} origin={Origin.ArticlePage} />);
+
+    expect(renderedIds()).toEqual(['c0', 'c1', 'c2']);
   });
 });

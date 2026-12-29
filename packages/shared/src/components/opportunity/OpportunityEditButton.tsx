@@ -1,6 +1,6 @@
 import React from 'react';
 import classNames from 'classnames';
-import type { AllowedTags, ButtonProps } from '../buttons/Button';
+import type { AllowedTags, ButtonPropsWithoutColor } from '../buttons/Button';
 import {
   Button,
   ButtonIconPosition,
@@ -13,7 +13,7 @@ import { useOpportunityEditContext } from './OpportunityEditContext';
 export type OpportunityEditButtonProps = {
   className?: string;
   children?: React.ReactNode;
-} & ButtonProps<AllowedTags>;
+} & ButtonPropsWithoutColor<AllowedTags>;
 
 export const OpportunityEditButton = ({
   className,

@@ -43,7 +43,9 @@ function SquadMemberShortList({
           className,
           roundClasses[size],
         )}
-        aria-label={`View ${squad.membersCount} squad members`}
+        aria-label={`${largeNumberFormat(
+          squad.membersCount,
+        )} squad members, view all`}
         data-testid="squad-member-short-list"
       >
         <span className="ml-2 mr-1 min-w-[1rem]">

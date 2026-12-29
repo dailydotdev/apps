@@ -7,6 +7,10 @@ import type { FetchAdByPlacementOptions } from '../../lib/ads';
 import { useAuthContext } from '../../contexts/AuthContext';
 import { useAdRequestConsent } from './useAdRequestConsent';
 import { useAdPageViewId } from './useAdPageViewId';
+import { useAdEntityRef } from './useAdEntityRef';
+import { useAdSlotFetch } from './useAdSlotFetch';
+import type { AdSlotFetchTransition } from './adSlotLifecycle';
+import { useAdLifecycle } from './useAdLifecycle';
 
 interface UseAdQueryOptions {
   queryKey: QueryKey;
@@ -17,11 +21,12 @@ interface UseAdQueryOptions {
   placement: FetchAdByPlacementOptions['placement'];
   active?: boolean;
   retry?: UseQueryOptions<Ad | null>['retry'];
+  onTransition?: (transition: AdSlotFetchTransition) => void;
   /**
    * Serve a fresh ad on every page view, e.g. each time a post is opened,
    * including reopening one already seen. Only for ads that belong to the
-   * page itself. Persistent slots such as the feed widget or hero leave it
-   * off, or they refetch whenever a post modal opens over the feed.
+   * page itself. Persistent slots leave it off, or they refetch whenever a
+   * post modal opens over the feed.
    */
   refreshOnPageView?: boolean;
 }
@@ -34,12 +39,16 @@ export const useAdQuery = ({
   placement,
   active,
   retry,
+  onTransition,
   refreshOnPageView = false,
 }: UseAdQueryOptions) => {
   const consent = useAdRequestConsent(enabled);
+  const { resolveAd } = useAdLifecycle(enabled);
+  const onFetchTransition = useAdSlotFetch(consent, onTransition);
   const { isAuthReady, isLoggedIn } = useAuthContext();
   const registered = isAuthReady ? isLoggedIn : undefined;
   const pageViewId = useAdPageViewId();
+  const { entityRef, isPending: isEntityPending } = useAdEntityRef(enabled);
   const fetchOptions = useMemo(
     () =>
       resolveAdFetchOptions({
@@ -65,8 +74,16 @@ export const useAdQuery = ({
       consent?.consentExists ?? '',
       isLoggedIn,
     ],
-    queryFn: async () => (consent ? fetchAdByPlacement(fetchOptions) : null),
-    enabled: enabled && !!consent,
+    queryFn: async () =>
+      consent
+        ? fetchAdByPlacement({
+            ...fetchOptions,
+            entity: entityRef.current,
+            onTransition: onFetchTransition,
+          })
+        : null,
+    select: resolveAd,
+    enabled: enabled && !!consent && !isEntityPending,
     staleTime,
     ...(gcTime !== undefined && { gcTime }),
     // an explicit undefined would replace the client's default retry rule

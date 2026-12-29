@@ -29,6 +29,8 @@ interface UseReadingReminderHeroProps {
 
 const DEFAULT_READING_REMINDER_HOUR = 9;
 const READING_REMINDER_DISMISSED = 'dismissed';
+/** How long the feed waits to learn whether the reading reminder shows. */
+const READING_REMINDER_WAIT_MS = 1000;
 
 const isDismissedValue = (lastSeen: string | null): boolean =>
   lastSeen === READING_REMINDER_DISMISSED;
@@ -47,6 +49,64 @@ const getIsRegisteredToday = (createdAt?: string | Date): boolean => {
   }
 
   return isToday(parsedDate);
+};
+
+/**
+ * Whether the hero has what it decides on, the digest subscriptions and the
+ * last-seen stamp. The stamp and the sign-up date can rule the hero out before
+ * the subscriptions load.
+ */
+const useReadingReminderHeroSettled = (): boolean => {
+  const { isLoggedIn, user } = useAuthContext();
+  const { isSettled } = usePersonalizedDigest();
+  const [lastSeen, , isFetched] = usePersistentContext<string | null>(
+    PersistentContextKeys.ReadingReminderLastSeen,
+    null,
+  );
+  const isRuledOut =
+    isDismissedValue(lastSeen) ||
+    getHasSeenToday(lastSeen) ||
+    getIsRegisteredToday(user?.createdAt);
+
+  return !isLoggedIn || (isFetched && (isSettled || isRuledOut));
+};
+
+/**
+ * Whether the home feed should stay hidden while the reading reminder, which
+ * would push it down, is being decided. Released once per home visit, and
+ * never held for longer than the wait.
+ */
+export const useReadingReminderFeedHold = (enabled: boolean): boolean => {
+  const { isLoggedIn, isAuthReadyOrCached } = useAuthContext();
+  const isSettled = useReadingReminderHeroSettled();
+  const [isReleased, setIsReleased] = useState(false);
+  const isAuthKnown = isLoggedIn || isAuthReadyOrCached;
+  const isAwaited = enabled && isAuthKnown && !isReleased;
+
+  // The layout stays mounted across the main feeds, so the next return to the
+  // home feed decides again.
+  useEffect(() => {
+    if (!enabled) {
+      setIsReleased(false);
+    }
+  }, [enabled]);
+
+  useEffect(() => {
+    if (!isAwaited) {
+      return undefined;
+    }
+    if (isSettled) {
+      setIsReleased(true);
+      return undefined;
+    }
+    const timer = setTimeout(
+      () => setIsReleased(true),
+      READING_REMINDER_WAIT_MS,
+    );
+    return () => clearTimeout(timer);
+  }, [isAwaited, isSettled]);
+
+  return enabled && !isReleased && !(isAuthKnown && isSettled);
 };
 
 export const useReadingReminderHero = ({

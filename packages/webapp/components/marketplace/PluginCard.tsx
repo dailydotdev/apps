@@ -116,7 +116,7 @@ export const PluginCard = ({ plugin }: PluginCardProps): ReactElement => {
           {plugin.description}
         </Typography>
         <div className="flex items-center gap-2">
-          <span className="flex min-w-0 items-center gap-2">
+          <span className="flex min-w-0 shrink items-center gap-2">
             <ProfilePicture
               user={plugin.author}
               size={ProfileImageSize.XSmall}
@@ -125,7 +125,7 @@ export const PluginCard = ({ plugin }: PluginCardProps): ReactElement => {
             <Typography
               type={TypographyType.Footnote}
               color={TypographyColor.Tertiary}
-              className="truncate"
+              className="shrink truncate"
             >
               {plugin.author.name}
             </Typography>
@@ -140,7 +140,7 @@ export const PluginCard = ({ plugin }: PluginCardProps): ReactElement => {
             )}
           </span>
         </div>
-        <div className="-mb-1 -ml-1 mt-1 flex items-center">
+        <div className="-mb-1 -ml-1 mt-1 flex items-center gap-2">
           <PluginUpvoteButton
             plugin={plugin}
             className="pointer-events-auto relative"

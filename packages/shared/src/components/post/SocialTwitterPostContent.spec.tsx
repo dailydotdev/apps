@@ -86,3 +86,69 @@ it.each([
     );
   },
 );
+
+describe('SocialTwitterPostContent article', () => {
+  it('renders the article body under the title', () => {
+    renderContent({
+      ...tweetPost,
+      subType: 'article',
+      contentHtml: '<p>Article body</p>',
+    });
+
+    expect(screen.getByTestId('post-modal-title')).toHaveTextContent(
+      'A tweet about testing',
+    );
+    expect(screen.getByText('Article body')).toBeVisible();
+  });
+
+  it('keeps the tweet card when the article has no body', () => {
+    renderContent({ ...tweetPost, subType: 'article', contentHtml: '' });
+
+    expect(screen.queryByTestId('post-modal-title')).not.toBeInTheDocument();
+    expect(screen.getByText('A tweet about testing')).toBeVisible();
+  });
+});
+
+describe('SocialTwitterPostContent shared article', () => {
+  const sharedArticle = {
+    ...tweetPost,
+    id: 'shared-article',
+    subType: 'article',
+    title: 'The Death of Issue Tracking',
+    summary: 'Issue trackers were built for humans',
+    commentsPermalink: 'https://app.daily.dev/posts/shared-article',
+  } as Post['sharedPost'];
+
+  it('shows the article card in place of the tweet for a repost', () => {
+    renderContent({
+      ...tweetPost,
+      subType: 'repost',
+      title: 'RT @author: https://t.co/link',
+      contentHtml: '',
+      sharedPost: sharedArticle,
+    });
+
+    const card = screen.getByTestId('embedded-article-preview');
+    expect(card).toHaveAttribute('href', sharedArticle?.commentsPermalink);
+    expect(card).toHaveTextContent('The Death of Issue Tracking');
+    expect(card).toHaveTextContent('Issue trackers were built for humans');
+    expect(
+      screen.queryByText('RT @author: https://t.co/link'),
+    ).not.toBeInTheDocument();
+  });
+
+  it('shows the article card under the quote', () => {
+    renderContent({
+      ...tweetPost,
+      subType: 'quote',
+      title: 'Worth reading',
+      contentHtml: '',
+      sharedPost: sharedArticle,
+    });
+
+    expect(screen.getByText('Worth reading')).toBeVisible();
+    expect(screen.getByTestId('embedded-article-preview')).toHaveTextContent(
+      'The Death of Issue Tracking',
+    );
+  });
+});

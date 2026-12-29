@@ -9,6 +9,7 @@ import {
 import { mobileAppFooterHeight } from '@dailydotdev/shared/src/features/getApp/mobileAppFooter';
 import { ShellCluster } from '@dailydotdev/shared/src/components/shell/ShellCluster';
 import { hidesCluster } from '@dailydotdev/shared/src/components/shell/shellNav';
+import { useShellField } from '@dailydotdev/shared/src/components/shell/shellFieldStore';
 import { useRouter } from 'next/router';
 
 const FooterWrapper = dynamic(
@@ -26,15 +27,23 @@ function FooterSpacer({
 }: Pick<FooterNavBarLayoutProps, 'post'>): ReactElement {
   const { title: appFooterTitle } = useMobileAppFooterContext();
   const router = useRouter();
+  const shellField = useShellField();
 
   if (appFooterTitle) {
     return <div className={mobileAppFooterHeight} />;
   }
 
-  // No bar here, but the page still ends above the home indicator.
+  // No bar here, but the page still ends above the home indicator, and
+  // above a search field resting at the floor (52 + 8).
   if (hidesCluster(router?.pathname, router?.asPath)) {
     return (
-      <div className="h-[env(safe-area-inset-bottom,0px)] tablet:hidden" />
+      <div
+        className={
+          shellField.mounted
+            ? 'h-[calc(var(--shell-floor,0px)+3.75rem)] tablet:hidden'
+            : 'h-[env(safe-area-inset-bottom,0px)] tablet:hidden'
+        }
+      />
     );
   }
 

@@ -3,31 +3,38 @@ import { useRef, useState, useEffect } from 'react';
 import { useFormContext } from 'react-hook-form';
 import { useFileInput } from './utils/useFileInput';
 import { acceptedTypesList } from '../graphql/posts';
+import { CROP_SOURCE_LIMIT_MB } from '../lib/imageCrop';
 import { useDragAndDrop } from '../features/fileUpload/hooks/useDragAndDrop';
-import type { DragDropError } from '../features/fileUpload/hooks/useFileValidation';
-import { useFileValidation } from '../features/fileUpload/hooks/useFileValidation';
 
 interface UseControlledImageUploadProps {
   name: string;
   fileSizeLimitMB?: number;
   currentImageName: string;
   fallbackImage?: string;
-  onRemove?: () => void;
-  onError?: (errors: DragDropError[]) => void;
 }
 
 export const useControlledImageUpload = ({
   name,
-  fileSizeLimitMB = 5,
+  fileSizeLimitMB = CROP_SOURCE_LIMIT_MB,
   currentImageName,
   fallbackImage,
-  onError,
 }: UseControlledImageUploadProps) => {
   const { setValue, watch } = useFormContext();
   const currentImage = watch(currentImageName || '');
   const inputRef = useRef<HTMLInputElement>(null);
   const fileValue = watch(name);
   const [preview, setPreview] = useState<string | null>(null);
+
+  const [picked, setPicked] = useState<{ src: string; file: File } | null>(
+    null,
+  );
+
+  const onCrop = (base64: string, file: File) => {
+    setValue(name, file, { shouldDirty: true });
+    setValue(currentImageName, null, { shouldDirty: true });
+    setPreview(base64);
+    setPicked(null);
+  };
 
   const { onFileChange: handleFile } = useFileInput({
     acceptedTypes: acceptedTypesList,
@@ -38,31 +45,13 @@ export const useControlledImageUpload = ({
         setPreview(null);
         return;
       }
-      setValue(name, file);
-      setValue(currentImageName, null);
-      setPreview(base64);
+      setPicked({ src: base64, file });
     },
   });
 
-  const { validateFiles } = useFileValidation({
-    acceptedTypes: acceptedTypesList,
-    maxSize: fileSizeLimitMB,
+  const { handleDragOver, handleDrop } = useDragAndDrop({
+    onFiles: (files) => handleFile(files?.[0]),
   });
-
-  const onFiles = (files: FileList) => {
-    const { validFiles, errors } = validateFiles(files);
-
-    if (errors.length) {
-      onError(errors);
-      return;
-    }
-
-    if (validFiles.length) {
-      handleFile(validFiles[0]);
-    }
-  };
-
-  const { handleDragOver, handleDrop } = useDragAndDrop({ onFiles });
 
   useEffect(() => {
     return () => {
@@ -73,8 +62,9 @@ export const useControlledImageUpload = ({
   }, [preview]);
 
   const onFileChange = (event: ChangeEvent<HTMLInputElement>) => {
-    const file = event.target.files?.[0];
-    handleFile(file);
+    const input = event.target;
+    handleFile(input.files?.[0]);
+    input.value = '';
   };
 
   const onUploadClick = () => {
@@ -82,12 +72,9 @@ export const useControlledImageUpload = ({
   };
 
   const onRemove = () => {
-    setValue(currentImageName, null);
-    setValue(name, null);
+    setValue(currentImageName, null, { shouldDirty: true });
+    setValue(name, null, { shouldDirty: true });
     setPreview(null);
-    if (inputRef.current) {
-      inputRef.current.value = '';
-    }
   };
 
   const getDisplayImage = (): string | null => {
@@ -105,6 +92,11 @@ export const useControlledImageUpload = ({
 
   return {
     displayImage,
+    crop: picked && {
+      ...picked,
+      onApply: onCrop,
+      onRequestClose: () => setPicked(null),
+    },
     inputRef,
     onFileChange,
     onDragOver: handleDragOver,

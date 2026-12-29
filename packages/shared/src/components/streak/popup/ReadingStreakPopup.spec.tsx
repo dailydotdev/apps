@@ -3,18 +3,27 @@ import { fireEvent, render, screen } from '@testing-library/react';
 import { ReadingStreakPopup } from './ReadingStreakPopup';
 import type { UserStreak } from '../../../graphql/users';
 import { DayOfWeek } from '../../../lib/date';
-import { LogEvent, TargetId } from '../../../lib/log';
+import { LogEvent, TargetId, TargetType } from '../../../lib/log';
+import { LazyModal } from '../../modals/common/types';
+import { FeedbackCategory } from '../../../graphql/feedback';
+import { StreakSoftBreakSurface } from '../StreakSoftBreakHero';
 
 const mockCompleteAction = jest.fn();
 const mockLogEvent = jest.fn();
 const mockShowPrompt = jest.fn();
 const mockUpdateFlag = jest.fn();
 const mockOnTogglePermission = jest.fn();
+const mockOpenModal = jest.fn();
 let mockIsTimezoneOk = true;
+let mockStreakGoal: number | null = null;
+
+const mockPush = jest.fn();
+let mockPathname = '/';
 
 jest.mock('next/router', () => ({
   useRouter: () => ({
-    push: jest.fn(),
+    push: mockPush,
+    pathname: mockPathname,
   }),
 }));
 
@@ -71,6 +80,11 @@ jest.mock('../../../contexts/AuthContext', () => ({
   }),
 }));
 
+jest.mock('../../../hooks/streaks/useStreakPause', () => ({
+  ...jest.requireActual('../../../hooks/streaks/useStreakPause'),
+  useActiveStreakPause: () => ({ pause: undefined, isActive: false }),
+}));
+
 jest.mock('../../../hooks/streaks/useStreakTimezoneOk', () => ({
   useStreakTimezoneOk: () => mockIsTimezoneOk,
 }));
@@ -91,6 +105,9 @@ jest.mock('../../../contexts/SettingsContext', () => ({
   useSettingsContext: () => ({
     flags: {},
     updateFlag: mockUpdateFlag,
+    loadedSettings: true,
+    optOutReadingStreak: false,
+    streakGoal: mockStreakGoal,
   }),
 }));
 
@@ -107,6 +124,10 @@ jest.mock('../../../contexts/PushNotificationContext', () => ({
     isInitialized: true,
     isPushSupported: true,
   }),
+}));
+
+jest.mock('../../../hooks/useLazyModal', () => ({
+  useLazyModal: () => ({ openModal: mockOpenModal }),
 }));
 
 jest.mock('../../../hooks/usePersistentContext', () => ({
@@ -126,10 +147,23 @@ const streak: UserStreak = {
   freezesAvailable: 0,
 };
 
+const brokenStreak: UserStreak = {
+  ...streak,
+  current: 0,
+  lastReset: {
+    missedDate: '2026-11-09',
+    timezone: 'Europe/Amsterdam',
+    // two days before the clock the reset reason specs pin
+    at: '2026-11-09T10:00:00.000Z',
+  },
+};
+
 describe('ReadingStreakPopup', () => {
   beforeEach(() => {
     jest.clearAllMocks();
     mockIsTimezoneOk = true;
+    mockStreakGoal = null;
+    mockPathname = '/';
   });
 
   it('renders the timezone tooltip as wrapping prose and truncates long timezone labels', () => {
@@ -167,5 +201,165 @@ describe('ReadingStreakPopup', () => {
     expect(mockShowPrompt).toHaveBeenCalledWith(
       expect.objectContaining({ title: 'Streak timezone mismatch' }),
     );
+  });
+
+  describe('soft break', () => {
+    it('leads with the best streak and a way back when the streak reset', () => {
+      const onClose = jest.fn();
+      render(
+        <ReadingStreakPopup
+          streak={{ ...streak, current: 0, max: 5 }}
+          onClose={onClose}
+        />,
+      );
+
+      expect(screen.getByText('Your best: 5 days.')).toBeInTheDocument();
+      expect(screen.getByText('Today can be day 1.')).toBeInTheDocument();
+      expect(screen.queryByText('Current streak')).not.toBeInTheDocument();
+      expect(screen.getByText('Longest streak 🏆')).toBeInTheDocument();
+      expect(mockLogEvent).toHaveBeenCalledWith({
+        event_name: LogEvent.Impression,
+        target_type: TargetType.StreakSoftBreak,
+        target_id: 'popup',
+      });
+
+      fireEvent.click(screen.getByRole('button', { name: 'Start again' }));
+
+      expect(mockLogEvent).toHaveBeenCalledWith({
+        event_name: LogEvent.Click,
+        target_type: TargetType.StreakSoftBreak,
+        target_id: 'popup',
+      });
+      expect(onClose).toHaveBeenCalledTimes(1);
+      expect(mockPush).not.toHaveBeenCalled();
+    });
+
+    it('takes the reader to the feed when "Start again" is clicked off the feed', () => {
+      mockPathname = '/posts/[id]';
+      render(
+        <ReadingStreakPopup
+          streak={{ ...streak, current: 0, max: 5 }}
+          surface={StreakSoftBreakSurface.Drawer}
+          onClose={jest.fn()}
+        />,
+      );
+
+      expect(mockLogEvent).toHaveBeenCalledWith(
+        expect.objectContaining({
+          event_name: LogEvent.Impression,
+          target_id: 'drawer',
+        }),
+      );
+
+      fireEvent.click(screen.getByRole('button', { name: 'Start again' }));
+
+      expect(mockPush).toHaveBeenCalledWith('/');
+    });
+
+    it('keeps the regular hero while the streak is live', () => {
+      render(<ReadingStreakPopup streak={{ ...streak, current: 3 }} />);
+
+      expect(screen.getByText('Current streak')).toBeInTheDocument();
+      expect(screen.queryByText('Start again')).not.toBeInTheDocument();
+    });
+  });
+
+  describe('reset reason', () => {
+    // the label shows the offset of the missed day, so pin "now" to keep the
+    // copy independent of the day the suite runs
+    beforeEach(() => {
+      jest.useFakeTimers({ now: new Date('2026-11-11T10:00:00.000Z') });
+    });
+
+    afterEach(() => {
+      jest.useRealTimers();
+    });
+
+    it('explains a recent reset and opens feedback from the link', () => {
+      render(<ReadingStreakPopup streak={brokenStreak} />);
+
+      expect(
+        screen.getByText(
+          'No read was recorded on Nov 9 in Europe/Amsterdam (UTC +1).',
+        ),
+      ).toBeInTheDocument();
+      expect(mockLogEvent).toHaveBeenCalledWith(
+        expect.objectContaining({
+          event_name: LogEvent.Impression,
+          target_type: TargetType.StreakResetReason,
+          target_id: '2026-11-09',
+          extra: expect.stringContaining('"origin":"popup"'),
+        }),
+      );
+
+      fireEvent.click(
+        screen.getByRole('button', { name: 'Think this is wrong? Tell us' }),
+      );
+
+      expect(mockLogEvent).toHaveBeenCalledWith(
+        expect.objectContaining({
+          event_name: LogEvent.Click,
+          target_type: TargetType.StreakResetReason,
+          target_id: '2026-11-09',
+        }),
+      );
+      expect(mockOpenModal).toHaveBeenCalledWith(
+        expect.objectContaining({
+          type: LazyModal.Feedback,
+          props: expect.objectContaining({
+            initialCategory: FeedbackCategory.BugReport,
+            initialDescription: expect.stringContaining('Nov 9'),
+          }),
+        }),
+      );
+    });
+
+    it('shows the offset of the missed day when a DST switch sits in between', () => {
+      // Fri Oct 23 was still summer time in Amsterdam (UTC +2); by Mon Oct 26
+      // the clocks went back to UTC +1
+      jest.setSystemTime(new Date('2026-10-26T10:00:00.000Z'));
+      render(
+        <ReadingStreakPopup
+          streak={{
+            ...brokenStreak,
+            lastReset: {
+              missedDate: '2026-10-23',
+              timezone: 'Europe/Amsterdam',
+              at: '2026-10-24T01:00:00.000Z',
+            },
+          }}
+        />,
+      );
+
+      expect(
+        screen.getByText(
+          'No read was recorded on Oct 23 in Europe/Amsterdam (UTC +2).',
+        ),
+      ).toBeInTheDocument();
+    });
+
+    it('stays hidden while the streak is running', () => {
+      render(<ReadingStreakPopup streak={streak} />);
+
+      expect(
+        screen.queryByText(/No read was recorded/),
+      ).not.toBeInTheDocument();
+    });
+  });
+
+  describe('streak goal', () => {
+    it('shows how far the streak is towards the goal', () => {
+      mockStreakGoal = 7;
+      render(<ReadingStreakPopup streak={streak} />);
+
+      expect(screen.getByText('3/7 to your goal')).toBeInTheDocument();
+    });
+
+    it('hides the progress without a goal', () => {
+      render(<ReadingStreakPopup streak={streak} />);
+      expect(
+        screen.queryByTestId('streak-goal-progress'),
+      ).not.toBeInTheDocument();
+    });
   });
 });

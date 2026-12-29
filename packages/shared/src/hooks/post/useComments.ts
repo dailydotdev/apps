@@ -33,10 +33,11 @@ export const useComments = (post: Post): UseComments => {
       return null;
     }
 
-    const { username, parentCommentId } = replyTo ?? {};
+    const { username, parentCommentId, commentId } = replyTo ?? {};
 
     return {
       ...(parentCommentId ? { parentCommentId } : {}),
+      ...(commentId ? { replyToCommentId: commentId } : {}),
       ...(username ? { replyTo: username } : {}),
       initialContent: getReplyToInitialContent(username ?? undefined),
     };

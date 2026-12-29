@@ -13,7 +13,7 @@ import PostContentContainer from '../PostContentContainer';
 import { BasePostContent } from '../BasePostContent';
 import type { PostContentProps, PostNavigationProps } from '../common';
 import { PostContainer } from '../common';
-import { ToastSubject, useToastNotification } from '../../../hooks';
+import { ToastSubject, useToastSubject } from '../../../hooks';
 import {
   Typography,
   TypographyColor,
@@ -58,9 +58,9 @@ const DigestPostContentRaw = ({
   isPostPage,
   shouldTrackView = true,
 }: PostContentProps): ReactElement | null => {
-  const { user, isLoggedIn } = useAuthContext();
+  const { user, isLoggedIn, isTokenValid } = useAuthContext();
   const { isPlus } = usePlusSubscription();
-  const { subject } = useToastNotification();
+  const subject = useToastSubject();
   const settingsContext = useSettingsContext();
   // ensure digest feed renders list mode
   const digestSettings = useMemo(
@@ -89,12 +89,12 @@ const DigestPostContentRaw = ({
   const onSendViewPost = useViewPost();
 
   useEffect(() => {
-    if (!shouldTrackView || !post?.id || !user?.id) {
+    if (!shouldTrackView || !post?.id || !user?.id || !isTokenValid) {
       return;
     }
 
     onSendViewPost(post.id);
-  }, [post?.id, onSendViewPost, user?.id, shouldTrackView]);
+  }, [post?.id, onSendViewPost, user?.id, shouldTrackView, isTokenValid]);
 
   const feedQueryKey = generateQueryKey(RequestKey.FeedByIds, user, post?.id);
 

@@ -3,9 +3,11 @@ import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { useQuery } from '@tanstack/react-query';
 import { useRouter } from 'next/router';
-import type { UserLeaderboard } from '@dailydotdev/shared/src/components/cards/Leaderboard';
 import { gqlClient } from '@dailydotdev/shared/src/graphql/common';
-import type { QuestCompletionStats } from '@dailydotdev/shared/src/graphql/leaderboard';
+import type {
+  QuestCompletionStats,
+  UserLeaderboard,
+} from '@dailydotdev/shared/src/graphql/leaderboard';
 import {
   HIGHEST_LEVEL_QUERY,
   MOST_QUESTS_COMPLETED_QUERY,
@@ -14,7 +16,6 @@ import {
 import { useAuthContext } from '@dailydotdev/shared/src/contexts/AuthContext';
 import { useSettingsContext } from '@dailydotdev/shared/src/contexts/SettingsContext';
 import { useProfileAchievements } from '@dailydotdev/shared/src/hooks/profile/useProfileAchievements';
-import { useTrackedAchievement } from '@dailydotdev/shared/src/hooks/profile/useTrackedAchievement';
 import { useClaimQuestReward } from '@dailydotdev/shared/src/hooks/useClaimQuestReward';
 import { useConditionalFeature } from '@dailydotdev/shared/src/hooks/useConditionalFeature';
 import { useHasAccessToCores } from '@dailydotdev/shared/src/hooks/useCoresFeature';
@@ -61,23 +62,21 @@ jest.mock('@dailydotdev/shared/src/contexts/SettingsContext', () => {
     '@dailydotdev/shared/src/contexts/SettingsContext',
   );
 
-  return {
-    ...actual,
-    useSettingsContext: jest.fn(),
-  };
+  // Copy the export getters instead of spreading them: a spread reads every
+  // export while the module may still be mid-evaluation in an import cycle.
+  return Object.defineProperties(
+    {},
+    {
+      ...Object.getOwnPropertyDescriptors(actual),
+      useSettingsContext: { value: jest.fn(), enumerable: true },
+    },
+  );
 });
 
 jest.mock(
   '@dailydotdev/shared/src/hooks/profile/useProfileAchievements',
   () => ({
     useProfileAchievements: jest.fn(),
-  }),
-);
-
-jest.mock(
-  '@dailydotdev/shared/src/hooks/profile/useTrackedAchievement',
-  () => ({
-    useTrackedAchievement: jest.fn(),
   }),
 );
 
@@ -119,7 +118,6 @@ const mockUseQuery = useQuery as jest.Mock;
 const mockUseAuthContext = useAuthContext as jest.Mock;
 const mockUseSettingsContext = useSettingsContext as jest.Mock;
 const mockUseProfileAchievements = useProfileAchievements as jest.Mock;
-const mockUseTrackedAchievement = useTrackedAchievement as jest.Mock;
 const mockUseClaimQuestReward = useClaimQuestReward as jest.Mock;
 const mockUseConditionalFeature = useConditionalFeature as jest.Mock;
 const mockUseHasAccessToCores = useHasAccessToCores as jest.Mock;
@@ -264,14 +262,6 @@ describe('game center client gating', () => {
       unlockedCount: 0,
       totalCount: 0,
       isPending: false,
-    });
-    mockUseTrackedAchievement.mockReturnValue({
-      trackedAchievement: null,
-      isPending: false,
-      isTrackPending: false,
-      isUntrackPending: false,
-      trackAchievement: jest.fn(),
-      untrackAchievement: jest.fn(),
     });
     mockUseClaimQuestReward.mockReturnValue({
       mutate: jest.fn(),

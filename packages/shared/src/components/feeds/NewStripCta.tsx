@@ -33,13 +33,14 @@ export const NewStripCta = ({
     <Tooltip content="Learn how to customize and more!">
       <a
         href={chipsDocs}
+        aria-label="Want chips? Learn how to customize and more!"
         target="_blank"
         rel="noopener noreferrer"
         onClick={() => {
           completeAction(ActionType.ClickedNewStripCta);
         }}
         className={classNames(
-          'shadow-md inline-flex shrink-0 items-center bg-gradient-to-r from-accent-cabbage-default to-accent-onion-default font-bold text-white typo-callout',
+          'inline-flex shrink-0 items-center bg-gradient-to-r from-accent-cabbage-default to-accent-onion-default font-bold text-white typo-callout',
           className,
         )}
       >

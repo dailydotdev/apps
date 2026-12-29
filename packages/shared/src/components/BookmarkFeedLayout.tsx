@@ -31,8 +31,7 @@ import BookmarkEmptyScreen from './BookmarkEmptyScreen';
 import { Button, ButtonSize, ButtonVariant } from './buttons/Button';
 import { ShareIcon, SortIcon, StarIcon } from './icons';
 import Link from './utilities/Link';
-import { useFeature } from './GrowthBookProvider';
-import { featureWeeklyPicks } from '../lib/featureManagement';
+import { myCurrentPicksQueryOptions } from '../graphql/picks';
 import { IconSize } from './Icon';
 import {
   findIndexOfPostInData,
@@ -41,7 +40,7 @@ import {
   RequestKey,
   updatePostCache,
 } from '../lib/query';
-import { LogEvent, Origin, TargetType } from '../lib/log';
+import { LogEvent, Origin } from '../lib/log';
 import { SearchProviderEnum } from '../graphql/search';
 import { getPostPath } from '../lib/links';
 import { defaultSearchDebounceMs } from '../lib/func';
@@ -54,9 +53,9 @@ import useFeedInfiniteScroll, {
   InfiniteScrollScreenOffset,
 } from '../hooks/feed/useFeedInfiniteScroll';
 import useDebounceFn from '../hooks/useDebounceFn';
+import { useStableCallback } from '../hooks/useStableCallback';
 import { useBookmarkPost } from '../hooks/useBookmarkPost';
 import { useBookmarkFolderList } from '../hooks/bookmark';
-import usePlusEntry from '../hooks/usePlusEntry';
 import usePersistentContext from '../hooks/usePersistentContext';
 import { useTrackQuestClientEvent } from '../hooks/useTrackQuestClientEvent';
 import { useIsPhone, useViewSizeClient, ViewSize } from '../hooks/useViewSize';
@@ -70,18 +69,23 @@ import { Dropdown } from './fields/Dropdown';
 import {
   archivedBookmarksQueryOptions,
   bookmarkFacetsQueryOptions,
+  bookmarksCountQueryOptions,
 } from '../graphql/bookmarks';
 import type { BookmarkFolder } from '../graphql/bookmarks';
 import { BookmarkFilters } from './bookmark/BookmarkFilters';
 import { BookmarkRow } from './bookmark/BookmarkRow';
 import { BookmarkFolderContextMenu } from './bookmark/BookmarkFolderContextMenu';
+import {
+  BookmarksContextMenu,
+  useUnbookmarkAllOption,
+} from './bookmark/BookmarksContextMenu';
 import { PostPane } from './post/PostPane';
 import { BookmarkPaneSheet } from './bookmark/BookmarkPaneSheet';
-import PlusMobileEntryBanner from './marketing/banners/PlusMobileEntryBanner';
 import { DigestBookmarkBanner } from './marketing/banners/DigestBookmarkBanner';
 import { BookmarkFoldersStrip } from './plus/BookmarkFoldersStrip';
 import {
   Typography,
+  TypographyColor,
   TypographyTag,
   TypographyType,
 } from './typography/Typography';
@@ -142,7 +146,11 @@ export default function BookmarkFeedLayout({
   const { folders: bookmarkFolders } = useBookmarkFolderList();
   const bookmarkPath = (router.asPath ?? router.pathname ?? '').split('?')[0];
   const { user } = useContext(AuthContext);
-  const isWeeklyPicksEnabled = useFeature(featureWeeklyPicks);
+  // Someone who created picks from a shared link needs a way back to edit
+  // them this week.
+  const { data: currentPicks } = useQuery(myCurrentPicksQueryOptions(user));
+  const showPicksButton = !!user && !!currentPicks;
+  const picksLabel = "Edit this week's picks";
   const { logEvent } = useLogContext();
   const isPhone = useIsPhone();
   const isLaptop = useViewSizeClient(ViewSize.Laptop);
@@ -161,7 +169,7 @@ export default function BookmarkFeedLayout({
   // The selected post stays in the pane while a search or filter leaves it
   // out of the list, until another row is picked.
   const [selectedPost, setSelectedPost] = useState<Post>();
-  const currentRef = useRef<Post>();
+  const currentRef = useRef<Post>(undefined);
   const listRef = useRef<HTMLElement | null>(null);
   // The column scrolls on its own on a laptop, so the next page has to be
   // watched against it, and a ref alone would not re-run the observer
@@ -201,6 +209,20 @@ export default function BookmarkFeedLayout({
       reminderOnly: !!isReminderOnly,
     }),
     enabled: !!user && canFilter,
+  });
+  // Counts with the view's filters and search, so the count and "Unbookmark
+  // all" cover exactly the posts listed
+  const bookmarksScope = {
+    listId,
+    status,
+    reminderOnly: !!isReminderOnly,
+    tags: activeTags,
+    sources: activeSources,
+    query: searchQuery,
+  };
+  const { data: count } = useQuery({
+    ...bookmarksCountQueryOptions({ user, ...bookmarksScope }),
+    enabled: !!user,
   });
 
   // Filters belong to one view: moving to another folder starts clean
@@ -419,6 +441,11 @@ export default function BookmarkFeedLayout({
       ),
     [items],
   );
+  const unbookmarkAllOption = useUnbookmarkAllOption({
+    ...bookmarksScope,
+    count,
+    posts,
+  });
   // Archived bookmarks leave All, so an empty All may still have some
   const { data: archivedData, isLoading: isLoadingArchived } = useQuery({
     ...archivedBookmarksQueryOptions({
@@ -448,24 +475,22 @@ export default function BookmarkFeedLayout({
     },
     [client, feedQueryKey],
   );
-  const onRemovePost = useCallback(
-    (index: number) => {
-      const item = items[index];
-      if (item?.type === FeedItemType.Post) {
-        removePost(item.page, item.index);
-      }
-    },
-    [items, removePost],
-  );
+  const onRemovePost = useStableCallback((index: number) => {
+    const item = items[index];
+    if (item?.type === FeedItemType.Post) {
+      removePost(item.page, item.index);
+    }
+  });
+  const getItems = useStableCallback(() => items);
   const feedContextValue = useMemo(
     () => ({
       queryKey: feedQueryKey,
-      items,
+      getItems,
       logOpts: { columns: 1 },
       origin: Origin.Bookmarks,
       onRemovePost,
     }),
-    [feedQueryKey, items, onRemovePost],
+    [feedQueryKey, getItems, onRemovePost],
   );
 
   const { toggleBookmark } = useBookmarkPost({
@@ -625,8 +650,6 @@ export default function BookmarkFeedLayout({
     }
   };
 
-  const { plusEntryBookmark } = usePlusEntry();
-
   if (!isHydrated) {
     return null;
   }
@@ -670,29 +693,39 @@ export default function BookmarkFeedLayout({
       variant={isPhone ? ButtonVariant.Tertiary : ButtonVariant.Float}
     />
   );
-  const picksButton = !!user && isWeeklyPicksEnabled && (
+  const picksButton = showPicksButton && (
     <Link href={`${webappUrl}picks/new?origin=bookmarks`} passHref>
       <Button
         tag="a"
-        aria-label="Make your picks"
+        aria-label={picksLabel}
         size={ButtonSize.Small}
         variant={isPhone ? ButtonVariant.Tertiary : ButtonVariant.Secondary}
         icon={
           isPhone ? <StarIcon size={IconSize.Small} aria-hidden /> : undefined
         }
       >
-        {isPhone ? undefined : 'Make your picks'}
+        {isPhone ? undefined : picksLabel}
       </Button>
     </Link>
   );
-  const folderMenu = folder && !isReminderOnly && (
+  const menuButtonProps = {
+    className: blockButtonClassName ?? 'flex',
+    size: ButtonSize.Small,
+    variant: isPhone ? ButtonVariant.Tertiary : ButtonVariant.Float,
+  };
+  const bookmarkOptions = unbookmarkAllOption ? [unbookmarkAllOption] : [];
+  const isFolderMenu = !!folder && !isReminderOnly;
+  const folderMenu = isFolderMenu && (
     <BookmarkFolderContextMenu
       folder={folder}
-      buttonProps={{
-        className: blockButtonClassName ?? 'flex',
-        size: ButtonSize.Small,
-        variant: isPhone ? ButtonVariant.Tertiary : ButtonVariant.Float,
-      }}
+      buttonProps={menuButtonProps}
+      bookmarkOptions={bookmarkOptions}
+    />
+  );
+  const bookmarksMenu = !isFolderMenu && bookmarkOptions.length > 0 && (
+    <BookmarksContextMenu
+      options={bookmarkOptions}
+      buttonProps={menuButtonProps}
     />
   );
   const actions = (
@@ -701,6 +734,7 @@ export default function BookmarkFeedLayout({
       {sortDropdown}
       {shareButton}
       {folderMenu}
+      {bookmarksMenu}
     </>
   );
 
@@ -747,17 +781,19 @@ export default function BookmarkFeedLayout({
         shouldShowLabel
         activePage=""
       />
-      {plusEntryBookmark && (
-        <PlusMobileEntryBanner
-          arrow
-          targetType={TargetType.PlusEntryBookmarkTab}
-          {...plusEntryBookmark}
-        />
-      )}
     </div>
   );
 
   const isEmptyList = !isLoading && posts.length === 0;
+  const countLabel = count !== undefined && (
+    <Typography
+      type={TypographyType.Callout}
+      color={TypographyColor.Tertiary}
+      className="shrink-0"
+    >
+      {count === 1 ? '1 post' : `${count} posts`}
+    </Typography>
+  );
 
   if (isEmptyList && !isFiltered && emptyFeed && !hasArchived) {
     return (
@@ -779,7 +815,7 @@ export default function BookmarkFeedLayout({
             {!isPhone && actions}
           </div>
           {/* Digest upsell only shown when bookmarks are empty to engage new/inactive users */}
-          {!plusEntryBookmark && <DigestBookmarkBanner />}
+          <DigestBookmarkBanner />
           {isReminderOnly ? (
             <BookmarkEmptyScreen
               image={cloudinaryCharmReadLater}
@@ -884,7 +920,7 @@ export default function BookmarkFeedLayout({
         aria-busy={isLoading}
         data-testid="bookmarks-container"
       >
-        {!plusEntryBookmark && !isSearchResults && !isFolderPage && (
+        {!isSearchResults && !isFolderPage && (
           <div className="px-4 pt-4 tablet:px-6 laptop:px-4">
             <BookmarkFoldersStrip feedQueryKey={feedQueryKey} />
           </div>
@@ -895,15 +931,18 @@ export default function BookmarkFeedLayout({
               {!isPhone && (
                 <>
                   <div className="flex items-center gap-2">
-                    <Typography
-                      bold
-                      type={TypographyType.Title3}
-                      tag={TypographyTag.H1}
-                      truncate
-                      className="min-w-0 flex-1"
-                    >
-                      {title}
-                    </Typography>
+                    <div className="flex min-w-0 flex-1 items-baseline gap-2">
+                      <Typography
+                        bold
+                        type={TypographyType.Title3}
+                        tag={TypographyTag.H1}
+                        truncate
+                        className="min-w-0"
+                      >
+                        {title}
+                      </Typography>
+                      {countLabel}
+                    </div>
                     {actions}
                   </div>
                   <SearchField

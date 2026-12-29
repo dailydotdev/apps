@@ -1,5 +1,5 @@
 import React from 'react';
-import { render, screen } from '@testing-library/react';
+import { act, fireEvent, render, screen } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { Tooltip } from './Tooltip';
 import type { TooltipProps } from './Tooltip';
@@ -67,5 +67,77 @@ describe('Tooltip', () => {
     const { baseElement } = renderTooltip({ visible: false });
     expect(screen.getByRole('button', { name: 'trigger' })).toBeInTheDocument();
     expect(baseElement.querySelector('.TooltipArrow')).toBeNull();
+  });
+
+  describe('opening', () => {
+    const getTrigger = () => screen.getByRole('button');
+    const wait = (ms: number) => act(() => jest.advanceTimersByTime(ms));
+
+    beforeEach(() => {
+      jest.useFakeTimers();
+    });
+
+    afterEach(() => {
+      jest.useRealTimers();
+    });
+
+    it('opens on the first hover once the delay passes', () => {
+      renderTooltip({ open: undefined });
+      expect(getTrigger()).toHaveAttribute('data-state', 'closed');
+
+      fireEvent.pointerMove(getTrigger(), { pointerType: 'mouse' });
+      wait(199);
+      expect(screen.queryByRole('tooltip')).not.toBeInTheDocument();
+
+      wait(1);
+      expect(screen.getByRole('tooltip')).toHaveTextContent('Saved to library');
+      expect(getTrigger()).toHaveAttribute('data-state', 'delayed-open');
+      expect(getTrigger()).toHaveAttribute(
+        'aria-describedby',
+        screen.getByRole('tooltip').id,
+      );
+    });
+
+    it('stays closed when the pointer leaves before the delay', () => {
+      renderTooltip({ open: undefined });
+
+      act(() => {
+        fireEvent.pointerMove(getTrigger(), { pointerType: 'mouse' });
+        fireEvent.pointerLeave(getTrigger());
+      });
+      wait(1000);
+
+      expect(screen.queryByRole('tooltip')).not.toBeInTheDocument();
+    });
+
+    it('opens at once on keyboard focus and closes on blur', () => {
+      renderTooltip({ open: undefined });
+
+      fireEvent.focus(getTrigger());
+      expect(screen.getByRole('tooltip')).toBeInTheDocument();
+
+      fireEvent.blur(getTrigger());
+      expect(screen.queryByRole('tooltip')).not.toBeInTheDocument();
+    });
+
+    it('does not open from the focus of a press', () => {
+      renderTooltip({ open: undefined });
+
+      fireEvent.pointerDown(getTrigger());
+      fireEvent.focus(getTrigger());
+
+      expect(screen.queryByRole('tooltip')).not.toBeInTheDocument();
+    });
+
+    it('opens on a tap only with enableMobileClick', () => {
+      const { unmount } = renderTooltip({ open: undefined });
+      fireEvent.click(getTrigger());
+      expect(screen.queryByRole('tooltip')).not.toBeInTheDocument();
+      unmount();
+
+      renderTooltip({ open: undefined, enableMobileClick: true });
+      fireEvent.click(getTrigger());
+      expect(screen.getByRole('tooltip')).toBeInTheDocument();
+    });
   });
 });

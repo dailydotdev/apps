@@ -24,14 +24,12 @@ export enum MarketingCtaVariant {
   Popover = 'popover',
   PopoverSmall = 'popover_small',
   Plus = 'plus',
-  PlusCard = 'plus_card',
-  PlusForYouTab = 'plus_for_you_tab',
-  PlusBookmarkTab = 'plus_bookmark_tab',
-  PlusAnnouncementBar = 'plus_announcement_bar',
   FeedBanner = 'feed_banner',
   YearInReview = 'year_in_review',
   HelpGuide = 'help_guide',
   Video = 'video',
+  AppStoreReview = 'app_store_review',
+  AppStoreReviewPlus = 'app_store_review_plus',
 }
 
 interface MarketingCtaTargets {

@@ -1,8 +1,8 @@
 import classNames from 'classnames';
-import type { ReactElement } from 'react';
+import type { ReactElement, RefObject } from 'react';
 import React, { useRef } from 'react';
 import Link from '../../utilities/Link';
-import { ToastSubject, useToastNotification } from '../../../hooks';
+import { ToastSubject, useToastSubject } from '../../../hooks';
 import PostContentContainer from '../PostContentContainer';
 import usePostContent from '../../../hooks/usePostContent';
 import { BasePostContent } from '../BasePostContent';
@@ -13,7 +13,7 @@ import { ParagraphSnapshotButtons } from '../../../features/snapshot/ParagraphSn
 import { SelectionSnapshotBar } from '../../../features/snapshot/SelectionSnapshotBar';
 import { CollectionPostWidgets } from './CollectionPostWidgets';
 import type { PostContentProps, PostNavigationProps } from '../common';
-import { PostContainer, getPostWidgetsClassName } from '../common';
+import { PostContainer } from '../common';
 import { Pill } from '../../Pill';
 import { CollectionsIntro } from '../widgets';
 import { webappUrl } from '../../../lib/constants';
@@ -53,10 +53,9 @@ export const CollectionPostContentRaw = ({
   backToSquad,
   isBannerVisible,
   isPostPage,
-  belowComments,
   shouldTrackView,
 }: CollectionPostContentRawProps): ReactElement => {
-  const { subject } = useToastNotification();
+  const subject = useToastSubject();
   const engagementActions = usePostContent({
     origin,
     post,
@@ -119,7 +118,10 @@ export const CollectionPostContentRaw = ({
         className={classNames('relative', className?.content)}
         data-testid="postContainer"
       >
-        <SelectionSnapshotBar containerRef={postContainerRef} post={post} />
+        <SelectionSnapshotBar
+          containerRef={postContainerRef as RefObject<HTMLElement>}
+          post={post}
+        />
         <BasePostContent
           className={{
             ...className,
@@ -133,7 +135,6 @@ export const CollectionPostContentRaw = ({
             },
           }}
           isPostPage={isPostPage}
-          belowComments={belowComments}
           isFallback={isFallback}
           customNavigation={customNavigation}
           shouldOnboardAuthor={shouldOnboardAuthor}
@@ -203,7 +204,7 @@ export const CollectionPostContentRaw = ({
       <CollectionPostWidgets
         onCopyPostLink={onCopyPostLink}
         post={post}
-        className={getPostWidgetsClassName('pb-8 pt-6', !!belowComments)}
+        className="pb-8 pt-6"
         onClose={onClose}
         origin={origin}
       />

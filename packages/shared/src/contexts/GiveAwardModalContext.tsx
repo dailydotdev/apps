@@ -76,10 +76,15 @@ const AwardTypeToTrackingEvent: Record<
 
 export const maxNoteLength = 400;
 
+const reducedMotionQueries = ['(prefers-reduced-motion)'];
+const reducedMotionValues = [true];
+
 export type AwardEntity = {
   id: string;
   receiver: Pick<PublicProfile, 'id' | 'name' | 'username' | 'image'>;
   numAwards?: number;
+  /** The entity's own page, when the receiver's profile isn't it */
+  permalink?: string;
 };
 
 export type GiveAwardModalContextData = {
@@ -134,8 +139,8 @@ export const GiveAwardModalContextProvider = ({
   );
 
   const prefersReducedMotion = useMedia(
-    ['(prefers-reduced-motion)'],
-    [true],
+    reducedMotionQueries,
+    reducedMotionValues,
     false,
     false,
   );
@@ -178,8 +183,15 @@ export const GiveAwardModalContextProvider = ({
             origin: Origin.Award,
           });
 
-          if (post?.id) {
-            searchParams.append('next', `/posts/${post.id}`);
+          const next = post?.id
+            ? `/posts/${post.id}`
+            : (entity.permalink ??
+              (type === 'USER'
+                ? `/${entity.receiver.username || entity.receiver.id}`
+                : undefined));
+
+          if (next) {
+            searchParams.append('next', next);
           }
 
           router?.replace(

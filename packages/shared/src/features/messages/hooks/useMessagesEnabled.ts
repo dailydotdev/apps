@@ -1,40 +1,32 @@
 import { useEffect } from 'react';
 import { useAuthContext } from '../../../contexts/AuthContext';
-import { useConditionalFeature } from '../../../hooks/useConditionalFeature';
-import { featureDirectMessages } from '../../../lib/featureManagement';
+import { clearSavedScreen } from '../savedScreen';
 import { closeDmTransports, isDmAvailable } from '../transport';
 
 type UseMessagesEnabled = {
   isEnabled: boolean;
-  // Signed in but outside the flag: pages redirect, an anonymous visitor gets
-  // the sign-in wall instead since they were never evaluated.
+  // Signed in on a build without chat configured: pages redirect, an
+  // anonymous visitor gets the sign-in wall instead.
   isGatedOut: boolean;
 };
 
 export const useMessagesEnabled = (): UseMessagesEnabled => {
-  const { user, isAuthReady } = useAuthContext();
-  const isLoggedIn = isAuthReady && !!user;
-  const { value: isFlagOn, isLoading } = useConditionalFeature({
-    feature: featureDirectMessages,
-    // Evaluating enrolls, so neither an anonymous visitor nor a surface that
-    // has no chat configured may be measured.
-    shouldEvaluate: isLoggedIn && isDmAvailable,
-  });
-  const isEnabled = isLoggedIn && isDmAvailable && isFlagOn;
+  const { user, isAuthReady, isAuthReadyOrCached } = useAuthContext();
+  // A session still valid from the last visit is enough to open messages, so
+  // the saved inbox doesn't wait for boot.
+  const isEnabled = isAuthReadyOrCached && !!user && isDmAvailable;
 
   // Every surface that can open a chat session renders this hook, so logging
   // out here ends the session instead of leaving the socket up.
   useEffect(() => {
     if (isAuthReady && !user) {
       closeDmTransports();
+      clearSavedScreen();
     }
   }, [isAuthReady, user]);
 
   return {
     isEnabled,
-    // While GrowthBook is still answering the default is control, so
-    // redirecting then would bounce users who are in the rollout.
-    // A build without chat never evaluates, so it never stops "loading".
-    isGatedOut: isLoggedIn && (!isDmAvailable || (!isLoading && !isFlagOn)),
+    isGatedOut: isAuthReady && !!user && !isDmAvailable,
   };
 };

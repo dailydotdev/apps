@@ -9,8 +9,6 @@ export type Shortcut = {
   iconUrl?: string;
 };
 
-export type ImportSource = 'topSites' | 'bookmarks';
-
 // 'auto' mirrors Chrome's default new tab: live top-sites from the browser,
 // read-only. 'manual' is the curated list the user pins and edits.
 export type ShortcutsMode = 'auto' | 'manual';

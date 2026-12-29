@@ -5,6 +5,7 @@ const FilemanagerPlugin = require('filemanager-webpack-plugin');
 const WextManifestWebpackPlugin = require('wext-manifest-webpack-plugin');
 const dotenv = require('dotenv');
 const fs = require('fs');
+const { buildIconSprite } = require('@dailydotdev/shared/iconSprite');
 const { version } = require('./package.json');
 
 const viewsPath = path.join(__dirname, 'views');
@@ -12,6 +13,8 @@ const sourcePath = path.join(__dirname, 'src');
 const destPath = path.join(__dirname, 'dist');
 const nodeEnv = process.env.NODE_ENV || 'development';
 const targetBrowser = process.env.TARGET_BROWSER;
+const iconSpritePath = 'assets/icons.svg';
+const iconSprite = buildIconSprite();
 
 const getExtensionFileType = (browser) => {
   if (browser === 'opera') {
@@ -64,7 +67,7 @@ const baseConfig = {
         exclude: /node_modules(\/|\\)(?!@dailydotdev)/,
         use: [
           {
-            loader: '@svgr/webpack',
+            loader: require.resolve('@dailydotdev/shared/iconSpriteLoader'),
             options: {
               icon: true,
               svgo: true,
@@ -148,6 +151,9 @@ const baseConfig = {
     new rspack.EnvironmentPlugin(['NODE_ENV', 'TARGET_BROWSER']),
     new rspack.DefinePlugin({
       'process.env.CURRENT_VERSION': `'${version}'`,
+      'process.env.ICON_SPRITE_URL': JSON.stringify(
+        `/${iconSpritePath}?v=${iconSprite.version}`,
+      ),
       ...Object.fromEntries(
         Object.entries(
           dotenv.config({
@@ -187,6 +193,43 @@ const baseConfig = {
     new rspack.CopyRspackPlugin({
       patterns: [{ from: 'public', to: '.' }],
     }),
+    {
+      apply(compiler) {
+        compiler.hooks.thisCompilation.tap('IconSprite', (compilation) => {
+          compilation.hooks.processAssets.tap(
+            {
+              name: 'IconSprite',
+              stage: rspack.Compilation.PROCESS_ASSETS_STAGE_ADDITIONAL,
+            },
+            () => {
+              compilation.emitAsset(
+                iconSpritePath,
+                new rspack.sources.RawSource(iconSprite.svg),
+              );
+            },
+          );
+
+          // Puts the sprite's symbols in the new tab, so SpriteIcon references
+          // them by id instead of the external sprite.
+          rspack.HtmlRspackPlugin.getCompilationHooks(
+            compilation,
+          ).beforeEmit.tap('IconSprite', (data) => {
+            if (data.outputName !== 'index.html') {
+              return data;
+            }
+
+            return {
+              ...data,
+              html: data.html.replace(
+                /<body[^>]*>/,
+                (body) =>
+                  `${body}<div hidden data-icon-sprite>${iconSprite.svg}</div>`,
+              ),
+            };
+          });
+        });
+      },
+    },
   ],
 
   optimization: process.env.NODE_ENV === 'production' ? {} : {},

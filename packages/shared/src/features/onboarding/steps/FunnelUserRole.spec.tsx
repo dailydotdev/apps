@@ -15,10 +15,13 @@ const updateUserProfile = jest.fn((params: UpdateProfileParameters) =>
 );
 const onTransition = jest.fn();
 
-const renderStep = (user: Record<string, unknown> = {}) => {
+const mockUser = (user: Record<string, unknown> = {}) =>
   (useAuthContext as jest.Mock).mockReturnValue({
     user: { id: 'u1', name: 'Ido', ...user },
   });
+
+const renderStep = (user: Record<string, unknown> = {}) => {
+  mockUser(user);
 
   const step = {
     id: 'user-role',
@@ -29,7 +32,7 @@ const renderStep = (user: Record<string, unknown> = {}) => {
     onTransition,
   } as unknown as FunnelStepUserRole;
 
-  return render(<FunnelUserRole {...step} />);
+  return { ...render(<FunnelUserRole {...step} />), step };
 };
 
 const pick = (name: string) =>
@@ -89,6 +92,23 @@ describe('FunnelUserRole', () => {
     pick('Designer');
     next();
 
+    expect(onTransition).toHaveBeenCalledWith({
+      type: FunnelStepTransitionType.Complete,
+      details: { role: 'Designer' },
+    });
+  });
+
+  it('should keep the saved role picked when the user comes back to it', () => {
+    const { rerender, step } = renderStep();
+    rerender(<FunnelUserRole {...step} isActive={false} />);
+
+    mockUser({ title: 'Designer' });
+    rerender(<FunnelUserRole {...step} isActive />);
+
+    expect(screen.getByRole('checkbox', { name: 'Designer' })).toBeChecked();
+    next();
+
+    expect(updateUserProfile).not.toHaveBeenCalled();
     expect(onTransition).toHaveBeenCalledWith({
       type: FunnelStepTransitionType.Complete,
       details: { role: 'Designer' },

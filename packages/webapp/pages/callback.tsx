@@ -19,6 +19,10 @@ import {
   AUTH_REDIRECT_KEY,
   shouldRedirectAuth,
 } from '@dailydotdev/shared/src/features/onboarding/shared';
+import { AUTH_RETURN_PATH_KEY } from '@dailydotdev/shared/src/features/onboarding/lib/utils';
+import { getSocialAuthErrorMessage } from '@dailydotdev/shared/src/components/auth/socialAuth';
+import { Button } from '@dailydotdev/shared/src/components/buttons/Button';
+import { ButtonVariant } from '@dailydotdev/shared/src/components/buttons/common';
 import { noindexSeoProps } from '../next-seo';
 
 const seo: NextSeoProps = { ...noindexSeoProps };
@@ -26,7 +30,6 @@ const seo: NextSeoProps = { ...noindexSeoProps };
 const DEFAULT_ERROR_MESSAGE = 'Please go back and try again.';
 
 const errorMessages: Record<string, string> = {
-  access_denied: 'The sign-in was canceled. Please go back and try again.',
   client_disabled:
     'This app has been disabled and can no longer connect to daily.dev.',
   invalid_client:
@@ -48,19 +51,29 @@ const checkShouldSendBroadcast = () => {
   return conditions.some(Boolean);
 };
 
-const handleRedirectAuth = (params: URLSearchParams) => {
+const handleRedirectAuth = (params: URLSearchParams): boolean => {
   const href = window.sessionStorage.getItem(AUTH_REDIRECT_KEY);
 
-  if (href) {
-    const [redirect, hrefParams] = href.split('?');
-    const redirectParams = new URLSearchParams(hrefParams);
-
-    Object.entries(redirectParams).forEach(([key, value]) =>
-      params.set(key, value),
-    );
-
-    window.location.replace(`${redirect}?${params}`);
+  if (!href) {
+    return false;
   }
+
+  const [redirect, hrefParams] = href.split('?');
+  const redirectParams = new URLSearchParams(hrefParams);
+
+  Object.entries(redirectParams).forEach(([key, value]) =>
+    params.set(key, value),
+  );
+
+  window.location.replace(`${redirect}?${params}`);
+  return true;
+};
+
+const getAuthReturnPath = (): string => {
+  const path = window.sessionStorage.getItem(AUTH_RETURN_PATH_KEY);
+  window.sessionStorage.removeItem(AUTH_RETURN_PATH_KEY);
+
+  return path?.startsWith('/') && !path.startsWith('//') ? path : '/onboarding';
 };
 
 function CallbackPage(): ReactElement | null {
@@ -84,8 +97,7 @@ function CallbackPage(): ReactElement | null {
         return;
       }
 
-      if (shouldRedirectAuth()) {
-        handleRedirectAuth(urlSearchParams);
+      if (shouldRedirectAuth() && handleRedirectAuth(urlSearchParams)) {
         return;
       }
 
@@ -114,7 +126,7 @@ function CallbackPage(): ReactElement | null {
       }
 
       setTimeout(() => {
-        window.location.replace('/onboarding');
+        window.location.replace(getAuthReturnPath());
       }, 300);
     } catch (err) {
       const url = `${process.env.NEXT_PUBLIC_WEBAPP_URL}?${search}`;
@@ -143,7 +155,8 @@ function CallbackPage(): ReactElement | null {
           type={TypographyType.Callout}
           color={TypographyColor.Secondary}
         >
-          {errorMessages[errorCode] ?? DEFAULT_ERROR_MESSAGE}
+          {errorMessages[errorCode] ??
+            getSocialAuthErrorMessage(errorCode, DEFAULT_ERROR_MESSAGE)}
         </Typography>
         {errorCode && (
           <Typography
@@ -153,6 +166,13 @@ function CallbackPage(): ReactElement | null {
             Error code: {errorCode}
           </Typography>
         )}
+        <Button
+          className="self-start"
+          variant={ButtonVariant.Primary}
+          onClick={() => window.location.replace(getAuthReturnPath())}
+        >
+          Back to daily.dev
+        </Button>
       </div>
     </main>
   );

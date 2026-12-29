@@ -138,7 +138,7 @@ export const Anatomy: Story = {
             },
             {
               label: 'Expired',
-              note: 'kept as a record, greyed',
+              note: 'kept as a record, grayed',
               state: RewardCardState.Expired,
             },
             {
@@ -181,7 +181,7 @@ export const Anatomy: Story = {
       </Section>
 
       <Section
-        title="The catalogue"
+        title="The catalog"
         description="Every partner writes its own offer, so the same component has to carry a price cut, a free trial, months of a plan and money off rides without any of them looking templated."
       >
         <div className="grid gap-6 tablet:grid-cols-2 laptop:grid-cols-4">

@@ -84,7 +84,7 @@ export const Decisions: Story = {
               'Single-line rows, small Claim on each, disclosure once underneath. Not one big card.',
             ],
             [
-              <strong key="d">The partner catalogue, verbatim</strong>,
+              <strong key="d">The partner catalog, verbatim</strong>,
               'Disney+, Hulu, Notion, Apple Music and the rest, each with its own logo and its own offer sentence. Nothing templated.',
             ],
             [
@@ -414,7 +414,7 @@ export const BrokenStreak: Story = {
         </p>
         <p>
           Restore stays the primary action while it is available. Once the window
-          closes the popup does not grey a dead button out, it changes what it
+          closes the popup does not gray a dead button out, it changes what it
           offers: start again.
         </p>
       </PageHeader>
@@ -484,7 +484,7 @@ export const Mobile: Story = {
         <p>
           Each popup below is the identical component from the sections above,
           given 384px instead of 832. Under 44rem of width the container query
-          turns the two columns into one, centres the celebration panel, drops
+          turns the two columns into one, centers the celebration panel, drops
           the week strip and swaps the decline for a full-width button, because
           the corner X is out of thumb reach.
         </p>
@@ -664,7 +664,7 @@ export const Strips: Story = {
             than that, it is not a strip, it is the popup.
           </Callout>
           <Callout tone={CalloutTone.Bad} title="Not a banner">
-            No background colour, no icon larger than the text, no two-line copy.
+            No background color, no icon larger than the text, no two-line copy.
             The moment it starts shouting it competes with the thing it sits
             under.
           </Callout>

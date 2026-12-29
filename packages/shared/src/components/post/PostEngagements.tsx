@@ -1,5 +1,5 @@
 import dynamic from 'next/dynamic';
-import type { ReactElement, ReactNode } from 'react';
+import type { ReactElement } from 'react';
 import React, { useEffect, useRef, useState } from 'react';
 import { useAuthContext } from '../../contexts/AuthContext';
 import type { Post } from '../../graphql/posts';
@@ -53,14 +53,8 @@ interface PostEngagementsProps {
   logOrigin: PostOrigin;
   shouldOnboardAuthor?: boolean;
   onCopyLinkClick?: (post?: Post) => void;
-  /** Ad templates break a long thread up — see PostComments. */
-  interleaveEvery?: number;
-  /**
-   * Drops the internal AdAsComment. The programmatic template carries its own
-   * comment-thread units, and two ad systems in one thread double the density.
-   */
+  /** Drops the internal AdAsComment, for the /read template. */
   hideInternalAd?: boolean;
-  renderInterleaved?: (occurrence: number) => ReactNode;
   actionsClassName?: string;
 }
 
@@ -70,8 +64,6 @@ function PostEngagements({
   logOrigin,
   shouldOnboardAuthor,
   hideInternalAd,
-  interleaveEvery,
-  renderInterleaved,
   actionsClassName,
 }: PostEngagementsProps): ReactElement {
   const { completeAction } = useActions();
@@ -201,8 +193,6 @@ function PostEngagements({
         post={post}
         sortBy={sortBy}
         origin={logOrigin}
-        interleaveEvery={interleaveEvery}
-        renderInterleaved={renderInterleaved}
         isComposerOpen={isComposerOpen}
         onShare={(comment) => openShareComment(comment, post)}
         onClickUpvote={(id, count) => onShowUpvoted(id, count, 'comment')}

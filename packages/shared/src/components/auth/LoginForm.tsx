@@ -14,6 +14,10 @@ import { TextField } from '../fields/TextField';
 import { MailIcon } from '../icons';
 import AuthForm from './AuthForm';
 import { AuthActionBar } from './AuthActionBar';
+import {
+  FunnelGlassBar,
+  funnelGlassBarCta,
+} from '../../features/onboarding/shared/FunnelGlassBar';
 import { IconSize } from '../Icon';
 import Alert, { AlertParagraph, AlertType } from '../widgets/Alert';
 import { labels } from '../../lib';
@@ -38,6 +42,7 @@ export interface LoginFormProps {
   isReady: boolean;
   autoFocus?: boolean;
   onSignup: () => void;
+  isStartups?: boolean;
 }
 
 export type LoginHintState = [
@@ -53,6 +58,11 @@ export type LoginFormParams = Pick<
 };
 
 type LoginFieldErrors = Partial<Record<'identifier' | 'password', string>>;
+
+const getStartupsLoginError = (hint: string): string =>
+  hint === labels.auth.error.invalidEmailOrPassword
+    ? "That email and password don't match."
+    : 'Something went wrong on our end. Please try again.';
 
 const getFieldErrors = (
   form: HTMLFormElement,
@@ -87,6 +97,7 @@ function LoginForm({
   isReady,
   autoFocus = true,
   onSignup,
+  isStartups,
 }: LoginFormProps): ReactElement {
   const { logEvent } = useLogContext();
   const turnstileRef = useRef<TurnstileInstance>(null);
@@ -94,6 +105,7 @@ function LoginForm({
   const [turnstileError, setTurnstileError] = useState(false);
   const [isVerifyingTurnstile, setIsVerifyingTurnstile] = useState(false);
   const isTurnstileInteractiveRef = useRef(false);
+  const [isTurnstileInteractive, setIsTurnstileInteractive] = useState(false);
   const [turnstileErrorLoading, setTurnstileErrorLoading] = useState(false);
   const turnstileTheme = useTurnstileTheme();
   const [hasEngaged, setHasEngaged] = useState(false);
@@ -105,6 +117,10 @@ function LoginForm({
   };
   const [fieldErrors, setFieldErrors] = useState<LoginFieldErrors>({});
   const turnstileSiteKey = process.env.NEXT_PUBLIC_TURNSTILE_KEY ?? '';
+  const hintText =
+    hint === labels.auth.error.generic
+      ? 'Something went wrong on our end. Please try again.'
+      : hint;
   const logRef = useRef(logEvent);
   logRef.current = logEvent;
 
@@ -183,6 +199,9 @@ function LoginForm({
             outcome: waitExtra.outcome,
           }),
         });
+        if (!isTurnstileInteractiveRef.current) {
+          turnstileRef.current?.reset();
+        }
         setTurnstileError(true);
         return;
       }
@@ -250,7 +269,10 @@ function LoginForm({
         autoComplete="current-password"
         required
         showStrength={false}
-        hint={fieldErrors.password}
+        hint={
+          fieldErrors.password ??
+          (isStartups && hint ? getStartupsLoginError(hint) : undefined)
+        }
         saveHintSpace
         onChange={() => {
           setFieldErrors(({ identifier }) => ({ identifier }));
@@ -274,10 +296,13 @@ function LoginForm({
           }}
           onBeforeInteractive={() => {
             isTurnstileInteractiveRef.current = true;
+            setIsTurnstileInteractive(true);
           }}
           onAfterInteractive={() => {
             isTurnstileInteractiveRef.current = false;
+            setIsTurnstileInteractive(false);
           }}
+          onSuccess={() => setTurnstileError(false)}
         />
       )}
       {turnstileErrorLoading && hasEngaged && (
@@ -291,16 +316,20 @@ function LoginForm({
         <Alert
           className="mt-3"
           type={AlertType.Error}
-          title="Please complete the security check."
+          title={
+            isTurnstileInteractive
+              ? 'Complete the security check above.'
+              : "Still checking you're human. Try again in a moment."
+          }
         />
       )}
-      {hint && (
+      {hint && !isStartups && (
         <Alert className="mt-3" type={AlertType.Error} flexDirection="flex-row">
           <AlertParagraph className="!mt-0 flex-1">
             {hint === labels.auth.error.invalidEmailOrPassword ? (
               <>
-                The email or password you entered doesn&apos;t match our
-                records. Please try again or{' '}
+                Wrong email or password. Used Google or GitHub before? Sign in
+                with that, or{' '}
                 <ClickableText
                   onClick={onSignup}
                   className="font-bold !text-text-primary underline hover:no-underline"
@@ -309,12 +338,28 @@ function LoginForm({
                 </ClickableText>
               </>
             ) : (
-              'Something went wrong on our end. Please try again.'
+              hintText
             )}
           </AlertParagraph>
         </Alert>
       )}
-      {loginButtonVariant === ButtonVariant.Primary ? (
+      {isStartups && (
+        <div className="mt-2">
+          <FunnelGlassBar>
+            <Button
+              className={funnelGlassBarCta}
+              size={ButtonSize.Medium}
+              variant={ButtonVariant.Primary}
+              type="submit"
+              loading={!isReady || isVerifyingTurnstile}
+              disabled={isLoading || (!!turnstileSiteKey && !turnstileLoaded)}
+            >
+              {loginButton}
+            </Button>
+          </FunnelGlassBar>
+        </div>
+      )}
+      {!isStartups && loginButtonVariant === ButtonVariant.Primary && (
         <AuthActionBar
           aboveFooter={aboveFooter}
           type="submit"
@@ -323,7 +368,8 @@ function LoginForm({
         >
           {loginButton}
         </AuthActionBar>
-      ) : (
+      )}
+      {!isStartups && loginButtonVariant !== ButtonVariant.Primary && (
         <Button
           className="mt-3 w-full"
           size={ButtonSize.Large}
@@ -338,7 +384,12 @@ function LoginForm({
       {onForgotPassword && (
         <ClickableText
           type="button"
-          className={classNames('self-center', aboveFooter && 'mt-4')}
+          inverseUnderline={isStartups}
+          className={
+            isStartups
+              ? 'mt-5 self-start text-text-secondary typo-callout'
+              : classNames('self-center', aboveFooter && 'mt-4')
+          }
           onClick={() => onForgotPassword(innerEmail)}
         >
           Forgot password?

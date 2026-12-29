@@ -130,7 +130,7 @@ const useUserInfoForm = (): UseUserInfoForm => {
       if (dirtyFormRef.current?.hasPendingNavigation()) {
         dirtyFormRef.current.navigateToPending();
       } else {
-        router.push(`/${res.username}`);
+        router.push(`/${res.username || user?.id}`);
       }
     },
 

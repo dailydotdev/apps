@@ -16,11 +16,6 @@ import {
 } from '@dailydotdev/shared/src/lib/query';
 import { FunnelStepBackground } from '@dailydotdev/shared/src/features/onboarding/shared';
 import { FunnelProgressContext } from '@dailydotdev/shared/src/features/onboarding/shared/FunnelStepDots';
-import { PaymentContext } from '@dailydotdev/shared/src/contexts/payment/context';
-import {
-  PlusPriceType,
-  PlusPriceTypeAppsId,
-} from '@dailydotdev/shared/src/lib/featureValues';
 import {
   featureOnboardingChrome,
   OnboardingChromeVariant,
@@ -325,49 +320,6 @@ const previewFeed = {
 
 export const FEED_PREVIEW_HANDLER = graphql.query('FeedPreview', () =>
   HttpResponse.json({ data: { page: previewFeed } }),
-);
-
-/**
- * The Plus step reads the ANNUAL product option (`useFunnelAnnualPricing`);
- * the repo's existing pricing mock only carries `Default` options, so the step
- * fell through to its skeleton. This adds the annual one so the real
- * comparison cards render with the production copy.
- */
-export const PLUS_PRODUCT_OPTIONS = [
-  {
-    priceId: 'pri_annual_mock',
-    price: {
-      amount: 89.88,
-      formatted: '$89.88',
-      monthly: { amount: 7.49, formatted: '$7.49' },
-      daily: { amount: 0.25, formatted: '$0.25' },
-    },
-    currency: { code: 'USD', symbol: '$' },
-    duration: PlusPriceType.Yearly,
-    metadata: {
-      appsId: PlusPriceTypeAppsId.Annual,
-      title: 'Annual',
-      idMap: { paddle: 'pri_annual_mock', ios: 'pri_annual_mock' },
-    },
-  },
-];
-
-export const MockPlusPaymentProvider = ({
-  children,
-}: PropsWithChildren): ReactElement => (
-  <PaymentContext.Provider
-    value={
-      {
-        openCheckout: () => undefined,
-        productOptions: PLUS_PRODUCT_OPTIONS,
-        isPlusAvailable: true,
-        isPricesPending: false,
-        isPaddleReady: true,
-      } as never
-    }
-  >
-    {children}
-  </PaymentContext.Provider>
 );
 
 export const pushNotificationsMock = {

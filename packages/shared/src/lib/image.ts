@@ -219,6 +219,11 @@ export const cloudinaryAuthBannerBackground1920w =
 
 export const cloudinaryAuthBannerBackground1440w =
   'https://media.daily.dev/image/upload/s--lf8LUJjq--/c_auto,g_center,w_1440/f_auto//v1732012913/login-popover-dailydev_mxb7lw';
+export const authBannerArt = {
+  src: cloudinaryAuthBannerBackground,
+  srcSet: `${cloudinaryAuthBannerBackground1440w} 1440w, ${cloudinaryAuthBannerBackground1920w} 1920w, ${cloudinaryAuthBannerBackground} 2880w`,
+  sizes: '(max-width: 1440px) 100vw, (max-width: 1920px) 1920px, 100vw',
+};
 
 export const cloudinaryPWA =
   'https://media.daily.dev/image/upload/s--_kFKAft3--/f_auto/v1735045791/web_-_safari_j52hcx';
@@ -293,17 +298,81 @@ export const smallPostImage = (url: string): string => {
   return url.replace('/f_auto,q_auto/', '/c_fill,f_auto,q_auto,w_192/');
 };
 
+// media.daily.dev only serves allowlisted transformations (strict mode). These
+// are allowlisted for every asset, so they need no signature: the one on API
+// URLs only covers the transformation it was made for. Adding a width means
+// allowlisting its resolved `f_webp` strings in the Cloudinary transformation
+// log first. `pg_1` is kept so GIF uploads stay first-frame stills. Some
+// avatars are stored as bare uploads with no transformation at all.
+const DAILY_MEDIA_RESIZABLE_PATTERN =
+  /^(https:\/\/media\.daily\.dev\/image\/upload\/)(?:s--[\w-]+--\/)?(?:f_auto(,pg_1)?(?:[,/]q_auto)?\/)?(v\d+\/.+|[^/]+)$/;
+
+export const dailyMediaCropByWidth = {
+  96: 'c_fill',
+  192: 'c_fill',
+  320: 'c_limit',
+  480: 'c_limit',
+  640: 'c_limit',
+  720: 'c_limit',
+} as const;
+
+export type DailyMediaImageWidth = keyof typeof dailyMediaCropByWidth;
+
+export const getResizedImageUrl = (
+  url: string,
+  width: DailyMediaImageWidth,
+): string =>
+  url.replace(
+    DAILY_MEDIA_RESIZABLE_PATTERN,
+    (_, base: string, still = '', path: string) =>
+      `${base}${dailyMediaCropByWidth[width]},f_auto${still},q_auto,w_${width}/${path}`,
+  );
+
+// Post covers are stored 800px wide, which is what the API's URL serves.
+const coverSourceWidth = 800;
+const coverSrcSetWidths: DailyMediaImageWidth[] = [320, 480, 640, 720];
+
+// The API stores YouTube's letterboxed 640x480 thumbnail; its 16:9 320px one
+// is enough for a 1x card.
+const YOUTUBE_THUMBNAIL_PATTERN =
+  /^(https:\/\/i\.ytimg\.com\/vi\/[\w-]+\/)sddefault\.jpg$/;
+
+export const getResponsiveImageSrcSet = (url?: string): string | undefined => {
+  if (!url) {
+    return undefined;
+  }
+
+  const youTubeThumbnail = url.match(YOUTUBE_THUMBNAIL_PATTERN);
+  if (youTubeThumbnail) {
+    return `${youTubeThumbnail[1]}mqdefault.jpg 320w, ${url} 640w`;
+  }
+
+  if (!DAILY_MEDIA_RESIZABLE_PATTERN.test(url)) {
+    return undefined;
+  }
+
+  return [
+    ...coverSrcSetWidths.map(
+      (width) => `${getResizedImageUrl(url, width)} ${width}w`,
+    ),
+    `${url} ${coverSourceWidth}w`,
+  ].join(', ');
+};
+
+// `sizes` for feed card covers. Lazy images use their laid-out width where
+// `auto` is supported; the eager first card and other browsers use the
+// fallback, the widest grid column or list thumbnail.
+export const gridCoverImageSizes = 'auto, (max-width: 655px) 100vw, 22rem';
+export const listCoverImageSizes = 'auto, (max-width: 499px) 100vw, 15rem';
+
 export const plusFeaturesImage =
   'https://media.daily.dev/image/upload/s--c4as3Quw--/f_auto/v1738509922/public/daily.dev%20Plus%20-%20Default';
 
 export const plusRedBackgroundImage =
   'https://media.daily.dev/image/upload/s--agAC5L3c--/f_auto/v1738509922/public/Plus%20bg%20Image';
 
-export const purchaseCoinsCheckoutVideo =
-  'https://media.daily.dev/video/upload/s--1p9Qw5ey--/v1741849174/videos/daily.dev_-_get_cores.mp4';
-
-export const purchaseCoinsCheckoutVideoPoster =
-  'https://media.daily.dev/image/upload/s--A_4rXIh7--/f_auto/v1741779750/public/Giving%20cores';
+export const coresFriendshipImage =
+  'https://media.daily.dev/image/upload/s--q2Tt4gO6--/f_auto,q_auto/v1794909938/public/cores-checkout-friendship';
 
 // TODO: move to media.daily.dev before merge, like every other asset here.
 // Served from each surface's public/ so the preview build renders the art.
@@ -386,9 +455,6 @@ export const plusShowcaseKeywordImage =
 export const plusShowcaseAdFreeImage =
   'https://media.daily.dev/image/upload/s--jlfaLYq_--/f_auto/v1741690961/public/Ad-free experience';
 
-export const boostSuccessCover =
-  'https://media.daily.dev/image/upload/s--1ayRTI4g--/f_auto/v1758532937/public/Boost%20-%20Live%20Cover%20image%20(1)';
-
 export const plusShowcaseTranslateImage =
   'https://media.daily.dev/image/upload/s--eHjHLYpQ--/f_auto/v1748954125/public/auto-translate';
 
@@ -407,12 +473,6 @@ export const exportLinkedInMobile =
   'https://media.daily.dev/image/upload/s--PqONkeKS--/f_auto/v1752576240/public/linkedin_cv_mobile';
 export const exportLinkedIn =
   'https://media.daily.dev/image/upload/s--UpRCf8h5--/f_auto/v1753166816/public/Export%20from%20LinkedIn%20popover%20web';
-
-export const boostNewPostBanner =
-  'https://media.daily.dev/image/upload/s--_UEbmtDg--/f_auto/v1753703398/public/booststrip';
-
-export const boostNewPostBannerLight =
-  'https://media.daily.dev/image/upload/s--7CGTLpY_--/f_auto/v1754295928/public/boost-wv';
 
 export const jobsWelcomeDarkMode =
   'https://media.daily.dev/image/upload/s--iK8V4i-t--/f_auto/v1754903868/public/darkbg-Super%20Career%20Connector';
@@ -487,11 +547,14 @@ export const cloudinaryCharmNotEnoughTags =
 export const cloudinaryHijackingCoverArt =
   'https://media.daily.dev/image/upload/s--lCzzhJXe--/f_auto,q_auto/v1783981048/public/ChatGPT%20Image%20Jul%2014%2C%202026%2C%2001_17_08%20AM';
 
+export const cloudinaryPatchyFace =
+  'https://media.daily.dev/image/upload/v1794998764/public/patchy-v1-face-happy.webp';
+
 export const cloudinaryPatchyWaiting =
   'https://media.daily.dev/image/upload/s--U0ZcltHH--/f_auto/v1791728711/public/patchy-waiting';
 
 export const cloudinaryPatchyFed =
   'https://media.daily.dev/image/upload/s--d_F_spil--/f_auto/v1791728711/public/patchy-bone';
 
-export const cloudinaryPatchyBone =
-  'https://media.daily.dev/image/upload/s--Q9J0qr-g--/f_auto/v1791728721/public/patchy-treat-bone';
+export const boostLiveArt =
+  'https://media.daily.dev/image/upload/s--Q135FeGF--/f_auto,q_auto/v1794909938/public/boost-strip-patchy-v2';

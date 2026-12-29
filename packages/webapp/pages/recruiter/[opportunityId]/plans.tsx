@@ -1,7 +1,6 @@
 import type { ReactElement } from 'react';
 import React from 'react';
 import { useRouter } from 'next/router';
-import type { ButtonColor } from '@dailydotdev/shared/src/components/buttons/Button';
 import {
   Button,
   ButtonSize,
@@ -56,7 +55,6 @@ type PricingPlanProps = {
   features: PricingFeature[];
   ctaText: string;
   ctaVariant?: ButtonVariant;
-  ctaColor?: ButtonColor;
   badge?: string;
   onCtaClick: () => void;
   className?: {
@@ -75,7 +73,6 @@ const PricingPlan = ({
   features,
   ctaText,
   ctaVariant = ButtonVariant.Primary,
-  ctaColor,
   badge,
   onCtaClick,
   className,
@@ -91,11 +88,11 @@ const PricingPlan = ({
     >
       {containerStyle && (
         <div
-          className="-z-10 absolute -inset-[50%] -top-[60%] rotate-[25deg] backdrop-blur-sm"
+          className="absolute -inset-[50%] -top-[60%] rotate-[25deg] backdrop-blur-sm"
           style={containerStyle}
         />
       )}
-      <div className="z-10 relative flex flex-col gap-4">
+      <div className="relative flex flex-col gap-4">
         <div className="flex items-center justify-between gap-2">
           <div className="flex items-center gap-2">
             {icon}
@@ -122,7 +119,7 @@ const PricingPlan = ({
           {description}
         </Typography>
       </div>
-      <div className="z-10 relative flex flex-col gap-1">
+      <div className="relative flex flex-col gap-1">
         <div className="flex flex-row gap-2">
           <Typography type={TypographyType.Mega1} bold>
             {price}
@@ -144,13 +141,12 @@ const PricingPlan = ({
       <Button
         variant={ctaVariant}
         size={ButtonSize.Large}
-        color={ctaColor}
         onClick={onCtaClick}
-        className="z-10 relative w-full"
+        className="relative w-full"
       >
         {ctaText}
       </Button>
-      <div className="z-10 relative flex flex-col gap-1 pt-4">
+      <div className="relative flex flex-col gap-1 pt-4">
         {features.map((feature) => (
           <div key={feature.text} className="flex items-start gap-2">
             <VIcon
@@ -186,7 +182,6 @@ type AdditionalCopy = {
   badge?: string;
   description: string;
   ctaText: string;
-  ctaColor?: ButtonColor;
   ctaVariant?: ButtonVariant;
   className?: PricingPlanProps['className'];
   containerStyle?: React.CSSProperties;
@@ -357,7 +352,7 @@ const RecruiterPlans = (): ReactElement => {
       {showPaymentRequired && (
         <div className="flex items-center gap-2 rounded-12 border border-status-warning bg-status-warning/[0.1] p-4">
           <WarningIcon className="text-status-warning" size={IconSize.Small} />
-          <Typography type={TypographyType.Callout}>
+          <Typography className="shrink" type={TypographyType.Callout}>
             Select a plan to continue setting up your job posting
           </Typography>
         </div>
@@ -415,7 +410,6 @@ const RecruiterPlans = (): ReactElement => {
               billingInfo="Billed monthly per role"
               features={additionalCopyItem.features}
               ctaText={additionalCopyItem.ctaText}
-              ctaColor={additionalCopyItem.ctaColor}
               ctaVariant={additionalCopyItem.ctaVariant}
               onCtaClick={() => {
                 router.push(
@@ -454,7 +448,7 @@ const RecruiterPlans = (): ReactElement => {
         ))}
       </div>
 
-      <div className="bg-surface-subtle flex flex-col gap-4 rounded-16 border border-border-subtlest-tertiary p-6 laptop:flex-row laptop:items-center laptop:justify-between">
+      <div className="flex flex-col gap-4 rounded-16 border border-border-subtlest-tertiary p-6 laptop:flex-row laptop:items-center laptop:justify-between">
         <div className="flex flex-1 flex-col flex-wrap gap-2">
           <Typography type={TypographyType.Title2} bold>
             Looking for higher volumes?

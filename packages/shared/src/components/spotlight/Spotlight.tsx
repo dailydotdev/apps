@@ -165,8 +165,8 @@ const TitleSubtitle = ({
   isVerified?: boolean;
 }): ReactElement => (
   <span className="flex min-w-0 flex-1 items-center gap-2">
-    <span className="flex min-w-0 items-center gap-1 text-text-primary typo-callout">
-      <span className="truncate">{title}</span>
+    <span className="flex min-w-0 shrink items-center gap-1 text-text-primary typo-callout">
+      <span className="shrink truncate">{title}</span>
       {isVerified && <VerifiedSquadBadge />}
     </span>
     {subtitle && (

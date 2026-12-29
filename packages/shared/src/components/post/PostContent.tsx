@@ -1,25 +1,21 @@
 import classNames from 'classnames';
-import type { ComponentProps, ReactElement } from 'react';
+import type { ComponentProps, ReactElement, RefObject } from 'react';
 import React, { useRef } from 'react';
-import dynamic from 'next/dynamic';
 import type { Post } from '../../graphql/posts';
 import { isVideoPost } from '../../graphql/posts';
 import PostMetadata from '../cards/common/PostMetadata';
 import { PostWidgets } from './PostWidgets';
-import { PostLiveChat } from '../../features/liveChat/components/PostLiveChat';
 import PostToc from '../widgets/PostToc';
-import { ToastSubject, useToastNotification } from '../../hooks';
+import { ToastSubject, useToastSubject } from '../../hooks';
 import PostContentContainer from './PostContentContainer';
 import usePostContent from '../../hooks/usePostContent';
 import { BasePostContent } from './BasePostContent';
 import { combinedClicks } from '../../lib/click';
 import type { PostContentProps, PostNavigationProps } from './common';
-import { PostContainer, getPostWidgetsClassName } from './common';
+import { PostContainer } from './common';
 import YoutubeVideo from '../video/YoutubeVideo';
 import { useTrackPostView } from '../../hooks/post/useTrackPostView';
 import { TruncateText } from '../utilities';
-import { useFeature } from '../GrowthBookProvider';
-import { feature } from '../../lib/featureManagement';
 import { LazyImage } from '../LazyImage';
 import { cloudinaryPostImageCoverPlaceholder } from '../../lib/image';
 import { withPostById } from './withPostById';
@@ -40,12 +36,6 @@ import { anchorNofollowRel } from '../../lib/strings';
 type PostContentRawProps = Omit<PostContentProps, 'post'> & { post: Post };
 
 export const SCROLL_OFFSET = 80;
-
-const PostCodeSnippets = dynamic(() =>
-  import(/* webpackChunkName: "postCodeSnippets" */ './PostCodeSnippets').then(
-    (mod) => mod.PostCodeSnippets,
-  ),
-);
 
 const ArticleLink = ({
   href,
@@ -90,15 +80,9 @@ export function PostContentRaw({
   backToSquad,
   isBannerVisible,
   isPostPage,
-  getWidgetRailAd,
-  contentLeading,
-  renderSummarySegments,
-  aboveComments,
-  belowComments,
-  commentAds,
   shouldTrackView,
 }: PostContentRawProps): ReactElement {
-  const { subject } = useToastNotification();
+  const subject = useToastSubject();
   const postContainerRef = useRef<HTMLElement>(null);
   const engagementActions = usePostContent({
     origin,
@@ -119,7 +103,6 @@ export function PostContentRaw({
     }
     onReadArticle();
   };
-  const showCodeSnippets = useFeature(feature.showCodeSnippets);
   const { title } = useSmartTitle(post);
   const communitySentimentData = post.communitySentiment
     ? mapCommunitySentimentPost(post.communitySentiment)
@@ -160,22 +143,17 @@ export function PostContentRaw({
   const postMainColumn = (
     <PostContainer
       ref={postContainerRef}
-      className={classNames(
-        'relative',
-        !!contentLeading && '!overflow-x-clip !overflow-y-visible',
-        className?.content,
-      )}
+      className={classNames('relative', className?.content)}
       data-testid="postContainer"
     >
       {/* Page and modal both: a reader highlights a line wherever they are
           reading it, and the modal is where most of the reading on desktop
           happens. */}
-      <SelectionSnapshotBar containerRef={postContainerRef} post={post} />
-      {contentLeading}
+      <SelectionSnapshotBar
+        containerRef={postContainerRef as RefObject<HTMLElement>}
+        post={post}
+      />
       <BasePostContent
-        aboveComments={aboveComments}
-        belowComments={belowComments}
-        commentAds={commentAds}
         className={{
           ...className,
           onboarding: classNames(className?.onboarding, backToSquad && 'mb-6'),
@@ -220,43 +198,27 @@ export function PostContentRaw({
             className="mb-7"
           />
         )}
-        {post.summary &&
-          (renderSummarySegments ? (
-            <>
-              {renderSummarySegments(post.summary)}
-              {/* The segmented summary is the page's own render prop, with ad
-                  slots between the parts, so the icon cannot run into the last
-                  line the way it does below — it trails the block instead. */}
-              <div className="-mt-4 mb-6 flex">
-                <TextSnapshotButton
-                  filename={`daily-summary-${post.id}`}
-                  origin={Origin.PostSummary}
-                  post={post}
-                  text={post.summary}
-                />
-              </div>
-            </>
-          ) : (
-            <div
-              className={classNames(
-                'mb-6 overflow-hidden text-text-secondary',
-                isCompactModalSpacing && 'mb-4',
-              )}
+        {post.summary && (
+          <div
+            className={classNames(
+              'mb-6 overflow-hidden text-text-secondary',
+              isCompactModalSpacing && 'mb-4',
+            )}
+          >
+            <p
+              className="select-text break-words typo-markdown"
+              data-testid="tldr-container"
             >
-              <p
-                className="select-text break-words typo-markdown"
-                data-testid="tldr-container"
-              >
-                {post.summary}
-                <TextSnapshotButton
-                  filename={`daily-summary-${post.id}`}
-                  origin={Origin.PostSummary}
-                  post={post}
-                  text={post.summary}
-                />
-              </p>
-            </div>
-          ))}
+              {post.summary}
+              <TextSnapshotButton
+                filename={`daily-summary-${post.id}`}
+                origin={Origin.PostSummary}
+                post={post}
+                text={post.summary}
+              />
+            </p>
+          </div>
+        )}
         <PostTagList post={post} />
         <PostMetadata
           createdAt={post.createdAt}
@@ -308,26 +270,12 @@ export function PostContentRaw({
             className="mb-4 flex laptop:hidden"
           />
         )}
-        {showCodeSnippets && (
-          <PostCodeSnippets
-            className={isCompactModalSpacing ? 'mb-4' : 'mb-6'}
-            post={post}
-          />
-        )}
         {showCommunitySentiment && (
           <CommunitySentiment
             data={communitySentimentData}
             className={isCompactModalSpacing ? 'mb-4' : 'mb-6'}
           />
         )}
-        {/* Right under the post and above the comments, where a reader on
-            their way down cannot miss that there is a chat on. */}
-        <PostLiveChat
-          post={post}
-          origin={origin}
-          placement="inline"
-          className={isCompactModalSpacing ? 'mb-4' : 'mb-6'}
-        />
       </BasePostContent>
     </PostContainer>
   );
@@ -336,14 +284,10 @@ export function PostContentRaw({
     <PostWidgets
       onReadArticle={onReadArticle}
       post={post}
-      className={getPostWidgetsClassName(
-        '!gap-2 pb-8 pt-4 tablet:border-l tablet:border-border-subtlest-tertiary',
-        !!belowComments,
-      )}
+      className="!gap-2 pb-8 pt-4 tablet:border-l tablet:border-border-subtlest-tertiary"
       onClose={onClose}
       origin={origin}
       onCopyPostLink={onCopyPostLink}
-      getRailAd={getWidgetRailAd}
     />
   );
 
@@ -369,12 +313,6 @@ export function PostContentRaw({
       }
     >
       {postMainColumn}
-      <PostLiveChat
-        post={post}
-        origin={origin}
-        placement="mobile"
-        isPostPage={isPostPage}
-      />
       {postWidgetsColumn}
     </PostContentContainer>
   );

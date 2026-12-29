@@ -17,7 +17,6 @@ import PollGrid from '../poll/PollGrid';
 import { CollectionGrid } from '../collection/CollectionGrid';
 import { SocialTwitterGrid } from '../socialTwitter/SocialTwitterGrid';
 import { usePostImpressions } from '../../../hooks/post/usePostImpressions';
-import { useEngagementBarV2 } from '../../../hooks/useEngagementBarV2';
 
 jest.mock('next/router', () => ({
   useRouter: () => ({ pathname: '/', query: {} }),
@@ -27,13 +26,8 @@ jest.mock('../../../hooks/post/usePostImpressions', () => ({
   usePostImpressions: jest.fn(),
 }));
 
-jest.mock('../../../hooks/useEngagementBarV2', () => ({
-  useEngagementBarV2: jest.fn(),
-}));
-
 beforeEach(() => {
   jest.clearAllMocks();
-  jest.mocked(useEngagementBarV2).mockReturnValue(false);
   jest.mocked(usePostImpressions).mockReturnValue({
     showImpressions: true,
     impressions: 1000,
@@ -111,25 +105,12 @@ describe('ActionButtons bookmark placement', () => {
     expect(screen.getByRole('button', { name: 'Upvote' })).toHaveClass('h-8');
   });
 
-  it('keeps the v1 bar on grid cards, only bigger', () => {
+  it('renders the grid upvote as a tertiary avocado button', () => {
     renderBar('grid', true);
 
-    // The v1 bar, not the v2 CardAction bar.
     expect(document.querySelector(`#post-${post.id}-upvote-btn`)).toHaveClass(
       'btn-tertiary-avocado',
     );
-    expect(document.querySelector('.card-action-content')).toBeNull();
-  });
-
-  it('keeps the v2 bar for engagement_bar_v2 users, at 32px', () => {
-    jest.mocked(useEngagementBarV2).mockReturnValue(true);
-    const { container } = renderBar('grid', true);
-
-    expect(document.querySelector('.card-action-content')).not.toBeNull();
-    expect(document.querySelector(`#post-${post.id}-upvote-btn`)).toHaveClass(
-      'h-8',
-    );
-    expect(barLabels(container)).not.toContain('Bookmark');
   });
 });
 

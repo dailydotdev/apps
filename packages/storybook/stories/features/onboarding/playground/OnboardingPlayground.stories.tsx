@@ -9,14 +9,12 @@ import {
   generateQueryKey,
   RequestKey,
 } from '@dailydotdev/shared/src/lib/query';
-import { http, HttpResponse } from 'msw';
 import { FunnelStepper } from '@dailydotdev/shared/src/features/onboarding/shared/FunnelStepper';
 import type { FunnelStepReadingReminder } from '@dailydotdev/shared/src/features/onboarding/types/funnel';
 import {
   FunnelStepTransitionType,
   FunnelStepType,
 } from '@dailydotdev/shared/src/features/onboarding/types/funnel';
-import type { FunnelSession } from '@dailydotdev/shared/src/features/onboarding/types/funnelBoot';
 import { PushNotificationsContext } from '@dailydotdev/shared/src/contexts/PushNotificationContext';
 import {
   Button,
@@ -38,7 +36,7 @@ import {
 import { Flow as ReadingCommitment } from '../reading-commitment/Flow';
 import type { Platform } from '../reading-commitment/NotificationPreview';
 import type { ClockFormat } from '../reading-commitment/reminderTimes';
-import { ONBOARDING_FUNNEL } from './onboardingFunnel';
+import { ONBOARDING_FUNNEL } from '@dailydotdev/shared/src/features/onboarding/config/onboardingFunnel';
 
 /**
  * The whole signup onboarding, as production runs it: the real FunnelStepper
@@ -56,13 +54,6 @@ interface PlaygroundArgs {
   isIOS: boolean;
   clock: ClockFormat;
 }
-
-const SESSION: FunnelSession = {
-  id: 'playground',
-  userId: 'playground',
-  currentStep: ONBOARDING_FUNNEL.chapters[0].steps[0].id,
-  steps: {},
-};
 
 const ReadingCommitmentStep = ({
   onTransition,
@@ -159,7 +150,7 @@ const Playground = ({ isIOS, clock }: PlaygroundArgs): ReactElement => {
                   <div className="flex min-h-dvh min-w-full flex-col">
                     <FunnelStepper
                       funnel={ONBOARDING_FUNNEL}
-                      session={SESSION}
+                      sessionId="playground"
                       isOnboarding
                       onComplete={() => setIsFinished(true)}
                       stepComponentOverrides={overrides}
@@ -185,11 +176,6 @@ const meta: Meta<PlaygroundArgs> = {
         ...PROFILE_HANDLERS,
         ...FEED_SETTINGS_HANDLERS,
         FEED_PREVIEW_HANDLER,
-        // Step transitions are tracked server-side; the funnel moves on
-        // either way.
-        http.post('*/freyja/sessions/*/transition', () =>
-          HttpResponse.json({}),
-        ),
       ],
     },
   },

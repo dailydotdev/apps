@@ -2,7 +2,7 @@ import type { RefObject } from 'react';
 import { useCallback, useLayoutEffect } from 'react';
 
 export const useAutoResizeTextarea = (
-  textareaRef: RefObject<HTMLTextAreaElement>,
+  textareaRef: RefObject<HTMLTextAreaElement | null>,
   value: string,
 ): void => {
   const resize = useCallback(() => {

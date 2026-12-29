@@ -89,8 +89,10 @@ function UserStackItemBody({
     });
   }, [logEvent, sponsoredCreative, title]);
 
+  // startedAt is a calendar date (stored as midnight UTC), so render it in UTC
+  // to avoid showing the previous month for users west of UTC.
   const usingSince = startedAt
-    ? `Since ${formatMonthYearOnly(new Date(startedAt))}`
+    ? `Since ${formatMonthYearOnly(new Date(startedAt), { utc: true })}`
     : null;
 
   const tooltipContent = sponsoredCreative ? (
@@ -151,7 +153,7 @@ function UserStackItemBody({
           handleSponsoredHover();
         }}
       >
-        <div className="flex min-w-0 items-center gap-2">
+        <div className="flex min-w-0 shrink items-center gap-2">
           {dragHandle}
           <ConditionalWrapper
             condition={isLinkable}
@@ -256,7 +258,6 @@ export function SortableUserStackItem({
     setActivatorNodeRef,
     transform,
     transition,
-    isDragging,
   } = useSortable({
     id: item.id,
     disabled: !isDraggable,
@@ -273,14 +274,7 @@ export function SortableUserStackItem({
   const title = item.title ?? item.tool.title;
 
   return (
-    <div
-      ref={setNodeRef}
-      style={style}
-      className={classNames(
-        'relative touch-none',
-        isDragging && 'z-10 opacity-70',
-      )}
-    >
+    <div ref={setNodeRef} style={style} className="relative touch-none">
       <UserStackItemBody
         item={item}
         {...props}

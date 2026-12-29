@@ -1,6 +1,5 @@
 import { gql } from 'graphql-request';
 import { gqlClient } from '../common';
-import { gqlBatchRequest } from '../batch';
 
 export enum AchievementType {
   Instant = 'instant',
@@ -72,12 +71,6 @@ export interface TrackAchievementData {
   trackAchievement: UserAchievement;
 }
 
-export interface UntrackAchievementData {
-  untrackAchievement: {
-    _: boolean | null;
-  };
-}
-
 export interface ShowcaseAchievementsData {
   showcaseAchievements: UserAchievement[];
 }
@@ -142,18 +135,6 @@ export const TRACKED_ACHIEVEMENT_QUERY = gql`
   ${USER_ACHIEVEMENT_FRAGMENT}
 `;
 
-export const ACHIEVEMENT_TRACKER_QUERY = gql`
-  query AchievementTracker($userId: ID!) {
-    userAchievements(userId: $userId) {
-      ...UserAchievementFragment
-    }
-    trackedAchievement {
-      ...UserAchievementFragment
-    }
-  }
-  ${USER_ACHIEVEMENT_FRAGMENT}
-`;
-
 export const TRACK_ACHIEVEMENT_MUTATION = gql`
   mutation TrackAchievement($achievementId: ID!) {
     trackAchievement(achievementId: $achievementId) {
@@ -167,14 +148,6 @@ export const TRACK_ACHIEVEMENT_MUTATION = gql`
     }
   }
   ${ACHIEVEMENT_FRAGMENT}
-`;
-
-export const UNTRACK_ACHIEVEMENT_MUTATION = gql`
-  mutation UntrackAchievement {
-    untrackAchievement {
-      _
-    }
-  }
 `;
 
 export const ACHIEVEMENT_SYNC_STATUS_QUERY = gql`
@@ -258,28 +231,16 @@ export const getAchievements = async (): Promise<Achievement[]> => {
 export const getUserAchievements = async (
   userId: string,
 ): Promise<UserAchievement[]> => {
-  const result = await gqlBatchRequest<UserAchievementsData>(
+  const result = await gqlClient.request<UserAchievementsData>(
     USER_ACHIEVEMENTS_QUERY,
     { userId },
   );
   return result.userAchievements;
 };
 
-export type AchievementTrackerData = {
-  userAchievements: UserAchievement[];
-  trackedAchievement: UserAchievement | null;
-};
-
-export const getAchievementTracker = async (
-  userId: string,
-): Promise<AchievementTrackerData> =>
-  gqlBatchRequest<AchievementTrackerData>(ACHIEVEMENT_TRACKER_QUERY, {
-    userId,
-  });
-
 export const getTrackedAchievement =
   async (): Promise<UserAchievement | null> => {
-    const result = await gqlBatchRequest<TrackedAchievementData>(
+    const result = await gqlClient.request<TrackedAchievementData>(
       TRACKED_ACHIEVEMENT_QUERY,
     );
 
@@ -295,10 +256,6 @@ export const trackAchievement = async (
   );
 
   return result.trackAchievement;
-};
-
-export const untrackAchievement = async (): Promise<void> => {
-  await gqlClient.request<UntrackAchievementData>(UNTRACK_ACHIEVEMENT_MUTATION);
 };
 
 export const getAchievementSyncStatus =

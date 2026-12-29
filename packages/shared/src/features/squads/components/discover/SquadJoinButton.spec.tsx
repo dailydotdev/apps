@@ -144,6 +144,17 @@ it('should show no button for a squad the reader is in', () => {
   expect(screen.queryByRole('button')).not.toBeInTheDocument();
 });
 
+it('should not tell a reader who can join that they are not allowed to', () => {
+  renderDirectory();
+
+  expect(
+    screen.getByRole('button', { name: 'Join Web team' }),
+  ).toBeInTheDocument();
+  expect(
+    screen.queryByLabelText('You are not allowed to join the Squad'),
+  ).not.toBeInTheDocument();
+});
+
 it('should disable Join for a reader the squad blocked', () => {
   const member = generateTestSquad().currentMember;
   renderDirectory({

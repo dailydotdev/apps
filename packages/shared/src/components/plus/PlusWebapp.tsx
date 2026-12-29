@@ -14,7 +14,7 @@ const PlusWebapp = (): ReactElement => {
   const { flags } = marketingCta || {};
   const { openCheckout, productOptions, isPricesPending } = usePaymentContext();
   const [selectedOption, setSelectedOption] = useState<string | null>();
-  const checkoutRef = useRef();
+  const checkoutRef = useRef<HTMLDivElement>(null);
   const [showCheckout, setShowCheckout] = useState(false);
 
   useEffect(() => {
@@ -64,7 +64,7 @@ const PlusWebapp = (): ReactElement => {
             checkoutRef={checkoutRef}
             className={{
               container:
-                'border-top-0 h-full min-h-40 flex-1 rounded-16 border border-b-0 border-r-0 border-t-0 border-border-subtlest-tertiary bg-raw-pepper-90 pb-5 pl-10 pt-8',
+                'h-full min-h-40 flex-1 rounded-16 border border-b-0 border-r-0 border-t-0 border-border-subtlest-tertiary bg-raw-pepper-90 pb-5 pl-10 pt-8',
             }}
           />
         </div>

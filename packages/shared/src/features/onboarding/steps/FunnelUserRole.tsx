@@ -46,8 +46,11 @@ function FunnelUserRoleComponent({
   onTransition,
 }: FunnelStepUserRole): ReactElement | null {
   const { user } = useAuthContext();
-  const [selectedRole, setSelectedRole] = useState<FunnelUserRoleOption>();
   const options = roles?.length ? roles : DEFAULT_USER_ROLES;
+  // Coming back to the step shows the role already on the profile.
+  const [selectedRole, setSelectedRole] = useState<
+    FunnelUserRoleOption | undefined
+  >(() => options.find(({ value }) => value === user?.title));
   const headlineHtml = useMemo(
     () => sanitizeMessage(headline || DEFAULT_HEADLINE),
     [headline],
@@ -72,7 +75,10 @@ function FunnelUserRoleComponent({
       return;
     }
 
-    if (selectedRole.value === OTHER_ROLE) {
+    if (
+      selectedRole.value === OTHER_ROLE ||
+      selectedRole.value === user?.title
+    ) {
       complete(selectedRole.value);
       return;
     }
@@ -83,7 +89,7 @@ function FunnelUserRoleComponent({
       // cache, and a refetch would only delay the transition.
       onUpdateSuccess: () => complete(selectedRole.value),
     });
-  }, [complete, selectedRole, updateUserProfile]);
+  }, [complete, selectedRole, updateUserProfile, user?.title]);
 
   if (!user) {
     return null;
@@ -120,6 +126,7 @@ function FunnelUserRoleComponent({
               )
             }
             options={options}
+            value={selectedRole ? [selectedRole.value] : []}
           />
         </div>
       </div>

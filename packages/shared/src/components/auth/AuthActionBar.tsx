@@ -1,14 +1,14 @@
 import type { ReactElement } from 'react';
 import React from 'react';
 import classNames from 'classnames';
-import type { ButtonProps } from '../buttons/Button';
+import type { ButtonPropsWithoutColor } from '../buttons/Button';
 import { Button, ButtonSize, ButtonVariant } from '../buttons/Button';
 import {
   FunnelGlassBar,
   funnelGlassBarCta,
 } from '../../features/onboarding/shared/FunnelGlassBar';
 
-type AuthActionBarProps = ButtonProps<'button'> & {
+type AuthActionBarProps = ButtonPropsWithoutColor<'button'> & {
   // Lifts the bar over the pop-up's pinned footer instead of under it.
   aboveFooter?: boolean;
 };

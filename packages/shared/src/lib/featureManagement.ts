@@ -10,14 +10,14 @@ import { Feature } from './feature';
 export { Feature } from './feature';
 
 const feature = {
-  showError: new Feature('show_error', false),
   feedVersion: new Feature('feed_version', 15),
   feedAdSpot: new Feature('feed_ad_spot', 2),
   searchVersion: new Feature('search_version2', 3),
   featureTheme: new Feature('feature_theme', {}),
   showRoadmap: new Feature('show_roadmap', true),
-  showCodeSnippets: new Feature('show_code_snippets', false),
 };
+
+export const featureAgentstore = new Feature('agentstore', false);
 
 export const followingFeedVersion = new Feature('following_feed_version', 2);
 export const popularFeedVersion = new Feature('popular_feed_version', 2);
@@ -40,11 +40,19 @@ export const featurePlusCtaCopy = new Feature('plus_cta_copy', {
   short: 'Upgrade',
 });
 
-export const featureLuckyButton = new Feature('lucky_button', false);
-
 export const featureJobsUI = new Feature('jobs_ui', false);
 
-export const featureAutorotateAds = new Feature('autorotate_ads', 0);
+// Off by default, turned on in GrowthBook. Gates the App Store review asks on
+// iOS: the profile menu row, the streak milestone card and the sheet behind
+// the `app_store_review` marketing CTA.
+export const featureAppStoreReview = new Feature('app_store_review', false);
+
+export const featureIntegrationListings = new Feature('integration_listings', {
+  zapier: '',
+  raycast: '',
+});
+
+export const featureAdSlotLifecycle = new Feature('ad_slot_lifecycle', false);
 
 export const featureFeedAdTemplate = new Feature('feed_ad_template', {
   default: {
@@ -65,8 +73,6 @@ export const featureValidLanguages = new Feature('valid_languages', {
   ko: 'Korean',
 });
 
-export const featurePlusEntryMobile = new Feature('plus_entry_mobile', false);
-
 export const featureReadingReminderHeroCopy = new Feature(
   'reading_reminder_hero_copy',
   {
@@ -75,27 +81,14 @@ export const featureReadingReminderHeroCopy = new Feature(
   },
 );
 
-// Experiment: show the clickbait shield to free users even while they have
-// intro quests, to measure the effect on D1 retention.
-export const featureClickbaitShieldIntroQuests = new Feature(
-  'clickbait_shield_intro_quests',
-  false,
-);
-
 export { feature };
 
 export const featureCores = new Feature('cores', isDevelopment);
 
 // automated streak freeze: auto-apply purchased freezes on missed reading days
 export const featureStreakFreeze = new Feature('streak_freeze', isDevelopment);
-
 export const briefCardFeedFeature = new Feature(
   'brief_card_feed',
-  isDevelopment,
-);
-
-export const profileCompletionCardFeature = new Feature(
-  'profile_completion_card',
   isDevelopment,
 );
 
@@ -111,8 +104,6 @@ export const briefFeedEntrypointPage = new Feature<false | number>(
   'brief_feed_banner_page',
   0,
 );
-
-export const featurePlusFeedBanner = new Feature('plus_feed_banner', false);
 
 export const briefUIFeature = new Feature('brief_ui', isDevelopment);
 export const boostSettingsFeature = new Feature('boost_settings', {
@@ -140,8 +131,6 @@ export const featureAdLabel = new Feature<AdLabelVariant>(
   AdLabelVariant.Control,
 );
 
-export const featureYearInReview = new Feature('year_in_review_2025', false);
-
 export const featureProfileCompletionIndicator = new Feature(
   'profile_completion_indicator',
   0,
@@ -149,66 +138,11 @@ export const featureProfileCompletionIndicator = new Feature(
 
 export const questsFeature = new Feature('quests', true);
 
-export const achievementTrackingWidgetFeature = new Feature(
-  'achievement_tracking_widget',
-  false,
-);
-
-export const sharedPostPreviewFeature = new Feature(
-  'shared_post_preview',
-  false,
-);
-
-export const featureOnboardingPersonas = new Feature(
-  'onboarding_personas',
-  false,
-);
-
-// Experiment: the reading reminder step becomes Feed Patchy, a commitment
-// gesture followed by the reminder, on mobile and desktop.
-export const featureOnboardingCommitment = new Feature(
-  'onboarding_commitment',
-  false,
-);
-
 // Experiment: the reading reminder step becomes a single ask, the push
 // preview with the reminder preset to 9 AM and "Turn on notifications".
 // Default MUST stay `false` — it is the control.
 export const featureOnboardingReminderPushOnly = new Feature(
   'onboarding_reminder_push_only',
-  false,
-);
-
-// Experiment: picking "Search engine" or "AI assistant" at the acquisition step
-// opens a second screen asking what they searched for or asked. Default MUST
-// stay `false` — it is the control.
-export const featureOnboardingAcquisitionFollowUp = new Feature(
-  'onboarding_acquisition_follow_up',
-  false,
-);
-
-// Experiment: the onboarding tag step headline becomes a progress header whose
-// bar fills with every tag picked, to get people past the 5-tag minimum.
-export const featureOnboardingTagProgress = new Feature(
-  'onboarding_tag_progress',
-  false,
-);
-
-export const featurePostSignupWidget = new Feature('post_signup_widget', false);
-export const featurePostTopicSignup = new Feature('post_topic_signup', false);
-
-export const featureShortcutsHub = new Feature('shortcuts_hub_v2', false);
-
-export const featureCompanionDemoWidget = new Feature(
-  'companion_demo_widget',
-  false,
-);
-
-// Experiment: the horizon signup wall against the served one, measured on
-// signup completion. Remove once Freyja can serve `background: 'horizon'`
-// itself. Default MUST stay `false` — it is the control.
-export const featureSignupWallHorizon = new Feature(
-  'signup_wall_horizon',
   false,
 );
 
@@ -253,13 +187,6 @@ export const featureOnboardingChrome = new Feature<OnboardingChromeVariant>(
  */
 export const featureSponsorStrip = new Feature('sponsor_strip', isDevelopment);
 
-export const featureEngagementBarV2 = new Feature('engagement_bar_v2', false);
-
-// Experiment: grid cards show the post's TLDR under the title, clamped, with
-// "Show more" to read it inside the card. Only grid cards with a TLDR evaluate
-// it, so only readers on the grid layout are enrolled.
-export const featureGridCardTldr = new Feature('grid_card_tldr', false);
-
 export const featureHeroCards = new Feature<HeroCardsConfig>('hero_cards', {
   enabled: false,
   minSpacing: 10,
@@ -280,36 +207,12 @@ export const featureHeroCards = new Feature<HeroCardsConfig>('hero_cards', {
   },
 });
 
-// Experiment: a hero section above the feed — a carousel of the current
-// headlines, with the Happening Now list and a direct ad placement beside it.
-export const featureFeedHero = new Feature('feed_hero', false);
-
-// Experiment: the hero as a rail of widgets the reader arranges, with the ad
-// slot pinned third. Supersedes `feed_hero` where it is on. Tablet and up
-// only; relaunched from `feed_widgets` once phones were taken out of it.
-export const featureFeedWidgets = new Feature('feed_widgets_v2', false);
-
-// Experiment: the post page's full-width signup banner against the cover
-// card pinned over the bottom of the window at the content's width.
-export const featurePostSignupStrip = new Feature('post_signup_strip', false);
-
-// Experiment: a feed after the post page's comments (For you, the post's
-// tags, its source), for signed-in readers. Control ends at the comments.
-export const featurePostPageFeed = new Feature('post_page_feed', false);
-
-// Gates every agent surface; control hides all of them. Keep the default
-// `false`, GrowthBook ramps it.
-export const featureInterestAgent = new Feature('interest_agent', false);
-
-// Gates every direct message surface; control hides all of them. Keep the
-// default `false`, GrowthBook ramps it.
-export const featureDirectMessages = new Feature('direct_messages', false);
-export const featureLiveChat = new Feature('live_chat', false);
-
 // Who can use Looking for group at all: the board, posts, reach-outs and the
 // badge on avatars. It rides on direct messages, since an accepted reach-out
 // becomes a chat. Keep the default `false`, GrowthBook ramps it.
 export const featureLfg = new Feature('lfg', false);
+
+export type PlusSaleTheme = 'summer' | 'blackFriday';
 
 export type PlusSaleConfig = {
   /** Paddle discount id (`dsc_...`). Empty means no sale is running. */
@@ -321,6 +224,8 @@ export type PlusSaleConfig = {
   description: string;
   /** ISO date. The sale expires here even if the flag is left on. */
   endDate: string;
+  /** Look of the /plus banner and price label; summer when unset. */
+  theme?: PlusSaleTheme;
 };
 
 // The advertised discount, code and expiry travel with the id they describe, so
@@ -338,58 +243,24 @@ export const featurePlusSale = new Feature<PlusSaleConfig>(
   },
 );
 
-// Kill switches for the programmatic slots, NOT experiments: never ramp or
-// target with them. Both are off while no ad partner's tag fills the slots;
-// turning one on in GrowthBook brings that surface's anchors back without
-// a deploy once a tag is wired up again.
-// The /read template's slots.
-export const featureReadAds = new Feature('read_ads', false);
-// The organic post page's slots.
-export const featureOrganicAds = new Feature('organic_ads', false);
-
 // Shows ads to a Plus member wherever a free reader would get them, so the
 // team can see ads without leaving Plus. Off is the default: Plus stays ad-free.
 export const featureForceAd = new Feature('force_ad', false);
 
-export type ExcoPlayerConfig = {
-  /** The EX.CO player the embed script loads. */
-  playerId: string;
-};
+export const featureAdEntityParams = new Feature('ad_entity_params', false);
 
-// The EX.CO video player on the post page. The playlist comes from the post
-// (`excoPlaylistId`), and the empty default is the off state: no script, no
-// player.
-export const featureExcoPlayer = new Feature<ExcoPlayerConfig>('exco_player', {
-  playerId: '',
-});
+// clickbait_shield_new_users: days of Clickbait Shield a new signup gets. The
+// API decides the arm at signup without allocating; the apps only evaluate it
+// (and so enroll the user) when a clickbait title is shown inside the
+// exposure window. See useClickbaitShieldExposure.
+export const featureClickbaitShieldNewUsers = new Feature(
+  'clickbait_shield_new_users',
+  0,
+);
 
-// Explain mode on For You: why each card is on the feed, with the For You
-// controls. On whatever feed version the reader has.
-export const featureFeedExplain = new Feature('feed_explain', false);
-
-// Kill switch for the batched GraphQL transport (`graphql/batch.ts`). Off is
-// the control: the API only accepts batched bodies once its own change ships.
-export const featureGqlBatching = new Feature('gql_batching', false);
-
-// The widget rail a reader who never customized gets. A flag rather than a
-// constant, so the default composition can be tested without a deploy and
-// older extension builds stop carrying a stale one. `id` is recorded on the
-// reader's rail when they first change it, so they can be offered what a
-// newer default adds.
-export const featureFeedWidgetsDefault = new Feature<{
-  id: string;
-  widgets: { id: string; kind: string; size: string }[];
-}>('feed_widgets_default', {
-  id: 'default-1',
-  widgets: [{ id: 'top-story', kind: 'topStory', size: 'large' }],
-});
-
-// Weekly picks MVP: gates the Friday nudge, the /bookmarks button, /picks/new
-// and the share sheet. The public page /picks/:id is never gated so shared
-// links keep working.
-export const featureWeeklyPicks = new Feature('weekly_picks', false);
-
-// daily.dev for Startups self-serve checkout: the plan picker at
-// /squads/for-startups and the Plan section of Squad Manage. Off until launch;
-// the landing page reads the same flag to swap its waitlist for Get started.
-export const featureStartupsCheckout = new Feature('startups_checkout', false);
+// Links to Gmail and Outlook under the verification code. Evaluated only on
+// laptop and up, when the reader still has to look the code up.
+export const featureVerificationInboxLinks = new Feature(
+  'verification_inbox_links',
+  false,
+);

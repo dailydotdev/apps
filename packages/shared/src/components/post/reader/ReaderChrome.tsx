@@ -13,7 +13,7 @@ export function ReaderChrome({
 }: ReaderChromeProps): ReactElement {
   return (
     <div
-      className="z-30 pointer-events-none absolute inset-x-3 top-3 flex items-center justify-between gap-2"
+      className="pointer-events-none absolute inset-x-3 top-3 flex items-center justify-between gap-2"
       role="banner"
     >
       <div aria-hidden />

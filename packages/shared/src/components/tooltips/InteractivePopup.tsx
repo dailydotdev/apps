@@ -95,7 +95,7 @@ function InteractivePopup({
     position: buttonPosition = 'right-2 top-2',
   } = closeButton;
   const isMobile = useViewSize(ViewSize.MobileL);
-  const container = useRef<HTMLDivElement>();
+  const container = useRef<HTMLDivElement>(null);
   const onCloseRef = useRef(onClose);
   const { sidebarRendered } = useSidebarRendered();
   const validateSidebar =
@@ -158,6 +158,7 @@ function InteractivePopup({
                 variant={buttonVariant}
                 className={classNames('absolute z-1', buttonPosition)}
                 icon={<CloseIcon />}
+                aria-label="Close"
                 onClick={(e: React.MouseEvent) => onClose(e.nativeEvent)}
                 data-testid="close-interactive-popup"
               />

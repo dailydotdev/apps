@@ -3,7 +3,7 @@ import { act, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import ReactModal from 'react-modal';
 import { IntroQuestModal } from './IntroQuestModal';
-import { QUEST_CLAIMED_STAMP_REVEAL_DELAY_MS } from '../quest/QuestCard';
+import { QUEST_CLAIMED_STAMP_REVEAL_DELAY_MS } from '../quest/questClaimTiming';
 import { useAuthContext } from '../../contexts/AuthContext';
 import { useLogContext } from '../../contexts/LogContext';
 import { ActionType } from '../../graphql/actions';

@@ -10,7 +10,7 @@ import React, {
 import type { RenderTab } from './common';
 import type { TabProps } from './TabContainer';
 
-export type AllowedTabTags = keyof Pick<JSX.IntrinsicElements, 'a' | 'button'>;
+export type AllowedTabTags = 'a' | 'button';
 
 export enum TabListVariant {
   // Solid fill behind the active tab (the long-standing look).
@@ -263,6 +263,7 @@ function TabList<T extends string = string>({
   return (
     <ul
       ref={listRef}
+      role={isAnchor ? 'none' : 'tablist'}
       className={classNames(
         'relative flex flex-row',
         dragScroll && 'cursor-grab select-none active:cursor-grabbing',
@@ -322,11 +323,12 @@ function TabList<T extends string = string>({
             {...(isAnchor
               ? {
                   'aria-label': label,
+                  'aria-current': isActive ? 'page' : undefined,
                   draggable: !dragScroll,
                   title: label,
                   ...(href ? { href } : {}),
                 }
-              : { type: 'button', role: 'menuitem' })}
+              : { type: 'button', role: 'tab', 'aria-selected': isActive })}
           >
             {renderedTab}
           </Tag>

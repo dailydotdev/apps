@@ -1,0 +1,37 @@
+name: Page weight approval
+
+# Page weight is a required check, so the page-weight-approved label has to
+# turn a failed run green: this reruns the failed job, which reads the labels
+# when it runs and passes. pull_request_target gives forks the token that
+# needs, and nothing from the pull request is checked out or run.
+on:
+  pull_request_target:
+    types: [labeled]
+
+permissions:
+  actions: write
+
+jobs:
+  rerun:
+    if: github.event.label.name == 'page-weight-approved'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/github-script@v7.0.1
+        with:
+          script: |
+            const { owner, repo } = context.repo;
+            const { data } = await github.rest.actions.listWorkflowRuns({
+              owner,
+              repo,
+              workflow_id: 'page-weight.yml',
+              head_sha: context.payload.pull_request.head.sha,
+              per_page: 1,
+            });
+            const run = data.workflow_runs[0];
+            if (run?.conclusion !== 'failure') {
+              core.info('No failed Page weight run for this commit; a run still in progress reads the label itself.');
+              return;
+            }
+            await github.rest.actions.reRunWorkflowFailedJobs({ owner, repo, run_id: run.id });
+            core.info(`Reran ${run.html_url}`);

@@ -1,4 +1,4 @@
-import type { FormEvent, MutableRefObject } from 'react';
+import type { FormEvent, RefObject } from 'react';
 import { useEffect, useRef } from 'react';
 import { useSettingsContext } from '../../../contexts/SettingsContext';
 import { useLogContext } from '../../../contexts/LogContext';
@@ -7,7 +7,7 @@ import { useShortcutsUser } from './useShortcutsUser';
 import { useShortcuts } from '../contexts/ShortcutsProvider';
 
 export interface UseShortcutLinks {
-  formRef: MutableRefObject<HTMLFormElement | undefined>;
+  formRef: RefObject<HTMLFormElement | null>;
   onSaveChanges: (
     e: FormEvent,
   ) => Promise<{ errors: Record<string, string> | null }>;
@@ -25,7 +25,7 @@ export interface UseShortcutLinks {
 
 export function useShortcutLinks(): UseShortcutLinks {
   const { logEvent } = useLogContext();
-  const formRef = useRef<HTMLFormElement>();
+  const formRef = useRef<HTMLFormElement>(null);
 
   const { isManual, topSites, hasCheckedPermission, askTopSitesPermission } =
     useShortcuts();
@@ -36,11 +36,7 @@ export function useShortcutLinks(): UseShortcutLinks {
   const hasCustomLinks = (customLinks?.length ?? 0) > 0;
   const isTopSiteActive =
     hasCheckedPermission && !hasCustomLinks && hasTopSites;
-  // Legacy surface caps at 8 tiles. The upstream hook now hands back up to
-  // `MAX_SHORTCUTS` (12) so the new hub's auto mode can render the full
-  // row, so we slice here to keep the legacy row's visual width stable
-  // for flag-off users.
-  const sites = topSites?.slice(0, 8).map((site) => site.url);
+  const sites = topSites?.map((site) => site.url);
   const shortcutLinks = isTopSiteActive ? sites : customLinks;
   const formLinks = (isManual ? customLinks : sites) || [];
 

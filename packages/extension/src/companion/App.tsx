@@ -22,6 +22,7 @@ import { ReactQueryDevtools } from '@tanstack/react-query-devtools';
 import { PromptElement } from '@dailydotdev/shared/src/components/modals/Prompt';
 import { GrowthBookProvider } from '@dailydotdev/shared/src/components/GrowthBookProvider';
 import { NotificationsContextProvider } from '@dailydotdev/shared/src/contexts/NotificationsContext';
+import { ActionsProvider } from '@dailydotdev/shared/src/contexts/ActionsContext';
 import { useEventListener } from '@dailydotdev/shared/src/hooks';
 import { structuredCloneJsonPolyfill } from '@dailydotdev/shared/src/lib/structuredClone';
 import Companion from './Companion';
@@ -119,28 +120,32 @@ export default function App({
                     deviceId={deviceId}
                     getPage={() => url}
                   >
-                    <NotificationsContextProvider
-                      isNotificationsReady={false}
-                      unreadCount={0}
-                    >
-                      <Companion
-                        postData={postData}
-                        companionHelper={alerts?.companionHelper ?? false}
-                        companionExpanded={settings?.companionExpanded ?? false}
-                        onOptOut={() => setIsOptOutCompanion(true)}
-                        onUpdateToken={setToken}
+                    <ActionsProvider>
+                      <NotificationsContextProvider
+                        isNotificationsReady={false}
+                        unreadCount={0}
+                      >
+                        <Companion
+                          postData={postData}
+                          companionHelper={alerts?.companionHelper ?? false}
+                          companionExpanded={
+                            settings?.companionExpanded ?? false
+                          }
+                          onOptOut={() => setIsOptOutCompanion(true)}
+                          onUpdateToken={setToken}
+                        />
+                      </NotificationsContextProvider>
+                      <PromptElement
+                        parentSelector={() =>
+                          getCompanionWrapper() ?? document.body
+                        }
                       />
-                    </NotificationsContextProvider>
-                    <PromptElement
-                      parentSelector={() =>
-                        getCompanionWrapper() ?? document.body
-                      }
-                    />
-                    <Toast
-                      autoDismissNotifications={
-                        settings?.autoDismissNotifications
-                      }
-                    />
+                      <Toast
+                        autoDismissNotifications={
+                          settings?.autoDismissNotifications
+                        }
+                      />
+                    </ActionsProvider>
                   </LogContextProvider>
                 </AlertContextProvider>
               </SettingsContextProvider>

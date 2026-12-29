@@ -1,6 +1,6 @@
 import type { ReactElement, Ref } from 'react';
 import React, { forwardRef } from 'react';
-import type { ButtonProps } from './buttons/Button';
+import type { ButtonPropsWithoutColor } from './buttons/Button';
 import { Button, ButtonSize, ButtonVariant } from './buttons/Button';
 import { MiniCloseIcon as CloseIcon } from './icons';
 
@@ -9,7 +9,7 @@ function CloseButtonComponent(
     size = ButtonSize.Medium,
     variant = ButtonVariant.Tertiary,
     ...props
-  }: ButtonProps<'button'>,
+  }: ButtonPropsWithoutColor<'button'>,
   ref: Ref<HTMLButtonElement>,
 ): ReactElement {
   return (
@@ -24,6 +24,9 @@ function CloseButtonComponent(
   );
 }
 
-const CloseButton = forwardRef(CloseButtonComponent);
+const CloseButton = forwardRef<
+  HTMLButtonElement,
+  ButtonPropsWithoutColor<'button'>
+>(CloseButtonComponent);
 
 export default CloseButton;

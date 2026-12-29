@@ -94,7 +94,7 @@ export function LinkedProfileSection({
           <Typography
             type={TypographyType.Callout}
             color={TypographyColor.Primary}
-            className="truncate"
+            className="shrink truncate"
           >
             {name}
           </Typography>

@@ -6,7 +6,10 @@ import { useRouter } from 'next/router';
 import classNames from 'classnames';
 import { useQuery } from '@tanstack/react-query';
 import { ApiError, gqlClient } from '@dailydotdev/shared/src/graphql/common';
-import type { QuestCompletionStats } from '@dailydotdev/shared/src/graphql/leaderboard';
+import type {
+  QuestCompletionStats,
+  UserLeaderboard,
+} from '@dailydotdev/shared/src/graphql/leaderboard';
 import {
   HIGHEST_LEVEL_QUERY,
   MOST_QUESTS_COMPLETED_QUERY,
@@ -21,16 +24,12 @@ import type { QuestType } from '@dailydotdev/shared/src/graphql/quests';
 import { useAuthContext } from '@dailydotdev/shared/src/contexts/AuthContext';
 import { useSettingsContext } from '@dailydotdev/shared/src/contexts/SettingsContext';
 import { useProfileAchievements } from '@dailydotdev/shared/src/hooks/profile/useProfileAchievements';
-import { useTrackedAchievement } from '@dailydotdev/shared/src/hooks/profile/useTrackedAchievement';
 import { useClaimQuestReward } from '@dailydotdev/shared/src/hooks/useClaimQuestReward';
-import { useConditionalFeature } from '@dailydotdev/shared/src/hooks/useConditionalFeature';
 import { useHasAccessToCores } from '@dailydotdev/shared/src/hooks/useCoresFeature';
 import { useQuestDashboard } from '@dailydotdev/shared/src/hooks/useQuestDashboard';
-import { shouldShowAchievementTracker } from '@dailydotdev/shared/src/lib/achievements';
 import { gameCenterMilestoneSectionId } from '@dailydotdev/shared/src/lib/constants';
 import type { GraphQLError } from '@dailydotdev/shared/src/lib/errors';
 import { featuredAwardImage } from '@dailydotdev/shared/src/lib/image';
-import { achievementTrackingWidgetFeature } from '@dailydotdev/shared/src/lib/featureManagement';
 import { fetchTopReaders } from '@dailydotdev/shared/src/lib/topReader';
 import { formatDataTileValue } from '@dailydotdev/shared/src/lib/numberFormat';
 import { getFirstName } from '@dailydotdev/shared/src/lib/user';
@@ -61,7 +60,6 @@ import { Image } from '@dailydotdev/shared/src/components/image/Image';
 import { AchievementShelfCard } from '@dailydotdev/shared/src/features/profile/components/achievements/AchievementShelfCard';
 import { getQuestLevelProgress } from '@dailydotdev/shared/src/components/quest/QuestLevelProgressCircle';
 import { LevelHud } from '@dailydotdev/shared/src/components/quest/LevelHud';
-import type { UserLeaderboard } from '@dailydotdev/shared/src/components/cards/Leaderboard';
 import { IconSize } from '@dailydotdev/shared/src/components/Icon';
 import {
   CoreIcon,
@@ -178,10 +176,6 @@ function GameCenterPage({
       router.replace('/');
     }
   }, [loadedSettings, isGameCenterEmpty, router]);
-  const { value: isAchievementTrackingEnabled } = useConditionalFeature({
-    feature: achievementTrackingWidgetFeature,
-    shouldEvaluate: !!user,
-  });
   const { data: questDashboard, isPending: isQuestPending } =
     useQuestDashboard();
   const {
@@ -189,28 +183,11 @@ function GameCenterPage({
     isPending: isClaimQuestPending,
     variables: claimQuestVariables,
   } = useClaimQuestReward();
-  const {
-    achievements,
-    unlockedCount,
-    totalCount,
-    isPending: isAchievementsPending,
-  } = useProfileAchievements(user);
-  const shouldTrackAchievements = shouldShowAchievementTracker({
-    isExperimentEnabled: isAchievementTrackingEnabled === true,
-    unlockedCount,
-    totalCount,
-  });
-  const trackedAchievementState = useTrackedAchievement(
-    undefined,
-    shouldTrackAchievements,
-  );
+  const { achievements, isPending: isAchievementsPending } =
+    useProfileAchievements(user);
   const achievementSummary = useMemo(
-    () =>
-      getAchievementSummary(
-        achievements,
-        trackedAchievementState.trackedAchievement,
-      ),
-    [achievements, trackedAchievementState.trackedAchievement],
+    () => getAchievementSummary(achievements),
+    [achievements],
   );
   const hasCoresAccess = useHasAccessToCores();
   const showLevelSystem = !optOutLevelSystem;
@@ -360,23 +337,6 @@ function GameCenterPage({
           <AchievementShelfCard
             key={achievement.achievement.id}
             userAchievement={achievement}
-            isOwner
-            isTracked={
-              trackedAchievementState.trackedAchievement?.achievement.id ===
-              achievement.achievement.id
-            }
-            isTrackPending={trackedAchievementState.isTrackPending}
-            isUntrackPending={trackedAchievementState.isUntrackPending}
-            onTrack={
-              shouldTrackAchievements
-                ? trackedAchievementState.trackAchievement
-                : undefined
-            }
-            onUntrack={
-              shouldTrackAchievements
-                ? trackedAchievementState.untrackAchievement
-                : undefined
-            }
           />
         ))}
       </div>

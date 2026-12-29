@@ -159,6 +159,7 @@ export function CreatePostButton<Tag extends AllowedTags>({
       className={className}
       disabled={getIsDisabled()}
       icon={icon}
+      aria-label={shouldShowAsCompact ? 'New post' : undefined}
       size={
         isLaptop || sidebar || footer ? ButtonSize.Medium : ButtonSize.Small
       }

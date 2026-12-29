@@ -12,7 +12,10 @@
       "name": "import-js",
       "specifier": "eslint-plugin-import"
     },
-    "./oxlint-plugins/eslint-compat.mjs"
+    "./oxlint-plugins/links.mjs",
+    "./oxlint-plugins/eslint-compat.mjs",
+    "./oxlint-plugins/page-weight.mjs",
+    "./oxlint-plugins/flex-shrink.mjs"
   ],
   "categories": {
     "correctness": "off"
@@ -29,6 +32,28 @@
         "clsx",
         "ctl",
         "classNames"
+      ],
+      "cssFiles": [
+        "../{shared,webapp}/{src,styles,components}/**/*.css"
+      ],
+      "whitelist": [
+        "(onb|startups|notif|rank\\-badge)\\-.+",
+        "btn\\-(label|icon\\-(left|right|top))",
+        "card\\-action\\-(label|content)",
+        "animate\\-(dots|waveform|slide\\-up|slide\\-out)",
+        "menu\\-(primary|secondary)",
+        "(checkout|award\\-easter\\-egg)\\-container",
+        "leaderboard\\-medal\\-wrapper",
+        "companion\\-new\\-comment\\-button",
+        "reader\\-(post|install\\-prompt)\\-modal",
+        "in\\-app\\-notification",
+        "reading\\-history",
+        "profile\\-page",
+        "commentAuthor",
+        "TooltipArrow",
+        "auth",
+        "compact",
+        "overlay"
       ]
     }
   },
@@ -596,10 +621,42 @@
               "Link"
             ],
             "message": "Please import from src/common instead."
+          },
+          {
+            "name": "graphql-request",
+            "importNames": [
+              "GraphQLClient"
+            ],
+            "allowTypeImports": true,
+            "message": "GraphQL requests go through gqlClient, which sends documents by hash. See shared/src/graphql/persistedQueries.ts."
+          }
+        ],
+        "patterns": [
+          {
+            "group": [
+              "**/lib/config",
+              "./config"
+            ],
+            "importNames": [
+              "graphqlUrl"
+            ],
+            "message": "GraphQL requests go through gqlClient, which sends documents by hash. See shared/src/graphql/persistedQueries.ts."
           }
         ]
       }
     ],
+    "links/no-trigger-around-link": "error",
+    "links/username-fallback": "error",
+    "page-weight/no-static-heavy-import": [
+      "error",
+      {
+        "modules": [
+          "emojibase-data",
+          "lib/emojis"
+        ]
+      }
+    ],
+    "flex-shrink/overflow": "error",
     "no-restricted-properties": [
       "error",
       {
@@ -865,6 +922,7 @@
     "vars-on-top": "error",
     "yoda": "error",
     "tailwindcss/no-contradicting-classname": "error",
+    "tailwindcss/no-custom-classname": "error",
     "import-js/order": [
       "error",
       {
@@ -917,6 +975,7 @@
         "eslint-plugin-jest-dom"
       ],
       "rules": {
+        "tailwindcss/no-custom-classname": "off",
         "jest-dom/prefer-empty": [
           "error"
         ],

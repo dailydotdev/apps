@@ -2,6 +2,10 @@ import type { HTMLAttributes } from 'react';
 import type { Ad } from '../../../../graphql/posts';
 import type { ViewabilityData } from '../../../../features/monetization/viewability';
 
+/** Direct ads send no `company`; `source` is the advertiser's name. */
+export const getAdvertiserName = (ad: Ad): string =>
+  ad.company?.trim() || ad.source;
+
 type Callback = (ad: Ad) => unknown;
 export interface AdCardProps {
   ad: Ad;
@@ -10,6 +14,4 @@ export interface AdCardProps {
   onLinkClick?: Callback;
   onViewable?: (ad: Ad, data: ViewabilityData) => void;
   domProps?: HTMLAttributes<HTMLDivElement>;
-  /** Outside the feed's own ad list, which rotation swaps creatives in. */
-  disableRotation?: boolean;
 }

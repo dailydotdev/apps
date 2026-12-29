@@ -28,6 +28,7 @@ import { Switch } from '../../fields/Switch';
 import { Drawer, DrawerPosition } from '../../drawers/Drawer';
 import { labels } from '../../../lib/labels';
 import { scheduledPostsUrl } from '../../../lib/constants';
+import { isIOSNative, isPWA } from '../../../lib/func';
 import { useAuthContext } from '../../../contexts/AuthContext';
 import { useLogContext } from '../../../contexts/LogContext';
 import { useSettingsContext } from '../../../contexts/SettingsContext';
@@ -37,6 +38,7 @@ import { useViewSize, ViewSize } from '../../../hooks';
 import { useIsPhone } from '../../../hooks/useViewSize';
 import { usePrompt } from '../../../hooks/usePrompt';
 import { useCloseOnBack } from '../../../hooks/useCloseOnBack';
+import type { ApiErrorResult } from '../../../graphql/common';
 import type { ExternalLinkPreview, Post } from '../../../graphql/posts';
 import { PostType } from '../../../graphql/posts';
 import type { Squad } from '../../../graphql/sources';
@@ -50,6 +52,7 @@ import {
   type TextFormHandle,
 } from '../../post/composer/TextForm';
 import { LinkForm } from '../../post/composer/LinkForm';
+import { AiWrittenWarning } from '../../post/composer/AiWrittenWarning';
 import { PollForm } from '../../post/composer/PollForm';
 import { useNotificationToggle } from '../../../hooks/notifications';
 import {
@@ -70,6 +73,7 @@ import {
   type TextFormState,
 } from '../../post/composer/types';
 import { useDisableSpotlightShortcut } from '../../spotlight/SpotlightContext';
+import { useTrackCompanyPageFirstPost } from '../../../features/squads/hooks/useTrackCompanyPageFirstPost';
 
 // `defaultWriteTab` is persisted as the WriteFormTab *key* (e.g. "Share"), not
 // the enum value ("Share a link") — see settings/composition.tsx which saves
@@ -89,6 +93,15 @@ const resolveDefaultKind = (
   defaultWriteTab && isWriteFormTabKey(defaultWriteTab)
     ? writeFormTabKeyToKind[defaultWriteTab]
     : 'text';
+
+// An API error's own message carries the request variables, so the draft too.
+const getSubmitErrorReason = (error: unknown): string => {
+  const { response } = (error ?? {}) as Partial<ApiErrorResult>;
+  if (response) {
+    return response.errors?.[0]?.extensions?.code ?? 'API_ERROR';
+  }
+  return String(error);
+};
 
 export interface SmartComposerModalProps extends LazyModalCommonProps {
   initialUrl?: string;
@@ -120,7 +133,7 @@ export function SmartComposerModal({
   closeOnBack = true,
   ...props
 }: SmartComposerModalProps): ReactElement {
-  const { user } = useAuthContext();
+  const { user, isAndroidApp } = useAuthContext();
   const { logEvent } = useLogContext();
   const router = useRouter();
   const isLaptop = useViewSize(ViewSize.Laptop);
@@ -327,6 +340,16 @@ export function SmartComposerModal({
   );
 
   const handleViewScheduled = useCallback(async () => {
+    // Never trade an in-progress draft for the scheduled posts list: open the
+    // list in a new tab and leave the composer as it is. The native app
+    // wrappers and installed PWAs have no tabs (a new window leaves the app),
+    // so there we keep asking before navigating away.
+    const canOpenNewTab = !isAndroidApp && !isIOSNative() && !isPWA();
+    if (isDirty && canOpenNewTab) {
+      window.open(scheduledPostsUrl, '_blank', 'noopener,noreferrer');
+      return;
+    }
+
     if (!(await confirmDiscardIfDirty())) {
       return;
     }
@@ -334,7 +357,13 @@ export function SmartComposerModal({
     const navigation = navigateAway(scheduledPostsUrl);
     onRequestClose?.();
     await navigation;
-  }, [confirmDiscardIfDirty, navigateAway, onRequestClose]);
+  }, [
+    confirmDiscardIfDirty,
+    isAndroidApp,
+    isDirty,
+    navigateAway,
+    onRequestClose,
+  ]);
 
   useEffect(() => {
     logEvent({
@@ -416,6 +445,7 @@ export function SmartComposerModal({
   const isMulti = !editPost && selected.length > 1;
 
   const schedule = useSchedulePost();
+  const trackFirstPost = useTrackCompanyPageFirstPost();
   // Scheduling: single-source, non-moderated create only.
   const canSchedule =
     !isEditing && !isMulti && !!primary && !moderationRequired(primary);
@@ -445,6 +475,10 @@ export function SmartComposerModal({
         queryClient.invalidateQueries({
           queryKey: getPostByIdKey(editPost.id),
         });
+      }
+      // A scheduled post counts once it goes live, on the server
+      if (!editPost?.id && !(canSchedule && schedule.isScheduled)) {
+        trackFirstPost(selected);
       }
       onPosted?.();
       onSubmitted();
@@ -476,19 +510,32 @@ export function SmartComposerModal({
     isSubmitDisabled || isCoverUploading || (isEditing && !isDirty);
 
   const onFormSubmit = useCallback(
-    (event: React.FormEvent<HTMLFormElement>) => {
+    async (event: React.FormEvent<HTMLFormElement>) => {
       if (isSubmitBlocked) {
         event.preventDefault();
-        return undefined;
+        return;
       }
 
       logEvent({
         event_name: LogEvent.SubmitSmartComposer,
         extra: JSON.stringify({ kind, audiences: selectedIds.length }),
       });
-      return handleSubmit(event);
+      try {
+        await handleSubmit(event);
+      } catch (error) {
+        logEvent({
+          event_name: LogEvent.SubmitSmartComposerError,
+          extra: JSON.stringify({
+            kind,
+            audiences: selectedIds.length,
+            error: getSubmitErrorReason(error),
+            cover_size: cover?.file?.size,
+            cover_type: cover?.file?.type,
+          }),
+        });
+      }
     },
-    [handleSubmit, isSubmitBlocked, kind, logEvent, selectedIds.length],
+    [cover, handleSubmit, isSubmitBlocked, kind, logEvent, selectedIds.length],
   );
 
   const squareClassName = isLaptop
@@ -574,6 +621,7 @@ export function SmartComposerModal({
             onClick={handleViewScheduled}
             disabled={isInFlight}
             className={squareClassName}
+            showLabel={isLaptop}
           />
           {scheduleInHeader && scheduleButtonNode}
           {kind === 'text' && (
@@ -641,6 +689,7 @@ export function SmartComposerModal({
           <span>{labels.postCreation.warnings.spammyPosts}</span>
         </div>
       )}
+      {kind !== 'poll' && <AiWrittenWarning />}
       {kind === 'text' && (
         <>
           <TextForm
@@ -700,6 +749,7 @@ export function SmartComposerModal({
       <Drawer
         isOpen
         isFullScreen
+        aria-label={isEditing ? 'Edit post' : 'New post'}
         // Transformed ancestors (the Share modal's drawer) trap position: fixed
         appendOnRoot
         position={DrawerPosition.Bottom}
@@ -717,6 +767,7 @@ export function SmartComposerModal({
   return (
     <Modal
       kind={ModalKind.FlexibleTop}
+      contentLabel={isEditing ? 'Edit post' : 'New post'}
       size={isExpanded ? ModalSize.XLarge : ModalSize.Medium}
       onRequestClose={handleClose}
       overlayClassName={isExpanded ? '!pt-0' : 'tablet:!pt-16 laptop:!pt-12'}

@@ -120,7 +120,7 @@ const FeedGrid = ({ posts, gists }: FeedGridProps): ReactElement => {
           isList
             ? 'grid-cols-1'
             : [
-                'tablet:px-2 laptop:px-6 tablet:py-2 laptop:py-6',
+                'tablet:px-2 tablet:py-2 laptop:px-6 laptop:py-6',
                 '[&_article:hover]:!border-border-subtlest-tertiary [&_article]:!border-border-subtlest-quaternary',
                 'gap-8',
                 `grid-cols-${columns}`,
@@ -158,7 +158,7 @@ const FeedGrid = ({ posts, gists }: FeedGridProps): ReactElement => {
               column={placement.column}
               columns={columns}
               openNewTab
-              postMenuIndex={undefined}
+              menuOpened={false}
               user={user}
               feedName="my-feed"
               virtualizedNumCards={columns}

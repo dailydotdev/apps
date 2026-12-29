@@ -18,14 +18,18 @@ interface Props extends ModalProps {
 }
 
 const reportReasons: { value: ReportReason; label: string }[] = [
+  { value: ReportReason.AiSlop, label: 'AI slop' },
+  { value: ReportReason.Irrelevant, label: 'Off-topic or irrelevant' },
   { value: ReportReason.Hateful, label: 'Hateful or offensive content' },
   { value: ReportReason.Harassment, label: 'Harassment or bullying' },
+  { value: ReportReason.Trolling, label: 'Trolling or disruptive behavior' },
   { value: ReportReason.Spam, label: 'Spam or scams' },
   { value: ReportReason.Nsfw, label: 'Explicit sexual content' },
   {
     value: ReportReason.Misinformation,
     label: 'False information or misinformation',
   },
+  { value: ReportReason.Privacy, label: 'Privacy violation' },
   { value: ReportReason.Other, label: 'Other' },
 ];
 

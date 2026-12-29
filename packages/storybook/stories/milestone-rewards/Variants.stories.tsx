@@ -396,8 +396,8 @@ export const Carousel: Story = {
         title="Carousel: the partner mock-up's shape, on the desktop"
       >
         <p>
-          832 wide. The win is centred at the top, then the gifts arrive as full
-          cards you page through with arrows, neighbours peeking in at both
+          832 wide. The win is centered at the top, then the gifts arrive as full
+          cards you page through with arrows, neighbors peeking in at both
           edges so it is obvious there is more than one. Each card carries its
           own photography, which is how the partner presents its inventory.
         </p>
@@ -633,13 +633,13 @@ export const Spotlight: Story = {
       >
         <p>
           A tinted card, the brand&apos;s own icon, the offer in one line, and
-          the neighbours dimmed at the edges so it is obvious there are more.
+          the neighbors dimmed at the edges so it is obvious there are more.
           Dropping the photography is the whole point: without a lifestyle photo
           behind it, a gift reads as a gift rather than as an ad break.
         </p>
         <p>
           One primary button under the carousel, acting on whichever card is
-          centred, so there is exactly one thing to press. Tap a neighbour or a
+          centered, so there is exactly one thing to press. Tap a neighbor or a
           dot to move.
         </p>
       </PageHeader>
@@ -650,10 +650,10 @@ export const Spotlight: Story = {
 
       <Section
         title="States and other days"
-        description="The card in the centre is the one the button claims, so the confirmation names it."
+        description="The card in the center is the one the button claims, so the confirmation names it."
       >
         <div className="flex flex-wrap items-start gap-8">
-          <Cell label="Second gift centred" note="tap a neighbour or a dot">
+          <Cell label="Second gift centered" note="tap a neighbor or a dot">
             <PhoneFrame>
               <SpotlightMoment
                 milestone={milestones.month}
@@ -689,7 +689,7 @@ export const Spotlight: Story = {
         <div className="grid gap-4 tablet:grid-cols-2">
           <Callout tone={CalloutTone.Good} title="It does not look bought">
             No stock photography, no brand takeover of the card. The brand gets
-            its icon and its sentence, which is enough to be recognised and not
+            its icon and its sentence, which is enough to be recognized and not
             enough to feel like a placement.
           </Callout>
           <Callout tone={CalloutTone.Good} title="One primary action">
@@ -720,7 +720,7 @@ export const Responsive: Story = {
       >
         <p>
           Below 44rem of available width the popup becomes a single column: the
-          flame panel goes full width and centres, the gift list follows it, and
+          flame panel goes full width and centers, the gift list follows it, and
           the decline turns into a real button because the corner X is out of
           thumb reach. Above that it is the two column split again.
         </p>

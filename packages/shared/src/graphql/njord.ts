@@ -354,18 +354,13 @@ export const getQuantityForPrice = ({
   return prices?.find((item) => item.priceId === priceId)?.metadata.coresValue;
 };
 
-const TOTAL_POST_AWARDS_QUERY_PART = gql`
-    awardsTotal: postAwardsTotal(id: $id) {
-        amount
-    }
-`;
-
-type AwardsQueryFunction = (props: { includeTotal?: boolean }) => string;
-
-export const LIST_POST_AWARDS_QUERY: AwardsQueryFunction = ({
-  includeTotal,
-}) => gql`
-  query PostAwards($id: ID!, $first: Int, $after: String) {
+export const LIST_POST_AWARDS_QUERY = gql`
+  query PostAwards(
+    $id: ID!
+    $first: Int
+    $after: String
+    $includeTotal: Boolean = false
+  ) {
     awards: postAwards(id: $id, first: $first, after: $after) {
       pageInfo {
         endCursor
@@ -385,23 +380,22 @@ export const LIST_POST_AWARDS_QUERY: AwardsQueryFunction = ({
         }
       }
     }
-    ${includeTotal ? TOTAL_POST_AWARDS_QUERY_PART : ''}
+    awardsTotal: postAwardsTotal(id: $id) @include(if: $includeTotal) {
+      amount
+    }
   }
   ${USER_SHORT_INFO_FRAGMENT}
   ${FEATURED_AWARD_FRAGMENT}
   ${TRANSACTION_PUBLIC_FRAGMENT}
 `;
 
-const TOTAL_SOURCE_AWARDS_QUERY_PART = gql`
-    awardsTotal: sourceAwardsTotal(id: $id) {
-        amount
-    }
-`;
-
-export const LIST_SOURCE_AWARDS_QUERY: AwardsQueryFunction = ({
-  includeTotal,
-}) => gql`
-  query SourceAwards($id: ID!, $first: Int, $after: String) {
+export const LIST_SOURCE_AWARDS_QUERY = gql`
+  query SourceAwards(
+    $id: ID!
+    $first: Int
+    $after: String
+    $includeTotal: Boolean = false
+  ) {
     awards: sourceAwards(id: $id, first: $first, after: $after) {
       pageInfo {
         endCursor
@@ -419,22 +413,21 @@ export const LIST_SOURCE_AWARDS_QUERY: AwardsQueryFunction = ({
         }
       }
     }
-    ${includeTotal ? TOTAL_SOURCE_AWARDS_QUERY_PART : ''}
+    awardsTotal: sourceAwardsTotal(id: $id) @include(if: $includeTotal) {
+      amount
+    }
   }
   ${USER_SHORT_INFO_FRAGMENT}
   ${FEATURED_AWARD_FRAGMENT}
 `;
 
-const TOTAL_COMMENT_AWARDS_QUERY_PART = gql`
-    awardsTotal: commentAwardsTotal(id: $id) {
-        amount
-    }
-`;
-
-export const LIST_COMMENT_AWARDS_QUERY: AwardsQueryFunction = ({
-  includeTotal,
-}) => gql`
-  query CommentAwards($id: ID!, $first: Int, $after: String) {
+export const LIST_COMMENT_AWARDS_QUERY = gql`
+  query CommentAwards(
+    $id: ID!
+    $first: Int
+    $after: String
+    $includeTotal: Boolean = false
+  ) {
     awards: commentAwards(id: $id, first: $first, after: $after) {
       pageInfo {
         endCursor
@@ -454,23 +447,22 @@ export const LIST_COMMENT_AWARDS_QUERY: AwardsQueryFunction = ({
         }
       }
     }
-    ${includeTotal ? TOTAL_COMMENT_AWARDS_QUERY_PART : ''}
+    awardsTotal: commentAwardsTotal(id: $id) @include(if: $includeTotal) {
+      amount
+    }
   }
   ${USER_SHORT_INFO_FRAGMENT}
   ${FEATURED_AWARD_FRAGMENT}
   ${TRANSACTION_PUBLIC_FRAGMENT}
 `;
 
-const TOTAL_PLUGIN_AWARDS_QUERY_PART = gql`
-    awardsTotal: pluginAwardsTotal(id: $id) {
-        amount
-    }
-`;
-
-export const LIST_PLUGIN_AWARDS_QUERY: AwardsQueryFunction = ({
-  includeTotal,
-}) => gql`
-  query PluginAwards($id: ID!, $first: Int, $after: String) {
+export const LIST_PLUGIN_AWARDS_QUERY = gql`
+  query PluginAwards(
+    $id: ID!
+    $first: Int
+    $after: String
+    $includeTotal: Boolean = false
+  ) {
     awards: pluginAwards(id: $id, first: $first, after: $after) {
       pageInfo {
         endCursor
@@ -490,7 +482,9 @@ export const LIST_PLUGIN_AWARDS_QUERY: AwardsQueryFunction = ({
         }
       }
     }
-    ${includeTotal ? TOTAL_PLUGIN_AWARDS_QUERY_PART : ''}
+    awardsTotal: pluginAwardsTotal(id: $id) @include(if: $includeTotal) {
+      amount
+    }
   }
   ${USER_SHORT_INFO_FRAGMENT}
   ${FEATURED_AWARD_FRAGMENT}
@@ -513,14 +507,13 @@ export type SquadAwardListItem = {
   value?: UserTransactionPublic;
 };
 
-const listAwardsQueryMap: Record<AwardTypes, AwardsQueryFunction | undefined> =
-  {
-    POST: LIST_POST_AWARDS_QUERY,
-    COMMENT: LIST_COMMENT_AWARDS_QUERY,
-    USER: undefined,
-    SQUAD: LIST_SOURCE_AWARDS_QUERY,
-    PLUGIN: LIST_PLUGIN_AWARDS_QUERY,
-  };
+const listAwardsQueryMap: Record<AwardTypes, string | undefined> = {
+  POST: LIST_POST_AWARDS_QUERY,
+  COMMENT: LIST_COMMENT_AWARDS_QUERY,
+  USER: undefined,
+  SQUAD: LIST_SOURCE_AWARDS_QUERY,
+  PLUGIN: LIST_PLUGIN_AWARDS_QUERY,
+};
 
 export const listAwardsInfiniteQueryOptions = ({
   id,
@@ -538,17 +531,11 @@ export const listAwardsInfiniteQueryOptions = ({
       first: limit,
     }),
     queryFn: async ({ pageParam = '' }: { pageParam?: string }) => {
-      const gqlQueryFunction = listAwardsQueryMap[type];
+      const gqlQuery = listAwardsQueryMap[type];
 
-      if (!gqlQueryFunction) {
+      if (!gqlQuery) {
         throw new Error(`Unsupported award type: ${type}`);
       }
-
-      const isInitialPage = pageParam === '';
-
-      const gqlQuery = gqlQueryFunction({
-        includeTotal: isInitialPage,
-      });
 
       const result = await gqlClient.request<{
         awards: Connection<AwardListItem>;
@@ -558,6 +545,7 @@ export const listAwardsInfiniteQueryOptions = ({
         type,
         first: limit,
         after: pageParam,
+        includeTotal: pageParam === '',
       });
 
       // Custom mapping for source response

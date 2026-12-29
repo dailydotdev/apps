@@ -222,7 +222,7 @@ export const AchievementCompletionModal = ({
                   >
                     {unlockedAchievement.achievement.description}
                   </Typography>
-                  <div className="text-text-invert rounded-14 bg-accent-cabbage-default px-3 py-1 font-bold typo-subhead">
+                  <div className="rounded-14 bg-accent-cabbage-default px-3 py-1 font-bold typo-subhead">
                     +{unlockedAchievement.achievement.xp} XP
                   </div>
                 </div>
@@ -403,9 +403,9 @@ export const AchievementCompletionModal = ({
                           {userAchievement.achievement.xp} XP
                         </Typography>
                       </div>
-                      <div className="rounded-sm mt-1 h-1.5 w-full overflow-hidden bg-accent-pepper-subtler">
+                      <div className="mt-1 h-1.5 w-full overflow-hidden bg-accent-pepper-subtler">
                         <div
-                          className="rounded-sm h-full bg-accent-cabbage-default transition-all"
+                          className="h-full bg-accent-cabbage-default transition-all"
                           style={{ width: `${progressPercentage}%` }}
                         />
                       </div>

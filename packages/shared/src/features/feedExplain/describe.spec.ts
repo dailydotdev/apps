@@ -178,6 +178,45 @@ describe('getScoreBreakdown', () => {
     expect(score).toEqual(1.874);
   });
 
+  it("should lead with the predictor's score and keep only the shortlist factors on a feed it orders", () => {
+    const { factors, unchanged, score, shortlisted } = getScoreBreakdown(
+      ranked({
+        score: 1.575,
+        match: match(),
+        slot: {
+          source_repeat: 0.7,
+          topic_repeat: 0.85,
+          same_headline: 1,
+          waiting: 1.4,
+          pick_score: 0.9,
+        },
+        qhat: { fit: 412, rank: 3 },
+      }),
+    );
+
+    expect(score).toEqual(412);
+    expect(shortlisted).toEqual({ exposure: false });
+    expect(factors.map(({ label }) => label)).toEqual([
+      'Engagement',
+      'Topic match',
+      'Freshness',
+    ]);
+    expect(unchanged.map(({ label }) => label)).toEqual([
+      'Follow',
+      'Seen before',
+    ]);
+  });
+
+  it('should say when the card was shown so a new post gets a look', () => {
+    const { score, shortlisted } = getScoreBreakdown(
+      ranked({ qhat: { fit: 37, exposure: true, tail: 14 } }),
+    );
+
+    expect(score).toEqual(37);
+    expect(shortlisted).toEqual({ exposure: true });
+    expect(getScoreBreakdown(ranked()).shortlisted).toBeUndefined();
+  });
+
   it('should show what the factors leave out of the recorded score', () => {
     const { factors, score } = getScoreBreakdown(ranked({ score: 0.5 }));
 

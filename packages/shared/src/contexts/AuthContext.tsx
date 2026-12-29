@@ -1,22 +1,18 @@
 import type { ReactElement, ReactNode } from 'react';
-import React, {
-  useCallback,
-  useContext,
-  useMemo,
-  useRef,
-  useState,
-} from 'react';
+import React, { useCallback, useContext, useMemo, useState } from 'react';
 import type {
   QueryObserverResult,
   RefetchOptions,
 } from '@tanstack/react-query';
 import { useRouter } from 'next/router';
-import { useGrowthBook } from '@growthbook/growthbook-react';
+import { GrowthBookContext } from '@growthbook/growthbook-react';
 import type { AnonymousUser, LoggedUser } from '../lib/user';
 import { deleteAccount, logout as dispatchLogout } from '../lib/user';
 import { clearSlackShareSnapshot } from '../hooks/integrations/slack/slackShareSnapshot';
 import { markSignedOut } from '../lib/signedOut';
+import { clearSavedScreen } from '../features/messages/savedScreen';
 import type { AccessToken, Boot, Visit } from '../lib/boot';
+import { useStableCallback } from '../hooks/useStableCallback';
 import { isCompanionActivated } from '../lib/element';
 import type { AuthTriggersType } from '../lib/auth';
 import type { AuthDisplay } from '../components/auth/common';
@@ -25,11 +21,8 @@ import type { Feed } from '../graphql/feed';
 import { checkIsExtension, isIOSNative, isNullOrUndefined } from '../lib/func';
 import { AFTER_AUTH_PARAM } from '../components/auth/common';
 import { Continent, outsideGdpr } from '../lib/geo';
-import {
-  invalidPlusRegions,
-  onboardingUrl,
-  webFunnelPrefix,
-} from '../lib/constants';
+import { invalidPlusRegions, onboardingUrl } from '../lib/constants';
+import { isRouteSettled } from '../lib/routeSettled';
 
 export interface LoginState {
   trigger: AuthTriggersType;
@@ -92,7 +85,6 @@ export interface AuthContextData {
   isAndroidApp?: boolean;
   isGdprCovered?: boolean;
   isValidRegion?: boolean;
-  isFunnel?: boolean;
   feeds?: Feed[];
 }
 
@@ -115,6 +107,7 @@ export const REGISTRATION_PATH = '/register';
 export const logout = async (reason: string): Promise<void> => {
   await clearSlackShareSnapshot();
   await dispatchLogout(reason);
+  clearSavedScreen();
   if (!isExtension) {
     await markSignedOut();
   }
@@ -188,47 +181,45 @@ export const AuthContextProvider = ({
   const referral = user?.referralId || user?.referrer;
   const referralOrigin = user?.referralOrigin;
   const router = useRouter();
-  const isFunnelRef = useRef(!!router?.pathname?.startsWith(webFunnelPrefix));
   const isValidRegion = useMemo(
     () => !invalidPlusRegions.includes(geo?.region),
     [geo?.region],
   );
-  const growthbook = useGrowthBook();
+  const { growthbook } = useContext(GrowthBookContext);
   // Before boot, wait until the flags and route params that feed query keys
   // are built from have settled, or the feed would be requested twice
   const isCachedSessionReady =
-    !!hasValidCachedToken && !!growthbook?.ready && !!router?.isReady;
+    !!hasValidCachedToken && !!growthbook?.ready && isRouteSettled(router);
   const isTokenValid = tokenRefreshed || isCachedSessionReady;
   const isAuthReady = !isNullOrUndefined(firstLoad);
 
-  const showLogin = useCallback(
-    ({ trigger, options = {} }) => {
-      const hasCompanion = !!isCompanionActivated();
-      if (hasCompanion) {
-        const signup = `${process.env.NEXT_PUBLIC_WEBAPP_URL}signup?close=true`;
-        window.open(signup);
-        return;
-      }
+  const showLogin = useStableCallback<
+    Parameters<AuthContextData['showLogin']>,
+    void
+  >(({ trigger, options = {} }) => {
+    const hasCompanion = !!isCompanionActivated();
+    if (hasCompanion) {
+      const signup = `${process.env.NEXT_PUBLIC_WEBAPP_URL}signup?close=true`;
+      window.open(signup);
+      return;
+    }
 
-      setLoginState({ ...options, trigger });
+    setLoginState({ ...options, trigger });
 
-      if (!isExtension) {
-        return;
-      }
+    if (!isExtension) {
+      return;
+    }
 
-      const params = new URLSearchParams(globalThis?.location.search);
-      params.delete(AFTER_AUTH_PARAM);
+    const params = new URLSearchParams(globalThis?.location.search);
+    params.delete(AFTER_AUTH_PARAM);
 
-      router.push(`${onboardingUrl}?${params.toString()}`);
-    },
-    [router],
-  );
+    router.push(`${onboardingUrl}?${params.toString()}`);
+  });
 
   const closeLogin = useCallback(() => setLoginState(null), []);
 
   const value = useMemo<AuthContextData>(
     () => ({
-      isFunnel: isFunnelRef.current,
       isAuthReady,
       isAuthReadyOrCached: isAuthReady || isCachedSessionReady,
       user: endUser,

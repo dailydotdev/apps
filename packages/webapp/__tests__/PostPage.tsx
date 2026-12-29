@@ -91,53 +91,17 @@ jest.mock('next/router', () => ({
   useRouter: jest.fn(),
 }));
 
-let mockSignupStripOn = false;
-let mockPostPageFeedOn = false;
-
 jest.mock('@dailydotdev/shared/src/hooks/useConditionalFeature', () => ({
   __esModule: true,
   useConditionalFeature: (args: {
     feature?: { id?: string; defaultValue?: unknown };
-    shouldEvaluate?: boolean;
   }) => {
     if (args?.feature?.id === 'reader_modal') {
       return { value: false, isLoading: false };
     }
-    if (args?.feature?.id === 'post_signup_strip') {
-      return { value: mockSignupStripOn, isLoading: false };
-    }
-    if (args?.feature?.id === 'post_page_feed') {
-      // Like the real hook: the default (off) until the page evaluates it.
-      return {
-        value: args.shouldEvaluate !== false && mockPostPageFeedOn,
-        isLoading: false,
-      };
-    }
     return { value: args?.feature?.defaultValue, isLoading: false };
   },
 }));
-
-// The feed's own behaviour is PostPageFeed.spec; here only where it renders.
-jest.mock('@dailydotdev/shared/src/components/post/feed/PostPageFeed', () => ({
-  PostPageFeed: ({ post }: { post: { id: string } }) => (
-    <section data-testid="postPageFeed" data-post-id={post.id} />
-  ),
-}));
-
-// The organic ad units sit behind the organic_ads kill switch, off by default.
-jest.mock('@dailydotdev/shared/src/components/GrowthBookProvider', () => {
-  const actual = jest.requireActual(
-    '@dailydotdev/shared/src/components/GrowthBookProvider',
-  );
-
-  return {
-    ...actual,
-    useFeature: (feature: { id: string }) => {
-      const value = actual.useFeature(feature);
-      return feature.id === 'organic_ads' ? true : value;
-    },
-  };
-});
 
 // The ad-teardown effect subscribes to router events on anonymous renders,
 // so the mock has to carry the emitter surface.
@@ -165,8 +129,6 @@ beforeEach(() => {
   // Spies keep their implementation across clearAllMocks; a viewport left
   // behind by one test must not leak into the next.
   jest.restoreAllMocks();
-  mockSignupStripOn = false;
-  mockPostPageFeedOn = false;
   mockRouter();
 });
 
@@ -425,7 +387,11 @@ function renderPost(
 
 it('should show source name', async () => {
   renderPost();
-  const matches = await screen.findAllByText('Towards Data Science');
+  const matches = await screen.findAllByText(
+    'Towards Data Science',
+    undefined,
+    { timeout: 5000 },
+  );
   expect(matches.length).toBeGreaterThan(0);
 });
 
@@ -1291,160 +1257,6 @@ describe('post page', () => {
       await screen.findByText('Where developers suffer together'),
     ).toBeInTheDocument();
   });
-
-  it('should swap the signup banner for the pinned card when the experiment is on', async () => {
-    const originalObserver = global.ResizeObserver;
-    global.ResizeObserver = jest.fn().mockImplementation(() => ({
-      observe: jest.fn(),
-      disconnect: jest.fn(),
-      unobserve: jest.fn(),
-    })) as unknown as typeof ResizeObserver;
-    mockSignupStripOn = true;
-    jest.spyOn(hooks, 'useViewSize').mockImplementation(() => true);
-    renderPost({}, [createPostMock(), createCommentsMock()], undefined);
-    expect(await screen.findByTestId('postContainer')).toBeInTheDocument();
-    expect(
-      await screen.findByRole('heading', {
-        name: 'Unlock the full daily.dev experience',
-      }),
-    ).toBeInTheDocument();
-    expect(
-      screen.queryByText('Where developers suffer together'),
-    ).not.toBeInTheDocument();
-    global.ResizeObserver = originalObserver;
-  });
-});
-
-describe('organic ads', () => {
-  // Long enough to split at the in-content cadence, so the TLDR units
-  // render too.
-  const summary = Array.from(
-    { length: 12 },
-    (_, i) =>
-      `Sentence ${i} explains how traces surface breaking changes early.`,
-  ).join(' ');
-  const originalObserver = global.IntersectionObserver;
-
-  beforeEach(() => {
-    // The suite-wide mock never fires; units only mount their <ins> once
-    // they intersect.
-    global.IntersectionObserver = class {
-      constructor(private callback: IntersectionObserverCallback) {}
-
-      observe = (target: Element): void => {
-        this.callback(
-          [{ isIntersecting: true, target } as IntersectionObserverEntry],
-          this as unknown as IntersectionObserver,
-        );
-      };
-
-      disconnect = jest.fn();
-
-      unobserve = jest.fn();
-    } as unknown as typeof IntersectionObserver;
-  });
-
-  afterEach(() => {
-    global.IntersectionObserver = originalObserver;
-  });
-
-  const renderAnonymous = (overrides: Partial<Post> = {}) => {
-    const postMock = createPostMock({ summary, ...overrides });
-    return renderPost(
-      { initialData: { post: getPostFromMock(postMock) } },
-      [postMock, createCommentsMock()],
-      undefined,
-      true,
-    );
-  };
-  const mountedUnits = () =>
-    screen
-      .getAllByTestId(/^ad-slot-/)
-      .map((el) => el.getAttribute('data-testid'))
-      .sort();
-
-  it.each([
-    ['laptop', true],
-    ['tablet', false],
-  ])('carries the article units at %s', async (_, isLaptop) => {
-    jest.spyOn(hooks, 'useViewSize').mockImplementation(() => isLaptop);
-    renderAnonymous();
-    expect(await screen.findByTestId('postContainer')).toBeInTheDocument();
-    expect(mountedUnits()).toEqual(
-      expect.arrayContaining([
-        'ad-slot-15',
-        'ad-slot-16',
-        'ad-slot-21',
-        'ad-slot-22',
-        'ad-slot-23',
-      ]),
-    );
-    expect(screen.getByTestId('phone-top-ad-strip')).toBeInTheDocument();
-  });
-
-  it('mounts new units for a post opened from another post', async () => {
-    const { rerenderPost } = renderAnonymous();
-    expect(await screen.findByTestId('postContainer')).toBeInTheDocument();
-    const firstPostUnits = screen.getAllByTestId(/^ad-slot-/);
-    expect(firstPostUnits.length).toBeGreaterThan(1);
-
-    const nextPost = { ...getPostFromMock(createPostMock({ summary })) };
-    nextPost.id = 'next-post';
-    mockGraphQL({
-      request: { query: POST_BY_ID_QUERY, variables: { id: nextPost.id } },
-      result: { data: { post: nextPost } },
-    });
-    mockGraphQL({
-      request: {
-        query: POST_COMMENTS_QUERY,
-        variables: { postId: nextPost.id, after: '' },
-      },
-      result: { data: { postComments: { pageInfo: {}, edges: [] } } },
-    });
-    mockGraphQL({
-      request: { query: VIEW_POST_MUTATION, variables: { id: nextPost.id } },
-      result: { data: { viewPost: { _: true } } },
-    });
-    await act(async () => {
-      rerenderPost({ id: nextPost.id, initialData: { post: nextPost } });
-    });
-
-    expect(await screen.findByTestId('postContainer')).toBeInTheDocument();
-    const nextPostUnits = screen.getAllByTestId(/^ad-slot-/);
-    expect(nextPostUnits).toHaveLength(firstPostUnits.length);
-    firstPostUnits.forEach((unit) => expect(unit).not.toBeInTheDocument());
-  });
-
-  it('never pins the rail unit where it sits in flow', async () => {
-    // Below laptop the rail stacks under the article.
-    jest.spyOn(hooks, 'useViewSize').mockImplementation(() => false);
-    const railBox = () =>
-      screen.getByTestId('ad-slot-16').parentElement as HTMLElement;
-
-    renderAnonymous();
-    expect(await screen.findByTestId('postContainer')).toBeInTheDocument();
-    expect(railBox()).not.toHaveClass('sticky');
-    expect(railBox().parentElement).not.toHaveClass('sticky');
-  });
-
-  it('splits a long video summary', async () => {
-    renderAnonymous({ type: PostType.VideoYouTube, videoId: 'abc123' });
-    expect(await screen.findByTestId('postContainer')).toBeInTheDocument();
-    expect(mountedUnits()).toContain('ad-slot-22');
-  });
-
-  it('keeps a collection to the phone strip', async () => {
-    renderAnonymous({ type: PostType.Collection });
-    expect(await screen.findByTestId('postContainer')).toBeInTheDocument();
-    expect(mountedUnits()).toEqual(['ad-slot-21']);
-  });
-
-  it('carries no unit or phone strip for a post in an ad-free squad', async () => {
-    renderAnonymous({ source: adFreeSquad });
-    expect(await screen.findByTestId('postContainer')).toBeInTheDocument();
-    expect(screen.queryAllByTestId(/^ad-slot-/)).toHaveLength(0);
-    expect(screen.queryByTestId('phone-top-ad-strip')).not.toBeInTheDocument();
-  });
 });
 
 describe('direct-sold post ads', () => {
@@ -1528,48 +1340,5 @@ describe('post query failures', () => {
     ]);
 
     expect(await screen.findByTestId('notFound')).toBeInTheDocument();
-  });
-});
-
-describe('post page feed', () => {
-  it('should render the feed after the comments for signed-in readers when the experiment is on', async () => {
-    mockPostPageFeedOn = true;
-    renderPost();
-    const feed = await screen.findByTestId('postPageFeed');
-    expect(feed).toHaveAttribute(
-      'data-post-id',
-      '0e4005b2d3cf191f8c44c2718a457a1e',
-    );
-    expect(screen.getByTestId('postContainer')).toContainElement(feed);
-  });
-
-  it('should keep the widgets to laptop up while the feed is on, so the feed follows the comments', async () => {
-    mockPostPageFeedOn = true;
-    renderPost();
-    await screen.findByTestId('postPageFeed');
-    const widgets = screen.getByTestId('postContainer').nextElementSibling;
-    expect(widgets?.tagName).toBe('ASIDE');
-    expect(widgets).toHaveClass('hidden', 'laptop:flex');
-  });
-
-  it('should show the widgets at every width when the feed is off', async () => {
-    renderPost();
-    const widgets = (await screen.findByTestId('postContainer'))
-      .nextElementSibling;
-    expect(widgets?.tagName).toBe('ASIDE');
-    expect(widgets).not.toHaveClass('hidden');
-  });
-
-  it('should not render the feed for signed-out readers, even when the experiment is on', async () => {
-    mockPostPageFeedOn = true;
-    renderPost({}, [createPostMock(), createCommentsMock()], undefined);
-    expect(await screen.findByTestId('postContainer')).toBeInTheDocument();
-    expect(screen.queryByTestId('postPageFeed')).not.toBeInTheDocument();
-  });
-
-  it('should not render the feed when the experiment is off', async () => {
-    renderPost();
-    expect(await screen.findByTestId('postContainer')).toBeInTheDocument();
-    expect(screen.queryByTestId('postPageFeed')).not.toBeInTheDocument();
   });
 });

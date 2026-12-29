@@ -6,9 +6,9 @@ import { gqlClient } from '../../graphql/common';
 import { getDmTransport, isDmMockMode } from './transport';
 import {
   DirectMessageAccess,
+  getCompanySupportChat,
   getDirectMessageAccess,
   getDirectMessageConversation,
-  getDirectMessageConversations,
   getDirectMessageRequestCount,
   getDirectMessageRequests,
   getDirectMessageUnreadCount,
@@ -22,7 +22,14 @@ import type {
   DmPeer,
   DmPostPreview,
 } from './types';
+import { keepKnownMessages } from './conversations';
+import { getSavedScreen } from './savedScreen';
 import { applyEdit } from './stanzas';
+import {
+  getSupportChatId,
+  isSupportPeerId,
+  supportChatToPeer,
+} from './support';
 import { DM_CONTEXT_SNIPPET_LENGTH, DmMessageStatus } from './types';
 
 type QueryUser = Pick<LoggedUser, 'id'> | undefined;
@@ -107,22 +114,20 @@ export const dmThreadQueryKey = (user: QueryUser, peerId: string) =>
 export const dmConversationsQueryOptions = (user: QueryUser) =>
   queryOptions<DmConversation[]>({
     queryKey: dmConversationsQueryKey(user),
-    queryFn: () => getDmTransport(user!.id).listConversations(),
+    queryFn: async ({ client, queryKey }) =>
+      keepKnownMessages(
+        await getDmTransport(user!.id).listConversations(),
+        client.getQueryData<DmConversation[]>(queryKey),
+      ),
+    // The full inbox waits for the chat connection and one archive lookup per
+    // conversation, so the last visit's rows show in the meantime.
+    initialData: () => {
+      const { inbox } = getSavedScreen(user?.id);
+
+      return inbox?.length ? inbox : undefined;
+    },
+    initialDataUpdatedAt: 0,
     enabled: !!user?.id,
-  });
-
-// The inbox rows as the API knows them: who, and how many unread, but no last
-// message. They come back in one request, while the full inbox waits for the
-// chat connection and one archive lookup per conversation, so the list can
-// show these in the meantime. The mock's conversations aren't in the API.
-export const dmConversationPeersQueryKey = (user: QueryUser) =>
-  generateQueryKey(RequestKey.DirectMessages, user, 'peers');
-
-export const dmConversationPeersQueryOptions = (user: QueryUser) =>
-  queryOptions({
-    queryKey: dmConversationPeersQueryKey(user),
-    queryFn: getDirectMessageConversations,
-    enabled: !!user?.id && !isDmMockMode,
   });
 
 // Server copies win, but messages that never reached the server only exist
@@ -193,6 +198,14 @@ export const dmUnreadCountQueryOptions = (user: QueryUser) =>
             ({ unreadCount }) => unreadCount > 0,
           ).length
         : await getDirectMessageUnreadCount();
+
+      // Support rooms are only joined while their thread is open, so more
+      // unread is how the inbox hears of new support messages: their rows
+      // are read again from the API.
+      const previous = client.getQueryData<number>(dmUnreadCountQueryKey(user));
+      if (previous !== undefined && count > previous) {
+        getDmTransport(user!.id).refreshSupportChats();
+      }
 
       // The fetched count replaces every local adjustment, so the peers
       // counted locally have nothing left to give back.
@@ -266,6 +279,7 @@ export const upsertConversationMessage = (
     {
       ...existing,
       lastMessage: message,
+      isPreviewLoading: false,
       unreadCount: existing.unreadCount + (isIncoming ? 1 : 0),
     },
     ...conversations.filter((conversation) => conversation !== existing),
@@ -333,12 +347,23 @@ export const dmTypingQueryOptions = (user: QueryUser, peerId: string) =>
     enabled: !!user?.id && !!peerId,
   });
 
+export const dmPeerQueryKey = (user: QueryUser, peerId: string) =>
+  generateQueryKey(RequestKey.DirectMessagePeer, user, peerId);
+
 // A peer we already talk to comes from the conversation; anyone else, such as
-// a profile's "Message" button, is looked up as a regular daily.dev user.
+// a profile's "Message" button, is looked up as a regular daily.dev user. A
+// support chat is looked up as the group it is.
 export const dmPeerQueryOptions = (user: QueryUser, peerId: string) =>
   queryOptions<DmPeer | null>({
-    queryKey: generateQueryKey(RequestKey.DirectMessagePeer, user, peerId),
+    queryKey: dmPeerQueryKey(user, peerId),
     queryFn: async () => {
+      const supportChatId = getSupportChatId(peerId);
+      if (supportChatId) {
+        const chat = await getCompanySupportChat(supportChatId);
+
+        return chat ? supportChatToPeer(chat) : null;
+      }
+
       if (isDmMockMode) {
         const conversations = await getDmTransport(
           user!.id,
@@ -445,7 +470,8 @@ export const dmConversationQueryOptions = (user: QueryUser, peerId: string) =>
     queryKey: dmConversationQueryKey(user, peerId),
     queryFn: () => getDirectMessageConversation(peerId),
     staleTime: StaleTime.Default,
-    enabled: !!user?.id && !!peerId,
+    // A support chat is no pair of users, so it has no request state.
+    enabled: !!user?.id && !!peerId && !isSupportPeerId(peerId),
   });
 
 export const dmRequestCountQueryOptions = (user: QueryUser) =>
@@ -516,15 +542,6 @@ export const markDmConversationRead = async (
   client.setQueryData<DirectMessageConversation | null>(
     rowKey,
     (conversation) => conversation && { ...conversation, unreadCount: 0 },
-  );
-  client.setQueryData<DirectMessageConversation[]>(
-    dmConversationPeersQueryKey(user),
-    (conversations) =>
-      conversations?.map((conversation) =>
-        conversation.peer.id === peerId
-          ? { ...conversation, unreadCount: 0 }
-          : conversation,
-      ),
   );
 
   await getDmTransport(user!.id).markRead(peerId);

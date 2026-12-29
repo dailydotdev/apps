@@ -11,6 +11,7 @@ import {
 import { largeNumberFormat } from '../../../../lib/numberFormat';
 import type { ToolTopSquad } from '../../../../graphql/user/userStack';
 import { ToolLogo } from '../../../../components/tools/ToolLogo';
+import { showsVerifiedBadge } from '../../../squads/lib/features';
 
 interface UserStackTopSquadsTooltipProps {
   toolTitle: string;
@@ -37,7 +38,7 @@ const ToolHeader = ({
         url={toolUrl}
         className="size-8 rounded-8 bg-surface-hover typo-footnote"
       />
-      <div className="flex min-w-0 flex-col">
+      <div className="flex min-w-0 shrink flex-col">
         <Typography
           type={TypographyType.Callout}
           color={TypographyColor.Primary}
@@ -130,7 +131,7 @@ export const UserStackTopSquadsTooltip = ({
                   >
                     {squad.name}
                   </Typography>
-                  {squad.features?.verified && <VerifiedSquadBadge />}
+                  {showsVerifiedBadge(squad) && <VerifiedSquadBadge />}
                 </div>
                 <Typography
                   type={TypographyType.Caption1}

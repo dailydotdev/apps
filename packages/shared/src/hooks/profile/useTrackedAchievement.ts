@@ -4,24 +4,17 @@ import { useAuthContext } from '../../contexts/AuthContext';
 import {
   getTrackedAchievement,
   trackAchievement as trackAchievementRequest,
-  untrackAchievement as untrackAchievementRequest,
 } from '../../graphql/user/achievements';
 import type { UserAchievement } from '../../graphql/user/achievements';
 import { generateQueryKey, RequestKey, StaleTime } from '../../lib/query';
 
 interface UseTrackedAchievementResult {
   trackedAchievement: UserAchievement | null | undefined;
-  isPending: boolean;
-  isError: boolean;
   trackAchievement: (achievementId: string) => Promise<void>;
-  untrackAchievement: () => Promise<void>;
-  isTrackPending: boolean;
-  isUntrackPending: boolean;
 }
 
 export const useTrackedAchievement = (
   profileUserId?: string,
-  shouldQuery = true,
 ): UseTrackedAchievementResult => {
   const queryClient = useQueryClient();
   const { user: loggedUser } = useAuthContext();
@@ -40,37 +33,23 @@ export const useTrackedAchievement = (
       )
     : null;
 
-  const { data, isPending, isError } = useQuery({
+  const { data } = useQuery({
     queryKey: trackedAchievementQueryKey,
     queryFn: getTrackedAchievement,
     staleTime: StaleTime.Default,
-    enabled: shouldQuery && !!loggedUser?.id,
+    enabled: !!loggedUser?.id,
   });
 
-  const { mutateAsync: trackMutation, isPending: isTrackPending } = useMutation(
-    {
-      mutationFn: trackAchievementRequest,
-      onSuccess: (achievement) => {
-        queryClient.setQueryData(trackedAchievementQueryKey, achievement);
+  const { mutateAsync: trackMutation } = useMutation({
+    mutationFn: trackAchievementRequest,
+    onSuccess: (achievement) => {
+      queryClient.setQueryData(trackedAchievementQueryKey, achievement);
 
-        if (userAchievementsQueryKey) {
-          queryClient.invalidateQueries({ queryKey: userAchievementsQueryKey });
-        }
-      },
+      if (userAchievementsQueryKey) {
+        queryClient.invalidateQueries({ queryKey: userAchievementsQueryKey });
+      }
     },
-  );
-
-  const { mutateAsync: untrackMutation, isPending: isUntrackPending } =
-    useMutation({
-      mutationFn: untrackAchievementRequest,
-      onSuccess: () => {
-        queryClient.setQueryData(trackedAchievementQueryKey, null);
-
-        if (userAchievementsQueryKey) {
-          queryClient.invalidateQueries({ queryKey: userAchievementsQueryKey });
-        }
-      },
-    });
+  });
 
   const trackAchievement = useCallback(
     async (achievementId: string) => {
@@ -83,21 +62,8 @@ export const useTrackedAchievement = (
     [loggedUser?.id, trackMutation],
   );
 
-  const untrackAchievement = useCallback(async () => {
-    if (!loggedUser?.id) {
-      throw new Error('Only authenticated users can untrack achievements.');
-    }
-
-    await untrackMutation();
-  }, [loggedUser?.id, untrackMutation]);
-
   return {
     trackedAchievement: data,
-    isPending,
-    isError,
     trackAchievement,
-    untrackAchievement,
-    isTrackPending,
-    isUntrackPending,
   };
 };

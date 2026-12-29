@@ -4,7 +4,7 @@ import { useRouter } from 'next/router';
 import { Button, ButtonSize } from '../../buttons/Button';
 import { ShieldCheckIcon, ShieldIcon, ShieldWarningIcon } from '../../icons';
 import {
-  usePlusSubscription,
+  useClickbaitShieldAccess,
   useViewSize,
   ViewSize,
   useClickbaitTries,
@@ -19,8 +19,7 @@ import { webappUrl } from '../../../lib/constants';
 import { AuthTriggers } from '../../../lib/auth';
 import { Tooltip } from '../../tooltip/Tooltip';
 import { useHasIntroQuests } from '../../../hooks/useHasIntroQuests';
-import { useConditionalFeature } from '../../../hooks/useConditionalFeature';
-import { featureClickbaitShieldIntroQuests } from '../../../lib/featureManagement';
+import { useClickbaitShieldExposure } from '../../../hooks/useClickbaitShieldExposure';
 
 export const ClickbaitShield = ({
   post,
@@ -28,21 +27,19 @@ export const ClickbaitShield = ({
   post: Post;
 }): ReactElement | null => {
   const { openModal } = useLazyModal();
-  const { isPlus } = usePlusSubscription();
+  const { hasAccess, hasTrialEnded } = useClickbaitShieldAccess();
+  // Rendered only for clickbait titles, which is where the arms differ
+  useClickbaitShieldExposure();
   const { fetchSmartTitle, fetchedSmartTitle, shieldActive } =
     useSmartTitle(post);
   const isMobile = useViewSize(ViewSize.MobileL);
   const router = useRouter();
   const { user, showLogin } = useAuthContext();
   const { hasUsedFreeTrial, triesLeft } = useClickbaitTries();
-  const hasIntroQuests = useHasIntroQuests({ shouldEvaluate: !isPlus });
-  const { value: showDuringIntroQuests } = useConditionalFeature({
-    feature: featureClickbaitShieldIntroQuests,
-    shouldEvaluate: !isPlus && hasIntroQuests,
-  });
+  const hasIntroQuests = useHasIntroQuests({ shouldEvaluate: !hasAccess });
 
-  if (!isPlus) {
-    if (hasIntroQuests && !showDuringIntroQuests) {
+  if (!hasAccess) {
+    if (hasIntroQuests) {
       return null;
     }
     return (
@@ -59,6 +56,9 @@ export const ClickbaitShield = ({
               {!user &&
                 'This title could be clearer and more informative. Sign up to try Clickbait Shield for free.'}
               {!!user &&
+                hasTrialEnded &&
+                'Your free Clickbait Shield period has ended. '}
+              {!!user &&
                 (hasUsedFreeTrial
                   ? `Potential issues detected in this title. To get clearer, more informative titles, enable Clickbait Shield`
                   : `This title could be clearer and more informative. Try out Clickbait Shield for free (${triesLeft} uses left this month).`)}
@@ -68,6 +68,7 @@ export const ClickbaitShield = ({
       >
         <Button
           className="relative mr-2 text-accent-cheese-default"
+          aria-label="Clickbait Shield"
           size={ButtonSize.XSmall}
           icon={
             fetchedSmartTitle ? (

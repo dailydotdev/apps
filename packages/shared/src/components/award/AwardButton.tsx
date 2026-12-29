@@ -2,6 +2,8 @@ import type { ReactElement } from 'react';
 import React from 'react';
 import classNames from 'classnames';
 import type { ButtonProps } from '../buttons/Button';
+import type { ButtonVariantWithColor } from '../buttons/common';
+import { buttonVariantColor } from '../buttons/common';
 import {
   Button,
   ButtonColor,
@@ -27,13 +29,15 @@ type AwardButtonProps = {
   flags?: Record<string, string>;
   post?: Post;
   copy?: string;
-} & Pick<ButtonProps<'button'>, 'pressed' | 'variant'>;
+  variant?: ButtonVariantWithColor<typeof ButtonColor.Cabbage>;
+} & Pick<ButtonProps<'button'>, 'pressed' | 'size'>;
 export const AwardButton = ({
   type,
   className,
   entity,
   pressed,
   variant = ButtonVariant.Tertiary,
+  size = ButtonSize.Small,
   post,
   flags,
   copy,
@@ -61,25 +65,24 @@ export const AwardButton = ({
     return null;
   }
 
+  const label = pressed
+    ? `You already awarded this ${type.toLowerCase()}!`
+    : `Award this ${type.toLowerCase()}`;
+
   return (
-    <Tooltip
-      content={
-        pressed
-          ? `You already awarded this ${type.toLowerCase()}!`
-          : `Award this ${type.toLowerCase()}`
-      }
-    >
+    <Tooltip content={label}>
       {/* flex, not the default block: the wrapper the tooltip needs otherwise
           picks up a line box under the button and stands 3px taller than it,
-          which knocks it out of line with any button beside it. */}
-      <div className="flex">
+          which knocks it out of line with any button beside it. The unset
+          aria-label keeps the tooltip's name off it: the button has it. */}
+      <div className="flex" aria-label={undefined}>
         <Button
+          aria-label={label}
           pressed={pressed}
-          size={ButtonSize.Small}
+          size={size}
           icon={<MedalBadgeIcon secondary />}
           className={classNames(className, pressed && 'pointer-events-none')}
-          variant={variant}
-          color={ButtonColor.Cabbage}
+          {...buttonVariantColor(variant, ButtonColor.Cabbage)}
           onClick={openGiveAwardModal}
         >
           {copy}

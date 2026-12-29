@@ -28,7 +28,7 @@ it('should render a password field', async () => {
   await waitFor(() => expect(input.type).toEqual('password'));
 });
 
-it('should show password strength on input', async () => {
+it('should show a weak but valid password as a warning, not an error', async () => {
   renderComponent({
     fieldType: 'tertiary',
     placeholder: 'Create a password',
@@ -39,8 +39,8 @@ it('should show password strength on input', async () => {
   const input = getInput();
   input.value = 'a';
   fireEvent.input(input, { bubbles: true });
-  const el = await screen.findByText('Risky');
-  await waitFor(() => expect(el).toHaveClass('text-status-error'));
+  const el = await screen.findByText('Could be stronger');
+  await waitFor(() => expect(el).toHaveClass('text-status-warning'));
 });
 
 it('should show medium password strength on input', async () => {

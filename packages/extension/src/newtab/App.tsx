@@ -2,7 +2,6 @@ import type { ReactElement } from 'react';
 import React, { useCallback, useEffect, useState } from 'react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import Modal from 'react-modal';
-import 'focus-visible';
 import { ProgressiveEnhancementContextProvider } from '@dailydotdev/shared/src/contexts/ProgressiveEnhancementContext';
 import { useAuthContext } from '@dailydotdev/shared/src/contexts/AuthContext';
 import { SubscriptionContextProvider } from '@dailydotdev/shared/src/contexts/SubscriptionContext';
@@ -36,13 +35,14 @@ import { useOnboardingActions } from '@dailydotdev/shared/src/hooks/auth';
 import { useCheckCoresRole } from '@dailydotdev/shared/src/hooks/useCheckCoresRole';
 import { ShortcutsProvider } from '@dailydotdev/shared/src/features/shortcuts/contexts/ShortcutsProvider';
 import { useCheckLocation } from '@dailydotdev/shared/src/hooks/useCheckLocation';
+import { useEnsureUserTimezone } from '@dailydotdev/shared/src/hooks/useEnsureUserTimezone';
+import { useStreakViewQueue } from '@dailydotdev/shared/src/hooks/streaks/useStreakViewQueue';
 import { useScrollbarWidth } from '@dailydotdev/shared/src/hooks/useScrollbarWidth';
 import { ErrorBoundary } from '@dailydotdev/shared/src/components/ErrorBoundary';
 import { ExtensionContextProvider } from '../contexts/ExtensionContext';
 import CustomRouter from '../lib/CustomRouter';
 import { version } from '../../package.json';
 import MainFeedPage from './MainFeedPage';
-import { ShortcutImportFlow } from './ShortcutLinks/ShortcutImportFlow';
 import HijackingLoginStrip from './HijackingLoginStrip';
 import { BootDataProvider } from '../../../shared/src/contexts/BootProvider';
 import { ShellStateProvider } from '../../../shared/src/contexts/ShellStateProvider';
@@ -118,7 +118,9 @@ function InternalApp(): ReactElement {
     isPageReady && (!user || !isOnboardingComplete) && !isTesting;
 
   useCheckLocation();
+  useEnsureUserTimezone();
   useCheckCoresRole();
+  useStreakViewQueue();
 
   useEffect(() => {
     if (routeChangedCallbackRef.current && isPageReady) {
@@ -224,7 +226,6 @@ export default function App({
                 <SubscriptionContextProvider>
                   <ShortcutsProvider>
                     <LazyModalElement />
-                    <ShortcutImportFlow />
                     <InternalAppWithFeaturesBoundary />
                   </ShortcutsProvider>
                 </SubscriptionContextProvider>

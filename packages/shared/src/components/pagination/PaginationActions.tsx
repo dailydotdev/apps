@@ -34,6 +34,7 @@ export const PaginationActions = ({
         <Button
           {...buttonProps}
           icon={<ArrowIcon className="-rotate-90" />}
+          aria-label="Previous page"
           variant={ButtonVariant.Tertiary}
           disabled={current === 1}
           onClick={onPrevious}
@@ -41,6 +42,7 @@ export const PaginationActions = ({
         <Button
           {...buttonProps}
           icon={<ArrowIcon className="rotate-90" />}
+          aria-label="Next page"
           variant={ButtonVariant.Tertiary}
           disabled={max === current}
           onClick={onNext}
@@ -69,6 +71,7 @@ export const InfinitePaginationActions = ({
       <Button
         {...buttonProps}
         icon={<ArrowIcon className="-rotate-90" />}
+        aria-label="Previous page"
         variant={ButtonVariant.Tertiary}
         disabled={!hasPrevious}
         onClick={onPrevious}
@@ -76,6 +79,7 @@ export const InfinitePaginationActions = ({
       <Button
         {...buttonProps}
         icon={<ArrowIcon className="rotate-90" />}
+        aria-label="Next page"
         variant={ButtonVariant.Tertiary}
         disabled={!hasNext}
         onClick={onNext}

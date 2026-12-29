@@ -4,21 +4,23 @@ import { useMutation } from '@tanstack/react-query';
 import AuthContext from '../contexts/AuthContext';
 import type { RegistrationError, RegistrationParameters } from '../lib/auth';
 import {
-  iosNativeAuth,
+  requestNativeAuth,
   isNativeAuthSupported,
   AuthEventNames,
 } from '../lib/auth';
 import {
   betterAuthSignUp,
-  betterAuthSignInWithIdToken,
+  betterAuthSignInNatively,
   getBetterAuthErrorMessage,
   getBetterAuthSignUpErrorField,
   getBetterAuthSocialRedirectData,
 } from '../lib/betterAuth';
 import { useToastNotification } from './useToastNotification';
 import { getUserDefaultTimezone } from '../lib/timezones';
+import type { SignupIntent } from '../lib/betterAuth';
 import { useLogContext } from '../contexts/LogContext';
 import { webappUrl } from '../lib/constants';
+import { getAuthRequestErrorMessage } from '../lib/authErrors';
 
 interface UseRegistrationProps {
   key: QueryKey;
@@ -29,6 +31,7 @@ interface UseRegistrationProps {
   enabled?: boolean;
   params?: Record<string, string>;
   keepSession?: boolean;
+  signupIntent?: SignupIntent;
 }
 
 interface UseRegistration {
@@ -47,10 +50,25 @@ type FormParams = Omit<RegistrationParameters, 'csrf_token'> & {
 const BETTER_AUTH_SIGNUP_FALLBACK_ERROR =
   "We couldn't complete sign up. If you already have an account, try signing in instead.";
 
+// Failures no field can fix: a rejected security check re-runs Turnstile, and
+// rate limits or network errors are shown for the whole form
+const getSignUpRequestErrors = (
+  error: string,
+): RegistrationError | undefined => {
+  if (/captcha/i.test(error)) {
+    return { csrf_token: error };
+  }
+
+  const message = getAuthRequestErrorMessage(error);
+
+  return message ? { form: message } : undefined;
+};
+
 const useRegistration = ({
   onRedirect,
   onInvalidRegistration,
   onInitializeVerification,
+  signupIntent,
 }: UseRegistrationProps): UseRegistration => {
   const { logEvent } = useLogContext();
   const { displayToast } = useToastNotification();
@@ -78,6 +96,7 @@ const useRegistration = ({
       timezone?: string;
       region?: string;
       acceptedMarketing?: boolean;
+      signupIntent?: SignupIntent;
     }) => {
       logEvent({
         event_name: 'click',
@@ -99,9 +118,11 @@ const useRegistration = ({
             origin: 'betterauth signup error',
           }),
         });
-        onInvalidRegistration?.({
-          [getBetterAuthSignUpErrorField(res)]: res.error,
-        });
+        onInvalidRegistration?.(
+          getSignUpRequestErrors(res.error) ?? {
+            [getBetterAuthSignUpErrorField(res)]: res.error,
+          },
+        );
         return;
       }
 
@@ -146,23 +167,23 @@ const useRegistration = ({
       referralOrigin: referralOrigin ?? undefined,
       timezone,
       region: geo?.region,
+      signupIntent,
     });
   };
 
   const onSocialRegistration = async (provider: string) => {
-    const additionalData = { timezone };
+    const additionalData = { timezone, signupIntent };
 
     if (isNativeAuthSupported(provider)) {
-      const res = await iosNativeAuth(provider);
+      const res = await requestNativeAuth(provider, { signupIntent });
       if (!res) {
         return;
       }
-      const result = await betterAuthSignInWithIdToken({
-        provider: provider.toLowerCase(),
-        token: res.token,
-        nonce: res.nonce,
+      const result = await betterAuthSignInNatively(
+        provider,
+        res,
         additionalData,
-      });
+      );
       if (result.error) {
         logEvent({
           event_name: AuthEventNames.RegistrationError,

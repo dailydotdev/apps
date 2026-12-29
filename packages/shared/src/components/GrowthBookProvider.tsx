@@ -6,32 +6,22 @@ import React, {
   useState,
   createContext,
   useCallback,
+  useMemo,
 } from 'react';
 import { useMutation } from '@tanstack/react-query';
 import type {
   Context,
   GrowthBookContextValue,
 } from '@growthbook/growthbook-react';
-import {
-  GrowthBook,
-  GrowthBookContext,
-  GrowthBookProvider as Provider,
-  useFeatureValue,
-  useFeatureIsOn as gbUseFeatureIsOn,
-} from '@growthbook/growthbook-react';
+import { GrowthBook, GrowthBookContext } from '@growthbook/growthbook-react';
 import type { WidenPrimitives, JSONValue } from '@growthbook/growthbook';
-import dynamic from 'next/dynamic';
 import { isGBDevMode, isProduction } from '../lib/constants';
 import type { BootApp, BootCacheData } from '../lib/boot';
 import { apiUrl } from '../lib/config';
 import { useRequestProtocol } from '../hooks/useRequestProtocol';
 import type { Feature } from '../lib/featureManagement';
-import { feature as localFeature } from '../lib/featureManagement';
 import { useViewSize, ViewSize } from '../hooks/useViewSize';
 
-const ServerError = dynamic(
-  () => import(/* webpackChunkName: "serverError" */ './errors/ServerError'),
-);
 type GetFeatureValue = <T extends JSONValue>(
   feature: Feature<T>,
 ) => WidenPrimitives<T> | undefined;
@@ -100,7 +90,7 @@ export const GrowthBookProvider = ({
   });
   const isMobile = useViewSize(ViewSize.MobileL);
 
-  const callback = useRef<Context['trackingCallback']>();
+  const callback = useRef<Context['trackingCallback']>(undefined);
   const [gb] = useState<GrowthBook>(
     () =>
       new GrowthBook({
@@ -108,6 +98,17 @@ export const GrowthBookProvider = ({
         trackingCallback: (...args) => callback.current?.(...args),
       }),
   );
+
+  // The library's own provider hands out a new context value whenever its
+  // parent renders. This one changes only when GrowthBook reports a change.
+  const [growthBookContext, setGrowthBookContext] =
+    useState<GrowthBookContextValue>({ growthbook: gb });
+
+  useEffect(() => {
+    gb.setRenderer(() => setGrowthBookContext({ growthbook: gb }));
+
+    return () => gb.setRenderer(() => {});
+  }, [gb]);
 
   useEffect(() => {
     if (gb && experimentation?.features) {
@@ -176,49 +177,53 @@ export const GrowthBookProvider = ({
         firstVisit: user.firstVisit,
       };
     }
-    gb.setAttributes(atts);
+
+    // Every update re-renders all that reads a flag, and boot brings the same
+    // user again as a new object.
+    if (JSON.stringify(atts) !== JSON.stringify(gb.getAttributes())) {
+      gb.setAttributes(atts);
+    }
   }, [app, user, deviceId, gb, version, experimentation?.a, isMobile]);
 
-  const featuresReadyContext: FeaturesReadyContextValue = {
-    ready,
-    // Fails open: a boot that answered without features, or failed, has
-    // nothing left to wait for.
-    settled:
-      ready ||
-      ((isBootSettled || !!experimentation) && !experimentation?.features),
-    getFeatureValue: useCallback(
-      (feature) => gb.getFeatureValue(feature.id, feature.defaultValue),
-      [gb],
-    ),
-  };
-
-  const errorFeatureOn = gb.getFeatureValue(
-    localFeature.showError.id,
-    localFeature.showError.defaultValue,
+  // Fails open: a boot that answered without features, or failed, has
+  // nothing left to wait for.
+  const settled =
+    ready ||
+    ((isBootSettled || !!experimentation) && !experimentation?.features);
+  const getFeatureValue: GetFeatureValue = useCallback(
+    (feature) => gb.getFeatureValue(feature.id, feature.defaultValue),
+    [gb],
   );
-  if (errorFeatureOn) {
-    return (
-      <div className="mx-2 flex h-screen items-center justify-center">
-        <ServerError />
-      </div>
-    );
-  }
+  const featuresReadyContext = useMemo<FeaturesReadyContextValue>(
+    () => ({ ready, settled, getFeatureValue }),
+    [ready, settled, getFeatureValue],
+  );
 
   return (
     <FeaturesReadyContext.Provider value={featuresReadyContext}>
-      <Provider growthbook={gb}>{children}</Provider>
+      <GrowthBookContext.Provider value={growthBookContext}>
+        {children}
+      </GrowthBookContext.Provider>
     </FeaturesReadyContext.Provider>
   );
 };
 
-export const useFeatureIsOn = (feature?: Feature<JSONValue>): boolean =>
-  feature ? gbUseFeatureIsOn(feature.id) : false;
-
-export const useFeature: GetFeatureValue = (feature) =>
-  useFeatureValue(feature.id, feature.defaultValue);
-
 export const useGrowthBookContext = (): GrowthBookContextValue =>
   useContext(GrowthBookContext);
+
+export const useFeatureIsOn = (feature?: Feature<JSONValue>): boolean => {
+  const { growthbook } = useGrowthBookContext();
+
+  return !!feature && !!growthbook?.isOn(feature.id);
+};
+
+export const useFeature: GetFeatureValue = (feature) => {
+  const { growthbook } = useGrowthBookContext();
+
+  return growthbook
+    ? growthbook.getFeatureValue(feature.id, feature.defaultValue)
+    : (feature.defaultValue as WidenPrimitives<typeof feature.defaultValue>);
+};
 
 // Re-exported so harnesses (Storybook, tests) can pin an experiment arm without
 // depending on the GrowthBook package directly.

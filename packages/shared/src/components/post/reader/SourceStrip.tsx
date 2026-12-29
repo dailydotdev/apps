@@ -1,7 +1,7 @@
 import type { ReactElement } from 'react';
 import React from 'react';
 import classNames from 'classnames';
-import { hasSquadFeature } from '../../../features/squads/lib/features';
+import { showsVerifiedBadge } from '../../../features/squads/lib/features';
 import { VerifiedSquadBadge } from '../../../features/squads/components/VerifiedSquad';
 import type { SourceTooltip } from '../../../graphql/sources';
 import { FollowButton } from '../../contentPreference/FollowButton';
@@ -68,7 +68,7 @@ export function SourceStrip({
                 />
               </a>
             </Link>
-            <div className="flex min-w-0 flex-col">
+            <div className="flex min-w-0 shrink flex-col">
               <span className="flex min-w-0 items-center gap-1">
                 <Link passHref href={source.permalink} prefetch={false}>
                   <Typography
@@ -82,7 +82,7 @@ export function SourceStrip({
                     {source.name}
                   </Typography>
                 </Link>
-                {hasSquadFeature(source, 'verified') && <VerifiedSquadBadge />}
+                {showsVerifiedBadge(source) && <VerifiedSquadBadge />}
               </span>
               {sourceHandle && (
                 <Typography

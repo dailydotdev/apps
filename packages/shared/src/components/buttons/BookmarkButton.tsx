@@ -7,7 +7,7 @@ import { BookmarkIcon } from '../icons';
 import { BookmarkReminderIcon } from '../icons/Bookmark/Reminder';
 import { useLazyModal } from '../../hooks/useLazyModal';
 import { LazyModal } from '../modals/common/types';
-import { useBookmarkReminder } from '../../hooks/notifications';
+import { useRemoveBookmarkReminder } from '../../hooks/notifications/useBookmarkReminder';
 import { ButtonColor, ButtonIconPosition, ButtonVariant } from './Button';
 import type { TooltipProps } from '../tooltip/Tooltip';
 import { Tooltip } from '../tooltip/Tooltip';
@@ -38,7 +38,7 @@ export function BookmarkButton({
 }: BookmarkButtonProps): ReactElement {
   const hasReminder = !!post.bookmark?.remindAt;
   const { openModal } = useLazyModal();
-  const { onRemoveReminder } = useBookmarkReminder({ post });
+  const onRemoveReminder = useRemoveBookmarkReminder({ post });
   const Icon = hasReminder ? BookmarkReminderIcon : BookmarkIcon;
   const buttonIconPosition = children
     ? ButtonIconPosition.Top
@@ -73,9 +73,9 @@ export function BookmarkButton({
           }}
         >
           <QuaternaryButton
+            {...buttonPropsWithoutOnClick}
             color={ButtonColor.Bun}
             variant={ButtonVariant.Tertiary}
-            {...buttonPropsWithoutOnClick}
             type="button"
             iconPosition={ButtonIconPosition.Left}
             pressed={post.bookmarked}
@@ -97,9 +97,9 @@ export function BookmarkButton({
       side={tooltipSide}
     >
       <QuaternaryButton
+        {...buttonProps}
         color={ButtonColor.Bun}
         variant={ButtonVariant.Tertiary}
-        {...buttonProps}
         type="button"
         pressed={post.bookmarked}
         iconPosition={buttonIconPosition}

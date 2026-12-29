@@ -5,6 +5,23 @@ const path = require('path');
 const { execFileSync, spawnSync } = require('child_process');
 
 const repoRoot = process.cwd();
+const updateBaselineFlag = '--update-crash-baseline';
+const crashBaselinePath = path.join(__dirname, 'strict-crash-baseline.json');
+
+// Reading a property of, or calling, something that can be null or undefined.
+// Unlike most strict errors these throw at runtime, so their number may not
+// grow in any file, including unchanged files and the skip list below.
+const crashCodes = new Set([
+  'TS2531',
+  'TS2532',
+  'TS2533',
+  'TS2721',
+  'TS2722',
+  'TS2723',
+  'TS18047',
+  'TS18048',
+  'TS18049',
+]);
 
 const packageConfigs = [
   {
@@ -78,6 +95,19 @@ const strictSkipList = new Set([
   // string handling / null returns) and should be addressed separately.
   'packages/extension/src/newtab/DndModal.tsx',
   'packages/webapp/pages/jobs/[id]/questions.tsx',
+  // Accessible names and roles: touched only to add ARIA attributes. The
+  // strict violations are pre-existing, on unrelated lines (optional post
+  // source/tags, modal context optionality, query and prop typing).
+  'packages/extension/src/companion/CompanionContent.tsx',
+  'packages/shared/src/components/fields/DragDrop.tsx',
+  'packages/shared/src/components/modals/award/ListAwardsModal.tsx',
+  'packages/shared/src/components/modals/common/ModalTabs.tsx',
+  'packages/shared/src/components/post/block/PostTagsPanel.tsx',
+  'packages/shared/src/components/post/write/WriteLinkPreview.tsx',
+  // Emoji-free post titles: touched only to wire the title guard. The strict
+  // violations are pre-existing (untyped form ref, optional updateDraft, and
+  // onSubmitForm's `string & File` image prop from WritePostContext).
+  'packages/shared/src/components/post/freeform/write/WriteFreeformContent.tsx',
   // Marketing folder consolidation — these files were touched only to swap
   // the import path from `marketingCta/common` to `marketing/cta/common`.
   // Pre-existing strict violations (boot data optionality, MarketingCta
@@ -242,21 +272,72 @@ const strictSkipList = new Set([
   'packages/shared/src/features/boost/BoostSourceButton.tsx',
   'packages/shared/src/features/boost/BoostSquadModal.tsx',
   'packages/shared/src/features/boost/useCampaignMutation.ts',
+  // Slim app chunk: touched only to swap zod's default import for the named
+  // `z` export. Pre-existing strict violations (optional preview, squad and
+  // post fields) live on unrelated lines.
+  'packages/shared/src/components/post/write/ShareLink.tsx',
+  // Touched only to import requestIdleCallback from a local helper instead of
+  // Next's internals. Pre-existing strict violations (nullable client, token)
+  // live on unrelated lines.
+  'packages/shared/src/contexts/SubscriptionContext.tsx',
+  // React 19 upgrade: touched only for the new React types (useRef initial
+  // values, DOM ref null-ness, ReactElement prop typing). Pre-existing strict
+  // violations (optional props, ref null checks, the growthbook exports map)
+  // live on unrelated lines.
+  'packages/shared/src/components/fields/ImageInput.tsx',
+  'packages/shared/src/components/fields/TextField.tsx',
+  'packages/shared/src/components/GrowthBookProvider.tsx',
+  'packages/shared/src/components/modals/NewSourceModal.tsx',
+  'packages/shared/src/components/opportunity/OpportunityEditModal/OpportunityEditContentModal.tsx',
+  'packages/shared/src/components/profile/TagList.tsx',
+  'packages/shared/src/components/RenderMarkdown.tsx',
+  'packages/shared/src/components/widgets/SocialShareButton.tsx',
+  'packages/shared/src/features/onboarding/shared/Box.tsx',
+  'packages/shared/src/hooks/log/useLogLifecycleEvents.ts',
+  'packages/shared/src/hooks/log/useLogPageView.ts',
+  'packages/shared/src/hooks/useAuthForms.ts',
+  // Button color narrowing: touched only to type the prompt color as one the
+  // primary variant comes in. The strict violations (menu item action
+  // typing, optional onUpdateRole and member id) are pre-existing.
+  'packages/shared/src/components/squads/SquadMemberMenu.tsx',
 ]);
 
-const changedFiles = getChangedTypescriptFiles().filter(
-  (file) => !strictSkipList.has(file),
-);
+if (process.argv.includes(updateBaselineFlag)) {
+  const baseline = Object.fromEntries(
+    [...groupCrashErrors(findStrictErrors())]
+      .map(([file, errors]) => [file, errors.length])
+      .sort(([a], [b]) => (a < b ? -1 : 1)),
+  );
+  fs.writeFileSync(crashBaselinePath, `${JSON.stringify(baseline, null, 2)}\n`);
+  process.exit(0);
+}
 
-if (!changedFiles.length) {
+const allChangedFiles = getChangedTypescriptFiles();
+
+if (!allChangedFiles.length) {
   console.log('No changed TypeScript files to check.');
   process.exit(0);
 }
 
-const bannedTsCommentViolations = findBannedTsCommentViolations(changedFiles);
-const strictErrorViolations = findStrictErrorViolations(changedFiles);
+const changedFiles = allChangedFiles.filter(
+  (file) => !strictSkipList.has(file),
+);
+const changedFilesSet = new Set(changedFiles.map(normalizePath));
+const strictErrors = findStrictErrors();
 
-if (!bannedTsCommentViolations.length && !strictErrorViolations.length) {
+const bannedTsCommentViolations = findBannedTsCommentViolations(changedFiles);
+const strictErrorViolations = strictErrors.filter(({ file }) =>
+  changedFilesSet.has(file),
+);
+const crashViolations = findCrashViolations(
+  strictErrors.filter(({ file }) => !changedFilesSet.has(file)),
+);
+
+if (
+  !bannedTsCommentViolations.length &&
+  !strictErrorViolations.length &&
+  !crashViolations.length
+) {
   console.log('Changed TypeScript files passed strict migration guard.');
   process.exit(0);
 }
@@ -275,6 +356,19 @@ if (strictErrorViolations.length) {
   strictErrorViolations.forEach((violation) => {
     console.error(`  - ${violation.message}`);
   });
+}
+
+if (crashViolations.length) {
+  console.error(
+    'Found new code that can crash on null or undefined, in files that are unchanged or on the skip list:',
+  );
+  crashViolations.forEach(({ file, errors, allowed }) => {
+    console.error(`  - ${file} has ${errors.length}, ${allowed} allowed`);
+    errors.forEach((error) => console.error(`      ${error.message}`));
+  });
+  console.error(
+    `Fix the new ones. If the file only moved, run "pnpm typecheck:strict:changed ${updateBaselineFlag}".`,
+  );
 }
 
 process.exit(1);
@@ -329,7 +423,9 @@ function resolveBaseRef() {
     'main',
   ].filter(Boolean);
 
-  const validCandidate = candidates.find((candidate) => gitRefExists(candidate));
+  const validCandidate = candidates.find((candidate) =>
+    gitRefExists(candidate),
+  );
 
   if (validCandidate) {
     return validCandidate;
@@ -376,36 +472,52 @@ function findBannedTsCommentViolations(files) {
   return violations;
 }
 
-function findStrictErrorViolations(files) {
-  const changedFilesSet = new Set(files.map(normalizePath));
-  const relevantPackages = packageConfigs.filter((config) =>
-    files.some((file) => file.startsWith(`${config.dir}/`)),
-  );
-  const violations = [];
+function isTestFile(file) {
+  return /\.(spec|test)\.tsx?$|\/(__tests__|__mocks__)\//.test(file);
+}
 
-  relevantPackages.forEach((config) => {
+function groupCrashErrors(errors) {
+  const errorsByFile = new Map();
+
+  errors
+    .filter(({ code, file }) => crashCodes.has(code) && !isTestFile(file))
+    .forEach((error) => {
+      errorsByFile.set(error.file, [
+        ...(errorsByFile.get(error.file) ?? []),
+        error,
+      ]);
+    });
+
+  return errorsByFile;
+}
+
+function findCrashViolations(errors) {
+  const baseline = JSON.parse(fs.readFileSync(crashBaselinePath, 'utf8'));
+
+  return [...groupCrashErrors(errors)]
+    .map(([file, fileErrors]) => ({
+      file,
+      errors: fileErrors,
+      allowed: baseline[file] ?? 0,
+    }))
+    .filter(({ errors: fileErrors, allowed }) => fileErrors.length > allowed);
+}
+
+function findStrictErrors() {
+  // A shared file is reported by every package that compiles it.
+  const strictErrorsByMessage = new Map();
+
+  packageConfigs.forEach((config) => {
     const packageDir = path.join(repoRoot, config.dir);
     const tscBinaryPath = resolveTypeScriptBinary(packageDir);
     const command = tscBinaryPath ? process.execPath : 'pnpm';
     const args = tscBinaryPath
       ? [tscBinaryPath, '-p', config.tsconfig, '--noEmit', '--pretty', 'false']
-      : [
-          'exec',
-          'tsc',
-          '-p',
-          config.tsconfig,
-          '--noEmit',
-          '--pretty',
-          'false',
-        ];
-    const result = spawnSync(
-      command,
-      args,
-      {
-        cwd: packageDir,
-        encoding: 'utf8',
-      },
-    );
+      : ['exec', 'tsc', '-p', config.tsconfig, '--noEmit', '--pretty', 'false'];
+    const result = spawnSync(command, args, {
+      cwd: packageDir,
+      encoding: 'utf8',
+    });
 
     if (result.error) {
       throw result.error;
@@ -425,20 +537,23 @@ function findStrictErrorViolations(files) {
     }
 
     parsedErrors.forEach((error) => {
-      if (changedFilesSet.has(error.file)) {
-        violations.push(error);
-      }
+      strictErrorsByMessage.set(error.message, error);
     });
   });
 
-  return violations;
+  return [...strictErrorsByMessage.values()];
 }
 
+// TypeScript 7's native compiler (the root `typescript7` alias) checks a
+// package in seconds instead of half a minute. Its package.json does not
+// export the binary, so resolve it from the package's own folder.
 function resolveTypeScriptBinary(packageDir) {
   try {
-    return require.resolve('typescript/bin/tsc', {
+    const manifestPath = require.resolve('typescript7/package.json', {
       paths: [packageDir, repoRoot],
     });
+
+    return path.join(path.dirname(manifestPath), 'bin/tsc');
   } catch (error) {
     return null;
   }
@@ -447,7 +562,7 @@ function resolveTypeScriptBinary(packageDir) {
 function parseTypeScriptErrors(output, packageDir) {
   const lines = output.split('\n');
   const errors = [];
-  const errorPattern = /^(.+?)\((\d+),(\d+)\): error TS\d+: (.+)$/;
+  const errorPattern = /^(.+?)\((\d+),(\d+)\): error (TS\d+): (.+)$/;
 
   lines.forEach((line) => {
     const match = line.match(errorPattern);
@@ -456,12 +571,13 @@ function parseTypeScriptErrors(output, packageDir) {
       return;
     }
 
-    const [, filePath, lineNumber, columnNumber, message] = match;
+    const [, filePath, lineNumber, columnNumber, code, message] = match;
     const resolvedFilePath = normalizePath(
       path.relative(repoRoot, path.resolve(packageDir, filePath)),
     );
 
     errors.push({
+      code,
       file: resolvedFilePath,
       message: `${resolvedFilePath}:${lineNumber}:${columnNumber} ${message}`,
     });

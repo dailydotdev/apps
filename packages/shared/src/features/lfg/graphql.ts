@@ -1,7 +1,6 @@
 import { gql } from 'graphql-request';
 import { gqlClient } from '../../graphql/common';
 import type { Connection } from '../../graphql/common';
-import { gqlBatchRequest } from '../../graphql/batch';
 import { withLapsedLfgStatus } from './lib/status';
 import type { DirectMessageConversation } from '../messages/graphql';
 import type {
@@ -480,7 +479,7 @@ export const getLfgBoard = async ({
 export const getLfgBoardFacets = async (
   kind?: LfgKind,
 ): Promise<LfgBoardFacets> => {
-  const res = await gqlBatchRequest<{ lfgBoardFacets: LfgBoardFacets }>(
+  const res = await gqlClient.request<{ lfgBoardFacets: LfgBoardFacets }>(
     LFG_BOARD_FACETS_QUERY,
     { kind },
   );
@@ -499,7 +498,7 @@ export const getLfgPost = async (id: string): Promise<LfgPost | null> => {
 
 // The shell state query seeds it; this is the fallback.
 export const getLfgReachOutWaitingCount = async (): Promise<number> => {
-  const res = await gqlBatchRequest<{ lfgReachOutWaitingCount: number }>(
+  const res = await gqlClient.request<{ lfgReachOutWaitingCount: number }>(
     LFG_REACH_OUT_WAITING_COUNT_QUERY,
   );
 
@@ -507,7 +506,7 @@ export const getLfgReachOutWaitingCount = async (): Promise<number> => {
 };
 
 export const getMyLfgPosts = async (first: number): Promise<LfgPastPost[]> => {
-  const res = await gqlBatchRequest<{ myLfgPosts: Connection<LfgPastPost> }>(
+  const res = await gqlClient.request<{ myLfgPosts: Connection<LfgPastPost> }>(
     MY_LFG_POSTS_QUERY,
     { first },
   );
@@ -516,7 +515,7 @@ export const getMyLfgPosts = async (first: number): Promise<LfgPastPost[]> => {
 };
 
 export const getMyLfgPost = async (): Promise<LfgPost | null> => {
-  const res = await gqlBatchRequest<{ myLfgPost: LfgPost | null }>(
+  const res = await gqlClient.request<{ myLfgPost: LfgPost | null }>(
     MY_LFG_POST_QUERY,
   );
 
@@ -526,7 +525,7 @@ export const getMyLfgPost = async (): Promise<LfgPost | null> => {
 export const getUserLfgPost = async (
   userId: string,
 ): Promise<LfgPost | null> => {
-  const res = await gqlBatchRequest<{ userLfgPost: LfgPost | null }>(
+  const res = await gqlClient.request<{ userLfgPost: LfgPost | null }>(
     USER_LFG_POST_QUERY,
     { userId },
   );
@@ -535,7 +534,7 @@ export const getUserLfgPost = async (
 };
 
 export const getLfgPerson = async (id: string): Promise<LfgPerson | null> => {
-  const res = await gqlBatchRequest<{ user: LfgPerson | null }>(
+  const res = await gqlClient.request<{ user: LfgPerson | null }>(
     LFG_PERSON_QUERY,
     { id },
   );
@@ -544,7 +543,7 @@ export const getLfgPerson = async (id: string): Promise<LfgPerson | null> => {
 };
 
 export const getLfgStreak = async (id: string): Promise<number | null> => {
-  const res = await gqlBatchRequest<{
+  const res = await gqlClient.request<{
     userStreakProfile: { current: number | null } | null;
   }>(LFG_STREAK_QUERY, { id });
 
@@ -554,7 +553,7 @@ export const getLfgStreak = async (id: string): Promise<number | null> => {
 export const getLfgAcceptedReachOuts = async (
   id: string,
 ): Promise<LfgAcceptedReachOut[]> => {
-  const res = await gqlBatchRequest<{
+  const res = await gqlClient.request<{
     lfgPost: { acceptedReachOuts: LfgAcceptedReachOut[] | null } | null;
   }>(LFG_ACCEPTED_REACH_OUTS_QUERY, { id });
 
@@ -620,7 +619,7 @@ export const markLfgPostFound = async ({
 };
 
 export const getLfgReachOutsLeft = async (): Promise<number> => {
-  const res = await gqlBatchRequest<{ lfgReachOutsLeft: number }>(
+  const res = await gqlClient.request<{ lfgReachOutsLeft: number }>(
     LFG_REACH_OUTS_LEFT_QUERY,
   );
 
@@ -630,7 +629,7 @@ export const getLfgReachOutsLeft = async (): Promise<number> => {
 export const getLfgReachOutInbox = async (
   filtered: boolean,
 ): Promise<LfgReachOut[]> => {
-  const res = await gqlBatchRequest<{
+  const res = await gqlClient.request<{
     lfgReachOutInbox: Connection<LfgReachOut>;
   }>(LFG_REACH_OUT_INBOX_QUERY, { filtered, first: LFG_INBOX_PAGE_SIZE });
 
@@ -705,7 +704,7 @@ export const reportLfgPost = async ({
 };
 
 export const getLfgHelper = async (): Promise<LfgHelper | null> => {
-  const res = await gqlBatchRequest<{ lfgHelper: LfgHelper | null }>(
+  const res = await gqlClient.request<{ lfgHelper: LfgHelper | null }>(
     LFG_HELPER_QUERY,
   );
 
@@ -728,7 +727,7 @@ export const deleteLfgHelper = async (): Promise<void> => {
 export const getLfgConversation = async (
   userId: string,
 ): Promise<LfgConversation> => {
-  const res = await gqlBatchRequest<{
+  const res = await gqlClient.request<{
     directMessageConversation: {
       lfgPost: LfgConversationPost | null;
       lfgReachOuts: LfgConversationReachOut[];

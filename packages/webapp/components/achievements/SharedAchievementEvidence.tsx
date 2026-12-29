@@ -143,7 +143,7 @@ export const SharedAchievementEvidence = ({
             size={ProfileImageSize.Large}
             nativeLazyLoading
           />
-          <span className="flex min-w-0 flex-col">
+          <span className="flex min-w-0 shrink flex-col">
             <Typography
               type={TypographyType.Callout}
               color={TypographyColor.Primary}

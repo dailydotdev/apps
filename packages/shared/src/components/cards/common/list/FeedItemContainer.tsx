@@ -11,12 +11,15 @@ import Link from '../../../utilities/Link';
 import type { Post } from '../../../../graphql/posts';
 import { ListCard, CardLink } from './ListCard';
 import { RaisedLabel } from '../RaisedLabel';
-import { getRaisedLabel, liveChatCardClassName } from '../FeedItemContainer';
-import { useLiveChatRoomOf } from '../../../../features/liveChat/hooks/useLiveChatRooms';
+import { getRaisedLabel } from '../FeedItemContainer';
 import { useFeedPreviewMode, useBookmarkProvider } from '../../../../hooks';
 import { TypeLabel } from './TypeLabel';
 import { bookmarkProviderListBg } from '../../../../styles/custom';
 import { BookmarkNoteStrip } from '../../../bookmark/BookmarkNoteStrip';
+import {
+  CardMenuContext,
+  useCardHold,
+} from '../../../../hooks/feed/useCardHold';
 
 interface FeedItemContainerProps {
   flagProps?: FlagProps;
@@ -32,7 +35,6 @@ interface FlagProps extends Omit<
   Pick<Post, 'pinnedAt' | 'trending' | 'type'>,
   'type'
 > {
-  postId?: string;
   type?: Post['type'] | ReactElement | string;
   adAttribution?: ReactElement | string;
 }
@@ -51,29 +53,34 @@ function FeedItemContainer(
   const { highlightBookmarkedPost } = useBookmarkProvider({
     bookmarked: bookmarked ?? false,
   });
-  const { adAttribution, pinnedAt, trending, postId, type } = flagProps ?? {};
-  const chatRoom = useLiveChatRoomOf(postId);
+  const { adAttribution, pinnedAt, trending, type } = flagProps ?? {};
   const { type: raisedLabelType, description } = getRaisedLabel({
     pinnedAt,
     trending,
-    chatRoom,
   });
   const isFeedPreview = useFeedPreviewMode();
-  const showFlag = (!!pinnedAt || !!trending || !!chatRoom) && !isFeedPreview;
+  const showFlag = (!!pinnedAt || !!trending) && !isFeedPreview;
   const typeLabelValue = adAttribution ?? type;
   const showTypeLabel = !!typeLabelValue;
   const [focus, setFocus] = useState(false);
+  const { menuRef, holdProps } = useCardHold({
+    onClickCapture: domProps?.onClickCapture,
+  });
+  // Posts describe themselves with flagProps, a boosted one included. An ad
+  // that is not a post does not, and has no menu to open.
+  const isHoldable = !!flagProps;
 
   return (
     <ListCard
       {...domProps}
+      {...(isHoldable && holdProps)}
       data-testid="postItem"
       data-feed-item
       ref={ref}
       className={classNames(
         domProps?.className,
         focus && 'bg-surface-float',
-        showFlag && !!chatRoom && liveChatCardClassName,
+        isHoldable && 'shell-hold',
         highlightBookmarkedPost &&
           '!border-action-bookmark-active hover:!border-action-bookmark-default',
       )}
@@ -109,7 +116,9 @@ function FeedItemContainer(
           )}
         </fieldset>
       )}
-      {children}
+      <CardMenuContext.Provider value={menuRef}>
+        {children}
+      </CardMenuContext.Provider>
       {!!bookmarkNote && (
         <BookmarkNoteStrip note={bookmarkNote} className="mt-3" />
       )}

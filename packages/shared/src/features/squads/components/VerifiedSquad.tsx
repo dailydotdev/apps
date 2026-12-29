@@ -11,6 +11,7 @@ import {
 } from '../../../styles/custom';
 import { SourceIcon } from '../../../components/icons';
 import { IconSize } from '../../../components/Icon';
+import { showsVerifiedBadge } from '../lib/features';
 
 export const verifiedSquadLabel = 'Verified Company Squad';
 
@@ -147,7 +148,7 @@ export const SourceNameWithSeal = ({
       className,
     )}
   >
-    <span className="truncate">{source.name}</span>
-    {source.features?.verified && <VerifiedSquadBadge />}
+    <span className="shrink truncate">{source.name}</span>
+    {showsVerifiedBadge(source) && <VerifiedSquadBadge />}
   </span>
 );

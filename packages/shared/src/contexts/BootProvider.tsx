@@ -23,6 +23,7 @@ import { useHostStatus } from '../hooks/useHostPermissionStatus';
 import {
   checkIsExtension,
   getDailyClientPlatform,
+  isAndroidNative,
   isIOSNative,
 } from '../lib/func';
 import type { ApiErrorResult } from '../graphql/common';
@@ -154,7 +155,7 @@ export const BootDataProvider = ({
   const [initialLoad, setInitialLoad] = useState<boolean>();
   const [cachedBootData, setCachedBootDataState] =
     useState<Partial<BootCacheData>>();
-  const cachedBootDataRef = useRef<Partial<BootCacheData>>();
+  const cachedBootDataRef = useRef<Partial<BootCacheData>>(undefined);
   // Checked once on load, so the feed doesn't lose its query as the cached
   // token nears expiry while boot is in flight
   const [validTokenCache, setValidTokenCache] =
@@ -198,7 +199,7 @@ export const BootDataProvider = ({
   const isExtension = checkIsExtension();
   const logged = cachedBootData?.user as LoggedUser;
   const shouldRefetch = !!logged?.providers && !!logged?.id;
-  const lastAppliedChangeRef = useRef<Partial<BootCacheData>>();
+  const lastAppliedChangeRef = useRef<Partial<BootCacheData>>(undefined);
 
   const {
     data: remoteData,
@@ -319,7 +320,9 @@ export const BootDataProvider = ({
       let updatedData = {
         ...updatedBootData,
         isAndroidApp:
-          cachedData?.isAndroidApp || Boolean(params.get('android')),
+          cachedData?.isAndroidApp ||
+          Boolean(params.get('android')) ||
+          isAndroidNative(),
       };
 
       if (update) {
@@ -504,7 +507,10 @@ export const BootDataProvider = ({
           isRemoteSettingsLoaded={isRemoteBootApplied}
           updateSettings={updateSettings}
         >
-          <EngagementAdsProvider rawCreatives={remoteData?.engagementCreatives}>
+          <EngagementAdsProvider
+            rawCreatives={remoteData?.engagementCreatives}
+            isRemoteBootApplied={isRemoteBootApplied}
+          >
             <AlertContextProvider
               alerts={alerts}
               isFetched={isBootReady}

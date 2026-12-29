@@ -47,7 +47,8 @@ import {
 } from '../../lib/dateFormat';
 import { stripHtmlTags } from '../../lib/strings';
 import { Tooltip } from '../tooltip/Tooltip';
-import type { Origin } from '../../lib/log';
+import { ReputationEarnedChip } from '../ReputationEarnedChip';
+import { useSettingsContext } from '../../contexts/SettingsContext';
 
 // Strip markup + collapse whitespace so two HTML strings can be compared for
 // "is this just the same text again" de-duplication. Pure + module-scoped so
@@ -66,14 +67,9 @@ export interface NotificationItemProps extends Pick<
   | 'numTotalAvatars'
   | 'referenceId'
   | 'hasThanks'
+  | 'reputation'
 > {
   isUnread?: boolean;
-  /** A short row for tight surfaces: no cover or menu. */
-  compact?: boolean;
-  /** Leaves out the inline Follow back and Say thanks actions. */
-  hideActions?: boolean;
-  /** Where the row's actions report they were used. */
-  origin?: Origin;
   targetUrl: string;
   createdAt?: Date;
   onClick?: (
@@ -191,9 +187,8 @@ function NotificationItem(props: NotificationItemProps): ReactElement | null {
     numTotalAvatars,
     referenceId,
     hasThanks,
+    reputation,
     createdAt,
-    compact,
-    hideActions,
   } = props;
 
   const {
@@ -202,7 +197,9 @@ function NotificationItem(props: NotificationItemProps): ReactElement | null {
     description: memoizedDescription,
   } = useObjectPurify({ title, description: description ?? '' });
   const router = useRouter();
+  const { optOutLevelSystem } = useSettingsContext();
   const isClickable = !notificationTypeNotClickable[type];
+  const showReputation = !optOutLevelSystem && (reputation ?? 0) > 0;
 
   const filteredAvatars = useMemo(() => {
     return avatars?.filter((avatar) => avatar) || [];
@@ -221,10 +218,8 @@ function NotificationItem(props: NotificationItemProps): ReactElement | null {
   // present, so take the larger of the two rather than `??` (which keeps 0).
   const totalAvatars = Math.max(numTotalAvatars ?? 0, filteredAvatars.length);
   const renderLink = onClick && isClickable;
-  const hasOptions =
-    !compact && Object.keys(notificationMutingCopy).includes(type);
+  const hasOptions = Object.keys(notificationMutingCopy).includes(type);
   const [attachment] = attachments ?? [];
-  const coverImage = compact ? undefined : attachment?.image;
 
   const category = getNotificationCategory(type);
   // Badge only for notifications about you (upvotes/comments/mentions/follows/
@@ -348,8 +343,7 @@ function NotificationItem(props: NotificationItemProps): ReactElement | null {
   return (
     <div
       className={classNames(
-        'relative flex flex-row items-start gap-3 px-4 hover:bg-surface-hover focus:bg-theme-active',
-        compact ? 'py-2' : 'min-h-14 py-3 laptop:min-h-16 laptop:py-4',
+        'relative flex min-h-14 flex-row items-start gap-3 px-4 py-3 hover:bg-surface-hover focus:bg-theme-active laptop:min-h-16 laptop:py-4',
         isUnread && 'bg-surface-float',
       )}
     >
@@ -395,13 +389,15 @@ function NotificationItem(props: NotificationItemProps): ReactElement | null {
             {attachmentTitle}
           </div>
         ) : (
-          <div
-            className={classNames(
-              'break-words font-normal text-text-primary typo-callout [&_b]:font-bold [&_p]:m-0 [&_p]:inline [&_strong]:font-bold',
-              compact && 'multi-truncate line-clamp-2',
-            )}
-          >
+          <div className="break-words font-normal text-text-primary typo-callout [&_b]:font-bold [&_p]:m-0 [&_p]:inline [&_strong]:font-bold">
             <span dangerouslySetInnerHTML={{ __html: memoizedTitle }} />
+            {showReputation && (
+              <ReputationEarnedChip
+                amount={reputation ?? 0}
+                withLabel
+                className="ml-1.5 align-middle"
+              />
+            )}
           </div>
         )}
         {showSubtitle && (
@@ -452,13 +448,13 @@ function NotificationItem(props: NotificationItemProps): ReactElement | null {
           </div>
         )}
         {!timeAnchor && timeNode && <div className={greyLine}>{timeNode}</div>}
-        {!hideActions && type === NotificationType.UserFollow && (
+        {type === NotificationType.UserFollow && (
           <span className="relative z-1">
             <NotificationFollowUserButton {...props} />
           </span>
         )}
-        {!hideActions && type === NotificationType.UserReceivedAward && (
-          <span className={classNames('relative z-1', !compact && 'mt-1')}>
+        {type === NotificationType.UserReceivedAward && (
+          <span className="relative z-1 mt-1">
             <NotificationSayThanksButton
               referenceId={referenceId}
               hasThanks={hasThanks}
@@ -472,23 +468,23 @@ function NotificationItem(props: NotificationItemProps): ReactElement | null {
           top-right corner). The menu column is only reserved when the row
           actually has a menu — otherwise the cover sits flush to the right edge
           instead of leaving an empty gap. */}
-      {(coverImage || hasOptions) && (
+      {(attachment?.image || hasOptions) && (
         <div className="flex shrink-0 items-start gap-2">
-          {coverImage && (
+          {attachment?.image && (
             <span className="relative flex size-12 shrink-0">
               <Image
                 data-testid="postImage"
                 loading="lazy"
                 type={ImageType.Post}
                 className="size-12 rounded-12 object-cover"
-                src={coverImage}
+                src={attachment.image}
                 alt={
-                  attachment?.title
+                  attachment.title
                     ? `Cover preview of: ${attachment.title}`
                     : 'Post cover preview'
                 }
               />
-              {attachment?.type === NotificationAttachmentType.Video && (
+              {attachment.type === NotificationAttachmentType.Video && (
                 <span className="absolute inset-0 flex items-center justify-center rounded-12 bg-overlay-tertiary-black">
                   <PlayIcon
                     secondary

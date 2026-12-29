@@ -1,7 +1,14 @@
+/**
+ * @jest-environment node
+ */
 import { PostType } from '@dailydotdev/shared/src/graphql/posts';
 import type { Comment } from '@dailydotdev/shared/src/graphql/comments';
-import type { PostMarkdownPost, SimilarPost } from '../lib/postMarkdown';
-import { buildPostMarkdown } from '../lib/postMarkdown';
+import type {
+  BlogGuide,
+  PostMarkdownPost,
+  SimilarPost,
+} from '../lib/postMarkdown';
+import { buildPostMarkdown, fetchBlogGuides } from '../lib/postMarkdown';
 
 const createPost = (
   overrides: Partial<PostMarkdownPost> = {},
@@ -48,7 +55,13 @@ const build = (
   post = createPost(),
   comments: Comment[] = [],
   similarPosts: SimilarPost[] = [],
-) => buildPostMarkdown({ post, comments, similarPosts });
+  blogGuides: BlogGuide[] = [],
+) => buildPostMarkdown({ post, comments, similarPosts, blogGuides });
+
+const guide: BlogGuide = {
+  title: 'Best local LLM in 2026',
+  url: 'https://daily.dev/blog/best-local-llm-models-run/',
+};
 
 describe('buildPostMarkdown', () => {
   it('emits frontmatter with the canonical and original urls', () => {
@@ -64,43 +77,6 @@ describe('buildPostMarkdown', () => {
     expect(markdown).toContain('reading_time: 7');
     expect(markdown).toContain('upvotes: 412');
     expect(markdown).toContain('tags: ["react", "webdev"]');
-  });
-
-  it('omits the questions section when the post has none', () => {
-    expect(build()).not.toContain('## Questions this post answers');
-    expect(build(createPost({ answeredQuestions: [] }))).not.toContain(
-      '## Questions this post answers',
-    );
-  });
-
-  it('renders each answered question with its cta as a disclaimer', () => {
-    const markdown = build(
-      createPost({
-        answeredQuestions: [
-          {
-            question: 'What session defaults change in PHP 8.6?',
-            answer: 'PHP 8.6 flips three session ini defaults.',
-            cta: 'Teams shipping PHP upgrades track changes like these on daily.dev.',
-          },
-          {
-            question: 'How does partial function application work?',
-            answer:
-              'A ? placeholder prefills arguments and returns a callable.',
-            cta: 'Developers adopting new PHP syntax compare usage on daily.dev.',
-          },
-        ],
-      }),
-    );
-
-    expect(markdown).toContain('## Questions this post answers');
-    expect(markdown).toContain('### What session defaults change in PHP 8.6?');
-    expect(markdown).toContain('PHP 8.6 flips three session ini defaults.');
-    expect(markdown).toContain(
-      '_Teams shipping PHP upgrades track changes like these on daily.dev._',
-    );
-    expect(markdown).toContain(
-      '### How does partial function application work?',
-    );
   });
 
   it('quotes frontmatter values so colons cannot break the yaml', () => {
@@ -243,11 +219,72 @@ describe('buildPostMarkdown', () => {
     );
   });
 
+  it('puts blog guides first in the similar posts list', () => {
+    const markdown = build(
+      createPost(),
+      [],
+      [{ id: 'p2', title: 'Another post', commentsPermalink: 'https://x.dev' }],
+      [guide],
+    );
+
+    expect(markdown).toContain(
+      '## Similar posts on daily.dev\n\n- [Best local LLM in 2026](https://daily.dev/blog/best-local-llm-models-run/) · daily.dev\n- [Another post]',
+    );
+  });
+
+  it('shows the list when only a blog guide fits', () => {
+    expect(build(createPost(), [], [], [guide])).toContain(
+      '## Similar posts on daily.dev\n\n- [Best local LLM in 2026]',
+    );
+  });
+
   it('omits the similar posts section when there are none', () => {
     expect(build()).not.toContain('## Similar posts');
   });
 
   it('never leaves more than one blank line between blocks', () => {
     expect(build(createPost(), [createComment()])).not.toMatch(/\n{3,}/);
+  });
+});
+
+describe('fetchBlogGuides', () => {
+  const originalFetch = global.fetch;
+  const mockFetch = jest.fn();
+
+  beforeEach(() => {
+    mockFetch.mockReset();
+    global.fetch = mockFetch;
+  });
+
+  afterAll(() => {
+    global.fetch = originalFetch;
+  });
+
+  it('asks the blog about the title, summary and tags, and keeps two', async () => {
+    mockFetch.mockResolvedValue({
+      ok: true,
+      json: async () => ({ guides: [guide, guide, guide] }),
+    });
+
+    const guides = await fetchBlogGuides(createPost({ tags: ['local-ai'] }));
+
+    expect(guides).toEqual([guide, guide]);
+    const url = new URL(mockFetch.mock.calls[0][0]);
+    expect(url.pathname).toBe('/blog/guides.json');
+    expect(url.searchParams.get('title')).toBe(
+      'Why your React app re-renders twice',
+    );
+    expect(url.searchParams.get('text')).toBe(
+      'StrictMode double-invokes renders in development only. local ai',
+    );
+  });
+
+  it.each([
+    ['answers with an error', () => Promise.resolve({ ok: false })],
+    ['times out', () => Promise.reject(new Error('timeout'))],
+  ])('gives none when the blog %s', async (_, respond) => {
+    mockFetch.mockImplementation(respond);
+
+    await expect(fetchBlogGuides(createPost())).resolves.toEqual([]);
   });
 });

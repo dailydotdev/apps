@@ -5,8 +5,15 @@ import { useQuery } from '@tanstack/react-query';
 import { useAuthContext } from '@dailydotdev/shared/src/contexts/AuthContext';
 import { AuthTriggers } from '@dailydotdev/shared/src/lib/auth';
 import { apiUrl } from '@dailydotdev/shared/src/lib/config';
+import { useLogContext } from '@dailydotdev/shared/src/contexts/LogContext';
+import useLogEventOnce from '@dailydotdev/shared/src/hooks/log/useLogEventOnce';
+import { LogEvent, TargetType } from '@dailydotdev/shared/src/lib/log';
 import { getFirstQueryParam } from '@dailydotdev/shared/src/lib/func';
 import { oauthPublicClientQueryOptions } from '@dailydotdev/shared/src/lib/oauthApps';
+import {
+  agentstoreConnectPath,
+  getAgentstoreRequestApp,
+} from '@dailydotdev/shared/src/features/agentstore/signup';
 import Logo, { LogoPosition } from '@dailydotdev/shared/src/components/Logo';
 import {
   Typography,
@@ -21,16 +28,28 @@ import {
 import { Checkbox } from '@dailydotdev/shared/src/components/fields/Checkbox';
 import { noindexSeoProps } from '../../next-seo';
 
-const OPTIONAL_SCOPES = ['write', 'offline_access'];
+const OPTIONAL_SCOPES = [
+  'write',
+  'publish',
+  'reading_history',
+  'offline_access',
+];
+
+// Off until the person turns them on
+const OPT_IN_SCOPES = ['publish', 'reading_history'];
 
 const scopeDescriptions: Record<string, string> = {
   openid: 'Know who you are on daily.dev',
   profile: 'See your name and profile picture',
-  offline_access:
-    "Stay connected when you're not using the app (refresh token)",
   read: 'Read content on daily.dev, like feeds, posts, comments and search, and your personal data: profile, bookmarks, custom feeds, followed and blocked tags and sources, notifications, tech stack and experiences',
   write:
     'Make changes on your behalf, like bookmarking posts and updating your feed settings',
+  publish:
+    'Publish posts as you on your profile and in your Squads, and edit or delete your posts',
+  offline_access:
+    "Stay connected when you're not using the app (refresh token)",
+  reading_history:
+    "See the posts you've read on daily.dev and search your reading history",
 };
 
 const getUrlHost = (value?: string): string | null => {
@@ -48,14 +67,17 @@ const getUrlHost = (value?: string): string | null => {
 const OAuthConsentPage = (): ReactElement => {
   const { query } = useRouter();
   const { showLogin, user, isAuthReady } = useAuthContext();
+  const { logEvent } = useLogContext();
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const [declinedScopes, setDeclinedScopes] = useState<string[]>([]);
+  const [declinedScopes, setDeclinedScopes] = useState<string[]>(OPT_IN_SCOPES);
   const [consentError, setConsentError] = useState<string>();
   const clientId = getFirstQueryParam(query.client_id);
   const requestedScopes = (getFirstQueryParam(query.scope) ?? '')
     .split(' ')
     .filter(Boolean);
-  const scopes = requestedScopes.filter((scope) => scopeDescriptions[scope]);
+  const scopes = Object.keys(scopeDescriptions).filter((scope) =>
+    requestedScopes.includes(scope),
+  );
   const grantedScopes = requestedScopes.filter(
     (scope) => !declinedScopes.includes(scope),
   );
@@ -78,6 +100,24 @@ const OAuthConsentPage = (): ReactElement => {
       showLogin({ trigger: AuthTriggers.OAuth });
     }
   }, [isAuthReady, user, showLogin]);
+
+  const getEvent = (name: LogEvent, extra: Record<string, unknown>) => ({
+    event_name: name,
+    target_type: TargetType.Connector,
+    target_id: clientId,
+    extra: JSON.stringify({ tool: client?.client_name, ...extra }),
+  });
+  useLogEventOnce(
+    () => getEvent(LogEvent.ViewConnectorConsent, { signed_in: !!user }),
+    {
+      condition: isAuthReady && !!clientId && (!user || !!client || isError),
+    },
+  );
+
+  const onFail = (message: string, code: string | number) => {
+    setConsentError(message);
+    logEvent(getEvent(LogEvent.ConnectorConsentError, { code }));
+  };
 
   const onConsent = async (accept: boolean) => {
     setIsSubmitting(true);
@@ -109,18 +149,24 @@ const OAuthConsentPage = (): ReactElement => {
       const redirectUrl = data.url ?? data.redirect_uri;
 
       if (res.ok && redirectUrl) {
+        logEvent(
+          accept
+            ? getEvent(LogEvent.AllowConnector, { scopes: grantedScopes })
+            : getEvent(LogEvent.DenyConnector, {}),
+        );
         window.location.href = redirectUrl;
         return;
       }
 
-      setConsentError(
+      onFail(
         data.error_description ||
           data.message ||
           data.error ||
           'Something went wrong. Please try again from the app.',
+        data.error || res.status,
       );
     } catch {
-      setConsentError('Something went wrong. Please try again from the app.');
+      onFail('Something went wrong. Please try again from the app.', 'network');
     }
 
     setIsSubmitting(false);
@@ -222,6 +268,22 @@ const OAuthConsentPage = (): ReactElement => {
   );
 };
 
-OAuthConsentPage.layoutProps = { seo: { ...noindexSeoProps } };
+const OAuthConsentRoute = (): ReactElement | null => {
+  const router = useRouter();
+  const search = router.asPath.replace(/^[^?]*/, '');
+  const isAgentstore = router.isReady && !!getAgentstoreRequestApp(search);
 
-export default OAuthConsentPage;
+  useEffect(() => {
+    if (isAgentstore) {
+      router.replace(`${agentstoreConnectPath}${window.location.search}`);
+    }
+    // The router changes identity on every navigation.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isAgentstore]);
+
+  return isAgentstore ? null : <OAuthConsentPage />;
+};
+
+OAuthConsentRoute.layoutProps = { seo: { ...noindexSeoProps } };
+
+export default OAuthConsentRoute;

@@ -1,5 +1,5 @@
 import type { ReactElement } from 'react';
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import Link from '../../../../components/utilities/Link';
 import {
@@ -26,6 +26,7 @@ import { myLfgPostQueryOptions } from '../../queries';
 import { getLfgUrl, lfgNewPostUrl } from '../../lib/format';
 import { useLfgEnabled } from '../../hooks/useLfgEnabled';
 import { LfgYourPostCard } from '../LfgYourPostCard';
+import { getSavedScreen, saveLfgPromo } from '../../../messages/savedScreen';
 
 const cardClassName =
   'mx-4 mb-3 flex flex-col gap-2 rounded-16 border border-border-subtlest-tertiary p-3';
@@ -44,15 +45,32 @@ export const LfgMessagesPromo = (): ReactElement | null => {
   const { logEvent } = useLogContext();
   const { isEnabled } = useLfgEnabled();
   const { checkHasCompleted, completeAction, isActionsFetched } = useActions();
-  const isDismissed = checkHasCompleted(ActionType.DismissLfgMessagesPromo);
-  const { data: myPost, isPending } = useQuery(
+  const hasDismissed = checkHasCompleted(ActionType.DismissLfgMessagesPromo);
+  const { data: loadedPost, isSuccess } = useQuery(
     myLfgPostQueryOptions(user, { enabled: isEnabled }),
   );
+  const userId = user?.id;
+  const isLoaded = isEnabled && isActionsFetched && isSuccess;
+  // Until both answers are in, the card is what the last visit showed.
+  const [saved] = useState(() => getSavedScreen(userId).lfgPromo);
+  const myPost = isSuccess ? loadedPost : saved?.myPost;
+  const isDismissed = isActionsFetched
+    ? hasDismissed
+    : (saved?.isDismissed ?? true);
   const isInviteVisible =
-    isEnabled && isActionsFetched && !isDismissed && !isPending && !myPost;
+    isEnabled && !isDismissed && !myPost && (isSuccess || !!saved);
+
+  useEffect(() => {
+    if (userId && isLoaded) {
+      saveLfgPromo(userId, {
+        myPost: loadedPost ?? null,
+        isDismissed: hasDismissed,
+      });
+    }
+  }, [userId, isLoaded, loadedPost, hasDismissed]);
 
   useLogEventOnce(() => ({ event_name: LogEvent.ImpressionLfgMessagesPromo }), {
-    condition: isInviteVisible,
+    condition: isLoaded && isInviteVisible,
   });
 
   if (isEnabled && myPost) {

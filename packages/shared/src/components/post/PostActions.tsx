@@ -16,7 +16,7 @@ import { useMutationSubscription, useVotePost } from '../../hooks';
 import { usePostActions } from '../../hooks/post/usePostActions';
 import { Origin } from '../../lib/log';
 import { PostTagsPanel } from './block/PostTagsPanel';
-import { useBlockPostPanel } from '../../hooks/post/useBlockPostPanel';
+import { useBlockPanelVisibility } from '../../hooks/post/useBlockPostPanel';
 import { useBookmarkPost } from '../../hooks/useBookmarkPost';
 import { ButtonColor, ButtonVariant } from '../buttons/Button';
 import { BookmarkButton } from '../buttons';
@@ -34,8 +34,6 @@ import { Tooltip } from '../tooltip/Tooltip';
 import ConditionalWrapper from '../ConditionalWrapper';
 import { useBrandSponsorship } from '../../hooks/useBrandSponsorship';
 import { UpvoteButtonIcon } from '../cards/common/UpvoteButtonIcon';
-import { useEngagementBarV2 } from '../../hooks/useEngagementBarV2';
-import { PostActions as PostActionsV2 } from './PostActions.v2';
 
 interface PostActionsProps {
   post: Post;
@@ -46,7 +44,7 @@ interface PostActionsProps {
   className?: string;
 }
 
-function PostActionsV1({
+export function PostActions({
   onCopyLinkClick,
   post,
   onComment,
@@ -55,7 +53,7 @@ function PostActionsV1({
 }: PostActionsProps): ReactElement {
   const { showLogin, user } = useAuthContext();
   const { openModal } = useLazyModal();
-  const { data, onShowPanel, onClose } = useBlockPostPanel(post);
+  const { data, onShowPanel, onClose } = useBlockPanelVisibility(post);
   const { showTagsPanel } = data;
   const actionsRef = useRef<HTMLDivElement>(null);
   const canAward = useCanAwardUser({
@@ -351,12 +349,4 @@ function PostActionsV1({
       )}
     </div>
   );
-}
-
-export function PostActions(props: PostActionsProps): ReactElement {
-  const useV2 = useEngagementBarV2();
-  if (useV2) {
-    return <PostActionsV2 {...props} />;
-  }
-  return <PostActionsV1 {...props} />;
 }

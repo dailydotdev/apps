@@ -10,22 +10,23 @@ import { generateQueryKey, RequestKey, StaleTime } from '../../lib/query';
 import { useAuthContext } from '../../contexts/AuthContext';
 import { cloudinaryPostImageCoverPlaceholder } from '../../lib/image';
 import { AdPixel } from '../cards/ad/common/AdPixel';
+import { AdSlot } from '../cards/ad/common/AdSlot';
 import { AdViewability } from '../cards/ad/common/AdViewability';
 import type { ViewabilityData } from '../../features/monetization/viewability';
 import { viewabilityLogExtra } from '../../features/monetization/viewability';
 import { AdActions, AdPlacement, shouldSkipSourceAds } from '../../lib/ads';
 import type { Post } from '../../graphql/posts';
 import { usePlusSubscription } from '../../hooks/usePlusSubscription';
-import { RemoveAd } from '../cards/ad/common/RemoveAd';
-import { AdRefresh } from '../cards/ad/common/AdRefresh';
-import { ButtonVariant } from '../buttons/common';
-import { MiniCloseIcon } from '../icons';
+import Link from '../utilities/Link';
+import { plusUrl } from '../../lib/constants';
 import { useAdQuery } from '../../features/monetization/useAdQuery';
 import { ImpressionStatus } from '../../hooks/feed/useLogImpression';
 import { useScrambler } from '../../hooks/useScrambler';
-import { TargetId } from '../../lib/log';
+import { LogEvent, TargetId } from '../../lib/log';
 import { AdvertiseLink } from '../cards/ad/common/AdvertiseLink';
+import { getAdvertiserName } from '../cards/ad/common/common';
 import { getAdFaviconImageLink } from '../cards/ad/common/getAdFaviconImageLink';
+import { Image } from '../image/Image';
 
 interface AdAsCommentProps {
   postId: string;
@@ -38,12 +39,11 @@ export const AdAsComment = ({
 }: AdAsCommentProps): ReactElement => {
   const { logEvent } = useLogContext();
   const { user } = useAuthContext();
-  const { isPlus } = usePlusSubscription();
+  const { isPlus, logSubscriptionEvent } = usePlusSubscription();
   const isAdFree = shouldSkipSourceAds(postSource);
 
   const {
     data: ad,
-    refetch,
     isFetching,
     isRefetching,
   } = useAdQuery({
@@ -77,14 +77,7 @@ export const AdAsComment = ({
     [onAdAction],
   );
 
-  const promotedText = useScrambler(
-    !ad ? undefined : `Promoted by ${ad.source}`,
-  );
-
-  const onRefreshClick = useCallback(async () => {
-    onAdAction(AdActions.Refresh);
-    await refetch();
-  }, [onAdAction, refetch]);
+  const promotedText = useScrambler(!ad ? undefined : 'Promoted');
 
   useEffect(() => {
     if (!ad || ad?.impressionStatus === ImpressionStatus.LOGGED) {
@@ -107,9 +100,8 @@ export const AdAsComment = ({
     return <></>;
   }
 
-  const { providerId, source, description, pixel, tagLine } = ad;
-  // Direct ads send no `company`; `source` is the advertiser's name.
-  const advertiserName = ad.company?.trim() || source;
+  const { providerId, source, description, tagLine } = ad;
+  const advertiserName = getAdvertiserName(ad);
   // `image` is the creative's banner, not a logo: prefer the company logo, then
   // the advertiser's site icon, and only use the banner for ads with neither.
   const avatar =
@@ -117,54 +109,85 @@ export const AdAsComment = ({
       ? getAdFaviconImageLink({ ad, adImprovementsV3: true, size: 40 })
       : ad.image;
 
+  const headline = tagLine || description;
+  const body = tagLine ? description : undefined;
+  const thumbnail = ad.image && ad.image !== avatar ? ad.image : undefined;
+
   return (
-    <div className="relative mt-6 flex flex-wrap content-start rounded-16 border border-border-subtlest-tertiary p-4 hover:bg-surface-hover focus:outline">
-      <AdLink ad={ad} onLinkClick={() => onAdAction(AdActions.Click)} />
-      <ProfilePicture
-        nativeLazyLoading
-        className="!inline-block"
-        size={ProfileImageSize.Large}
-        user={{ id: providerId, username: source, image: avatar }}
-        fallbackSrc={cloudinaryPostImageCoverPlaceholder}
-        style={{ backgroundColor: ad?.backgroundColor }}
-      />
-      <div className="ml-3">
-        <TruncateText className="commentAuthor flex w-fit font-bold text-text-primary typo-callout">
-          {advertiserName}
-        </TruncateText>
-        <TruncateText className="text-text-quaternary typo-callout">
-          {promotedText}
-        </TruncateText>
-      </div>
-      <div className="z-1 ml-auto flex gap-1">
-        <AdRefresh
-          variant={ButtonVariant.Tertiary}
-          onClick={onRefreshClick}
-          loading={isRefetching}
-        />
-        {!isPlus && (
-          <RemoveAd
-            iconOnly
-            variant={ButtonVariant.Tertiary}
-            icon={<MiniCloseIcon />}
-          />
-        )}
-      </div>
-      <p className="mt-3 w-full text-text-primary typo-body">
-        {tagLine && (
-          <>
-            <b>{tagLine}</b>
-            <br />
-          </>
-        )}
-        {description}
-      </p>
-      <AdvertiseLink
-        targetId={TargetId.AdComment}
-        className="mt-2 w-fit whitespace-nowrap typo-caption2"
-      />
-      <AdPixel pixel={pixel} />
-      <AdViewability ad={ad} onViewable={onViewable} />
-    </div>
+    <AdSlot ad={ad}>
+      {(slotProps) => (
+        <div
+          {...slotProps}
+          className="relative mt-6 flex items-center gap-3 rounded-16 border border-border-subtlest-tertiary p-3 hover:bg-surface-hover focus:outline tablet:gap-4 tablet:p-4"
+        >
+          <AdLink ad={ad} onLinkClick={() => onAdAction(AdActions.Click)} />
+          {thumbnail && (
+            <Image
+              src={thumbnail}
+              alt=""
+              loading="lazy"
+              className="order-last aspect-video w-24 shrink-0 rounded-8 object-cover tablet:w-40 tablet:max-w-[40%] tablet:rounded-12"
+            />
+          )}
+          <div className="flex min-w-0 flex-1 flex-col gap-1.5">
+            <div className="flex min-w-0 items-center gap-2">
+              <ProfilePicture
+                nativeLazyLoading
+                className="!inline-block shrink-0"
+                size={ProfileImageSize.Small}
+                user={{ id: providerId, username: source, image: avatar }}
+                fallbackSrc={cloudinaryPostImageCoverPlaceholder}
+                style={{ backgroundColor: ad?.backgroundColor }}
+              />
+              <div className="flex min-w-0 flex-1 flex-wrap items-center gap-x-2">
+                <TruncateText className="commentAuthor min-w-0 font-bold text-text-primary typo-footnote">
+                  {advertiserName}
+                </TruncateText>
+                <span className="shrink-0 text-text-quaternary typo-footnote">
+                  · {promotedText}
+                </span>
+              </div>
+            </div>
+            {headline && (
+              <p className="line-clamp-3 font-bold text-text-primary typo-callout tablet:line-clamp-2 tablet:typo-body">
+                {headline}
+              </p>
+            )}
+            {body && (
+              <p className="hidden text-text-tertiary typo-footnote tablet:line-clamp-1">
+                {body}
+              </p>
+            )}
+            <div className="flex flex-wrap items-center gap-x-1 text-text-quaternary typo-caption2">
+              <AdvertiseLink
+                targetId={TargetId.AdComment}
+                className="relative z-1 -my-1 w-fit whitespace-nowrap py-1 typo-caption2 hover:underline"
+              />
+              {!isPlus && (
+                <>
+                  <span aria-hidden>·</span>
+                  <Link href={plusUrl}>
+                    <a
+                      href={plusUrl}
+                      className="relative z-1 -my-1 whitespace-nowrap py-1 hover:underline"
+                      onClick={() =>
+                        logSubscriptionEvent({
+                          event_name: LogEvent.UpgradeSubscription,
+                          target_id: TargetId.Ads,
+                        })
+                      }
+                    >
+                      Remove ad
+                    </a>
+                  </Link>
+                </>
+              )}
+            </div>
+          </div>
+          <AdPixel ad={ad} />
+          <AdViewability ad={ad} onViewable={onViewable} />
+        </div>
+      )}
+    </AdSlot>
   );
 };

@@ -1,4 +1,5 @@
 import { gql } from 'graphql-request';
+import { gqlClient } from './common';
 import type { SortCommentsBy } from './comments';
 import type { WriteFormTab } from '../components/fields/form/common';
 import type {
@@ -7,7 +8,6 @@ import type {
   ShortcutsMode,
   SidebarShortcut,
 } from '../features/shortcuts/types';
-import type { FeedWidgetRailState } from '../features/feedWidgets/types';
 
 export type Spaciness = 'eco' | 'roomy' | 'cozy';
 export type RemoteTheme = 'darcula' | 'bright' | 'auto';
@@ -36,7 +36,6 @@ export type SettingsFlags = {
   defaultWriteTab?: WriteFormTab;
   legacyPostLayoutOptOut?: boolean;
   highlightCardsOptOut?: boolean;
-  feedWidgetsOptOut?: boolean;
   // Persists that the user chose to enable reader permissions from an install
   // prompt. Future read clicks skip the prompt and open the reader modal
   // directly unless the user later opts out.
@@ -57,9 +56,6 @@ export type SettingsFlags = {
   // Inside the apps, Read opens the article behind the post instead of the
   // system browser view unless the member turned it off.
   openLinksInAppOptOut?: boolean;
-  // The feed's widget rail, in order. Unset means the default rail; `null`
-  // is how a reset is written, since an undefined key is never sent.
-  feedWidgets?: FeedWidgetRailState | null;
 };
 
 export type SettingsFlagValue = SettingsFlags[keyof SettingsFlags];
@@ -88,6 +84,11 @@ export enum SidebarSettingsFlags {
   Highlights = 'highlightsPlacement',
 }
 
+// The goals the picker offers, in days. The API accepts any whole number of
+// days, so a goal set by another build (a later option) is still a goal here.
+export const STREAK_GOAL_OPTIONS = [7, 14, 30] as const;
+export type StreakGoal = number;
+
 export type RemoteSettings = {
   openNewTab: boolean;
   theme: RemoteTheme;
@@ -99,6 +100,8 @@ export type RemoteSettings = {
   sortingEnabled: boolean;
   optOutReadingStreak: boolean;
   optOutStreakFreeze: boolean;
+  // Personal streak goal in days, null when none is set
+  streakGoal?: StreakGoal | null;
   optOutLevelSystem: boolean;
   optOutQuestSystem: boolean;
   optOutAchievements: boolean;
@@ -118,3 +121,15 @@ export const UPDATE_USER_SETTINGS_MUTATION = gql`
     }
   }
 `;
+
+// Founders signing up for a company page come for distribution, not for
+// streaks and quests. They can turn it all back on in their settings.
+export const optOutGamification = (): Promise<unknown> =>
+  gqlClient.request(UPDATE_USER_SETTINGS_MUTATION, {
+    data: {
+      optOutReadingStreak: true,
+      optOutLevelSystem: true,
+      optOutQuestSystem: true,
+      optOutAchievements: true,
+    },
+  });

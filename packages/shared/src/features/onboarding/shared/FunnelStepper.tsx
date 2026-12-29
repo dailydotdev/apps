@@ -1,8 +1,12 @@
 import type { ComponentType, ReactElement } from 'react';
-import React, { useCallback, useMemo, useRef } from 'react';
+import React, {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
 import classNames from 'classnames';
-import type { PaddleEventData } from '@paddle/paddle-js';
-import { CheckoutEventNames } from '@paddle/paddle-js';
 import type {
   FunnelJSON,
   FunnelStep,
@@ -20,39 +24,15 @@ import {
 import { Header } from './Header';
 import { useFunnelTracking } from '../hooks/useFunnelTracking';
 import { getNextStep, useFunnelNavigation } from '../hooks/useFunnelNavigation';
-import {
-  FunnelQuiz,
-  FunnelSocialProof,
-  FunnelPricing,
-  FunnelPaymentSuccessful,
-  FunnelProfileForm,
-  FunnelEditTags,
-  FunnelContentTypes,
-  FunnelReadingReminder,
-  FunnelInstallPwa,
-  FunnelOrganicCheckout,
-  FunnelPlusCards,
-  FunnelOrganicSignup,
-  FunnelHeroLanding,
-  FunnelBrowserExtension,
-  FunnelUploadCv,
-} from '../steps';
-import { FunnelFact } from '../steps/FunnelFact';
-import { FunnelCheckout } from '../steps/FunnelCheckout';
+import { FunnelEditTags } from '../steps/FunnelEditTags';
+import { FunnelReadingReminder } from '../steps/FunnelReadingReminder';
+import { FunnelInstallPwa } from '../steps/FunnelInstallPwa';
+import { FunnelHeroLanding } from '../steps/FunnelHeroLanding';
+import { FunnelBrowserExtension } from '../steps/FunnelBrowserExtension';
 import { FunnelAcquisition } from '../steps/FunnelAcquisition';
 import { FunnelUserRole } from '../steps/FunnelUserRole';
-import FunnelLoading from '../steps/FunnelLoading';
 import { FunnelStepBackground } from './FunnelStepBackground';
 import { FunnelProgressContext } from './FunnelStepDots';
-import { useStepTransition } from '../hooks/useStepTransition';
-import { FunnelRegistration } from '../steps/FunnelRegistration';
-import type { FunnelSession } from '../types/funnelBoot';
-import { CookieConsent } from './CookieConsent';
-import { useFunnelCookies } from '../hooks/useFunnelCookies';
-import { FunnelBannerMessage } from './FunnelBannerMessage';
-import { PaymentContextProvider } from '../../../contexts/payment';
-import { useFunnelPricing } from '../hooks/useFunnelPricing';
-import { FunnelPaymentPricingContext } from '../../../contexts/payment/context';
 import { useEventListener } from '../../../hooks';
 import { requestIOSTracking } from '../../../lib/ios';
 
@@ -60,33 +40,20 @@ export interface FunnelStepperProps {
   funnel: FunnelJSON;
   initialStepId?: string | null;
   onComplete?: () => void;
-  session: FunnelSession;
-  showCookieBanner?: boolean;
+  // Called with the step each transition moves to.
+  onStepChange?: (stepId: FunnelStep['id']) => void;
+  sessionId: string;
   // eslint-disable-next-line @typescript-eslint/no-explicit-any -- step types have heterogeneous props and are selected by step.type at runtime
   stepComponentOverrides?: Partial<Record<FunnelStepType, ComponentType<any>>>;
   isOnboarding?: boolean;
 }
 
 const stepComponentMap = {
-  [FunnelStepType.Checkout]: FunnelCheckout,
-  [FunnelStepType.Fact]: FunnelFact,
-  [FunnelStepType.Loading]: FunnelLoading,
-  [FunnelStepType.Quiz]: FunnelQuiz,
-  [FunnelStepType.SocialProof]: FunnelSocialProof,
-  [FunnelStepType.Pricing]: FunnelPricing,
-  [FunnelStepType.Signup]: FunnelRegistration,
-  [FunnelStepType.PaymentSuccessful]: FunnelPaymentSuccessful,
-  [FunnelStepType.ProfileForm]: FunnelProfileForm,
   [FunnelStepType.EditTags]: FunnelEditTags,
-  [FunnelStepType.ContentTypes]: FunnelContentTypes,
   [FunnelStepType.ReadingReminder]: FunnelReadingReminder,
   [FunnelStepType.InstallPwa]: FunnelInstallPwa,
-  [FunnelStepType.OrganicSignup]: FunnelOrganicSignup,
   [FunnelStepType.HeroLanding]: FunnelHeroLanding,
-  [FunnelStepType.OrganicCheckout]: FunnelOrganicCheckout,
-  [FunnelStepType.PlusCards]: FunnelPlusCards,
   [FunnelStepType.BrowserExtension]: FunnelBrowserExtension,
-  [FunnelStepType.UploadCv]: FunnelUploadCv,
   [FunnelStepType.Acquisition]: FunnelAcquisition,
   [FunnelStepType.UserRole]: FunnelUserRole,
 } as const;
@@ -114,9 +81,9 @@ function FunnelStepComponent(props: {
 export const FunnelStepper = ({
   funnel,
   initialStepId,
-  session,
-  showCookieBanner,
+  sessionId,
   onComplete,
+  onStepChange,
   stepComponentOverrides,
   isOnboarding,
 }: FunnelStepperProps): ReactElement | null => {
@@ -124,36 +91,61 @@ export const FunnelStepper = ({
     () => funnel?.chapters?.flatMap((chapter) => chapter?.steps),
     [funnel?.chapters],
   );
-  const { data: pricing } = useFunnelPricing(funnel);
   const {
     trackOnClickCapture,
     trackOnHoverCapture,
     trackOnNavigate,
     trackOnScroll,
     trackOnComplete,
-    trackFunnelEvent,
-  } = useFunnelTracking({ funnel, session });
+  } = useFunnelTracking({ funnel, sessionId, initialStepId });
   const { back, chapters, navigate, position, skip, step, stepMap, isReady } =
     useFunnelNavigation({
       funnel,
       initialStepId,
       onNavigation: trackOnNavigate,
     });
-  const { transition: sendTransition, isPending: isTransitioning } =
-    useStepTransition(session.id);
-  const isCookieBannerActive = !!funnel?.parameters?.cookieConsent?.show;
-  const { showBanner, ...cookieConsentProps } = useFunnelCookies({
-    defaultOpen: showCookieBanner,
-    trackFunnelEvent,
-  });
   useEventListener(globalThis.window, 'scrollend', trackOnScroll, {
     passive: true,
   });
 
   const shouldSkipRef = useRef<Partial<Record<FunnelStepType, boolean>>>({});
+  // Steps skipped on arrival never reach the browser history, so going back
+  // from a step lands on the last one before it that was shown.
+  const [shownStepIds, setShownStepIds] = useState<FunnelStep['id'][]>([]);
+
+  useEffect(() => {
+    if (!isReady || shouldSkipRef.current[step.type]) {
+      return;
+    }
+
+    setShownStepIds((ids) => (ids.includes(step.id) ? ids : [...ids, step.id]));
+  }, [isReady, step.id, step.type]);
+
+  // Onboarding has no stepper header, so the step's own top bar carries back.
+  // The signup wall is never a target: a signed-up user can only bounce off it.
+  const hasOnboardingBack = useMemo(() => {
+    if (!isOnboarding || !back.hasTarget) {
+      return false;
+    }
+
+    const currentIndex = steps.findIndex(({ id }) => id === step.id);
+
+    return steps
+      .slice(0, currentIndex)
+      .some(
+        ({ id, type }) =>
+          type !== FunnelStepType.HeroLanding && shownStepIds.includes(id),
+      );
+  }, [isOnboarding, back.hasTarget, steps, step.id, shownStepIds]);
+
   const funnelProgress = useMemo(
-    () => ({ chapters, position, isOnboarding }),
-    [chapters, position, isOnboarding],
+    () => ({
+      chapters,
+      position,
+      isOnboarding,
+      onBack: hasOnboardingBack ? back.navigate : undefined,
+    }),
+    [chapters, position, isOnboarding, hasOnboardingBack, back.navigate],
   );
 
   const currentNavigationRef = useRef({ step, position });
@@ -191,16 +183,8 @@ export const FunnelStepper = ({
         requestIOSTracking();
       }
 
-      Promise.resolve(
-        sendTransition({
-          fromStep: currentStep.id,
-          toStep: isLastStep ? null : targetStepId,
-          transitionEvent: type,
-          inputs: details,
-        }),
-      ).catch(() => undefined);
-
       if (!isLastStep) {
+        onStepChange?.(targetStepId);
         navigate({
           to: targetStepId,
           type,
@@ -216,55 +200,29 @@ export const FunnelStepper = ({
       chapters,
       funnel.chapters,
       stepMap,
-      sendTransition,
       navigate,
       trackOnComplete,
       onComplete,
+      onStepChange,
       isOnboarding,
     ],
   );
 
-  const successCallback = useCallback(
-    (event: unknown) =>
-      onTransition({
-        type: FunnelStepTransitionType.Complete,
-        details: {
-          subscribed: (event as PaddleEventData | undefined)?.data?.customer
-            ?.email,
-        },
-      }),
-    [onTransition],
-  );
-
   const layout = useMemo(() => {
-    const hasBanner = !!funnel?.parameters?.banner?.stepsToDisplay?.includes(
-      step.id,
-    );
     // Onboarding carries this chrome in the step's CTA wrapper instead.
     const hasHeader =
       !isOnboarding &&
       (step.parameters.shouldShowHeader ||
         stepsWithHeader.some((type) => type === step.type));
-    const hasCookieConsent = isCookieBannerActive && showBanner;
     const isFullWidth =
       stepsFullWidth.includes(step.type) ||
       (!!isOnboarding && stepsFullWidthOnboarding.includes(step.type));
 
     return {
       hasHeader,
-      hasBanner,
-      hasCookieConsent,
       isFullWidth,
     };
-  }, [
-    isCookieBannerActive,
-    isOnboarding,
-    showBanner,
-    step.id,
-    step.type,
-    step.parameters.shouldShowHeader,
-    funnel?.parameters?.banner?.stepsToDisplay,
-  ]);
+  }, [isOnboarding, step.type, step.parameters.shouldShowHeader]);
 
   if (!isReady) {
     return null;
@@ -288,9 +246,6 @@ export const FunnelStepper = ({
       onMouseOverCapture={trackOnHoverCapture}
       onScrollCapture={trackOnScroll}
     >
-      {layout.hasCookieConsent && (
-        <CookieConsent key="cookie-consent" {...cookieConsentProps} />
-      )}
       <FunnelStepBackground step={step} isOnboarding={isOnboarding}>
         <FunnelProgressContext.Provider value={funnelProgress}>
           <div
@@ -299,9 +254,6 @@ export const FunnelStepper = ({
               !layout.isFullWidth && 'tablet:max-w-md laptopXL:max-w-lg',
             )}
           >
-            {layout.hasBanner && funnel.parameters.banner && (
-              <FunnelBannerMessage {...funnel.parameters.banner} />
-            )}
             <Header
               chapters={chapters}
               className={classNames({
@@ -313,40 +265,32 @@ export const FunnelStepper = ({
               onSkip={() => {
                 onTransition({ type: FunnelStepTransitionType.Skip });
               }}
-              isSkipDisabled={isTransitioning}
               showBackButton={back.hasTarget && !hasOnlySkipButton}
               showSkipButton={shouldShowHeaderSkip}
               showProgressBar={!hasOnlySkipButton}
             />
-            <FunnelPaymentPricingContext.Provider value={{ pricing }}>
-              <PaymentContextProvider
-                disabledEvents={[CheckoutEventNames.CHECKOUT_LOADED]}
-                successCallback={successCallback}
-              >
-                {steps?.map((funnelStep: FunnelStep) => {
-                  const isActive = funnelStep?.id === step?.id;
-                  return (
-                    <div
-                      key={funnelStep.id}
-                      {...(!isActive && {
-                        'data-testid': `funnel-step`,
-                      })}
-                      className={classNames('flex flex-1 flex-col', {
-                        hidden: !isActive,
-                      })}
-                    >
-                      <FunnelStepComponent
-                        {...funnelStep}
-                        isActive={isActive}
-                        onTransition={onTransition}
-                        onRegisterStepToSkip={onRegisterStepToSkip}
-                        stepComponentOverrides={stepComponentOverrides}
-                      />
-                    </div>
-                  );
-                })}
-              </PaymentContextProvider>
-            </FunnelPaymentPricingContext.Provider>
+            {steps?.map((funnelStep: FunnelStep) => {
+              const isActive = funnelStep?.id === step?.id;
+              return (
+                <div
+                  key={funnelStep.id}
+                  {...(!isActive && {
+                    'data-testid': `funnel-step`,
+                  })}
+                  className={classNames('flex flex-1 flex-col', {
+                    hidden: !isActive,
+                  })}
+                >
+                  <FunnelStepComponent
+                    {...funnelStep}
+                    isActive={isActive}
+                    onTransition={onTransition}
+                    onRegisterStepToSkip={onRegisterStepToSkip}
+                    stepComponentOverrides={stepComponentOverrides}
+                  />
+                </div>
+              );
+            })}
           </div>
         </FunnelProgressContext.Provider>
       </FunnelStepBackground>

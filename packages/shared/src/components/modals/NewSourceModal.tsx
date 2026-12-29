@@ -35,6 +35,7 @@ import { RequestKey } from '../../lib/query';
 import { ProfileImageSize } from '../ProfilePicture';
 import { gqlClient } from '../../graphql/common';
 import Link from '../utilities/Link';
+import { useToastNotification } from '../../hooks/useToastNotification';
 
 interface RSS {
   url: string;
@@ -73,12 +74,13 @@ const getFeedLabel = (label: string, link: string) => (
       target="_blank"
       href={link}
       icon={<OpenLinkIcon />}
+      aria-label="Open feed"
     />
   </span>
 );
 
 export default function NewSourceModal(props: ModalProps): ReactElement {
-  const scrapeFormRef = useRef<HTMLFormElement>();
+  const scrapeFormRef = useRef<HTMLFormElement>(null);
   const [enableSubmission, setEnableSubmission] = useState(false);
   const [scrapeError, setScrapeError] = useState<string>();
   const [showContact, setShowContact] = useState(false);
@@ -91,6 +93,7 @@ export default function NewSourceModal(props: ModalProps): ReactElement {
   const { user, isLoggedIn, loginState, showLogin } = useContext(AuthContext);
   const loginTrigger = AuthTriggers.SubmitNewSource;
   const { onRequestClose } = props;
+  const { displayToast } = useToastNotification();
   const [isDismissed, setIsDismissed] = usePersistentContext(
     DISMISS_PERMISSION_BANNER,
     false,
@@ -175,6 +178,9 @@ export default function NewSourceModal(props: ModalProps): ReactElement {
         }),
 
       onSuccess: () => {
+        displayToast(
+          "Source submitted for review. We'll let you know once it's reviewed.",
+        );
         if (hasPermissionCache || !isPushSupported || isDismissed) {
           onRequestClose?.(null);
           return;

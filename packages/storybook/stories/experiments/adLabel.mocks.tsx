@@ -15,7 +15,6 @@ import {
   adImprovementsV3Feature,
   AdLabelVariant,
   featureAdLabel,
-  featureAutorotateAds,
 } from '@dailydotdev/shared/src/lib/featureManagement';
 import { FeatureOverrides } from '../../mock/GrowthBookProvider';
 
@@ -165,7 +164,7 @@ export const AdProviders = ({
           }}
         >
           <SettingsContext.Provider value={settings as never}>
-            <ActiveFeedContext.Provider value={{ items: [], queryKey: ['sb'] }}>
+            <ActiveFeedContext.Provider value={{ getItems: () => [], queryKey: ['sb'] }}>
               {children}
             </ActiveFeedContext.Provider>
           </SettingsContext.Provider>
@@ -207,7 +206,6 @@ export const arms: ArmConfig[] = [
 // autorotation on a NaN timer and force the v3 tag row on. Pin the flags that
 // change the ad card to their production defaults, so only `ad_label` differs.
 const baseOverrides: Record<string, unknown> = {
-  [featureAutorotateAds.id]: 0,
   [adImprovementsV3Feature.id]: false,
 };
 

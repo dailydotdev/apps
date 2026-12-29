@@ -1,3 +1,4 @@
+import type { ReactElement } from 'react';
 import React from 'react';
 import nock from 'nock';
 import type { RenderResult } from '@testing-library/react';
@@ -132,7 +133,7 @@ const mockSquad = (
 };
 
 const renderWithBoot = (
-  page: JSX.Element,
+  page: ReactElement,
   user: LoggedUser | null = defaultUser,
 ): RenderResult =>
   render(
@@ -159,7 +160,7 @@ const renderSquadPage = (
       SquadPage.layoutProps as unknown as Parameters<
         typeof SquadPage.getLayout
       >[2],
-    ) as JSX.Element,
+    ) as ReactElement,
     user,
   );
 
@@ -331,7 +332,7 @@ describe('squad page viewer matrix', () => {
       expect(!!screen.queryByLabelText('Squad notifications settings')).toBe(
         hasBell,
       );
-      expect(!!screen.queryByLabelText('Edit page')).toBe(canEdit);
+      expect(!!screen.queryByLabelText('Squad settings')).toBe(canEdit);
       expect(!!screen.queryByText('Public page & URL')).toBe(isStaff);
       expect(!!screen.queryByLabelText('View as a visitor')).toBe(isStaff);
     },
@@ -385,7 +386,7 @@ describe('squad page viewer matrix', () => {
     toggle.click();
 
     await screen.findByText(/viewing the page as a visitor/);
-    expect(screen.queryByLabelText('Edit page')).not.toBeInTheDocument();
+    expect(screen.queryByLabelText('Squad settings')).not.toBeInTheDocument();
     expect(screen.queryByText('Public page & URL')).not.toBeInTheDocument();
     expect(
       screen.getAllByText('Join the Squad to create new posts').length,
@@ -394,8 +395,8 @@ describe('squad page viewer matrix', () => {
 });
 
 describe('squad page before the viewer query lands', () => {
-  // The server renders the logged out copy; the viewer's role comes from boot
-  // so role specific regions render once instead of shifting in later.
+  // The server renders the logged out copy; the viewer's role comes from boot,
+  // and staff regions wait for the viewer's own copy so they come in at once.
   const renderFromServerCopy = (squads: Squad[]): RenderResult => {
     const serverCopy = createSquad({ currentMember: undefined });
 
@@ -411,14 +412,15 @@ describe('squad page before the viewer query lands', () => {
             SquadPage.layoutProps as unknown as Parameters<
               typeof SquadPage.getLayout
             >[2],
-          ) as JSX.Element
+          ) as ReactElement
         }
       </TestBootProvider>,
     );
   };
 
-  it('renders the staff regions for an admin from boot', async () => {
+  it('holds the staff regions for an admin until their own copy lands', async () => {
     const squad = createSquad();
+    mockSquad({ ...squad, currentMember: adminMember });
     renderFromServerCopy([
       {
         ...squad,
@@ -429,6 +431,11 @@ describe('squad page before the viewer query lands', () => {
       },
     ]);
 
+    // The composer is the same height either way, so it follows boot's role
+    expect(screen.getAllByText('Share a link').length).toBeGreaterThan(0);
+    expect(
+      screen.queryByLabelText('View as a visitor'),
+    ).not.toBeInTheDocument();
     expect(
       await screen.findByLabelText('View as a visitor'),
     ).toBeInTheDocument();
@@ -747,10 +754,31 @@ describe('squad manage area', () => {
     renderWithBoot(
       SquadManageSectionPage.getLayout(
         <SquadManageSectionPage handle={squad.handle} section={section} />,
-      ) as JSX.Element,
+      ) as ReactElement,
     );
 
-  it('lists no paid section for a free squad', async () => {
+  it('lists the paid sections locked for a free company page', async () => {
+    const squad = createSquad({
+      currentMember: adminMember,
+      flags: { company: true } as Squad['flags'],
+    });
+    mockSquad(squad);
+    renderManage(squad);
+
+    const menu = (
+      await screen.findAllByRole('navigation', { name: 'Manage' })
+    )[0];
+    expect(within(menu).getByText('Details')).toBeInTheDocument();
+    // Locked sections link to the Subscription section instead
+    ['Products', 'Weekly intel'].forEach((label) => {
+      expect(within(menu).getByText(label).closest('a')).toHaveAttribute(
+        'href',
+        expect.stringMatching(/\/plan$/),
+      );
+    });
+  });
+
+  it('locks no paid section on a community squad', async () => {
     const squad = createSquad({ currentMember: adminMember });
     mockSquad(squad);
     renderManage(squad);
@@ -760,7 +788,6 @@ describe('squad manage area', () => {
     )[0];
     expect(within(menu).getByText('Details')).toBeInTheDocument();
     expect(within(menu).queryByText('Products')).not.toBeInTheDocument();
-    expect(within(menu).queryByText('Links')).not.toBeInTheDocument();
   });
 
   it('lists the paid sections the squad has', async () => {

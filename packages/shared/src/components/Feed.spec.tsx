@@ -3,6 +3,7 @@ import type { ReactElement } from 'react';
 import React, { useState } from 'react';
 import type { RenderResult } from '@testing-library/react';
 import {
+  act,
   findByText,
   fireEvent,
   render,
@@ -57,6 +58,7 @@ import {
 import AuthContext from '../contexts/AuthContext';
 import { getLogContextStatic } from '../contexts/LogContext';
 import Feed from './Feed';
+import { ActionsProvider } from '../contexts/ActionsContext';
 import defaultFeedPage from '../../__tests__/fixture/feed';
 import defaultUser from '../../__tests__/fixture/loggedUser';
 import ad from '../../__tests__/fixture/ad';
@@ -100,7 +102,6 @@ import { FeaturesReadyContext } from './GrowthBookProvider';
 import {
   briefFeedEntrypointPage,
   featureForceAd,
-  featurePlusFeedBanner,
   featureHeroCards,
 } from '../lib/featureManagement';
 import type { Connection } from '../graphql/common';
@@ -195,7 +196,6 @@ jest.mock('../hooks/useBoot', () => ({
     updateSquad: jest.fn(),
     getMarketingCta: jest.fn().mockReturnValue(null),
     clearMarketingCta: jest.fn(),
-    getPlusEntryData: jest.fn().mockReturnValue(null),
   }),
 }));
 
@@ -289,7 +289,7 @@ function renderComponent(
   mocks.forEach(mockGraphQL);
   nock('http://localhost:3000')
     .get(
-      `/v1/a?active=false&allow_post_boost=true&allow_squad_boost=true&registered=${!!resolvedUser}&gdpr=1&consent_exists=NONE_CONSENT`,
+      `/v1/a?active=false&allow_post_boost=true&allow_squad_boost=true&registered=${!!resolvedUser}&platform=web_mobile&refresh=0&gdpr=1&consent_exists=NONE_CONSENT`,
     )
     .reply(200, [ad]);
   const settingsContext: SettingsContextData = {
@@ -328,18 +328,20 @@ function renderComponent(
       >
         <SettingsContext.Provider value={settingsContext}>
           <LogContext.Provider value={{ ...defaultLogContextData, logEvent }}>
-            <LazyModalElement />
-            <Toast autoDismissNotifications={false} />
-            <TopHeroSlotProvider>
-              <TopHeroSlotTarget />
-              <Feed
-                feedQueryKey={['feed']}
-                feedName={feedName}
-                query={query}
-                variables={variables}
-                {...feedProps}
-              />
-            </TopHeroSlotProvider>
+            <ActionsProvider>
+              <LazyModalElement />
+              <Toast autoDismissNotifications={false} />
+              <TopHeroSlotProvider>
+                <TopHeroSlotTarget />
+                <Feed
+                  feedQueryKey={['feed']}
+                  feedName={feedName}
+                  query={query}
+                  variables={variables}
+                  {...feedProps}
+                />
+              </TopHeroSlotProvider>
+            </ActionsProvider>
           </LogContext.Provider>
         </SettingsContext.Provider>
       </AuthContext.Provider>
@@ -608,64 +610,6 @@ describe('Feed logged in', () => {
     expect(
       orderedItems.map((item) => item.getAttribute('data-testid')),
     ).toEqual(['postItem', 'postItem', 'highlightItem', 'postItem']);
-  });
-
-  it('should drop feedV2 highlights when the surface shows them itself', async () => {
-    renderComponent(
-      [
-        {
-          request: {
-            query: FEED_V2_QUERY,
-            variables,
-          },
-          result: {
-            data: {
-              page: {
-                pageInfo: defaultFeedPage.pageInfo,
-                edges: [
-                  {
-                    node: {
-                      __typename: 'FeedPostItem',
-                      post: defaultFeedPage.edges[0].node,
-                      feedMeta: defaultFeedPage.edges[0].node.feedMeta ?? null,
-                    },
-                  },
-                  {
-                    node: {
-                      __typename: 'FeedHighlightsItem',
-                      feedMeta: null,
-                      highlights: [
-                        {
-                          id: 'highlight-1',
-                          channel: 'agents',
-                          headline: 'The first highlight',
-                          highlightedAt: '2026-04-05T09:00:00.000Z',
-                          post: {
-                            id: defaultFeedPage.edges[0].node.id,
-                            commentsPermalink:
-                              defaultFeedPage.edges[0].node.commentsPermalink,
-                          },
-                        },
-                      ],
-                    },
-                  },
-                ],
-              },
-            },
-          },
-        },
-      ],
-      defaultUser,
-      SharedFeedPage.MyFeed,
-      FEED_V2_QUERY,
-      { disableHighlightCards: true },
-    );
-
-    await waitForNock();
-
-    expect(await screen.findByTestId('postItem')).toBeInTheDocument();
-    expect(screen.queryByTestId('highlightItem')).not.toBeInTheDocument();
-    expect(screen.queryByText('Happening Now')).not.toBeInTheDocument();
   });
 
   it('should send upvote mutation', async () => {
@@ -2157,7 +2101,7 @@ describe('Feed logged in', () => {
       .reply(200, { data: { viewPost: { _: true } } });
     nock('http://localhost:3000')
       .get(
-        '/v1/a?active=false&allow_post_boost=true&allow_squad_boost=true&registered=true&gdpr=1&consent_exists=NONE_CONSENT',
+        '/v1/a?active=false&allow_post_boost=true&allow_squad_boost=true&registered=true&platform=web_mobile&refresh=0&gdpr=1&consent_exists=NONE_CONSENT',
       )
       .reply(200, [
         {
@@ -2707,11 +2651,9 @@ interface HighlightLayoutRenderParams {
   minSpacing?: number;
   startIndex?: number;
   briefBannerPage?: number;
-  plusFeedBanner?: boolean;
   forceAd?: boolean;
   staticAd?: { ad: Ad; index: number };
   disableAds?: boolean;
-  skipFirstAd?: boolean;
   user?: LoggedUser;
   isHorizontal?: boolean;
   feedName?: AllFeedPages;
@@ -2727,11 +2669,9 @@ const renderWithHighlightLayout = ({
   minSpacing = 5,
   startIndex = 0,
   briefBannerPage,
-  plusFeedBanner,
   forceAd,
   staticAd,
   disableAds,
-  skipFirstAd,
   user = defaultUser,
   isHorizontal,
   feedName = SharedFeedPage.MyFeed,
@@ -2742,12 +2682,12 @@ const renderWithHighlightLayout = ({
   // both up to a handful of refills so multi-ad scenarios don't run dry.
   nock('http://localhost:3000')
     .get(
-      '/v1/a?active=false&allow_post_boost=true&allow_squad_boost=true&registered=true&gdpr=1&consent_exists=NONE_CONSENT',
+      '/v1/a?active=false&allow_post_boost=true&allow_squad_boost=true&registered=true&platform=web_mobile&refresh=0&gdpr=1&consent_exists=NONE_CONSENT',
     )
     .reply(200, [ad]);
   nock('http://localhost:3000')
     .get(
-      '/v1/a?active=true&allow_post_boost=true&allow_squad_boost=true&registered=true&gdpr=1&consent_exists=NONE_CONSENT',
+      '/v1/a?active=true&allow_post_boost=true&allow_squad_boost=true&registered=true&platform=web_mobile&refresh=0&gdpr=1&consent_exists=NONE_CONSENT',
     )
     .times(10)
     .reply(200, [ad]);
@@ -2785,9 +2725,6 @@ const renderWithHighlightLayout = ({
             defaultValue: briefBannerPage,
           },
         }
-      : {}),
-    ...(plusFeedBanner
-      ? { [featurePlusFeedBanner.id]: { defaultValue: true } }
       : {}),
     ...(forceAd ? { [featureForceAd.id]: { defaultValue: true } } : {}),
   });
@@ -2850,7 +2787,6 @@ const renderWithHighlightLayout = ({
                   variables={variables}
                   staticAd={staticAd}
                   disableAds={disableAds}
-                  skipFirstAd={skipFirstAd}
                   isHorizontal={isHorizontal}
                 />
               </FeedContext.Provider>
@@ -2900,7 +2836,6 @@ describe('Feed ad cadence with highlight cards', () => {
       updateSquad: jest.fn(),
       getMarketingCta: jest.fn().mockReturnValue(null),
       clearMarketingCta: jest.fn(),
-      getPlusEntryData: jest.fn().mockReturnValue(null),
     });
     jest.mocked(useReadingReminderFeedHero).mockReturnValue({
       shouldShowTopHero: false,
@@ -2935,26 +2870,7 @@ describe('Feed ad cadence with highlight cards', () => {
     expect(order.slice(2).every((t) => t === 'postItem')).toBe(true);
   });
 
-  // The survivor keeps index 12: the dropped ad no longer occupies a cell
-  // against the cadence, so the next slot comes due one post later.
-  it('drops the first ad slot when the surface shows one above the feed', async () => {
-    const posts = Array.from({ length: 20 }, (_, i) => buildPost(`p${i}`));
-
-    renderWithHighlightLayout({
-      posts,
-      highlightEnabled: false,
-      skipFirstAd: true,
-    });
-
-    const order = await getFeedItemTestIds();
-    const adIndices = order
-      .map((type, index) => (type === 'adItem' ? index : -1))
-      .filter((index) => index >= 0);
-
-    expect(adIndices).toEqual([12]);
-  });
-
-  it('keeps both ad slots when nothing is shown above the feed', async () => {
+  it('places ads on every slot of the cadence', async () => {
     const posts = Array.from({ length: 20 }, (_, i) => buildPost(`p${i}`));
 
     renderWithHighlightLayout({ posts, highlightEnabled: false });
@@ -3079,26 +2995,7 @@ describe('Feed ad cadence with highlight cards', () => {
     await waitFor(() => {
       expect(screen.queryByTestId('brief-banner-feed')).toBeInTheDocument();
     });
-    expect(screen.queryByTestId('plus-feed-banner')).not.toBeInTheDocument();
     // Ads still render alongside the banner (no regression in cadence).
-    expect(await screen.findByTestId('adItem')).toBeInTheDocument();
-  });
-
-  it('renders the Plus banner in the same slot when plus_feed_banner is on', async () => {
-    const posts = Array.from({ length: 8 }, (_, i) => buildPost(`p${i}`));
-
-    renderWithHighlightLayout({
-      posts,
-      highlightEnabled: false,
-      pageSize: 8,
-      briefBannerPage: 1,
-      plusFeedBanner: true,
-    });
-
-    await waitFor(() => {
-      expect(screen.queryByTestId('plus-feed-banner')).toBeInTheDocument();
-    });
-    expect(screen.queryByTestId('brief-banner-feed')).not.toBeInTheDocument();
     expect(await screen.findByTestId('adItem')).toBeInTheDocument();
   });
 
@@ -3147,7 +3044,6 @@ describe('Feed ad cadence with highlight cards', () => {
         variant === MarketingCtaVariant.Card ? marketingCta : null,
       ),
       clearMarketingCta: jest.fn(),
-      getPlusEntryData: jest.fn().mockReturnValue(null),
     });
 
     const posts = [
@@ -3201,7 +3097,6 @@ describe('Feed ad cadence with highlight cards', () => {
         variant === MarketingCtaVariant.Card ? marketingCta : null,
       ),
       clearMarketingCta: jest.fn(),
-      getPlusEntryData: jest.fn().mockReturnValue(null),
     });
 
     const posts = [buildPost('p0'), buildPost('p1'), buildPost('p2')];
@@ -3238,7 +3133,6 @@ describe('Feed ad cadence with highlight cards', () => {
         variant === MarketingCtaVariant.Card ? marketingCta : null,
       ),
       clearMarketingCta: jest.fn(),
-      getPlusEntryData: jest.fn().mockReturnValue(null),
     });
 
     renderWithHighlightLayout({
@@ -3280,7 +3174,6 @@ describe('Feed ad cadence with highlight cards', () => {
         variant === MarketingCtaVariant.Card ? marketingCta : null,
       ),
       clearMarketingCta: jest.fn(),
-      getPlusEntryData: jest.fn().mockReturnValue(null),
     });
 
     renderWithHighlightLayout({
@@ -3316,7 +3209,6 @@ describe('Feed ad cadence with highlight cards', () => {
         variant === MarketingCtaVariant.Card ? marketingCta : null,
       ),
       clearMarketingCta: jest.fn(),
-      getPlusEntryData: jest.fn().mockReturnValue(null),
     });
 
     renderWithHighlightLayout({
@@ -3436,113 +3328,89 @@ describe('Feed ad cadence with highlight cards', () => {
   });
 });
 
-describe('Feed excludedPostIds', () => {
-  const [onlyEdge] = defaultFeedPage.edges;
-  const pageWithOnlyThatPost: Connection<Post> = {
-    ...defaultFeedPage,
-    pageInfo: { ...defaultFeedPage.pageInfo, hasNextPage: false },
-    edges: [onlyEdge],
-  };
+describe('Feed card window', () => {
+  let leaveViewport: () => void;
 
-  it('shows the empty screen when every post on the page is excluded', async () => {
-    const onEmptyFeed = jest.fn();
-    renderComponent(
-      [createFeedMock(pageWithOnlyThatPost)],
-      defaultUser,
-      SharedFeedPage.MyFeed,
-      ANONYMOUS_FEED_QUERY,
-      {
-        excludedPostIds: [onlyEdge.node.id],
-        emptyScreen: <p>Nothing else here</p>,
-        onEmptyFeed,
-      },
-    );
-
-    expect(await screen.findByText('Nothing else here')).toBeInTheDocument();
-    expect(onEmptyFeed).toHaveBeenCalled();
+  beforeEach(() => {
+    const watched = new Map<Element, IntersectionObserverCallback>();
+    jest
+      .mocked(window.IntersectionObserver)
+      .mockImplementation((callback, options) => {
+        const isWindow = options?.rootMargin === '200% 0px';
+        // Rail cards past the first page mount once the rail reaches them.
+        const isRailReach = options?.rootMargin === '0px 50%';
+        return {
+          thresholds: [0],
+          observe: (element: Element) => {
+            if (isRailReach) {
+              callback(
+                [
+                  {
+                    target: element,
+                    isIntersecting: true,
+                    intersectionRatio: 1,
+                  } as unknown as IntersectionObserverEntry,
+                ],
+                {} as IntersectionObserver,
+              );
+            }
+            return isWindow && watched.set(element, callback);
+          },
+          unobserve: (element: Element) => isWindow && watched.delete(element),
+          disconnect: jest.fn(),
+        } as unknown as IntersectionObserver;
+      });
+    leaveViewport = () =>
+      act(() =>
+        [...watched].forEach(([target, callback]) =>
+          callback(
+            [
+              {
+                target,
+                isIntersecting: false,
+                intersectionRatio: 0,
+                boundingClientRect: { height: 400 },
+              } as unknown as IntersectionObserverEntry,
+            ],
+            {} as IntersectionObserver,
+          ),
+        ),
+      );
   });
 
-  it('keeps paging when the excluded posts are followed by more pages', async () => {
-    const onEmptyFeed = jest.fn();
-    renderComponent(
-      [
-        createFeedMock({
-          ...pageWithOnlyThatPost,
-          pageInfo: { ...pageWithOnlyThatPost.pageInfo, hasNextPage: true },
-        }),
-      ],
-      defaultUser,
-      SharedFeedPage.MyFeed,
-      ANONYMOUS_FEED_QUERY,
-      {
-        excludedPostIds: [onlyEdge.node.id],
-        emptyScreen: <p>Nothing else here</p>,
-        onEmptyFeed,
-      },
-    );
+  const buildPosts = (count: number) =>
+    Array.from({ length: count }, (_, i) => buildPost(`p${i}`));
 
-    await waitFor(() => expect(nock.isDone()).toBe(true));
-    await new Promise((resolve) => {
-      setTimeout(resolve, 50);
+  it('should drop far posts of a long feed and keep its ads', async () => {
+    renderWithHighlightLayout({
+      posts: buildPosts(60),
+      highlightEnabled: false,
     });
-    expect(screen.queryByText('Nothing else here')).not.toBeInTheDocument();
-    expect(onEmptyFeed).not.toHaveBeenCalled();
-  });
-});
+    await getFeedItemTestIds();
+    leaveViewport();
 
-describe('Feed footer and errorScreen', () => {
-  const lastPage: Connection<Post> = {
-    ...defaultFeedPage,
-    pageInfo: { ...defaultFeedPage.pageInfo, hasNextPage: false },
-  };
-
-  it('shows the footer after the last page', async () => {
-    renderComponent(
-      [createFeedMock(lastPage)],
-      defaultUser,
-      SharedFeedPage.MyFeed,
-      ANONYMOUS_FEED_QUERY,
-      { footer: <p>End of the feed</p> },
-    );
-
-    expect(await screen.findByText('End of the feed')).toBeInTheDocument();
+    expect(screen.queryAllByTestId('postItem')).toHaveLength(0);
+    expect(screen.getAllByTestId('feedItemHolder')).toHaveLength(60);
+    expect(screen.getAllByTestId('adItem').length).toBeGreaterThan(0);
   });
 
-  it('hides the footer while another page follows', async () => {
-    renderComponent(
-      [
-        createFeedMock({
-          ...lastPage,
-          pageInfo: { ...lastPage.pageInfo, hasNextPage: true },
-        }),
-      ],
-      defaultUser,
-      SharedFeedPage.MyFeed,
-      ANONYMOUS_FEED_QUERY,
-      { footer: <p>End of the feed</p> },
-    );
-
+  it.each([
+    ['is short', { count: 20 }],
+    ['is horizontal', { count: 60, isHorizontal: true }],
+  ])('should keep every post of a feed that %s', async (_, params) => {
+    const { count, ...layout } = params;
+    renderWithHighlightLayout({
+      posts: buildPosts(count),
+      highlightEnabled: false,
+      ...layout,
+    });
+    await screen.findAllByTestId('postItem');
     await waitFor(() =>
-      expect(screen.queryAllByTestId('postItem').length).toBeGreaterThan(0),
+      expect(screen.getAllByTestId('postItem')).toHaveLength(count),
     );
-    expect(screen.queryByText('End of the feed')).not.toBeInTheDocument();
-  });
+    leaveViewport();
 
-  it('shows the errorScreen when the first page fails', async () => {
-    renderComponent(
-      [
-        {
-          request: { query: ANONYMOUS_FEED_QUERY, variables },
-          result: { errors: [{ message: 'Unexpected error' }] },
-        },
-      ],
-      defaultUser,
-      SharedFeedPage.Custom,
-      ANONYMOUS_FEED_QUERY,
-      { errorScreen: <p>Could not load</p> },
-    );
-
-    expect(await screen.findByText('Could not load')).toBeInTheDocument();
+    expect(screen.getAllByTestId('postItem')).toHaveLength(count);
   });
 });
 
@@ -3620,7 +3488,6 @@ describe('Feed top hero placements', () => {
       updateSquad: jest.fn(),
       getMarketingCta: jest.fn(() => null),
       clearMarketingCta: jest.fn(),
-      getPlusEntryData: jest.fn().mockReturnValue(null),
     });
     jest.mocked(useReadingReminderFeedHero).mockReturnValue({
       shouldShowTopHero: false,
@@ -3707,45 +3574,5 @@ describe('Feed top hero placements', () => {
     expect(
       within(slot).queryByRole('button', { name: 'Enable reminder' }),
     ).not.toBeInTheDocument();
-  });
-
-  it('keeps the reading reminder in the slot when the top content stacks under it', async () => {
-    mockViewport({ isLaptop: true });
-    mockLaptopLayout(true);
-    mockReadingReminder();
-
-    renderComponent(
-      [createFeedMock()],
-      defaultUser,
-      SharedFeedPage.MyFeed,
-      ANONYMOUS_FEED_QUERY,
-      { topContent: <div>Feed widgets</div>, keepTopHero: true },
-    );
-
-    expect(await screen.findByText('Feed widgets')).toBeInTheDocument();
-    const slot = screen.getByTestId('top-hero-slot');
-    expect(
-      within(slot).getByRole('button', { name: 'Enable reminder' }),
-    ).toBeInTheDocument();
-  });
-
-  it('renders the reading reminder above top content that stacks under it below laptop', async () => {
-    mockViewport({ isLaptop: false });
-    mockLaptopLayout(false);
-    mockReadingReminder();
-
-    renderComponent(
-      [createFeedMock()],
-      defaultUser,
-      SharedFeedPage.MyFeed,
-      ANONYMOUS_FEED_QUERY,
-      { topContent: <div>Feed widgets</div>, keepTopHero: true },
-    );
-
-    const widgets = await screen.findByText('Feed widgets');
-    const reminder = screen.getByRole('button', { name: 'Enable reminder' });
-    expect(reminder.compareDocumentPosition(widgets)).toBe(
-      Node.DOCUMENT_POSITION_FOLLOWING,
-    );
   });
 });

@@ -8,7 +8,9 @@ import {
 } from '../../features/onboarding/shared/FunnelGlassBar';
 import type { AuthFormProps } from './common';
 import AuthForm from './AuthForm';
+import { AuthScreenMail, AuthScreenTitle } from './AuthScreenTitle';
 import { AuthActionBar } from './AuthActionBar';
+import { OpenInboxButtons } from './OpenInboxButtons';
 import { AuthEventNames } from '../../lib/auth';
 import { useLogContext } from '../../contexts/LogContext';
 import { LogEvent, TargetType } from '../../lib/log';
@@ -20,20 +22,31 @@ import {
 import { CodeField } from '../fields/CodeField';
 import { useAuthData } from '../../contexts/AuthDataContext';
 import useTimer from '../../hooks/useTimer';
+import {
+  authErrorMessage,
+  getAuthRequestErrorMessage,
+  getEmailCodeErrorMessage,
+  shouldRequestNewCode,
+} from '../../lib/authErrors';
 
 interface EmailCodeVerificationProps extends AuthFormProps {
   code?: string;
   onSubmit?: () => void;
   className?: string;
   onVerifyCode?: (code: string) => Promise<void>;
+  // Throws when the new code couldn't be sent
   onResendCode?: () => Promise<void>;
+  // No code was sent on the way here, so don't make the reader wait for one
+  canResendImmediately?: boolean;
   isOnboardingFunnel?: boolean;
   onChangeEmail?: () => void;
+  isStartups?: boolean;
 }
 
 const noop = (): void => undefined;
 
 const CODE_LENGTH = 6;
+const RESEND_WAIT_SECONDS = 60;
 
 function EmailCodeVerification({
   code: codeProp,
@@ -43,6 +56,8 @@ function EmailCodeVerification({
   onResendCode,
   isOnboardingFunnel,
   onChangeEmail,
+  isStartups,
+  canResendImmediately,
 }: EmailCodeVerificationProps): ReactElement {
   const { email } = useAuthData();
   const { logEvent } = useLogContext();
@@ -50,13 +65,23 @@ function EmailCodeVerification({
   const linkedCode = (codeProp ?? '').replace(/\D/g, '').slice(0, CODE_LENGTH);
   const [code, setCode] = useState(linkedCode);
   const [isVerifying, setIsVerifying] = useState(false);
+  const [isResending, setIsResending] = useState(false);
+  const [resendNotice, setResendNotice] = useState('');
   const verifyingRef = useRef(false);
-  const { timer, setTimer, runTimer } = useTimer(noop, 60);
+  const { timer, setTimer, runTimer, clearTimer } = useTimer(
+    noop,
+    canResendImmediately ? 0 : RESEND_WAIT_SECONDS,
+  );
   const resendTimer = timer ?? 0;
 
   const resetResendTimer = () => {
-    setTimer(60);
+    setTimer(RESEND_WAIT_SECONDS);
     runTimer();
+  };
+
+  const showHint = (message: string) => {
+    setResendNotice('');
+    setHint(message);
   };
 
   const handleVerify = async (verifyCodeValue: string) => {
@@ -73,7 +98,12 @@ function EmailCodeVerification({
       onSubmit?.();
     } catch (err) {
       verifyingRef.current = false;
-      setHint(err instanceof Error ? err.message : 'Verification failed');
+      const message = getEmailCodeErrorMessage(err);
+      showHint(message);
+      if (shouldRequestNewCode(message)) {
+        clearTimer();
+        setTimer(0);
+      }
     } finally {
       setIsVerifying(false);
     }
@@ -164,9 +194,22 @@ function EmailCodeVerification({
       event_name: LogEvent.Click,
       target_type: TargetType.ResendVerificationCode,
     });
-    if (onResendCode) {
+    if (!onResendCode || isResending) {
+      return;
+    }
+
+    setIsResending(true);
+    try {
       await onResendCode();
+      setHint('');
+      setResendNotice(`We sent a new code to ${email}`);
       resetResendTimer();
+    } catch (err) {
+      showHint(
+        getAuthRequestErrorMessage(err) ?? authErrorMessage.resendCodeFailed,
+      );
+    } finally {
+      setIsResending(false);
     }
   };
 
@@ -184,6 +227,99 @@ function EmailCodeVerification({
       setHint('');
     }
   };
+
+  if (isStartups) {
+    return (
+      <AuthForm
+        className="flex flex-col gap-6"
+        onSubmit={onCodeVerification}
+        data-testid="email_verification_form"
+      >
+        <AuthScreenMail />
+        <AuthScreenTitle
+          title="Check your email"
+          description={
+            <>
+              We sent a 6-digit code to{' '}
+              <span className="break-words font-bold text-text-primary">
+                {email}
+              </span>
+              . Check your spam folder if it isn&apos;t there.
+            </>
+          }
+        />
+        <input
+          type="text"
+          id="email"
+          name="email"
+          value={email}
+          hidden
+          readOnly
+        />
+        <div className="flex flex-col gap-2">
+          <CodeField
+            defaultValue={linkedCode}
+            onSubmit={onCodeSubmit}
+            onChange={onCodeChange}
+            disabled={isVerifying}
+            invalid={!!hint}
+          />
+          <p
+            role="alert"
+            className="text-status-error typo-footnote"
+            style={{ minHeight: 18 }}
+          >
+            {hint}
+          </p>
+        </div>
+        <div
+          className="flex flex-col items-start gap-1 text-text-tertiary typo-callout"
+          style={{ marginTop: -12 }}
+        >
+          <p>Didn&apos;t get a verification code?</p>
+          <button
+            type="button"
+            disabled={resendTimer > 0 || isResending}
+            onClick={onSendCode}
+            className={classNames(
+              'tabular-nums',
+              resendTimer === 0 && !isResending
+                ? 'text-text-link'
+                : 'text-text-disabled',
+            )}
+          >
+            Resend code
+            {resendTimer > 0 && ` ${resendTimer}s`}
+          </button>
+          {resendNotice && <p role="status">{resendNotice}</p>}
+          {onChangeEmail && (
+            <p className="pt-1">
+              Wrong email?{' '}
+              <button
+                type="button"
+                onClick={onChangeEmail}
+                className="text-text-link"
+              >
+                Change email
+              </button>
+            </p>
+          )}
+        </div>
+        <FunnelGlassBar>
+          <Button
+            className={funnelGlassBarCta}
+            type="submit"
+            size={ButtonSize.Medium}
+            variant={ButtonVariant.Primary}
+            loading={isVerifying}
+          >
+            Verify
+          </Button>
+        </FunnelGlassBar>
+        {!linkedCode && <OpenInboxButtons email={email} />}
+      </AuthForm>
+    );
+  }
 
   return (
     <AuthForm
@@ -243,16 +379,28 @@ function EmailCodeVerification({
           Didn&#39;t get a verification code?
           <button
             type="button"
-            disabled={resendTimer > 0}
+            disabled={resendTimer > 0 || isResending}
             onClick={onSendCode}
             className={
-              resendTimer === 0 ? 'text-text-link' : 'text-text-disabled'
+              resendTimer === 0 && !isResending
+                ? 'text-text-link'
+                : 'text-text-disabled'
             }
           >
             Resend code
             {resendTimer > 0 && ` ${resendTimer}s`}
           </button>
         </span>
+        {resendNotice && (
+          <Typography
+            type={TypographyType.Footnote}
+            color={TypographyColor.StatusSuccess}
+            className="px-4 text-center"
+            role="status"
+          >
+            {resendNotice}
+          </Typography>
+        )}
         {onChangeEmail && (
           <span className="-mt-2 text-text-tertiary">
             Wrong email?{' '}
@@ -284,6 +432,12 @@ function EmailCodeVerification({
         <AuthActionBar type="submit" loading={isVerifying}>
           Verify
         </AuthActionBar>
+      )}
+      {!linkedCode && (
+        <OpenInboxButtons
+          email={email}
+          className={isOnboardingFunnel ? 'mt-4' : 'pb-6'}
+        />
       )}
     </AuthForm>
   );

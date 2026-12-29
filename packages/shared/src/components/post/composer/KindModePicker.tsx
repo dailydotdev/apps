@@ -10,11 +10,12 @@ import {
 import { IconSize } from '../../Icon';
 import { ArrowIcon, EditIcon, LinkIcon, PollIcon } from '../../icons';
 import type { ComposerKind } from './types';
+import type { IconProps } from '../../Icon';
 
 interface KindOption {
   kind: ComposerKind;
   label: string;
-  icon: ReactElement;
+  icon: ReactElement<IconProps>;
 }
 
 const ALL_KIND_OPTIONS: KindOption[] = [
@@ -51,7 +52,7 @@ export const KindModePicker = ({
             'inline-flex h-8 shrink-0 items-center gap-1.5 rounded-8 border border-accent-cabbage-default px-2 text-text-primary transition-colors',
             'hover:border-accent-cabbage-bolder',
             open ? 'bg-surface-float' : 'bg-transparent hover:bg-surface-float',
-            disabled && 'opacity-60 cursor-default',
+            disabled && 'cursor-default',
           )}
         >
           {cloneElement(active.icon, { size: IconSize.Size16 })}

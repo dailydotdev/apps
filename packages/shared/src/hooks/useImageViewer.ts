@@ -2,7 +2,7 @@ import { useCallback } from 'react';
 import { useLazyModal } from './useLazyModal';
 import { useRequestProtocol } from './useRequestProtocol';
 import { LazyModal } from '../components/modals/common/types';
-import { getImageOriginRect } from '../components/modals/ImageModal';
+import { getImageOriginRect } from '../components/modals/imageOriginRect';
 
 export const useImageViewer = () => {
   const { openModal } = useLazyModal();

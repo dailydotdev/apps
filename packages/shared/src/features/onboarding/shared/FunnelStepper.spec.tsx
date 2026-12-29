@@ -1,24 +1,21 @@
-import React, { useEffect } from 'react';
+import React, { useContext, useEffect } from 'react';
 import { render, screen, fireEvent, act } from '@testing-library/react';
 import { QueryClient } from '@tanstack/react-query';
 import { FunnelStepper } from './FunnelStepper';
 import { useFunnelNavigation } from '../hooks/useFunnelNavigation';
 import { useFunnelTracking } from '../hooks/useFunnelTracking';
-import { useStepTransition } from '../hooks/useStepTransition';
 import {
   COMPLETED_STEP_ID,
   NEXT_STEP_ID,
   FunnelStepType,
   FunnelStepTransitionType,
-  FunnelStepQuizQuestionType,
 } from '../types/funnel';
-import type { FunnelJSON, FunnelStep, FunnelStepQuiz } from '../types/funnel';
+import type { FunnelJSON, FunnelStep } from '../types/funnel';
 import { waitForNock } from '../../../../__tests__/helpers/utilities';
 import { TestBootProvider } from '../../../../__tests__/helpers/boot';
-import { StepHeadlineAlign } from './StepHeadline';
-import type { FunnelSession } from '../types/funnelBoot';
 import { withShouldSkipStepGuard } from './withShouldSkipStepGuard';
 import { requestIOSTracking } from '../../../lib/ios';
+import { FunnelProgressContext } from './FunnelStepDots';
 
 // Mock all hooks used by the component
 jest.mock('../hooks/useFunnelNavigation', () => {
@@ -29,13 +26,44 @@ jest.mock('../hooks/useFunnelNavigation', () => {
   };
 });
 jest.mock('../hooks/useFunnelTracking');
-jest.mock('../hooks/useStepTransition');
 jest.mock('../../../lib/ios', () => ({
   ...jest.requireActual('../../../lib/ios'),
   requestIOSTracking: jest.fn(),
 }));
 
 let client: QueryClient;
+
+// Stand-ins for real steps: one that answers with an option, one that only
+// shows its headline.
+const OptionStep = ({
+  id,
+  onTransition,
+}: {
+  id: string;
+  onTransition: (event: {
+    type: FunnelStepTransitionType;
+    details?: Record<string, string>;
+  }) => void;
+}) => (
+  <div data-testid="funnel-step-option">
+    <button
+      type="button"
+      aria-label="Option 1"
+      onClick={() =>
+        onTransition({
+          type: FunnelStepTransitionType.Complete,
+          details: { [id]: 'Option 1' },
+        })
+      }
+    >
+      Option 1
+    </button>
+  </div>
+);
+
+const TextStep = ({ parameters }: { parameters: { headline: string } }) => (
+  <p>{parameters.headline}</p>
+);
 
 describe('FunnelStepper component', () => {
   const mockNavigate = jest.fn();
@@ -46,39 +74,29 @@ describe('FunnelStepper component', () => {
   const mockTrackOnNavigate = jest.fn();
   const mockTrackOnScroll = jest.fn();
   const mockTrackOnComplete = jest.fn();
-  const mockSendTransition = jest.fn();
   const mockOnComplete = jest.fn();
 
-  const mockStep: FunnelStepQuiz = {
+  const mockStep: FunnelStep = {
     id: 'step1',
-    type: FunnelStepType.Quiz,
-    parameters: {
-      question: {
-        type: FunnelStepQuizQuestionType.Radio,
-        text: 'Test question',
-        options: [{ label: 'Option 1' }],
-      },
-      explainer: 'Test explainer',
-    },
+    type: FunnelStepType.EditTags,
+    parameters: { headline: 'Test question' },
     transitions: [
       { on: FunnelStepTransitionType.Complete, destination: 'step2' },
       { on: FunnelStepTransitionType.Skip, destination: COMPLETED_STEP_ID },
     ],
-  } as FunnelStepQuiz;
+  } as FunnelStep;
 
   const mockStep2: FunnelStep = {
     id: 'step2',
-    type: FunnelStepType.Fact,
+    type: FunnelStepType.ReadingReminder,
     parameters: {
       headline: 'Step 2 Headline',
       cta: 'Continue',
-      explainer: 'Step 2 explainer',
-      align: StepHeadlineAlign.Left,
     },
     transitions: [
       { on: FunnelStepTransitionType.Complete, destination: COMPLETED_STEP_ID },
     ],
-  } as FunnelStep;
+  } as unknown as FunnelStep;
 
   const mockFunnel: FunnelJSON = {
     id: 'test-funnel',
@@ -120,10 +138,6 @@ describe('FunnelStepper component', () => {
       trackOnComplete: mockTrackOnComplete,
       trackFunnelEvent: jest.fn(),
     });
-
-    (useStepTransition as jest.Mock).mockReturnValue({
-      transition: mockSendTransition,
-    });
   });
 
   const renderComponent = (funnel = mockFunnel) => {
@@ -131,8 +145,12 @@ describe('FunnelStepper component', () => {
       <TestBootProvider client={client}>
         <FunnelStepper
           funnel={funnel}
-          session={{ id: 'session-id' } as FunnelSession}
+          sessionId="session-id"
           onComplete={mockOnComplete}
+          stepComponentOverrides={{
+            [FunnelStepType.EditTags]: OptionStep,
+            [FunnelStepType.ReadingReminder]: TextStep,
+          }}
         />
       </TestBootProvider>,
     );
@@ -173,13 +191,37 @@ describe('FunnelStepper component', () => {
       type: FunnelStepTransitionType.Complete,
       details: { step1: 'Option 1' },
     });
-    expect(mockSendTransition).toHaveBeenCalledWith({
-      fromStep: 'step1',
-      toStep: 'step2',
-      transitionEvent: FunnelStepTransitionType.Complete,
-      inputs: { step1: 'Option 1' },
-    });
     expect(mockOnComplete).not.toHaveBeenCalled();
+  });
+
+  it('reports the step each transition moves to and passes the resume step to tracking', async () => {
+    const onStepChange = jest.fn();
+    render(
+      <TestBootProvider client={client}>
+        <FunnelStepper
+          funnel={mockFunnel}
+          sessionId="session-id"
+          initialStepId="step1"
+          onStepChange={onStepChange}
+          stepComponentOverrides={{
+            [FunnelStepType.EditTags]: OptionStep,
+            [FunnelStepType.ReadingReminder]: TextStep,
+          }}
+        />
+      </TestBootProvider>,
+    );
+
+    await act(async () => {
+      fireEvent.click(screen.getByText('Option 1'));
+      await waitForNock();
+    });
+
+    expect(onStepChange).toHaveBeenCalledWith('step2');
+    expect(useFunnelTracking).toHaveBeenCalledWith({
+      funnel: mockFunnel,
+      sessionId: 'session-id',
+      initialStepId: 'step1',
+    });
   });
 
   describe('iOS tracking prompt', () => {
@@ -234,12 +276,12 @@ describe('FunnelStepper component', () => {
         <TestBootProvider client={client}>
           <FunnelStepper
             funnel={funnel}
-            session={{ id: 'session-id' } as FunnelSession}
+            sessionId="session-id"
             onComplete={mockOnComplete}
             isOnboarding={isOnboarding}
             stepComponentOverrides={{
               [FunnelStepType.Acquisition]: ContinueStep,
-              [FunnelStepType.Fact]: ContinueStep,
+              [FunnelStepType.ReadingReminder]: ContinueStep,
             }}
           />
         </TestBootProvider>,
@@ -304,6 +346,76 @@ describe('FunnelStepper component', () => {
     expect(mockTrackOnScroll).toHaveBeenCalled();
   });
 
+  it('offers back in onboarding only once a step before this one was shown', () => {
+    const BackProbe = ({ isActive }: { isActive: boolean }) => {
+      const progress = useContext(FunnelProgressContext);
+
+      return isActive && progress?.onBack ? (
+        <button type="button" onClick={progress.onBack}>
+          Back
+        </button>
+      ) : null;
+    };
+    const steps = [
+      FunnelStepType.HeroLanding,
+      FunnelStepType.UserRole,
+      FunnelStepType.EditTags,
+    ].map(
+      (type, index) =>
+        ({
+          id: `s${index}`,
+          type,
+          parameters: {},
+          transitions: [],
+        }) as unknown as FunnelStep,
+    );
+    const funnel = {
+      ...mockFunnel,
+      chapters: [{ id: 'chapter1', steps }],
+    } as FunnelJSON;
+    const showStep = (index: number) =>
+      (useFunnelNavigation as jest.Mock).mockReturnValue({
+        back: mockBack,
+        skip: { hasTarget: false },
+        navigate: mockNavigate,
+        position: { chapter: 0, step: index },
+        chapters: [{ steps: 3 }],
+        step: steps[index],
+        stepMap: {},
+        isReady: true,
+      });
+    const tree = () => (
+      <TestBootProvider client={client}>
+        <FunnelStepper
+          funnel={funnel}
+          sessionId="session-id"
+          isOnboarding
+          stepComponentOverrides={{
+            [FunnelStepType.HeroLanding]: BackProbe,
+            [FunnelStepType.UserRole]: BackProbe,
+            [FunnelStepType.EditTags]: BackProbe,
+          }}
+        />
+      </TestBootProvider>
+    );
+
+    showStep(0);
+    const { rerender } = render(tree());
+    showStep(1);
+    rerender(tree());
+
+    // The signup wall is behind the first question, not a step to go back to.
+    expect(
+      screen.queryByRole('button', { name: 'Back' }),
+    ).not.toBeInTheDocument();
+
+    showStep(2);
+    rerender(tree());
+    fireEvent.click(screen.getByRole('button', { name: 'Back' }));
+
+    expect(mockBack.navigate).toHaveBeenCalled();
+  });
+
   it('should not show back button when hasTarget is false', () => {
     (useFunnelNavigation as jest.Mock).mockReturnValue({
       back: { navigate: mockBack.navigate, hasTarget: false },
@@ -339,28 +451,20 @@ describe('FunnelStepper component', () => {
   });
 
   it('should only show the active step', () => {
-    const quizStep: FunnelStepQuiz = {
+    const quizStep: FunnelStep = {
       id: 'step1',
-      type: FunnelStepType.Quiz,
-      parameters: {
-        question: {
-          type: FunnelStepQuizQuestionType.Radio,
-          text: 'Test question',
-          options: [{ label: 'Option 1' }],
-        },
-        explainer: 'Test explainer',
-      },
+      type: FunnelStepType.EditTags,
+      parameters: { headline: 'Test question' },
       transitions: [],
-    } as unknown as FunnelStepQuiz;
+    } as unknown as FunnelStep;
 
     const factStep: FunnelStep = {
       id: 'step2',
-      type: FunnelStepType.Fact,
+      type: FunnelStepType.ReadingReminder,
       parameters: {
         headline: 'Test headline',
         cta: 'Test CTA',
         explainer: 'Test explainer',
-        align: StepHeadlineAlign.Left,
         visualUrl: 'https://example.com/image.jpg',
       },
       transitions: [],
@@ -398,22 +502,15 @@ describe('FunnelStepper component', () => {
 
   it('should handle NEXT_STEP_ID transitions correctly', async () => {
     // Test the edge case where transition uses NEXT_STEP_ID instead of explicit step ID
-    const stepWithNextTransition: FunnelStepQuiz = {
+    const stepWithNextTransition: FunnelStep = {
       id: 'step1',
-      type: FunnelStepType.Quiz,
-      parameters: {
-        question: {
-          type: FunnelStepQuizQuestionType.Radio,
-          text: 'Test question',
-          options: [{ label: 'Option 1' }],
-        },
-        explainer: 'Test explainer',
-      },
+      type: FunnelStepType.EditTags,
+      parameters: { headline: 'Test question' },
       transitions: [
         { on: FunnelStepTransitionType.Complete, destination: NEXT_STEP_ID }, // Using NEXT_STEP_ID
         { on: FunnelStepTransitionType.Skip, destination: COMPLETED_STEP_ID },
       ],
-    } as FunnelStepQuiz;
+    } as FunnelStep;
 
     const funnelWithNext: FunnelJSON = {
       id: 'test-funnel',
@@ -452,32 +549,19 @@ describe('FunnelStepper component', () => {
       type: FunnelStepTransitionType.Complete,
       details: { step1: 'Option 1' },
     });
-    expect(mockSendTransition).toHaveBeenCalledWith({
-      fromStep: 'step1',
-      toStep: 'step2',
-      transitionEvent: FunnelStepTransitionType.Complete,
-      inputs: { step1: 'Option 1' },
-    });
   });
 
   it('should render only steps that are not skipped', () => {
     // Test that steps marked to be skipped don't render
     // This tests the conditional step logic we implemented
-    const normalStep: FunnelStepQuiz = {
+    const normalStep: FunnelStep = {
       id: 'step1',
-      type: FunnelStepType.Quiz,
-      parameters: {
-        question: {
-          type: FunnelStepQuizQuestionType.Radio,
-          text: 'Test question',
-          options: [{ label: 'Option 1' }],
-        },
-        explainer: 'Test explainer',
-      },
+      type: FunnelStepType.EditTags,
+      parameters: { headline: 'Test question' },
       transitions: [
         { on: FunnelStepTransitionType.Complete, destination: 'step2' },
       ],
-    } as FunnelStepQuiz;
+    } as FunnelStep;
 
     // PWA install step that should be conditionally rendered
     const conditionalStep: FunnelStep = {
@@ -520,7 +604,7 @@ describe('FunnelStepper component', () => {
     renderComponent(funnelWithConditional);
 
     // Both steps should be in DOM but only active one visible
-    expect(screen.getByTestId('funnel-step-quiz')).toBeInTheDocument();
+    expect(screen.getByTestId('funnel-step-option')).toBeInTheDocument();
 
     // The PWA step exists but is hidden (not active)
     const hiddenSteps = screen.getAllByTestId('funnel-step');
@@ -536,7 +620,7 @@ describe('FunnelStepper component', () => {
     // Create steps in a sequence
     const firstStep = {
       id: 'step1',
-      type: FunnelStepType.Quiz,
+      type: FunnelStepType.EditTags,
       transitions: [
         { on: FunnelStepTransitionType.Complete, destination: 'step2' },
       ],
@@ -553,7 +637,7 @@ describe('FunnelStepper component', () => {
 
     const finalStep = {
       id: 'step3',
-      type: FunnelStepType.Fact,
+      type: FunnelStepType.ReadingReminder,
       transitions: [
         {
           on: FunnelStepTransitionType.Complete,
@@ -601,7 +685,7 @@ describe('FunnelStepper component', () => {
 
     const step1 = {
       id: 'step1',
-      type: FunnelStepType.Quiz,
+      type: FunnelStepType.EditTags,
       transitions: [
         { on: FunnelStepTransitionType.Complete, destination: 'step2' },
       ],
@@ -617,7 +701,7 @@ describe('FunnelStepper component', () => {
 
     const step3 = {
       id: 'step3',
-      type: FunnelStepType.Fact,
+      type: FunnelStepType.ReadingReminder,
       transitions: [
         {
           on: FunnelStepTransitionType.Complete,
@@ -716,7 +800,7 @@ describe('FunnelStepper component', () => {
 
     const step1 = {
       id: 'step1',
-      type: FunnelStepType.Quiz,
+      type: FunnelStepType.EditTags,
       transitions: [
         { on: FunnelStepTransitionType.Complete, destination: 'step2' },
       ],
@@ -740,7 +824,7 @@ describe('FunnelStepper component', () => {
 
     const validStep4 = {
       id: 'step4',
-      type: FunnelStepType.Fact,
+      type: FunnelStepType.ReadingReminder,
       transitions: [
         {
           on: FunnelStepTransitionType.Complete,
@@ -790,7 +874,7 @@ describe('FunnelStepper component', () => {
 
     const step1 = {
       id: 'step1',
-      type: FunnelStepType.Quiz,
+      type: FunnelStepType.EditTags,
       transitions: [
         { on: FunnelStepTransitionType.Complete, destination: 'step2' },
       ],
@@ -806,7 +890,7 @@ describe('FunnelStepper component', () => {
 
     const step3 = {
       id: 'step3',
-      type: FunnelStepType.Fact,
+      type: FunnelStepType.ReadingReminder,
       transitions: [
         { on: FunnelStepTransitionType.Complete, destination: 'step4' },
       ],
@@ -814,7 +898,7 @@ describe('FunnelStepper component', () => {
 
     const step4 = {
       id: 'step4',
-      type: FunnelStepType.ProfileForm,
+      type: FunnelStepType.UserRole,
       transitions: [
         {
           on: FunnelStepTransitionType.Complete,
@@ -861,7 +945,7 @@ describe('FunnelStepper component', () => {
 
     const step1 = {
       id: 'step1',
-      type: FunnelStepType.Quiz,
+      type: FunnelStepType.EditTags,
       transitions: [
         { on: FunnelStepTransitionType.Complete, destination: 'step2' },
       ],
@@ -956,24 +1040,17 @@ describe('FunnelStepper component', () => {
 
   it('should handle transitions to non-existent steps gracefully', async () => {
     // Test edge case we encountered: transition pointing to step that doesn't exist
-    const stepWithBadTransition: FunnelStepQuiz = {
+    const stepWithBadTransition: FunnelStep = {
       id: 'step1',
-      type: FunnelStepType.Quiz,
-      parameters: {
-        question: {
-          type: FunnelStepQuizQuestionType.Radio,
-          text: 'Test question',
-          options: [{ label: 'Option 1' }],
-        },
-        explainer: 'Test explainer',
-      },
+      type: FunnelStepType.EditTags,
+      parameters: { headline: 'Test question' },
       transitions: [
         {
           on: FunnelStepTransitionType.Complete,
           destination: 'non-existent-step',
         },
       ],
-    } as FunnelStepQuiz;
+    } as FunnelStep;
 
     const funnelWithBadTransition: FunnelJSON = {
       id: 'test-funnel',
@@ -1011,12 +1088,6 @@ describe('FunnelStepper component', () => {
       to: 'non-existent-step',
       type: FunnelStepTransitionType.Complete,
       details: { step1: 'Option 1' },
-    });
-    expect(mockSendTransition).toHaveBeenCalledWith({
-      fromStep: 'step1',
-      toStep: 'non-existent-step',
-      transitionEvent: FunnelStepTransitionType.Complete,
-      inputs: { step1: 'Option 1' },
     });
   });
   it('skips a step whose guard says so when the step before completes itself on mount', () => {
@@ -1058,7 +1129,7 @@ describe('FunnelStepper component', () => {
               },
             ],
           }}
-          session={{ id: 'session-id' } as FunnelSession}
+          sessionId="session-id"
           stepComponentOverrides={{
             [FunnelStepType.HeroLanding]: ({ onTransition }) => {
               useEffect(() => {
@@ -1070,6 +1141,7 @@ describe('FunnelStepper component', () => {
               () => <p>role</p>,
               () => ({ shouldSkip: true }),
             ),
+            [FunnelStepType.ReadingReminder]: TextStep,
           }}
         />
       </TestBootProvider>,

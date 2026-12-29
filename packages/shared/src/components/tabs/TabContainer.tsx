@@ -9,6 +9,7 @@ import React, {
 import classNames from 'classnames';
 import { useRouter } from 'next/router';
 import { useSwipeable } from 'react-swipeable';
+import { isPageZoomed } from '../../lib/func';
 import { swipe } from '../shell/constants';
 import type { AllowedTabTags, TabListProps } from './TabList';
 import TabList from './TabList';
@@ -182,7 +183,7 @@ export function TabContainer<T extends string = string>({
       const axis = swipeAxis.current;
       swipeAxis.current = null;
 
-      if (axis !== 'x') {
+      if (axis !== 'x' || isPageZoomed()) {
         return;
       }
 

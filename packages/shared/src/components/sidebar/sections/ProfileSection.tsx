@@ -36,7 +36,7 @@ export const ProfileSection = ({
     return [
       {
         title: 'Your profile',
-        path: `${webappUrl}${user.username}`,
+        path: `${webappUrl}${user.username || user.id}`,
         icon: (active: boolean) => (
           <ListIcon Icon={() => <UserIcon secondary={active} />} />
         ),

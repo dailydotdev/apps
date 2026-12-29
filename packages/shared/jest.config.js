@@ -1,3 +1,6 @@
+/* eslint-disable @typescript-eslint/no-var-requires */
+const transform = require('./jest.transform');
+
 module.exports = {
   roots: ['<rootDir>'],
   testRegex: '(/__tests__/.*|(\\.|/)(test|spec))\\.tsx?$',
@@ -12,7 +15,8 @@ module.exports = {
     '<rootDir>/__tests__/helpers/',
     '<rootDir>/__tests__/fixture/',
   ],
-  transformIgnorePatterns: ['/node_modules/(?!.*(@tiptap|prosemirror-))'],
+  transform,
+  transformIgnorePatterns: ['/node_modules/(?!.*(@tiptap|prosemirror-|uuid/))'],
   moduleFileExtensions: ['ts', 'tsx', 'js', 'jsx', 'json', 'node'],
   moduleNameMapper: {
     '^node-emoji$': '<rootDir>/node_modules/node-emoji/lib/index.cjs',

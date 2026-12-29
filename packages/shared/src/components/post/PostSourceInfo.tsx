@@ -5,7 +5,7 @@ import type {
   ReactElement,
 } from 'react';
 import React from 'react';
-import { hasSquadFeature } from '../../features/squads/lib/features';
+import { showsVerifiedBadge } from '../../features/squads/lib/features';
 import { VerifiedSquadBadge } from '../../features/squads/components/VerifiedSquad';
 import Link from '../utilities/Link';
 import { isSourceUserSource, SourceType } from '../../graphql/sources';
@@ -80,12 +80,12 @@ function PostSourceInfo({
         <div className="flex flex-row items-center">
           {!isUserSource && (
             <Link href={sourcePermalink}>
-              <a className="text-text-secondary typo-callout">
+              <a className="-my-1 py-1 text-text-secondary typo-callout">
                 {sourceName || sourceHandle}
               </a>
             </Link>
           )}
-          {hasSquadFeature(source, 'verified') && (
+          {showsVerifiedBadge(source) && (
             <VerifiedSquadBadge className="ml-1 size-4" />
           )}
           {showActionBtn && (

@@ -43,13 +43,19 @@ const viewSizeToQuery = {
   [ViewSize.DesktopL]: desktopL,
 };
 
+// useMedia subscribes again whenever its arrays change, so they are built once.
+const toQueries = (media: string): string[] => [media.replace('@media ', '')];
+const viewSizeQueries = Object.fromEntries(
+  Object.entries(viewSizeToQuery).map(([size, media]) => [
+    size,
+    toQueries(media),
+  ]),
+) as Record<ViewSize, string[]>;
+const phoneLandscapeQueries = toQueries(phoneLandscape);
+const matched = [true];
+
 const useViewSize = (size: ViewSize): boolean => {
-  const check = useMedia(
-    [viewSizeToQuery[size].replace('@media ', '')],
-    [true],
-    false,
-    false,
-  );
+  const check = useMedia(viewSizeQueries[size], matched, false, false);
 
   return useMemo(() => {
     return reversedEvaluatedSizes.includes(size) ? !check : check;
@@ -61,8 +67,8 @@ const useViewSize = (size: ViewSize): boolean => {
 // after mount. The extension's new tab has no shell at any width.
 export const useIsPhone = (): boolean => {
   const check = useMediaClient(
-    [viewSizeToQuery[ViewSize.MobileL].replace('@media ', '')],
-    [true],
+    viewSizeQueries[ViewSize.MobileL],
+    matched,
     false,
   );
 
@@ -72,8 +78,8 @@ export const useIsPhone = (): boolean => {
 // Whether useIsPhone's answer has landed (after mount).
 export const useIsPhoneSettled = (): boolean => {
   const check = useMediaClient(
-    [viewSizeToQuery[ViewSize.MobileL].replace('@media ', '')],
-    [true],
+    viewSizeQueries[ViewSize.MobileL],
+    matched,
     false,
   );
 
@@ -81,11 +87,7 @@ export const useIsPhoneSettled = (): boolean => {
 };
 
 export const useIsPhoneLandscape = (): boolean => {
-  const check = useMediaClient(
-    [phoneLandscape.replace('@media ', '')],
-    [true],
-    false,
-  );
+  const check = useMediaClient(phoneLandscapeQueries, matched, false);
 
   return !isExtension && !!check;
 };
@@ -102,11 +104,7 @@ export const useIsPhoneNow = (): boolean => {
 };
 
 export const useViewSizeClient = (size: ViewSize): boolean => {
-  const check = useMediaClient(
-    [viewSizeToQuery[size].replace('@media ', '')],
-    [true],
-    false,
-  );
+  const check = useMediaClient(viewSizeQueries[size], matched, false);
 
   return useMemo(() => {
     return reversedEvaluatedSizes.includes(size) ? !check : check;

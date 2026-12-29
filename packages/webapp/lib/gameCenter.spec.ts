@@ -192,9 +192,9 @@ describe('game center helpers', () => {
   });
 
   it('builds achievement summaries with deduped featured cards', () => {
-    const tracked = createAchievement({
-      id: 'tracked',
-      name: 'Tracked',
+    const closest = createAchievement({
+      id: 'closest',
+      name: 'Closest',
       progress: 9,
       xp: 50,
     });
@@ -222,20 +222,21 @@ describe('game center helpers', () => {
       xp: 120,
     });
 
-    const summary = getAchievementSummary(
-      [tracked, rareUnlocked, latestUnlocked],
-      tracked,
-    );
+    const summary = getAchievementSummary([
+      closest,
+      rareUnlocked,
+      latestUnlocked,
+    ]);
 
     expect(summary.unlockedCount).toBe(2);
     expect(summary.totalCount).toBe(3);
     expect(summary.totalAchievementXp).toBe(320);
-    expect(summary.nextToUnlock?.achievement.id).toBe('tracked');
+    expect(summary.nextToUnlock?.achievement.id).toBe('closest');
     expect(summary.latestUnlocked?.achievement.id).toBe('latest');
     expect(summary.rarestUnlocked?.achievement.id).toBe('rare');
     expect(
       summary.featuredAchievements.map((item) => item.achievement.id),
-    ).toEqual(['tracked', 'latest', 'rare']);
+    ).toEqual(['closest', 'latest', 'rare']);
   });
 
   it('builds badge summaries from recent top-reader badges', () => {
