@@ -437,11 +437,11 @@ export const SettingsContextProvider = ({
   };
 
   useEffect(() => {
-    if (!loadedSettings || setTheme.current) {
+    if (!loadedSettings) {
       return;
     }
 
-    applyTheme(themeModes[settings.theme]);
+    applyTheme(setTheme.current || themeModes[settings.theme]);
   }, [settings.theme, loadedSettings]);
 
   const { mutateAsync: updateRemoteSettings } = useMutation<
