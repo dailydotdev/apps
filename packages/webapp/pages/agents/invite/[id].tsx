@@ -9,7 +9,7 @@ import { StartPage } from '@dailydotdev/shared/src/features/agentstore/component
 import type { AgentstoreInviteSender } from '@dailydotdev/shared/src/features/agentstore/graphql';
 import { getAgentstoreInviteSender } from '@dailydotdev/shared/src/features/agentstore/graphql';
 import { ApiError } from '@dailydotdev/shared/src/graphql/common';
-import { webappUrl } from '@dailydotdev/shared/src/lib/constants';
+import { getAgentstoreLinkPreview } from '../../../components/agentstore/linkPreview';
 import { noindexSeoProps } from '../../../next-seo';
 
 interface InviteRouteProps {
@@ -17,14 +17,6 @@ interface InviteRouteProps {
   /** Nobody when the link has a code that doesn't exist. */
   sender: AgentstoreInviteSender | null;
 }
-
-const openGraphImages = [
-  {
-    url: `${webappUrl}app/assets/agentstore/link-preview.jpg`,
-    width: 1200,
-    height: 630,
-  },
-];
 
 const InviteRoute = ({ id, sender }: InviteRouteProps): ReactElement => (
   <>
@@ -48,20 +40,13 @@ export const getServerSideProps: GetServerSideProps<
 
   try {
     const sender = await getAgentstoreInviteSender(id);
-    const title = `${sender.name.trim().split(/\s+/)[0]} invited you to Agentstore`;
-    const description =
-      'Get the most out of your AI with your own team of Agents, for free';
+    const [firstName] = sender.name.trim().split(/\s+/);
 
     return {
       props: {
         id,
         sender,
-        seo: {
-          title,
-          description,
-          openGraph: { title, description, images: openGraphImages },
-          ...noindexSeoProps,
-        },
+        seo: getAgentstoreLinkPreview(`${firstName} invited you to Agentstore`),
       },
     };
   } catch (err) {
