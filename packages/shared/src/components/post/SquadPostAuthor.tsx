@@ -110,8 +110,6 @@ function SquadPostAuthor({
   }
 
   const showFollow = !!authorId && isMobile && showFollowButton;
-  const isStacked = isMobile && !compact;
-  const isInline = !isMobile && !compact;
   const badges = (
     <div
       className={classNames('flex items-center gap-1', !compact && 'shrink-0')}
@@ -181,34 +179,34 @@ function SquadPostAuthor({
               clickable={false}
             />
           )}
-          {isInline && (
-            <TruncateText title={`@${author.username}`} translate="no">
-              @{author.username}
-            </TruncateText>
-          )}
-          {isInline && !!date && <Separator className="!mx-0" />}
-          {isInline && !!date && (
-            <DateFormat date={date} type={TimeFormatType.Post} />
+          {!compact && (
+            <div className="hidden mobileXL:contents">
+              <TruncateText title={`@${author.username}`} translate="no">
+                @{author.username}
+              </TruncateText>
+              {!!date && <Separator className="!mx-0" />}
+              {!!date && <DateFormat date={date} type={TimeFormatType.Post} />}
+            </div>
           )}
         </div>
-        {isStacked ? (
-          <div className="flex min-w-0 items-center gap-1 text-text-tertiary typo-footnote">
-            <TruncateText title={`@${author.username}`} translate="no">
-              @{author.username}
-            </TruncateText>
-            {!!date && <Separator className="!mx-0" />}
-            {!!date && (
-              <DateFormat
-                className="shrink-0"
-                date={date}
-                type={TimeFormatType.Post}
-              />
-            )}
-            {badges}
-          </div>
-        ) : (
-          <div className="flex w-full">{badges}</div>
-        )}
+        <div className="flex w-full min-w-0 items-center gap-1">
+          {!compact && (
+            <div className="contents text-text-tertiary typo-footnote mobileXL:hidden">
+              <TruncateText title={`@${author.username}`} translate="no">
+                @{author.username}
+              </TruncateText>
+              {isUserSource && !!date && <Separator className="!mx-0" />}
+              {isUserSource && !!date && (
+                <DateFormat
+                  className="shrink-0"
+                  date={date}
+                  type={TimeFormatType.Post}
+                />
+              )}
+            </div>
+          )}
+          {badges}
+        </div>
       </a>
       {showFollow && (
         <FollowButton
