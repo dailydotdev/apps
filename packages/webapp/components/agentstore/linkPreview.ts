@@ -1,5 +1,5 @@
 import type { NextSeoProps } from 'next-seo';
-import { webappUrl } from '@dailydotdev/shared/src/lib/constants';
+import { getAppOrigin } from '../../lib/seo';
 import { noindexSeoProps } from '../../next-seo';
 
 const description =
@@ -14,7 +14,7 @@ export const getAgentstoreLinkPreview = (title: string): NextSeoProps => ({
     description,
     images: [
       {
-        url: `${webappUrl}app/assets/agentstore/link-preview.jpg`,
+        url: `${getAppOrigin()}/app/assets/agentstore/link-preview.jpg`,
         width: 1200,
         height: 630,
       },
