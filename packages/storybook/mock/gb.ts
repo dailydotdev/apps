@@ -8,9 +8,17 @@ export class GrowthBook {
 
   getFeatureValue = (_name: string, value: any) => value || 'control';
 
+  isOn = fn().mockName('isOn').mockReturnValue(true);
+
   setAttributes = fn().mockName('setAttributes');
 
+  getAttributes = fn().mockName('getAttributes').mockReturnValue({});
+
+  setFeatures = fn().mockName('setFeatures');
+
   getFeatures = fn().mockName('getFeatures').mockReturnValue({});
+
+  setRenderer = fn().mockName('setRenderer');
 }
 
 export const setPolyfills = fn();
