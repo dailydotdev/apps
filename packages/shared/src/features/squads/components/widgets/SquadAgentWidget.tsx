@@ -47,7 +47,7 @@ export const SquadAgentWidget = (): ReactElement | null => {
   const { squad, viewer, isViewerKnown } = useSquadPageContext();
   const sourceId = getSquadId(squad);
   const hasSeat = !!squad.currentMember?.seat;
-  // Only seat holders get the plan's API access; admins can give themselves one
+  // Admins without a seat see it too: they can post, and give themselves a seat
   const isCandidate =
     isViewerKnown &&
     isCompanySquad(squad) &&
@@ -127,7 +127,8 @@ export const SquadAgentWidget = (): ReactElement | null => {
       </ul>
       {!hasSeat && (
         <p className="text-pretty text-text-tertiary typo-footnote">
-          Only paid seats can use it.{' '}
+          Your agent can post without a seat. The weekly intel and the page
+          wallet need one.{' '}
           <Link
             href={getSquadManageUrl(squad.handle, SquadManageSection.Plan)}
             passHref
