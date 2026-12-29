@@ -1,0 +1,457 @@
+[
+  {
+    "id": "001-designer",
+    "name": "Designer",
+    "background": "#cceaeb"
+  },
+  {
+    "id": "002-developer",
+    "name": "Developer",
+    "background": "#d7e2ff"
+  },
+  {
+    "id": "003-lawyer",
+    "name": "Lawyer",
+    "background": "#ffd7da"
+  },
+  {
+    "id": "004-writer",
+    "name": "Writer",
+    "background": "#f7dfbb"
+  },
+  {
+    "id": "005-qa-tester",
+    "name": "QA tester",
+    "background": "#d0ebd8"
+  },
+  {
+    "id": "006-builder",
+    "name": "Builder",
+    "background": "#ffd5cc"
+  },
+  {
+    "id": "007-creator",
+    "name": "Creator",
+    "background": "#ffd6cb"
+  },
+  {
+    "id": "008-creative",
+    "name": "Creative",
+    "background": "#ffd3de"
+  },
+  {
+    "id": "009-cybersecurity",
+    "name": "Cybersecurity",
+    "background": "#e5e2e0"
+  },
+  {
+    "id": "010-data-analyst",
+    "name": "Data analyst",
+    "background": "#d1e6f9"
+  },
+  {
+    "id": "011-product-manager",
+    "name": "Product manager",
+    "background": "#fbdbcb"
+  },
+  {
+    "id": "012-devops",
+    "name": "DevOps",
+    "background": "#e5e2e0"
+  },
+  {
+    "id": "013-marketer",
+    "name": "Marketer",
+    "background": "#ffdabe"
+  },
+  {
+    "id": "014-support",
+    "name": "Support",
+    "background": "#ebddf3"
+  },
+  {
+    "id": "015-sales",
+    "name": "Sales",
+    "background": "#ceebd9"
+  },
+  {
+    "id": "016-recruiter",
+    "name": "Recruiter",
+    "background": "#ffd4d8"
+  },
+  {
+    "id": "017-finance",
+    "name": "Finance",
+    "background": "#dae4f4"
+  },
+  {
+    "id": "018-ai-researcher",
+    "name": "AI researcher",
+    "background": "#e6e2de"
+  },
+  {
+    "id": "019-developer-2",
+    "name": "Developer 2",
+    "background": "#f5d7fd"
+  },
+  {
+    "id": "020-developer-3",
+    "name": "Developer 3",
+    "background": "#d8e7e3"
+  },
+  {
+    "id": "021-creative-2",
+    "name": "Creative 2",
+    "background": "#ffd5cb"
+  },
+  {
+    "id": "022-creative-3",
+    "name": "Creative 3",
+    "background": "#d0e3ff"
+  },
+  {
+    "id": "023-creative-4",
+    "name": "Creative 4",
+    "background": "#edefc1"
+  },
+  {
+    "id": "024-finance-2",
+    "name": "Finance 2",
+    "background": "#f8dfbc"
+  },
+  {
+    "id": "025-marketer-2",
+    "name": "Marketer 2",
+    "background": "#ffd4d0"
+  },
+  {
+    "id": "026-growth",
+    "name": "Growth",
+    "background": "#e7f1c4"
+  },
+  {
+    "id": "027-video",
+    "name": "Video",
+    "background": "#f8d9e6"
+  },
+  {
+    "id": "029-crm",
+    "name": "CRM",
+    "background": "#ffd8c9"
+  },
+  {
+    "id": "030-office-manager",
+    "name": "Office manager",
+    "background": "#d9e8da"
+  },
+  {
+    "id": "031-personal-assistant",
+    "name": "Personal assistant",
+    "background": "#eee2c4"
+  },
+  {
+    "id": "032-social-media",
+    "name": "Social media",
+    "background": "#ffd5e9"
+  },
+  {
+    "id": "033-seo",
+    "name": "SEO",
+    "background": "#ebeed3"
+  },
+  {
+    "id": "034-project-manager",
+    "name": "Project manager",
+    "background": "#dbe3f2"
+  },
+  {
+    "id": "035-researcher",
+    "name": "Researcher",
+    "background": "#eadcfc"
+  },
+  {
+    "id": "036-translator",
+    "name": "Translator",
+    "background": "#d4e8e7"
+  },
+  {
+    "id": "037-sound-and-music",
+    "name": "Sound and music",
+    "background": "#ffd9cb"
+  },
+  {
+    "id": "038-event-planner",
+    "name": "Event planner",
+    "background": "#ffd4d5"
+  },
+  {
+    "id": "039-frontend",
+    "name": "Frontend",
+    "background": "#ffd5cd"
+  },
+  {
+    "id": "040-react",
+    "name": "React",
+    "background": "#c2ebf6"
+  },
+  {
+    "id": "041-mobile",
+    "name": "Mobile",
+    "background": "#fcddba"
+  },
+  {
+    "id": "042-backend",
+    "name": "Backend",
+    "background": "#cfebdd"
+  },
+  {
+    "id": "043-ai-engineer",
+    "name": "AI engineer",
+    "background": "#f3d7fe"
+  },
+  {
+    "id": "044-cloud",
+    "name": "Cloud",
+    "background": "#d2e3ff"
+  },
+  {
+    "id": "045-api-and-integrations",
+    "name": "API and integrations",
+    "background": "#ffd3d9"
+  },
+  {
+    "id": "046-data-engineer",
+    "name": "Data engineer",
+    "background": "#fdddba"
+  },
+  {
+    "id": "047-platform-engineer",
+    "name": "Platform engineer",
+    "background": "#ffd7c2"
+  },
+  {
+    "id": "048-game-developer",
+    "name": "Game developer",
+    "background": "#ffd4cf"
+  },
+  {
+    "id": "049-hardware-and-chips",
+    "name": "Hardware and chips",
+    "background": "#e2f2d0"
+  },
+  {
+    "id": "050-terminal-and-tooling",
+    "name": "Terminal and tooling",
+    "background": "#e5e2e0"
+  },
+  {
+    "id": "051-graphic-design",
+    "name": "Graphic design",
+    "background": "#ffd8ce"
+  },
+  {
+    "id": "052-ux",
+    "name": "UX",
+    "background": "#d8e4f7"
+  },
+  {
+    "id": "053-ui",
+    "name": "UI",
+    "background": "#ebdeec"
+  },
+  {
+    "id": "054-digital-creator",
+    "name": "Digital creator",
+    "background": "#ffd6db"
+  },
+  {
+    "id": "055-brand-design",
+    "name": "Brand design",
+    "background": "#dbe6de"
+  },
+  {
+    "id": "056-design-language",
+    "name": "Design language",
+    "background": "#f8dec3"
+  },
+  {
+    "id": "057-illustration",
+    "name": "Illustration",
+    "background": "#ffd7d0"
+  },
+  {
+    "id": "058-motion",
+    "name": "Motion",
+    "background": "#d3e5f9"
+  },
+  {
+    "id": "059-color",
+    "name": "Color",
+    "background": "#fed9d7"
+  },
+  {
+    "id": "060-3d",
+    "name": "3D",
+    "background": "#d2e8e8"
+  },
+  {
+    "id": "061-product-design",
+    "name": "Product design",
+    "background": "#ededd7"
+  },
+  {
+    "id": "062-editorial",
+    "name": "Editorial",
+    "background": "#eee0d2"
+  },
+  {
+    "id": "068-design-language",
+    "name": "Design language",
+    "background": "#f9dfb9"
+  },
+  {
+    "id": "070-motion",
+    "name": "Motion",
+    "background": "#cce4ff"
+  },
+  {
+    "id": "071-color",
+    "name": "Color",
+    "background": "#ffd3dd"
+  },
+  {
+    "id": "072-3d",
+    "name": "3D",
+    "background": "#c8ece6"
+  },
+  {
+    "id": "073-product-design",
+    "name": "Product design",
+    "background": "#e6f1c5"
+  },
+  {
+    "id": "074-editorial",
+    "name": "Editorial",
+    "background": "#ffd6db"
+  },
+  {
+    "id": "075-developer",
+    "name": "Developer",
+    "background": "#e5e2e0"
+  },
+  {
+    "id": "077-backend",
+    "name": "Backend",
+    "background": "#d2eada"
+  },
+  {
+    "id": "079-git-and-open-source",
+    "name": "Git and open source",
+    "background": "#f1dbef"
+  },
+  {
+    "id": "080-full-stack",
+    "name": "Full stack",
+    "background": "#ffd6cd"
+  },
+  {
+    "id": "081-developer",
+    "name": "Developer",
+    "background": "#d7e3ff"
+  },
+  {
+    "id": "082-developer-stealth",
+    "name": "Developer, stealth",
+    "background": "#dde3f0"
+  },
+  {
+    "id": "083-frontend",
+    "name": "Frontend",
+    "background": "#ffd3de"
+  },
+  {
+    "id": "084-backend",
+    "name": "Backend",
+    "background": "#d5ead6"
+  },
+  {
+    "id": "085-mobile",
+    "name": "Mobile",
+    "background": "#d1e6f9"
+  },
+  {
+    "id": "086-ai-engineer",
+    "name": "AI engineer",
+    "background": "#f7dfbc"
+  },
+  {
+    "id": "089-backend",
+    "name": "Backend",
+    "background": "#dce6dd"
+  },
+  {
+    "id": "090-mobile",
+    "name": "Mobile",
+    "background": "#fcdbcb"
+  },
+  {
+    "id": "091-devops",
+    "name": "DevOps",
+    "background": "#f3dce5"
+  },
+  {
+    "id": "094-frontend",
+    "name": "Frontend",
+    "background": "#fdd9d9"
+  },
+  {
+    "id": "095-backend",
+    "name": "Backend",
+    "background": "#d8e6e6"
+  },
+  {
+    "id": "096-mobile",
+    "name": "Mobile",
+    "background": "#f8dec4"
+  },
+  {
+    "id": "097-devops",
+    "name": "DevOps",
+    "background": "#d7e4f6"
+  },
+  {
+    "id": "098-full-stack",
+    "name": "Full stack",
+    "background": "#ffd7dc"
+  },
+  {
+    "id": "105-blue-hood",
+    "name": "Blue hood",
+    "background": "#d3e3ff"
+  },
+  {
+    "id": "106-white-star",
+    "name": "White star",
+    "background": "#e6e2de"
+  },
+  {
+    "id": "107-orange-wave",
+    "name": "Orange wave",
+    "background": "#ffd7c4"
+  },
+  {
+    "id": "108-purple-flower",
+    "name": "Purple flower",
+    "background": "#eddbf8"
+  },
+  {
+    "id": "109-green-leaf",
+    "name": "Green leaf",
+    "background": "#e5f0d5"
+  },
+  {
+    "id": "110-pink-bow",
+    "name": "Pink bow",
+    "background": "#ffd5d7"
+  }
+]
