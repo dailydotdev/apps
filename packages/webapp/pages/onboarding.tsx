@@ -7,8 +7,8 @@ import React, {
   useRef,
 } from 'react';
 import classNames from 'classnames';
+import dynamic from 'next/dynamic';
 import AuthOptions from '@dailydotdev/shared/src/components/auth/AuthOptions';
-import ForgotPasswordForm from '@dailydotdev/shared/src/components/auth/ForgotPasswordForm';
 import { AuthDataProvider } from '@dailydotdev/shared/src/contexts/AuthDataContext';
 import { AuthTriggers } from '@dailydotdev/shared/src/lib/auth';
 import {
@@ -67,6 +67,13 @@ import {
 import type { UserShortProfile } from '@dailydotdev/shared/src/lib/user';
 import { getPageSeoTitles } from '../components/layouts/utils';
 import { defaultOpenGraph, defaultSeo, getShareImageUrl } from '../next-seo';
+
+const ForgotPasswordForm = dynamic(
+  () =>
+    import(
+      /* webpackChunkName: "forgotPasswordForm" */ '@dailydotdev/shared/src/components/auth/ForgotPasswordForm'
+    ),
+);
 
 const seoTitles = getPageSeoTitles('Get started');
 const seo: NextSeoProps = {
