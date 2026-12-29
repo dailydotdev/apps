@@ -1,7 +1,7 @@
 import { agentMarks } from '../squads/components/checkout/agentMarks';
 import type { AgentMarkData } from '../squads/components/checkout/agentMarks';
 
-interface ChatApp {
+export interface ChatApp {
   id: 'claude';
   name: string;
   mark: AgentMarkData;
@@ -77,4 +77,4 @@ export const teamPhonePicture = {
 };
 
 export const getAvatar = (agentId: string): string =>
-  getAssetUrl(`avatars/${agentId}.webp`);
+  getAssetUrl(`avatars/${agentId}.webp?v=2`);

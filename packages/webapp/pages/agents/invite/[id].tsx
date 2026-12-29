@@ -4,21 +4,36 @@ import React from 'react';
 import type { NextSeoProps } from 'next-seo';
 import type { GraphQLError } from '@dailydotdev/shared/src/lib/errors';
 import { AgentstoreHead } from '@dailydotdev/shared/src/features/agentstore/components/AgentstoreHead';
+import { AgentstoreStage } from '@dailydotdev/shared/src/features/agentstore/components/AgentstoreStage';
 import { InvitePage } from '@dailydotdev/shared/src/features/agentstore/components/InvitePage';
 import type { AgentstoreInviteSender } from '@dailydotdev/shared/src/features/agentstore/graphql';
 import { getAgentstoreInviteSender } from '@dailydotdev/shared/src/features/agentstore/graphql';
 import { ApiError } from '@dailydotdev/shared/src/graphql/common';
+import { webappUrl } from '@dailydotdev/shared/src/lib/constants';
 import { noindexSeoProps } from '../../../next-seo';
 
 interface InviteRouteProps {
   id: string;
-  sender: AgentstoreInviteSender;
+  /** Nobody when the link has a code that doesn't exist. */
+  sender: AgentstoreInviteSender | null;
 }
 
-const InviteRoute = (props: InviteRouteProps): ReactElement => (
+const openGraphImages = [
+  {
+    url: `${webappUrl}app/assets/agentstore/link-preview.jpg`,
+    width: 1200,
+    height: 630,
+  },
+];
+
+const InviteRoute = ({ id, sender }: InviteRouteProps): ReactElement => (
   <>
     <AgentstoreHead />
-    <InvitePage {...props} />
+    {sender ? (
+      <InvitePage id={id} sender={sender} />
+    ) : (
+      <AgentstoreStage title="This invite link doesn't work. Ask your friend for a new one." />
+    )}
   </>
 );
 
@@ -28,7 +43,7 @@ export default InviteRoute;
 
 export const getServerSideProps: GetServerSideProps<
   InviteRouteProps & { seo: NextSeoProps }
-> = async ({ params }) => {
+> = async ({ params, res }) => {
   const id = String(params?.id);
 
   try {
@@ -44,7 +59,7 @@ export const getServerSideProps: GetServerSideProps<
         seo: {
           title,
           description,
-          openGraph: { title, description },
+          openGraph: { title, description, images: openGraphImages },
           ...noindexSeoProps,
         },
       },
@@ -52,7 +67,14 @@ export const getServerSideProps: GetServerSideProps<
   } catch (err) {
     const { response } = err as GraphQLError;
     if (response?.errors?.[0]?.extensions?.code === ApiError.NotFound) {
-      return { notFound: true };
+      res.statusCode = 404;
+      return {
+        props: {
+          id,
+          sender: null,
+          seo: { title: 'Agentstore', ...noindexSeoProps },
+        },
+      };
     }
     throw err;
   }

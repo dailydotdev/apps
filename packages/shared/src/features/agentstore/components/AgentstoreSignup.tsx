@@ -31,6 +31,7 @@ import {
   takePress,
 } from '../signup';
 import { AgentstoreStage } from './AgentstoreStage';
+import { bigButtonClassName } from './AppButton';
 
 const CenteredLoader = (): ReactElement => (
   <Loader
@@ -111,7 +112,7 @@ export const AgentstoreSignup = ({
   const isWaiting = !isAuthReady || !!user;
 
   return (
-    <SignupStage app={app} className="min-h-[21.75rem]">
+    <SignupStage app={app} className="-mt-2 min-h-[21.75rem] tablet:mt-0">
       {isWaiting && <CenteredLoader />}
       {isAuthReady && !isDone && (
         <div className={isWaiting ? 'hidden' : 'flex flex-1 flex-col'}>
@@ -204,6 +205,7 @@ export const AgentstoreConnect = ({
           type="button"
           size={ButtonSize.XLarge}
           variant={ButtonVariant.Primary}
+          className={classNames(bigButtonClassName, 'min-w-60 self-center')}
           loading={isPending || isSuccess}
           onClick={() => mutate(true)}
         >

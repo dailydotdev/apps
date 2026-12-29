@@ -9,15 +9,16 @@ import { useTeamMotion } from '../hooks/useTeamMotion';
 import styles from './agentstore.module.css';
 
 /**
- * Phones get a tight group above the headline, which leaves the buttons near
- * the thumb. Larger screens get the whole row along the bottom edge, with
- * the headline in the middle of the screen as long as it clears the Agents.
+ * Phones get a tight group above the headline, in whatever room the words and
+ * the buttons leave, so those stay on the first screen. Larger screens get the
+ * whole row along the bottom edge, with the headline in the middle of the
+ * screen as long as it clears the Agents.
  */
 const Team = (): ReactElement => {
   const ref = useTeamMotion();
 
   return (
-    <picture className="relative order-1 my-auto flex w-full justify-center pt-2 tablet:order-2 tablet:my-0 tablet:grow tablet:basis-0 tablet:items-end tablet:pb-6 tablet:pt-11">
+    <picture className="relative order-1 my-auto flex max-h-[42dvh] min-h-32 w-full grow basis-0 justify-center tablet:order-2 tablet:my-0 tablet:max-h-none tablet:min-h-[auto] tablet:items-end tablet:pb-6 tablet:pt-11">
       <source
         media={teamPicture.media}
         srcSet={teamPicture.src}
@@ -30,7 +31,7 @@ const Team = (): ReactElement => {
         width={teamPhonePicture.width}
         height={teamPhonePicture.height}
         alt=""
-        className="h-auto max-h-[42dvh] w-full object-contain tablet:max-h-[44dvh] tablet:w-4/5"
+        className="absolute inset-0 size-full object-contain tablet:static tablet:h-auto tablet:max-h-[44dvh] tablet:w-4/5"
       />
     </picture>
   );
@@ -69,7 +70,7 @@ export const AgentstoreStage = ({
             alt="daily.dev"
             className="h-5 w-auto tablet:h-7"
           />
-          Agent Store
+          Agentstore
         </span>
       </header>
       {!top && <Team />}
