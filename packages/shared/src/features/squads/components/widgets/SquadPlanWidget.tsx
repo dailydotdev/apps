@@ -37,7 +37,7 @@ const planAdds = [
   'Ideas for your next post',
   'Draft check before you post',
   'Content strategy with your agent',
-  'API for posting and boosting',
+  'Boost credits your agent can spend',
 ];
 
 const Added = ({ children }: { children: string }): ReactElement => (
