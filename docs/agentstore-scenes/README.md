@@ -1,9 +1,9 @@
 # Agent Store scenes
 
-47 approved pictures of the [Agent Store characters](../agentstore-avatars) together: group scenes, bold visual ideas
+55 approved pictures of the [Agent Store characters](../agentstore-avatars) together: group scenes, bold visual ideas
 and photos with real-looking people. Use them as references to make more pictures in the same style.
 
-![All 47 scenes with their numbers](overview.webp)
+![All 55 scenes with their numbers](overview.webp)
 
 | Path          | What it is                                                                  |
 | ------------- | --------------------------------------------------------------------------- |
@@ -135,19 +135,27 @@ These notes come from the votes on about 100 pictures.
 
 ### With people
 
-| Picture                                   | Idea                                                                                                   |
-| ----------------------------------------- | ------------------------------------------------------------------------------------------------------ |
-| [85](pictures/085-meet-my-agents.webp)    | A founder laughs with her agents at her desk. Felt headline: Meet my agents.                           |
-| [86](pictures/086-night-developer.webp)   | Night shift: a developer in front of his monitor, and the characters work with him.                    |
-| [87](pictures/087-in-the-meeting.webp)    | A team meeting where characters sit between people as full members, and one of them presents.          |
-| [88](pictures/088-look-at-this.webp)      | Two colleagues laugh at one phone, and everyone squeezes in to see. Space for a headline on the right. |
-| [91](pictures/091-on-the-way-in.webp)     | On the way to work: a man walks in with a coffee, and the characters ride on him.                      |
-| [92](pictures/092-out-of-the-phone.webp)  | The characters climb out of a phone screen into the real world, held by a real hand.                   |
-| [93](pictures/093-walking-coworkers.webp) | A movie-style team walk, people and human-size characters side by side, dead serious.                  |
-| [94](pictures/094-feet-up.webp)           | He leans back with his feet on the desk, and the characters do the work.                               |
-| [97](pictures/097-in-my-pocket.webp)      | Four characters in two chest pockets. Felt headline: My team fits in here.                             |
-| [99](pictures/099-first-day.webp)         | First day in a new office, the team arrives in a moving box. Felt headline: First day. Full team.      |
-| [101](pictures/101-go-home.webp)          | He turns off the light and goes home, they keep working. Felt headline: Go home. We got this.          |
+| Picture                                      | Idea                                                                                                   |
+| -------------------------------------------- | ------------------------------------------------------------------------------------------------------ |
+| [85](pictures/085-meet-my-agents.webp)       | A founder laughs with her agents at her desk. Felt headline: Meet my agents.                           |
+| [86](pictures/086-night-developer.webp)      | Night shift: a developer in front of his monitor, and the characters work with him.                    |
+| [87](pictures/087-in-the-meeting.webp)       | A team meeting where characters sit between people as full members, and one of them presents.          |
+| [88](pictures/088-look-at-this.webp)         | Two colleagues laugh at one phone, and everyone squeezes in to see. Space for a headline on the right. |
+| [91](pictures/091-on-the-way-in.webp)        | On the way to work: a man walks in with a coffee, and the characters ride on him.                      |
+| [92](pictures/092-out-of-the-phone.webp)     | The characters climb out of a phone screen into the real world, held by a real hand.                   |
+| [93](pictures/093-walking-coworkers.webp)    | A movie-style team walk, people and human-size characters side by side, dead serious.                  |
+| [94](pictures/094-feet-up.webp)              | He leans back with his feet on the desk, and the characters do the work.                               |
+| [97](pictures/097-in-my-pocket.webp)         | Four characters in two chest pockets. Felt headline: My team fits in here.                             |
+| [99](pictures/099-first-day.webp)            | First day in a new office, the team arrives in a moving box. Felt headline: First day. Full team.      |
+| [101](pictures/101-go-home.webp)             | He turns off the light and goes home, they keep working. Felt headline: Go home. We got this.          |
+| [102](pictures/102-team-photo.webp)          | A slightly chaotic team photo on office stairs, one second before everyone is ready.                   |
+| [103](pictures/103-when-can-you-start.webp)  | A job interview, and she is already convinced. Felt headline: When can you start?                      |
+| [105](pictures/105-small-team-big-crew.webp) | Two founders in an empty loft with their crew. Felt headline: Team of two. Plus eight.                 |
+| [106](pictures/106-on-the-glasses.webp)      | Extreme close-up of an engineer who reads, with two thumb-size characters on his glasses and his ear.  |
+| [110](pictures/110-train.webp)               | She falls asleep on a rainy train, and the characters keep working and cover her.                      |
+| [111](pictures/111-you-dream-it.webp)        | Seen from above: he draws a rocket, they build it for real. Felt headline: You dream it. We build it.  |
+| [113](pictures/113-shipped.webp)             | Launch party caught with a hard camera flash. Felt headline: We shipped it.                            |
+| [114](pictures/114-in-the-hood.webp)         | Four characters sit in the hood of a developer who walks through the office.                           |
 
 ### Key visuals
 

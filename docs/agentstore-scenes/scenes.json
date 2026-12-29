@@ -693,5 +693,104 @@
       "022-creative-3",
       "072-3d"
     ]
+  },
+  {
+    "id": "102-team-photo",
+    "kind": "people",
+    "width": 1536,
+    "height": 1024,
+    "idea": "A slightly chaotic team photo on office stairs, one second before everyone is ready.",
+    "characters": [
+      "013-marketer",
+      "009-cybersecurity",
+      "050-terminal-and-tooling",
+      "071-color",
+      "108-purple-flower",
+      "085-mobile",
+      "024-finance-2"
+    ]
+  },
+  {
+    "id": "103-when-can-you-start",
+    "kind": "people",
+    "width": 1672,
+    "height": 941,
+    "idea": "A job interview, and she is already convinced. Felt headline: When can you start?",
+    "characters": ["031-personal-assistant"]
+  },
+  {
+    "id": "105-small-team-big-crew",
+    "kind": "people",
+    "width": 1672,
+    "height": 941,
+    "idea": "Two founders in an empty loft with their crew. Felt headline: Team of two. Plus eight.",
+    "characters": [
+      "006-builder",
+      "016-recruiter",
+      "001-designer",
+      "023-creative-4",
+      "040-react",
+      "026-growth",
+      "049-hardware-and-chips",
+      "044-cloud"
+    ]
+  },
+  {
+    "id": "106-on-the-glasses",
+    "kind": "people",
+    "width": 1024,
+    "height": 1536,
+    "idea": "Extreme close-up of an engineer who reads, with two thumb-size characters on his glasses and his ear.",
+    "characters": ["056-design-language", "037-sound-and-music"]
+  },
+  {
+    "id": "110-train",
+    "kind": "people",
+    "width": 1672,
+    "height": 941,
+    "idea": "She falls asleep on a rainy train, and the characters keep working and cover her.",
+    "characters": ["060-3d", "046-data-engineer", "012-devops", "058-motion"]
+  },
+  {
+    "id": "111-you-dream-it",
+    "kind": "people",
+    "width": 1672,
+    "height": 941,
+    "idea": "Seen from above: he draws a rocket, they build it for real. Felt headline: You dream it. We build it.",
+    "characters": [
+      "043-ai-engineer",
+      "006-builder",
+      "080-full-stack",
+      "051-graphic-design",
+      "085-mobile"
+    ]
+  },
+  {
+    "id": "113-shipped",
+    "kind": "people",
+    "width": 1672,
+    "height": 941,
+    "idea": "Launch party caught with a hard camera flash. Felt headline: We shipped it.",
+    "characters": [
+      "013-marketer",
+      "045-api-and-integrations",
+      "026-growth",
+      "021-creative-2",
+      "072-3d",
+      "108-purple-flower"
+    ]
+  },
+  {
+    "id": "114-in-the-hood",
+    "kind": "people",
+    "width": 1024,
+    "height": 1536,
+    "idea": "Four characters sit in the hood of a developer who walks through the office.",
+    "characters": [
+      "042-backend",
+      "075-developer",
+      "031-personal-assistant",
+      "049-hardware-and-chips"
+    ]
   }
 ]
