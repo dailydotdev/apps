@@ -1,4 +1,5 @@
 import { apiUrl, publicApiUrl } from '../../lib/config';
+import { LOGIN_PROMPT, MAX_AGE_PARAM } from '../../lib/oauthRequest';
 
 // Agentstore has its own sign-in address on the API. A chat app that asks for
 // it, and for nothing else, gets Agentstore's sign-up instead of daily.dev's.
@@ -38,6 +39,21 @@ export const getAgentstoreRequestApp = (search: string): string | undefined => {
     return undefined;
   }
 };
+
+/**
+ * The same check, for the head of daily.dev's own sign-in pages: it sends the
+ * request on before those pages show anything. The pages do it too, for the
+ * requests this leaves alone.
+ */
+export const getRequestRedirectScript = (path: string): string =>
+  `(function(l){try{
+var p=new URLSearchParams(l.search),r=p.getAll("resource"),u=new URL(p.get("redirect_uri"));
+if(!r.length||r.some(function(x){return x!==${JSON.stringify(agentstoreResource)}}))return;
+if(u.protocol!=="https:"||${JSON.stringify(Object.keys(appNames))}.indexOf(u.hostname)<0)return;
+if(p.has("${MAX_AGE_PARAM}")||(p.get("prompt")||"").split(" ").indexOf("${LOGIN_PROMPT}")>=0)return;
+document.documentElement.dataset.agentstoreRequest="";
+l.replace(${JSON.stringify(path)}+l.search);
+}catch(e){}})(location)`;
 
 const getPressKey = (search: string): string => {
   const params = new URLSearchParams(search);

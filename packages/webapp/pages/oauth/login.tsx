@@ -13,6 +13,7 @@ import {
   agentstoreSignupPath,
   getAgentstoreRequestApp,
 } from '@dailydotdev/shared/src/features/agentstore/signup';
+import { AgentstoreRequestHead } from '@dailydotdev/shared/src/features/agentstore/components/AgentstoreRequestHead';
 import Logo, { LogoPosition } from '@dailydotdev/shared/src/components/Logo';
 import {
   Typography,
@@ -65,6 +66,7 @@ const OAuthLoginPage = (): ReactElement => {
 
   return (
     <main className="flex min-h-screen flex-col items-center justify-center gap-6 p-6">
+      <AgentstoreRequestHead path={agentstoreSignupPath} />
       <Logo
         position={LogoPosition.Relative}
         logoClassName={{ container: 'h-8' }}

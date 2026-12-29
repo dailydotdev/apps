@@ -14,6 +14,7 @@ import {
   agentstoreConnectPath,
   getAgentstoreRequestApp,
 } from '@dailydotdev/shared/src/features/agentstore/signup';
+import { AgentstoreRequestHead } from '@dailydotdev/shared/src/features/agentstore/components/AgentstoreRequestHead';
 import Logo, { LogoPosition } from '@dailydotdev/shared/src/components/Logo';
 import {
   Typography,
@@ -268,7 +269,7 @@ const OAuthConsentPage = (): ReactElement => {
   );
 };
 
-const OAuthConsentRoute = (): ReactElement | null => {
+const OAuthConsentRoute = (): ReactElement => {
   const router = useRouter();
   const search = router.asPath.replace(/^[^?]*/, '');
   const isAgentstore = router.isReady && !!getAgentstoreRequestApp(search);
@@ -281,7 +282,12 @@ const OAuthConsentRoute = (): ReactElement | null => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isAgentstore]);
 
-  return isAgentstore ? null : <OAuthConsentPage />;
+  return (
+    <>
+      <AgentstoreRequestHead path={agentstoreConnectPath} />
+      {!isAgentstore && <OAuthConsentPage />}
+    </>
+  );
 };
 
 OAuthConsentRoute.layoutProps = { seo: { ...noindexSeoProps } };

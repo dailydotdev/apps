@@ -1,44 +1,37 @@
 import type { ReactElement, ReactNode } from 'react';
-import React, { useEffect } from 'react';
+import React from 'react';
+import Head from 'next/head';
 import classNames from 'classnames';
-import {
-  ThemeMode,
-  useSettingsContext,
-} from '../../../contexts/SettingsContext';
 import { agentstoreBg } from '../../../styles/custom';
-import {
-  fontUrl,
-  logoPicture,
-  teamPhonePicture,
-  teamPicture,
-} from '../chatApps';
+import { logoPicture, teamPhonePicture, teamPicture } from '../chatApps';
+import { useLightPage } from '../hooks/useLightPage';
 import { useTeamMotion } from '../hooks/useTeamMotion';
 import styles from './agentstore.module.css';
 
-/** In the page and not in a stylesheet, which would look for it on the CDN. */
-const fontFace = `@font-face {
-  font-family: 'Plus Jakarta Sans';
-  src: url('${fontUrl}') format('woff2');
-  font-weight: 200 800;
-  font-display: swap;
-}`;
-
 /**
- * Phones get a tight group above the headline, which leaves the buttons near
- * the thumb. Larger screens get the whole row along the bottom edge, with
- * the headline in the middle of the screen as long as it clears the Agents.
+ * Phones get a tight group above the headline, in whatever room the words and
+ * the buttons leave, so those stay on the first screen. Larger screens get the
+ * whole row along the bottom edge, with the headline in the middle of the
+ * screen as long as it clears the Agents.
  */
 const Team = (): ReactElement => {
   const ref = useTeamMotion();
 
   return (
-    <picture className="relative order-1 my-auto flex w-full justify-center pt-2 tablet:order-2 tablet:my-0 tablet:grow tablet:basis-0 tablet:items-end tablet:pb-6 tablet:pt-11">
-      <source media="(min-width: 656px)" srcSet={teamPicture} />
+    <picture className="relative order-1 my-auto flex max-h-[42dvh] min-h-32 w-full grow basis-0 justify-center tablet:order-2 tablet:my-0 tablet:max-h-none tablet:min-h-[auto] tablet:items-end tablet:pb-6 tablet:pt-11">
+      <source
+        media={teamPicture.media}
+        srcSet={teamPicture.src}
+        width={teamPicture.width}
+        height={teamPicture.height}
+      />
       <img
         ref={ref}
-        src={teamPhonePicture}
+        src={teamPhonePicture.src}
+        width={teamPhonePicture.width}
+        height={teamPhonePicture.height}
         alt=""
-        className="h-auto max-h-[42dvh] w-full object-contain tablet:max-h-[44dvh] tablet:w-4/5"
+        className="absolute inset-0 size-full object-contain tablet:static tablet:h-auto tablet:max-h-[44dvh] tablet:w-4/5"
       />
     </picture>
   );
@@ -55,14 +48,7 @@ export const AgentstoreStage = ({
   top?: ReactNode;
   children?: ReactNode;
 }): ReactElement => {
-  const { applyThemeMode } = useSettingsContext();
-
-  // The store is light for everyone, whichever theme they use
-  useEffect(() => {
-    applyThemeMode(ThemeMode.Light);
-
-    return () => applyThemeMode();
-  }, [applyThemeMode]);
+  useLightPage();
 
   return (
     <main
@@ -72,15 +58,19 @@ export const AgentstoreStage = ({
         styles.page,
       )}
     >
-      <style>{fontFace}</style>
+      <Head>
+        <meta name="theme-color" content={agentstoreBg} />
+      </Head>
       <header className={classNames(!top && 'tablet:grow tablet:basis-0')}>
         <span className="flex items-center gap-2 font-bold tracking-[-0.03em] typo-title3 tablet:gap-3 tablet:typo-title1">
           <img
-            src={logoPicture}
+            src={logoPicture.src}
+            width={logoPicture.width}
+            height={logoPicture.height}
             alt="daily.dev"
             className="h-5 w-auto tablet:h-7"
           />
-          Agent Store
+          Agentstore
         </span>
       </header>
       {!top && <Team />}

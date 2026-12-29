@@ -7,7 +7,6 @@ import {
 } from '../../../components/buttons/Button';
 import { useLogContext } from '../../../contexts/LogContext';
 import { LogEvent } from '../../../lib/log';
-import { AgentMark } from '../../squads/components/checkout/AgentMark';
 import {
   chatApps,
   claudeAddUrl,
@@ -16,6 +15,7 @@ import {
   getStartMessage,
 } from '../chatApps';
 import { AgentstoreStage } from './AgentstoreStage';
+import { AppButton } from './AppButton';
 
 const claude = chatApps.find(({ id }) => id === 'claude')!;
 
@@ -38,11 +38,11 @@ const PickedAgent = ({ id }: { id: string }): ReactElement | null => {
   }
 
   return (
-    <li className="flex w-24 flex-col items-center gap-2 tablet:w-28">
+    <li className="flex w-24 flex-col items-center gap-2 tablet:w-32">
       <img
         src={getAvatar(id)}
         alt=""
-        className="size-16 rounded-full tablet:size-24"
+        className="size-20 rounded-full tablet:size-28"
         onError={() => setIsUnknown(true)}
       />
       <span className="text-center font-bold typo-footnote tablet:typo-callout">
@@ -85,25 +85,16 @@ export const AddToClaude = ({
         )
       }
     >
-      <div className="flex w-full max-w-[22rem] flex-col gap-4">
-        <Button
-          tag="a"
+      <div className="flex w-full max-w-[22rem] flex-col items-center gap-4">
+        <AppButton
+          app={claude}
           href={claudeAddUrl}
           target="_blank"
           rel="noopener"
-          size={ButtonSize.XLarge}
-          variant={ButtonVariant.Primary}
-          icon={
-            <AgentMark
-              mark={claude.mark}
-              className="size-7 rounded-8"
-              glyphClassName="size-4"
-            />
-          }
           onClick={() => log(LogEvent.AddAgentstore)}
         >
           Add to Claude
-        </Button>
+        </AppButton>
         <p className="text-balance text-center text-text-secondary typo-callout">
           In Claude, tap Continue, then Confirm and add, and sign in. Then go
           back to your chat and say &quot;done&quot;.

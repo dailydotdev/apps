@@ -1,18 +1,13 @@
 import type { ReactElement, ReactNode } from 'react';
 import React from 'react';
 import { useRouter } from 'next/router';
-import {
-  Button,
-  ButtonSize,
-  ButtonVariant,
-} from '../../../components/buttons/Button';
 import { useLogContext } from '../../../contexts/LogContext';
 import { LogEvent } from '../../../lib/log';
 import { agentstoreTile } from '../../../styles/custom';
-import { AgentMark } from '../../squads/components/checkout/AgentMark';
 import { chatApps, comingSoonApps, getStartMessage } from '../chatApps';
 import { AddToClaude } from './AddToClaude';
 import { AgentstoreStage } from './AgentstoreStage';
+import { AppButton } from './AppButton';
 
 /** Opens a chat that starts the onboarding by itself. */
 const StartButtons = ({ invite }: { invite?: string }): ReactElement => {
@@ -21,31 +16,21 @@ const StartButtons = ({ invite }: { invite?: string }): ReactElement => {
   return (
     <div className="flex w-full flex-col items-center gap-6">
       <div className="flex flex-col gap-3">
-        {chatApps.map(({ id, name, mark, getUrl }) => (
-          <Button
-            key={id}
-            tag="a"
-            href={getUrl(getStartMessage(invite))}
-            size={ButtonSize.XLarge}
-            variant={ButtonVariant.Primary}
-            icon={
-              <AgentMark
-                mark={mark}
-                className="size-8 rounded-8"
-                glyphClassName="size-5"
-              />
-            }
-            className="!h-16 !justify-start !gap-2.5 !pl-4 !pr-6 !text-[1.375rem]"
+        {chatApps.map((app) => (
+          <AppButton
+            key={app.id}
+            app={app}
+            href={app.getUrl(getStartMessage(invite))}
             onClick={() =>
               logEvent({
                 event_name: LogEvent.StartAgentstore,
-                target_id: id,
+                target_id: app.id,
                 extra: JSON.stringify({ invite_id: invite }),
               })
             }
           >
-            Start in {name}
-          </Button>
+            Start in {app.name}
+          </AppButton>
         ))}
       </div>
       <section className="flex flex-col items-center gap-3 tablet:flex-row tablet:gap-5">

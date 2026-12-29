@@ -122,9 +122,12 @@ export const remoteThemes: Record<ThemeMode, RemoteTheme> = {
 };
 
 export function applyTheme(
-  themeMode: ThemeMode,
+  preferredMode: ThemeMode,
   el: HTMLElement = document.documentElement,
 ): void {
+  // A page with a single look sets this before the first paint
+  const themeMode = (el?.dataset.forcedTheme as ThemeMode) ?? preferredMode;
+
   if (!el || el.classList.contains(themeMode)) {
     return;
   }
