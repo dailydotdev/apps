@@ -107,6 +107,22 @@ describe('useSegmentSwipe', () => {
     expect(replace).toHaveBeenLastCalledWith('/a');
   });
 
+  it('leaves a sideways pan on a zoomed page to the page', () => {
+    Object.defineProperty(window, 'visualViewport', {
+      configurable: true,
+      value: { scale: 2 },
+    });
+    render(<Page />);
+
+    swipe(screen.getByText('page'), [
+      [300, 200],
+      [180, 210],
+    ]);
+    Reflect.deleteProperty(window, 'visualViewport');
+
+    expect(replace).not.toHaveBeenCalled();
+  });
+
   it('stops at the last segment', () => {
     render(<Page active={['c']} />);
 
