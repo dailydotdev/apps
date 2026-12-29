@@ -1,0 +1,697 @@
+[
+  {
+    "id": "001-team-lineup",
+    "kind": "group",
+    "width": 1536,
+    "height": 1024,
+    "idea": "Team portrait: six characters stand close together, leaning toward each other, with empty space above.",
+    "characters": [
+      "006-builder",
+      "023-creative-4",
+      "005-qa-tester",
+      "001-designer",
+      "013-marketer",
+      "016-recruiter"
+    ]
+  },
+  {
+    "id": "002-ad-space-left",
+    "kind": "group",
+    "width": 1672,
+    "height": 941,
+    "idea": "Ad banner: four characters run in from the right. The whole left half is empty for a headline.",
+    "characters": [
+      "013-marketer",
+      "022-creative-3",
+      "026-growth",
+      "021-creative-2"
+    ]
+  },
+  {
+    "id": "003-peek-from-below",
+    "kind": "group",
+    "width": 1672,
+    "height": 941,
+    "idea": "Eight heads peek up from the bottom edge. The top 60 percent is empty.",
+    "characters": [
+      "006-builder",
+      "023-creative-4",
+      "005-qa-tester",
+      "001-designer",
+      "013-marketer",
+      "016-recruiter",
+      "040-react",
+      "044-cloud"
+    ]
+  },
+  {
+    "id": "006-running-together",
+    "kind": "group",
+    "width": 1672,
+    "height": 941,
+    "idea": "Six characters run from left to right with flying capes, at different heights and depths.",
+    "characters": [
+      "070-motion",
+      "058-motion",
+      "096-mobile",
+      "013-marketer",
+      "021-creative-2",
+      "026-growth"
+    ]
+  },
+  {
+    "id": "011-lift-off",
+    "kind": "group",
+    "width": 1024,
+    "height": 1536,
+    "idea": "One character rides a rocket that lifts off, three look up at it. Peach background, vertical.",
+    "characters": [
+      "026-growth",
+      "022-creative-3",
+      "006-builder",
+      "023-creative-4"
+    ]
+  },
+  {
+    "id": "016-big-crowd",
+    "kind": "group",
+    "width": 1672,
+    "height": 941,
+    "idea": "A crowd of twelve fills the lower two thirds in three rows. The top third is empty.",
+    "characters": [
+      "006-builder",
+      "023-creative-4",
+      "005-qa-tester",
+      "001-designer",
+      "013-marketer",
+      "016-recruiter",
+      "040-react",
+      "044-cloud",
+      "048-game-developer",
+      "049-hardware-and-chips",
+      "043-ai-engineer",
+      "021-creative-2"
+    ]
+  },
+  {
+    "id": "022-building-together",
+    "kind": "group",
+    "width": 1536,
+    "height": 1024,
+    "idea": "The team builds a tower of big felt blocks: one places the top block, the others bring more.",
+    "characters": [
+      "006-builder",
+      "042-backend",
+      "047-platform-engineer",
+      "049-hardware-and-chips",
+      "075-developer"
+    ]
+  },
+  {
+    "id": "025-shield",
+    "kind": "object",
+    "width": 1536,
+    "height": 1024,
+    "idea": "Security: the dark hooded one stands in front with a shield and stops two bugs from reaching the team and its laptop.",
+    "characters": [
+      "009-cybersecurity",
+      "006-builder",
+      "016-recruiter",
+      "044-cloud"
+    ]
+  },
+  {
+    "id": "026-idea-to-app",
+    "kind": "object",
+    "width": 1672,
+    "height": 941,
+    "idea": "From idea to app in four steps, left to right: a messy sketch, a clean design, a built screen, a finished phone.",
+    "characters": [
+      "023-creative-4",
+      "001-designer",
+      "006-builder",
+      "041-mobile"
+    ]
+  },
+  {
+    "id": "029-launch-button",
+    "kind": "object",
+    "width": 1536,
+    "height": 1024,
+    "idea": "Launch: the whole team pushes and jumps on one giant red button.",
+    "characters": [
+      "013-marketer",
+      "026-growth",
+      "006-builder",
+      "016-recruiter",
+      "009-cybersecurity"
+    ]
+  },
+  {
+    "id": "030-build-phone",
+    "kind": "object",
+    "width": 1024,
+    "height": 1536,
+    "idea": "The team builds a giant phone: one on a ladder, one on top lifting an app tile, two at the bottom.",
+    "characters": [
+      "041-mobile",
+      "001-designer",
+      "006-builder",
+      "023-creative-4"
+    ]
+  },
+  {
+    "id": "040-checklist",
+    "kind": "object",
+    "width": 1536,
+    "height": 1024,
+    "idea": "A giant checklist gets its last green check mark. One stands on another's head to reach it.",
+    "characters": [
+      "031-personal-assistant",
+      "005-qa-tester",
+      "009-cybersecurity",
+      "013-marketer"
+    ]
+  },
+  {
+    "id": "041-small-teams",
+    "kind": "object",
+    "width": 1672,
+    "height": 941,
+    "idea": "Four pairs side by side, each busy with its own small job. Lots of empty space above.",
+    "characters": [
+      "001-designer",
+      "023-creative-4",
+      "006-builder",
+      "042-backend",
+      "009-cybersecurity",
+      "005-qa-tester",
+      "013-marketer",
+      "016-recruiter"
+    ]
+  },
+  {
+    "id": "042-plug-it-in",
+    "kind": "object",
+    "width": 1672,
+    "height": 941,
+    "idea": "Four characters carry a giant plug to its socket.",
+    "characters": [
+      "045-api-and-integrations",
+      "044-cloud",
+      "040-react",
+      "009-cybersecurity"
+    ]
+  },
+  {
+    "id": "043-ready-for-launch",
+    "kind": "object",
+    "width": 1024,
+    "height": 1536,
+    "idea": "The team gets a rocket ready for launch: on a ladder, on the nose, on guard at the bottom.",
+    "characters": [
+      "026-growth",
+      "006-builder",
+      "005-qa-tester",
+      "009-cybersecurity",
+      "001-designer"
+    ]
+  },
+  {
+    "id": "049-push-the-ball",
+    "kind": "group",
+    "width": 1536,
+    "height": 1024,
+    "idea": "Four characters lean in one diagonal line and push a ball three times their size.",
+    "characters": [
+      "015-sales",
+      "020-developer-3",
+      "057-illustration",
+      "073-product-design"
+    ]
+  },
+  {
+    "id": "050-a-hand-up",
+    "kind": "group",
+    "width": 1024,
+    "height": 1536,
+    "idea": "A hand up: one pulls from the top of a wall, two push from below.",
+    "characters": [
+      "036-translator",
+      "048-game-developer",
+      "081-developer",
+      "062-editorial"
+    ]
+  },
+  {
+    "id": "052-group-hug",
+    "kind": "group",
+    "width": 1254,
+    "height": 1254,
+    "idea": "Tight group hug of six, capes wrapped around each other.",
+    "characters": [
+      "105-blue-hood",
+      "106-white-star",
+      "107-orange-wave",
+      "108-purple-flower",
+      "109-green-leaf",
+      "110-pink-bow"
+    ]
+  },
+  {
+    "id": "053-running",
+    "kind": "group",
+    "width": 1672,
+    "height": 941,
+    "idea": "Six characters sprint to the right, long horizontal capes, in two rows.",
+    "characters": [
+      "056-design-language",
+      "079-git-and-open-source",
+      "094-frontend",
+      "027-video",
+      "050-terminal-and-tooling",
+      "070-motion"
+    ]
+  },
+  {
+    "id": "054-one-big-button",
+    "kind": "group",
+    "width": 1536,
+    "height": 1024,
+    "idea": "Four characters press one huge yellow button from all sides.",
+    "characters": [
+      "035-researcher",
+      "039-frontend",
+      "084-backend",
+      "098-full-stack"
+    ]
+  },
+  {
+    "id": "055-community",
+    "kind": "group",
+    "width": 1672,
+    "height": 941,
+    "idea": "A community: twelve characters in small groups that talk, help and play.",
+    "characters": [
+      "018-ai-researcher",
+      "030-office-manager",
+      "053-ui",
+      "072-3d",
+      "077-backend",
+      "086-ai-engineer",
+      "096-mobile",
+      "049-hardware-and-chips",
+      "014-support",
+      "045-api-and-integrations",
+      "043-ai-engineer",
+      "022-creative-3"
+    ]
+  },
+  {
+    "id": "056-high-five",
+    "kind": "group",
+    "width": 1254,
+    "height": 1254,
+    "idea": "High five in the air, only two characters, soft shadows far below.",
+    "characters": ["058-motion", "089-backend"]
+  },
+  {
+    "id": "057-walking-together",
+    "kind": "group",
+    "width": 1536,
+    "height": 1024,
+    "idea": "Four characters walk straight at the camera in the same step, low warm light, long shadows.",
+    "characters": ["059-color", "071-color", "091-devops", "080-full-stack"]
+  },
+  {
+    "id": "059-back-to-back",
+    "kind": "group",
+    "width": 1254,
+    "height": 1254,
+    "idea": "Back to back: three characters stand like a hero team.",
+    "characters": ["009-cybersecurity", "097-devops", "075-developer"]
+  },
+  {
+    "id": "060-the-wave",
+    "kind": "group",
+    "width": 1672,
+    "height": 941,
+    "idea": "The wave: eight characters form one arc, from crouching to the top of the jump and back.",
+    "characters": [
+      "001-designer",
+      "040-react",
+      "047-platform-engineer",
+      "041-mobile",
+      "016-recruiter",
+      "021-creative-2",
+      "033-seo",
+      "026-growth"
+    ]
+  },
+  {
+    "id": "064-dance",
+    "kind": "group",
+    "width": 1536,
+    "height": 1024,
+    "idea": "Dance: five characters, five different moves.",
+    "characters": [
+      "074-editorial",
+      "036-translator",
+      "020-developer-3",
+      "073-product-design",
+      "108-purple-flower"
+    ]
+  },
+  {
+    "id": "067-cape-wave-ride",
+    "kind": "bold",
+    "width": 1672,
+    "height": 941,
+    "idea": "The cape of one running giant becomes an ocean wave, and four small ones surf on it.",
+    "characters": [
+      "086-ai-engineer",
+      "053-ui",
+      "058-motion",
+      "070-motion",
+      "012-devops"
+    ]
+  },
+  {
+    "id": "068-inside-the-folds",
+    "kind": "bold",
+    "width": 1024,
+    "height": 1536,
+    "idea": "Seven small characters live between the giant red folds of one piece of felt.",
+    "characters": [
+      "009-cybersecurity",
+      "023-creative-4",
+      "016-recruiter",
+      "005-qa-tester",
+      "105-blue-hood",
+      "108-purple-flower",
+      "040-react"
+    ]
+  },
+  {
+    "id": "070-look-down-at-you",
+    "kind": "bold",
+    "width": 1254,
+    "height": 1254,
+    "idea": "The camera lies on the floor and looks up. Eight faces lean in around a round empty center.",
+    "characters": [
+      "044-cloud",
+      "071-color",
+      "107-orange-wave",
+      "026-growth",
+      "009-cybersecurity",
+      "002-developer",
+      "109-green-leaf",
+      "110-pink-bow"
+    ]
+  },
+  {
+    "id": "072-one-big-shadow",
+    "kind": "bold",
+    "width": 1672,
+    "height": 941,
+    "idea": "Five small characters stand in a pile, and their joined shadow on the wall is one giant rocket.",
+    "characters": [
+      "006-builder",
+      "001-designer",
+      "026-growth",
+      "009-cybersecurity",
+      "013-marketer"
+    ]
+  },
+  {
+    "id": "073-one-shared-cape",
+    "kind": "bold",
+    "width": 1672,
+    "height": 941,
+    "idea": "Five runners, and their capes flow into one giant cape of five color bands.",
+    "characters": [
+      "017-finance",
+      "040-react",
+      "090-mobile",
+      "007-creator",
+      "008-creative"
+    ]
+  },
+  {
+    "id": "074-newtons-cradle",
+    "kind": "bold",
+    "width": 1536,
+    "height": 1024,
+    "idea": "A living Newton's cradle: five sit still in felt loops, the sixth swings in.",
+    "characters": [
+      "057-illustration",
+      "047-platform-engineer",
+      "035-researcher",
+      "084-backend",
+      "052-ux",
+      "068-design-language"
+    ]
+  },
+  {
+    "id": "076-paper-plane",
+    "kind": "bold",
+    "width": 1672,
+    "height": 941,
+    "idea": "One character's cape is folded into a giant felt paper plane, and four friends ride on it.",
+    "characters": [
+      "022-creative-3",
+      "061-product-design",
+      "010-data-analyst",
+      "029-crm",
+      "084-backend"
+    ]
+  },
+  {
+    "id": "079-color-river",
+    "kind": "bold",
+    "width": 1672,
+    "height": 941,
+    "idea": "The whole crowd walks as one S-shaped river, sorted by color from violet to red.",
+    "characters": [
+      "080-full-stack",
+      "006-builder",
+      "048-game-developer",
+      "039-frontend",
+      "021-creative-2",
+      "057-illustration",
+      "047-platform-engineer",
+      "107-orange-wave",
+      "013-marketer",
+      "041-mobile",
+      "086-ai-engineer",
+      "031-personal-assistant",
+      "023-creative-4",
+      "026-growth",
+      "073-product-design",
+      "049-hardware-and-chips",
+      "077-backend",
+      "042-backend",
+      "015-sales",
+      "001-designer",
+      "072-3d",
+      "040-react",
+      "085-mobile",
+      "010-data-analyst",
+      "058-motion",
+      "070-motion",
+      "022-creative-3",
+      "002-developer",
+      "035-researcher",
+      "043-ai-engineer"
+    ]
+  },
+  {
+    "id": "085-meet-my-agents",
+    "kind": "people",
+    "width": 1672,
+    "height": 941,
+    "idea": "A founder laughs with her agents at her desk. Felt headline: Meet my agents.",
+    "characters": [
+      "001-designer",
+      "016-recruiter",
+      "023-creative-4",
+      "040-react",
+      "026-growth",
+      "013-marketer"
+    ]
+  },
+  {
+    "id": "086-night-developer",
+    "kind": "people",
+    "width": 1672,
+    "height": 941,
+    "idea": "Night shift: a developer in front of his monitor, and the characters work with him.",
+    "characters": [
+      "041-mobile",
+      "005-qa-tester",
+      "072-3d",
+      "047-platform-engineer",
+      "049-hardware-and-chips",
+      "053-ui"
+    ]
+  },
+  {
+    "id": "087-in-the-meeting",
+    "kind": "people",
+    "width": 1672,
+    "height": 941,
+    "idea": "A team meeting where characters sit between people as full members, and one of them presents.",
+    "characters": [
+      "006-builder",
+      "013-marketer",
+      "031-personal-assistant",
+      "086-ai-engineer",
+      "042-backend",
+      "108-purple-flower"
+    ]
+  },
+  {
+    "id": "088-look-at-this",
+    "kind": "people",
+    "width": 1672,
+    "height": 941,
+    "idea": "Two colleagues laugh at one phone, and everyone squeezes in to see. Space for a headline on the right.",
+    "characters": [
+      "056-design-language",
+      "037-sound-and-music",
+      "021-creative-2",
+      "059-color",
+      "096-mobile",
+      "043-ai-engineer"
+    ]
+  },
+  {
+    "id": "089-black-crowd",
+    "kind": "key visual",
+    "width": 1672,
+    "height": 941,
+    "idea": "Launch key visual: twelve characters on pure black, the upper half is empty for a logo.",
+    "characters": [
+      "016-recruiter",
+      "001-designer",
+      "086-ai-engineer",
+      "023-creative-4",
+      "005-qa-tester",
+      "044-cloud",
+      "013-marketer",
+      "049-hardware-and-chips",
+      "026-growth",
+      "041-mobile",
+      "108-purple-flower",
+      "040-react"
+    ]
+  },
+  {
+    "id": "090-holding-the-screen",
+    "kind": "key visual",
+    "width": 1672,
+    "height": 941,
+    "idea": "Three characters hold one floating app window. All text on the screen is gray bars.",
+    "characters": ["080-full-stack", "040-react", "086-ai-engineer"]
+  },
+  {
+    "id": "091-on-the-way-in",
+    "kind": "people",
+    "width": 1024,
+    "height": 1536,
+    "idea": "On the way to work: a man walks in with a coffee, and the characters ride on him.",
+    "characters": [
+      "096-mobile",
+      "026-growth",
+      "060-3d",
+      "058-motion",
+      "070-motion",
+      "047-platform-engineer"
+    ]
+  },
+  {
+    "id": "092-out-of-the-phone",
+    "kind": "people",
+    "width": 1024,
+    "height": 1536,
+    "idea": "The characters climb out of a phone screen into the real world, held by a real hand.",
+    "characters": [
+      "005-qa-tester",
+      "016-recruiter",
+      "049-hardware-and-chips",
+      "030-office-manager",
+      "044-cloud",
+      "041-mobile"
+    ]
+  },
+  {
+    "id": "093-walking-coworkers",
+    "kind": "people",
+    "width": 1672,
+    "height": 941,
+    "idea": "A movie-style team walk, people and human-size characters side by side, dead serious.",
+    "characters": [
+      "006-builder",
+      "016-recruiter",
+      "013-marketer",
+      "001-designer",
+      "108-purple-flower"
+    ]
+  },
+  {
+    "id": "094-feet-up",
+    "kind": "people",
+    "width": 1672,
+    "height": 941,
+    "idea": "He leans back with his feet on the desk, and the characters do the work.",
+    "characters": [
+      "006-builder",
+      "042-backend",
+      "072-3d",
+      "031-personal-assistant",
+      "023-creative-4",
+      "085-mobile"
+    ]
+  },
+  {
+    "id": "097-in-my-pocket",
+    "kind": "people",
+    "width": 1024,
+    "height": 1536,
+    "idea": "Four characters in two chest pockets. Felt headline: My team fits in here.",
+    "characters": [
+      "013-marketer",
+      "044-cloud",
+      "049-hardware-and-chips",
+      "108-purple-flower"
+    ]
+  },
+  {
+    "id": "099-first-day",
+    "kind": "people",
+    "width": 1254,
+    "height": 1254,
+    "idea": "First day in a new office, the team arrives in a moving box. Felt headline: First day. Full team.",
+    "characters": [
+      "023-creative-4",
+      "040-react",
+      "058-motion",
+      "016-recruiter",
+      "043-ai-engineer"
+    ]
+  },
+  {
+    "id": "101-go-home",
+    "kind": "people",
+    "width": 1672,
+    "height": 941,
+    "idea": "He turns off the light and goes home, they keep working. Felt headline: Go home. We got this.",
+    "characters": [
+      "002-developer",
+      "042-backend",
+      "005-qa-tester",
+      "022-creative-3",
+      "072-3d"
+    ]
+  }
+]
