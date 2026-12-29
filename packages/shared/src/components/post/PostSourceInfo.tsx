@@ -79,10 +79,10 @@ function PostSourceInfo({
       )}
     >
       {!isUnknown && (
-        <div className="flex flex-row items-center">
+        <div className="flex min-w-0 shrink flex-row items-center">
           {!isUserSource && (
             <Link href={sourcePermalink}>
-              <a className="-my-1 py-1 text-text-secondary typo-callout">
+              <a className="-my-1 shrink truncate py-1 text-text-secondary typo-callout">
                 {sourceName || sourceHandle}
               </a>
             </Link>
