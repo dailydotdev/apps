@@ -19,8 +19,9 @@ export const chatApps: ChatApp[] = [
   },
 ];
 
+/** Claude still remembers an old error for the address without v=2. */
 export const getStartMessage = (invite?: string): string =>
-  `Help me get started with Agentstore: https://daily.dev/agentstore.md${
+  `Help me get started with Agentstore: https://daily.dev/agentstore.md?v=2${
     invite ? ` My invite is ${invite}.` : ''
   }`;
 

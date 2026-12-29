@@ -147,6 +147,7 @@ export function WriteLinkPreview({
               {!isMinimized && (
                 <Button
                   icon={<OpenLinkIcon />}
+                  aria-label="Open link"
                   variant={ButtonVariant.Tertiary}
                   type="button"
                   tag="a"

@@ -107,7 +107,7 @@ export function PostTagsPanel({
       </p>
       <span
         className="mt-4 flex flex-1 flex-row flex-wrap content-start gap-2 overflow-auto"
-        role="list"
+        role="group"
       >
         <Button
           variant={
@@ -122,7 +122,6 @@ export function PostTagsPanel({
         {post.tags.map((tag) => (
           <GenericTagButton
             key={tag}
-            role="listitem"
             variant={tags[tag] ? ButtonVariant.Primary : ButtonVariant.Float}
             action={() => setTags({ ...tags, [tag]: !tags[tag] })}
             tagItem={tag}

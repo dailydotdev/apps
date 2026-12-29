@@ -42,6 +42,7 @@ export const SocialShareButton = ({
         data-testid={`social-share-${label}`}
         size={size}
         icon={icon}
+        aria-label={label}
         ref={button}
       />
       <ShareText

@@ -43,8 +43,9 @@ export function SourceTopList({
               wrapper: 'min-w-0 flex-shrink !p-2',
               image: '!h-8 !w-8',
               textWrapper: '!ml-2',
-              name: '!typo-caption1',
-              handle: '!typo-caption2',
+              // Taller to tap, up and down into the row's own padding.
+              name: '-mt-2 pt-2 !typo-caption1',
+              handle: '-mb-2 pb-2 !typo-caption2',
             }}
             allowSubscribe={false}
           />

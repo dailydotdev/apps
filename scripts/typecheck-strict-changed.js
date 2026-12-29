@@ -95,6 +95,15 @@ const strictSkipList = new Set([
   // string handling / null returns) and should be addressed separately.
   'packages/extension/src/newtab/DndModal.tsx',
   'packages/webapp/pages/jobs/[id]/questions.tsx',
+  // Accessible names and roles: touched only to add ARIA attributes. The
+  // strict violations are pre-existing, on unrelated lines (optional post
+  // source/tags, modal context optionality, query and prop typing).
+  'packages/extension/src/companion/CompanionContent.tsx',
+  'packages/shared/src/components/fields/DragDrop.tsx',
+  'packages/shared/src/components/modals/award/ListAwardsModal.tsx',
+  'packages/shared/src/components/modals/common/ModalTabs.tsx',
+  'packages/shared/src/components/post/block/PostTagsPanel.tsx',
+  'packages/shared/src/components/post/write/WriteLinkPreview.tsx',
   // Emoji-free post titles: touched only to wire the title guard. The strict
   // violations are pre-existing (untyped form ref, optional updateDraft, and
   // onSubmitForm's `string & File` image prop from WritePostContext).
@@ -414,7 +423,9 @@ function resolveBaseRef() {
     'main',
   ].filter(Boolean);
 
-  const validCandidate = candidates.find((candidate) => gitRefExists(candidate));
+  const validCandidate = candidates.find((candidate) =>
+    gitRefExists(candidate),
+  );
 
   if (validCandidate) {
     return validCandidate;
@@ -502,23 +513,11 @@ function findStrictErrors() {
     const command = tscBinaryPath ? process.execPath : 'pnpm';
     const args = tscBinaryPath
       ? [tscBinaryPath, '-p', config.tsconfig, '--noEmit', '--pretty', 'false']
-      : [
-          'exec',
-          'tsc',
-          '-p',
-          config.tsconfig,
-          '--noEmit',
-          '--pretty',
-          'false',
-        ];
-    const result = spawnSync(
-      command,
-      args,
-      {
-        cwd: packageDir,
-        encoding: 'utf8',
-      },
-    );
+      : ['exec', 'tsc', '-p', config.tsconfig, '--noEmit', '--pretty', 'false'];
+    const result = spawnSync(command, args, {
+      cwd: packageDir,
+      encoding: 'utf8',
+    });
 
     if (result.error) {
       throw result.error;

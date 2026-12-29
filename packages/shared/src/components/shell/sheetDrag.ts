@@ -1,3 +1,4 @@
+import { isPageZoomed } from '../../lib/func';
 import { playHaptic } from '../../lib/nativeBridge';
 import { motion } from './constants';
 
@@ -126,6 +127,7 @@ export const attachSheetDrag = (
     if (
       (scroller()?.scrollTop ?? 0) > 0 ||
       event.touches.length !== 1 ||
+      isPageZoomed() ||
       startsInContent(event.target)
     ) {
       return;

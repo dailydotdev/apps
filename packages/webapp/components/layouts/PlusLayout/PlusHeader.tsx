@@ -31,6 +31,7 @@ export const PlusHeader = (): ReactElement | null => {
       <Button
         variant={isMobile ? ButtonVariant.Tertiary : ButtonVariant.Float}
         icon={<ArrowIcon className="-rotate-90" />}
+        aria-label={isMobile ? 'Back' : undefined}
         onClick={onBackClick}
         className="absolute left-4 laptop:relative laptop:left-0"
       >

@@ -546,6 +546,7 @@ export const TagTopicPage = ({
                   </div>
                   <Button
                     icon={<OpenLinkIcon />}
+                    aria-label="Open roadmap"
                     size={ButtonSize.Small}
                     variant={ButtonVariant.Tertiary}
                   />

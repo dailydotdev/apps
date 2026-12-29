@@ -21,6 +21,7 @@ export const BreadCrumbs = ({
           <Button
             variant={ButtonVariant.Tertiary}
             icon={<HomeIcon secondary />}
+            aria-label="Home"
             tag="a"
             href={process.env.NEXT_PUBLIC_WEBAPP_URL}
             size={ButtonSize.XSmall}

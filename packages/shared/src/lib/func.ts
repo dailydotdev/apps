@@ -125,6 +125,10 @@ export const isIOSNative = (): boolean => {
 export const isAndroidNative = (): boolean =>
   !!(globalThis as { DailyAndroid?: unknown }).DailyAndroid;
 
+// Zoomed in, a finger pans the page, so gestures of our own have to stand down.
+export const isPageZoomed = (): boolean =>
+  (globalThis.visualViewport?.scale ?? 1) > 1.01;
+
 const metaInAppBrowserMatch = /FBAN|FBAV|FB_IAB|Instagram/i;
 
 export const isAndroidMetaInAppBrowser = (): boolean => {

@@ -118,6 +118,7 @@ export function ProfileUploadBanner({
         className="absolute right-2 top-2 z-1"
         variant={ButtonVariant.Primary}
         icon={<MiniCloseIcon />}
+        aria-label="Close"
         size={ButtonSize.Small}
         onClick={handleClose}
       />

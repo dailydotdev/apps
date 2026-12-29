@@ -13,6 +13,7 @@ import type { AllowedElements } from './ButtonV2';
 import { ButtonSize, ButtonVariant, ButtonIconPosition } from './common';
 import type { ButtonV2Color } from '../../styles/buttonColors';
 import InteractionCounter from '../InteractionCounter';
+import { largeNumberFormat } from '../../lib/numberFormat';
 
 export type CardActionDensity = 'comfortable' | 'compact' | 'tight';
 
@@ -106,7 +107,11 @@ function CardActionComponent(
       icon={renderIcon}
       iconPosition={ButtonIconPosition.Left}
       onClick={onClick}
-      aria-label={label}
+      aria-label={
+        showCount && !showLabel
+          ? `${label}, ${largeNumberFormat(count)}`
+          : label
+      }
       className={classNames(
         hasContent && density === 'comfortable' && 'min-w-[2.5rem]',
         // Counter-only buttons tighten padding+gap to fit 5 actions

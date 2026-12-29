@@ -227,7 +227,7 @@ const AuthDefault = ({
       aria-label="Social login buttons"
       className={classNames('flex flex-col', isStartups ? 'gap-3' : 'gap-4')}
       ref={socialLoginListRef}
-      role="list"
+      role="group"
     >
       {orderedProviders.map(({ label, value, icon }, index) => (
         <Button

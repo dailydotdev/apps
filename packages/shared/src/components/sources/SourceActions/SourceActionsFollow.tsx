@@ -22,22 +22,30 @@ interface SourceActionsFollowProps {
 
 const copyTypeToCopy: Record<
   CopyType,
-  { follow: string; following: string; unfollow: string }
+  {
+    follow: string;
+    following: string;
+    unfollow: string;
+    followingLabel: string;
+  }
 > = {
   [CopyType.Main]: {
     follow: 'Follow',
     following: 'Following',
     unfollow: 'Unfollow',
+    followingLabel: 'Following, select to unfollow',
   },
   [CopyType.Custom]: {
     follow: 'Add',
     following: 'Remove',
     unfollow: 'Remove',
+    followingLabel: 'Remove',
   },
   [CopyType.NiceGuy]: {
     follow: 'Follow back',
     following: 'Following',
     unfollow: 'Unfollow',
+    followingLabel: 'Following, select to unfollow',
   },
 };
 
@@ -56,9 +64,7 @@ const SourceActionsFollow = (props: SourceActionsFollowProps): ReactElement => {
 
   return (
     <Button
-      aria-label={`Toggle follow status, currently you are ${
-        isSubscribed ? 'following' : 'not following'
-      }`}
+      aria-label={isSubscribed ? copy.followingLabel : copy.follow}
       className={classNames(
         isSubscribed &&
           'group min-w-24 hover:bg-overlay-float-ketchup hover:text-accent-ketchup-default',

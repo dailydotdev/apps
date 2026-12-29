@@ -22,7 +22,7 @@ export function MemberAlready({
     <span className={classNames('flex items-center', className?.container)}>
       Already have an account?
       <ClickableText
-        className={classNames('ml-1', className?.login)}
+        className={classNames('-my-1.5 ml-1 py-1.5', className?.login)}
         onClick={onLogin}
         inverseUnderline
       >

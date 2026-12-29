@@ -105,6 +105,7 @@ const LargeItem = ({
         size={ButtonSize.XSmall}
         onClick={onRemove}
         icon={<ClearIcon />}
+        aria-label={`Remove ${name}`}
       />
     )}
   </div>
@@ -131,6 +132,7 @@ const CompactItem = ({
         size={ButtonSize.XSmall}
         onClick={onRemove}
         icon={<ClearIcon />}
+        aria-label={`Remove ${name}`}
       />
     )}
   </div>

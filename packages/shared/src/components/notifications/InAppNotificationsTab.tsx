@@ -120,6 +120,7 @@ const InAppNotificationsTab = (): ReactElement => {
         </div>
         <Button
           icon={<ArrowIcon className="m-auto rotate-90" />}
+          aria-label="Squad notifications"
           variant={ButtonVariant.Option}
           onClick={() =>
             openModal({ type: LazyModal.SquadNotificationSettings })

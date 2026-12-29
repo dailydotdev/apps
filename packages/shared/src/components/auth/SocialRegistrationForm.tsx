@@ -272,7 +272,7 @@ export const SocialRegistrationForm = ({
         <p className="-mt-2 mb-2 w-full text-text-tertiary typo-footnote">
           Not you?{' '}
           <ClickableText
-            className="inline-flex font-bold !text-text-primary underline hover:no-underline"
+            className="-my-1 inline-flex py-1 font-bold !text-text-primary underline hover:no-underline"
             onClick={() => logout(LogoutReason.IncomleteOnboarding)}
           >
             Use another account

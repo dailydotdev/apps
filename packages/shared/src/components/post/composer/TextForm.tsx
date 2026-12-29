@@ -205,7 +205,7 @@ export const TextForm = forwardRef<TextFormHandle, TextFormProps>(
                     type="button"
                     onClick={() => fileInputRef.current?.click()}
                     className="inline-flex w-fit items-center gap-1.5 rounded-12 border border-dashed border-border-subtlest-tertiary px-3 py-1.5 text-text-tertiary transition-colors typo-callout hover:border-border-subtlest-secondary hover:bg-surface-float hover:text-text-primary"
-                    aria-label="Add a cover image"
+                    aria-label="Add cover image"
                   >
                     <CameraIcon size={IconSize.Size16} />
                     Add cover

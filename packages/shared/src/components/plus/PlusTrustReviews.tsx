@@ -32,6 +32,7 @@ export const PlusTrustReviews = ({
         )}
       >
         <div
+          role="img"
           aria-label="Rating: 4.8 out of 5"
           className="flex gap-0.5 text-accent-cheese-default"
         >

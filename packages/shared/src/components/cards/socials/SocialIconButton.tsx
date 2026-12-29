@@ -100,6 +100,7 @@ const SocialIconButton = ({
       variant={variant}
       size={size}
       tag="a"
+      aria-label={`Share on ${platform}`}
       onClick={() =>
         logEvent(
           postLogEvent(LogEvent.SharePost, post, {

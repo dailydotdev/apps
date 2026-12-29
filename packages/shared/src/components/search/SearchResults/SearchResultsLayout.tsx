@@ -120,7 +120,7 @@ export const SearchResultsLayout = (
           </div>
 
           <div
-            role="list"
+            role="group"
             className={classNames(
               'mt-2.5',
               gapClass({

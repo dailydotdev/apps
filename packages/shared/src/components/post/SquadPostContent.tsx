@@ -1,4 +1,4 @@
-import type { ComponentType, ReactElement } from 'react';
+import type { ComponentType, ReactElement, RefObject } from 'react';
 import React, { useRef } from 'react';
 import classNames from 'classnames';
 import PostContentContainer from './PostContentContainer';
@@ -114,6 +114,10 @@ export function SquadPostContentRaw({
     inlineActions,
   };
   const isUserSource = isSourceUserSource(post?.source);
+  const isMobile = useViewSize(ViewSize.MobileXL);
+  // On mobile the author row has no room for the date, so it sits next to
+  // the squad name instead.
+  const showDateInSourceInfo = isMobile && !isUserSource;
   let sourceInfoClassName: string | undefined;
   if (!isUserSource) {
     if (shouldShowBanner && isLaptop) {
@@ -167,7 +171,10 @@ export function SquadPostContentRaw({
       >
         {/* Scoped to the post column, so a quote can only come from the post
             itself and not from the comments or the rail beside it. */}
-        <SelectionSnapshotBar containerRef={contentRef} post={underlyingPost} />
+        <SelectionSnapshotBar
+          containerRef={contentRef as RefObject<HTMLElement>}
+          post={underlyingPost}
+        />
         <BasePostContent
           className={{
             ...className,
@@ -204,6 +211,7 @@ export function SquadPostContentRaw({
               onReadArticle={onReadArticle}
               hideSubscribeAction={hideSubscribeAction}
               className={sourceInfoClassName}
+              date={showDateInSourceInfo ? post.createdAt : undefined}
             />
             {shouldShowBanner && !isUserSource && isLaptop && (
               <BoostNewPostStrip post={post} />
@@ -212,7 +220,7 @@ export function SquadPostContentRaw({
               <SquadPostAuthor
                 author={post?.author}
                 role={role}
-                date={post.createdAt}
+                date={showDateInSourceInfo ? undefined : post.createdAt}
                 className={{
                   container: !isUserSource ? 'mt-3' : 'shrink truncate',
                 }}

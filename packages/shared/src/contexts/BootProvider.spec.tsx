@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import React, { useContext } from 'react';
+import React, { useContext, useEffect } from 'react';
 import type { NextRouter } from 'next/router';
 import { useRouter } from 'next/router';
 import nock from 'nock';
@@ -524,6 +524,32 @@ it('should trigger set theme callback', async () => {
   await expectToHaveTestValue(theme, themeModes[defaultSettings.theme]);
   fireEvent.click(theme);
   await expectToHaveTestValue(theme, expected);
+});
+
+it("should keep a page's own theme when the cached settings load", async () => {
+  const bootData: BootCacheData = {
+    ...defaultBootData,
+    settings: { ...defaultSettings, theme: 'darcula' },
+  };
+  localStorage.setItem(BOOT_LOCAL_KEY, JSON.stringify(bootData));
+
+  const LightPage = () => {
+    const { applyThemeMode, loadedSettings } = useContext(SettingsContext);
+
+    useEffect(() => {
+      applyThemeMode(ThemeMode.Light);
+
+      return () => applyThemeMode();
+    }, [applyThemeMode]);
+
+    return <>{loadedSettings && 'Loaded'}</>;
+  };
+  const { unmount } = renderComponent(<LightPage />, bootData);
+
+  await screen.findByText('Loaded');
+  expect(document.documentElement).toHaveClass('light');
+  unmount();
+  expect(document.documentElement).not.toHaveClass('light');
 });
 
 it('should set spaciness callback', async () => {

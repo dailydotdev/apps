@@ -162,6 +162,19 @@ describe('Button', () => {
     );
   });
 
+  it('should keep the pressed look off aria-pressed on a link', () => {
+    renderComponent({
+      children: 'Button',
+      tag: 'a',
+      href: 'https://daily.dev',
+      pressed: true,
+    });
+
+    const link = screen.getByRole('link', { name: 'Button' });
+    expect(link).not.toHaveAttribute('aria-pressed');
+    expect(link).toHaveAttribute('data-pressed', 'true');
+  });
+
   it('should render the button as an anchor element', async () => {
     renderComponent({
       children: 'Button',

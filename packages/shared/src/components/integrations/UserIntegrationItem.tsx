@@ -57,7 +57,11 @@ export const UserIntegrationItem = ({
         <div className="ml-auto flex items-center gap-2">
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
-              <Button icon={<MenuIcon />} size={ButtonSize.Small} />
+              <Button
+                icon={<MenuIcon />}
+                size={ButtonSize.Small}
+                aria-label="Options"
+              />
             </DropdownMenuTrigger>
             <DropdownMenuContent>
               <DropdownMenuOptions
@@ -79,6 +83,8 @@ export const UserIntegrationItem = ({
           <Button
             icon={<ArrowIcon className={classNames(!isOpen && 'rotate-180')} />}
             size={ButtonSize.Small}
+            aria-label="Connected sources"
+            aria-expanded={isOpen}
             onClick={() => {
               onToggle();
             }}

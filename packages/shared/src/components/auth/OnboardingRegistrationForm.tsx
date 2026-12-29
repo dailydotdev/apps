@@ -205,9 +205,6 @@ export const OnboardingRegistrationForm = ({
   const emailButtonLabel = isCreateAccountCopy
     ? 'Create account'
     : 'Continue with email';
-  const emailButtonAriaLabel = isCreateAccountCopy
-    ? 'Create account'
-    : 'Signup using email';
   const onEmailClick = () => {
     trackOpenSignup();
     onContinueWithEmail?.();
@@ -241,7 +238,6 @@ export const OnboardingRegistrationForm = ({
     emailLink
   ) : (
     <Button
-      aria-label={emailButtonAriaLabel}
       className={classNames(
         getEmailButtonClass(),
         (isOnboardingTrigger || isSplitLayout) && tertiarySignupButtonClass,

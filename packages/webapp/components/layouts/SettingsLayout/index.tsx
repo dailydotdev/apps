@@ -135,6 +135,7 @@ export default function SettingsLayout({
               variant={ButtonVariant.Tertiary}
               size={ButtonSize.XSmall}
               icon={<ArrowIcon className="-rotate-90" />}
+              aria-label="Home"
             />
           </Link>
 

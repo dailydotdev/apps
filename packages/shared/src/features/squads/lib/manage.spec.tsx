@@ -49,7 +49,7 @@ describe('getSquadManageGroups', () => {
     expect(lockedPlans(squad)).toEqual({});
   });
 
-  it('shows every plan section locked to editors of a company page with no plan', () => {
+  it('locks the plan sections for editors of a company page with no plan', () => {
     const squad = {
       ...squadWith([SourcePermissions.Edit]),
       flags: { company: true },
@@ -61,7 +61,6 @@ describe('getSquadManageGroups', () => {
       [SquadManageSection.Jobs]: SquadManageLockedPlan.Enterprise,
       [SquadManageSection.Branding]: SquadManageLockedPlan.Enterprise,
       [SquadManageSection.Intel]: SquadManageLockedPlan.Startups,
-      [SquadManageSection.Agent]: SquadManageLockedPlan.Startups,
     });
   });
 
@@ -134,5 +133,31 @@ describe('getSquadManageGroups', () => {
     } as unknown as Squad;
 
     expect(sections(squad)).toContain(SquadManageSection.Agent);
+  });
+
+  it('opens Agent and API to admins of a company page with no plan', () => {
+    const squad = {
+      ...squadWith([SourcePermissions.Edit]),
+      flags: { company: true },
+      currentMember: {
+        permissions: [SourcePermissions.Edit],
+        role: SourceMemberRole.Admin,
+      },
+    } as unknown as Squad;
+
+    expect(sections(squad)).toContain(SquadManageSection.Agent);
+    expect(locked(squad)).not.toContain(SquadManageSection.Agent);
+  });
+
+  it('hides Agent and API from admins of a community squad', () => {
+    const squad = {
+      ...squadWith([SourcePermissions.Edit]),
+      currentMember: {
+        permissions: [SourcePermissions.Edit],
+        role: SourceMemberRole.Admin,
+      },
+    } as unknown as Squad;
+
+    expect(sections(squad)).not.toContain(SquadManageSection.Agent);
   });
 });

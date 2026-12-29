@@ -25,7 +25,7 @@ jest.mock('../lib/ios', () => ({
   postWebKitMessage: jest.fn(),
 }));
 
-const mockUser = { id: 'u1' };
+let mockUser: { id: string } | undefined = { id: 'u1' };
 jest.mock('./AuthContext', () => ({
   useAuthContext: () => ({ user: mockUser }),
 }));
@@ -89,6 +89,7 @@ const renderPushContext = (
 
 beforeEach(() => {
   jest.clearAllMocks();
+  mockUser = { id: 'u1' };
   jest.mocked(isIOSNative).mockReturnValue(false);
   storageWrapper.clear();
   process.env.NEXT_PUBLIC_ONESIGNAL_APP_ID = 'app-id';
@@ -200,6 +201,34 @@ it('restores native subscription state from the cache after remounting', async (
   expect(result.current.isInitialized).toBe(true);
   expect(result.current.isSubscribed).toBe(true);
   expect(postWebKitMessage).not.toHaveBeenCalled();
+});
+
+it('tells the app again when the same member signs back in', async () => {
+  jest.mocked(isIOSNative).mockReturnValue(true);
+  // An answer stays fresh for a while in the app, unlike by default.
+  const { result, rerender } = renderPushContext(
+    new QueryClient({ defaultOptions: { queries: { staleTime: 30_000 } } }),
+  );
+  const answer = async () => {
+    await waitFor(() =>
+      expect(postWebKitMessage).toHaveBeenCalledWith(
+        WebKitMessageHandlers.PushUserId,
+        'u1',
+      ),
+    );
+    act(() => {
+      window.dispatchEvent(new CustomEvent('push-state', { detail: true }));
+    });
+    await waitFor(() => expect(result.current.isSubscribed).toBe(true));
+  };
+  await answer();
+
+  mockUser = undefined;
+  rerender();
+  jest.mocked(postWebKitMessage).mockClear();
+  mockUser = { id: 'u1' };
+  rerender();
+  await answer();
 });
 
 it.each([true, false])(

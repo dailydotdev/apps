@@ -72,7 +72,7 @@ export function FeedbackWidget({
         size={ButtonSize.Small}
         className="group !h-auto w-full justify-between !gap-0 border border-border-subtlest-tertiary !bg-transparent !px-3 py-2 !text-text-secondary shadow-none hover:!bg-surface-hover hover:!text-text-primary"
         onClick={() => openModal({ type: LazyModal.Feedback })}
-        aria-label="Send feedback. Usually replies in a day."
+        aria-label="Feedback. Usually replies in a day"
         aria-keyshortcuts="Control+Shift+F Meta+Shift+F"
       >
         <span className="flex min-w-0 flex-col items-start overflow-hidden whitespace-nowrap leading-tight">
@@ -98,7 +98,7 @@ export function FeedbackWidget({
       // (see `sponsorStripOffset`), so this is the usual 1rem everywhere else.
       className="group fixed bottom-[calc(1rem_+_var(--sponsor-strip-height,0px))] right-4 z-max !h-auto !gap-0 !px-3 py-1.5 shadow-2 [&[inert]]:hidden [[inert]_&]:hidden"
       onClick={() => openModal({ type: LazyModal.Feedback })}
-      aria-label="Send feedback. Usually replies in a day."
+      aria-label="Feedback. Usually replies in a day"
       aria-keyshortcuts="Control+Shift+F Meta+Shift+F"
     >
       <span
