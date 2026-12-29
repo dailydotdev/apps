@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react';
+import React, { useContext, useEffect } from 'react';
 import { render, screen, fireEvent, act } from '@testing-library/react';
 import { QueryClient } from '@tanstack/react-query';
 import { FunnelStepper } from './FunnelStepper';
@@ -15,6 +15,7 @@ import { waitForNock } from '../../../../__tests__/helpers/utilities';
 import { TestBootProvider } from '../../../../__tests__/helpers/boot';
 import { withShouldSkipStepGuard } from './withShouldSkipStepGuard';
 import { requestIOSTracking } from '../../../lib/ios';
+import { FunnelProgressContext } from './FunnelStepDots';
 
 // Mock all hooks used by the component
 jest.mock('../hooks/useFunnelNavigation', () => {
@@ -343,6 +344,76 @@ describe('FunnelStepper component', () => {
 
     fireEvent.scroll(section);
     expect(mockTrackOnScroll).toHaveBeenCalled();
+  });
+
+  it('offers back in onboarding only once a step before this one was shown', () => {
+    const BackProbe = ({ isActive }: { isActive: boolean }) => {
+      const progress = useContext(FunnelProgressContext);
+
+      return isActive && progress?.onBack ? (
+        <button type="button" onClick={progress.onBack}>
+          Back
+        </button>
+      ) : null;
+    };
+    const steps = [
+      FunnelStepType.HeroLanding,
+      FunnelStepType.UserRole,
+      FunnelStepType.EditTags,
+    ].map(
+      (type, index) =>
+        ({
+          id: `s${index}`,
+          type,
+          parameters: {},
+          transitions: [],
+        }) as unknown as FunnelStep,
+    );
+    const funnel = {
+      ...mockFunnel,
+      chapters: [{ id: 'chapter1', steps }],
+    } as FunnelJSON;
+    const showStep = (index: number) =>
+      (useFunnelNavigation as jest.Mock).mockReturnValue({
+        back: mockBack,
+        skip: { hasTarget: false },
+        navigate: mockNavigate,
+        position: { chapter: 0, step: index },
+        chapters: [{ steps: 3 }],
+        step: steps[index],
+        stepMap: {},
+        isReady: true,
+      });
+    const tree = () => (
+      <TestBootProvider client={client}>
+        <FunnelStepper
+          funnel={funnel}
+          sessionId="session-id"
+          isOnboarding
+          stepComponentOverrides={{
+            [FunnelStepType.HeroLanding]: BackProbe,
+            [FunnelStepType.UserRole]: BackProbe,
+            [FunnelStepType.EditTags]: BackProbe,
+          }}
+        />
+      </TestBootProvider>
+    );
+
+    showStep(0);
+    const { rerender } = render(tree());
+    showStep(1);
+    rerender(tree());
+
+    // The signup wall is behind the first question, not a step to go back to.
+    expect(
+      screen.queryByRole('button', { name: 'Back' }),
+    ).not.toBeInTheDocument();
+
+    showStep(2);
+    rerender(tree());
+    fireEvent.click(screen.getByRole('button', { name: 'Back' }));
+
+    expect(mockBack.navigate).toHaveBeenCalled();
   });
 
   it('should not show back button when hasTarget is false', () => {

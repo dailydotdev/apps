@@ -28,6 +28,8 @@ import {
   toSupportPeerId,
 } from './support';
 import { getMessagePushPreview } from './media';
+import { byNewestMessage } from './conversations';
+import { createLastMessages } from './lastMessages';
 import { createStreamManagementStorage } from './streamManagementStorage';
 import {
   NS_CARBONS,
@@ -80,6 +82,8 @@ const NS_SM = 'urn:xmpp:sm:3';
 const historyPageSize = 50;
 // Reactions are archived too, so the latest message can sit behind a few.
 const inboxPageSize = 10;
+// How long the inbox waits for the last messages once it is connected.
+const inboxPreviewWaitMs = 1500;
 const errorWatchMs = 60 * 1000;
 // A message without a server ack by then is shown as failed; a late ack (e.g.
 // after the session resumes) still flips it back to sent.
@@ -215,6 +219,12 @@ export const createXmppTransport = ({
         !edit &&
         !reaction &&
         parseChatState(payload, ownBareJid);
+
+      const change = message || edit || reaction;
+      if (change) {
+        // eslint-disable-next-line @typescript-eslint/no-use-before-define
+        lastMessages.forget(change.peerId);
+      }
 
       if (message) {
         emit({ type: 'message', message });
@@ -431,6 +441,8 @@ export const createXmppTransport = ({
           isConnected = true;
           reconnectAttempt = 0;
           rejectConnecting = undefined;
+          // eslint-disable-next-line @typescript-eslint/no-use-before-define
+          lastMessages.onSession({ isResumed: connection.hasResumed() });
           connection.addHandler(onMessage(ownBareJid), null, 'message', null);
           connection.addHandler(onAck(connection), NS_SM, 'a', null);
           // eslint-disable-next-line @typescript-eslint/no-use-before-define
@@ -607,6 +619,34 @@ export const createXmppTransport = ({
       );
     });
   };
+
+  // Until the inbox module exists, the last message comes from one
+  // archive lookup per conversation; unread counts come from the API.
+  const lastMessages = createLastMessages(async (jid, peerId) => {
+    const recent = await queryArchive(jid, inboxPageSize);
+    // A burst of reactions can fill the small page; one bigger
+    // lookup covers it until the inbox module lands.
+    const page =
+      recent.messages.length || !recent.newestStamp
+        ? recent
+        : await queryArchive(jid, historyPageSize);
+
+    // A conversation with only reactions that recent keeps its row,
+    // just without a preview.
+    return (
+      page.messages.pop() ??
+      (page.newestStamp
+        ? {
+            id: `reactions-${peerId}`,
+            peerId,
+            senderId: peerId,
+            body: '',
+            createdAt: page.newestStamp,
+            status: DmMessageStatus.Sent,
+          }
+        : null)
+    );
+  });
 
   const registerSupportChats = (
     chats: CompanySupportChat[],
@@ -1156,63 +1196,70 @@ export const createXmppTransport = ({
           ensureSession(),
           loadSupportConversations({ withSession: true }),
         ]);
-      // Until the inbox module exists, the last message comes from one
-      // archive lookup per conversation; unread counts come from the API.
-      // One slow lookup drops that row instead of failing the whole inbox.
-      const withLastMessage = await Promise.allSettled(
-        conversations.map(
+      const deadline = new Promise<undefined>((resolve) => {
+        setTimeout(() => resolve(undefined), inboxPreviewWaitMs);
+      });
+      // A slow lookup doesn't hold the inbox: its row shows without a preview
+      // and an event fills it in.
+      const unreadFirst = [...conversations].sort(
+        (a, b) => Number(b.unreadCount > 0) - Number(a.unreadCount > 0),
+      );
+      const rows = await Promise.all(
+        unreadFirst.map(
           async ({
             peer,
             peerJid,
             unreadCount,
           }): Promise<DmConversation | null> => {
             openingPeers.set(peer.id, Promise.resolve());
-            const jid = peerJid || jidForUser(peer.id, domain);
-            const recent = await queryArchive(jid, inboxPageSize);
-            // A burst of reactions can fill the small page; one bigger
-            // lookup covers it until the inbox module lands.
-            const page =
-              recent.messages.length || !recent.newestStamp
-                ? recent
-                : await queryArchive(jid, historyPageSize);
-            // A conversation with only reactions that recent keeps its row,
-            // just without a preview.
-            const lastMessage: DmMessage | undefined =
-              page.messages.pop() ??
-              (page.newestStamp
-                ? {
-                    id: `reactions-${peer.id}`,
+            const lookup = lastMessages
+              .get(peer.id, peerJid || jidForUser(peer.id, domain))
+              .then(
+                (message) => ({ message, isEmpty: !message }),
+                () => ({ message: null, isEmpty: false }),
+              );
+            const result = await Promise.race([lookup, deadline]);
+            if (result?.isEmpty) {
+              return null;
+            }
+            if (!result) {
+              lookup.then((late) =>
+                // After the caller has the rows, or the event finds none.
+                setTimeout(() =>
+                  emit({
+                    type: 'conversationPreview',
                     peerId: peer.id,
-                    senderId: peer.id,
-                    body: '',
-                    createdAt: page.newestStamp,
-                    status: DmMessageStatus.Sent,
-                  }
-                : undefined);
+                    ...late,
+                  }),
+                ),
+              );
+            }
 
-            return lastMessage
-              ? {
-                  peer: {
-                    ...peer,
-                    username: peer.username ?? '',
-                    access: DirectMessageAccess.Open,
-                  },
-                  lastMessage,
-                  unreadCount,
-                }
-              : null;
+            return {
+              peer: {
+                ...peer,
+                username: peer.username ?? '',
+                access: DirectMessageAccess.Open,
+              },
+              lastMessage: result?.message ?? {
+                id: `unloaded-${peer.id}`,
+                peerId: peer.id,
+                senderId: '',
+                body: '',
+                createdAt: '',
+                status: DmMessageStatus.Sent,
+              },
+              unreadCount,
+              ...(!result && { isPreviewLoading: true }),
+            };
           },
         ),
       );
 
-      return withLastMessage
-        .flatMap((result) =>
-          result.status === 'fulfilled' && result.value ? [result.value] : [],
-        )
+      return rows
+        .flatMap((row) => row ?? [])
         .concat(supportConversations)
-        .sort((a, b) =>
-          b.lastMessage.createdAt.localeCompare(a.lastMessage.createdAt),
-        );
+        .sort(byNewestMessage);
     },
     getMessages: async (peerId) => {
       const supportChatId = getSupportChatId(peerId);
@@ -1321,6 +1368,7 @@ export const createXmppTransport = ({
         watchAck(id, peer.id, preview);
       }
 
+      lastMessages.forget(peer.id);
       connection.send(stanza);
 
       // Without stream management there is nothing to wait for.
@@ -1361,6 +1409,7 @@ export const createXmppTransport = ({
       );
       setTimeout(() => connection.deleteHandler(errorHandler), errorWatchMs);
 
+      lastMessages.forget(peer.id);
       connection.send(stanza);
     },
     edit: async (peer, messageId, body) => {
@@ -1404,6 +1453,7 @@ export const createXmppTransport = ({
         watchEditAck(id, peer.id, messageId);
       }
 
+      lastMessages.forget(peer.id);
       connection.send(stanza);
     },
     sendChatState: async (peer, state) => {

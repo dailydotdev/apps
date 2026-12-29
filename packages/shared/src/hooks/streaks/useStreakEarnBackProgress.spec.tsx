@@ -60,7 +60,6 @@ describe('useStreakEarnBackProgress', () => {
     jest.spyOn(toastHook, 'useToastNotification').mockReturnValue({
       displayToast,
       dismissToast: jest.fn(),
-      subject: undefined,
     });
   });
 

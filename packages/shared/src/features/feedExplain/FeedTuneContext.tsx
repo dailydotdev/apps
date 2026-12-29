@@ -1,8 +1,8 @@
 import type { ReactNode } from 'react';
 import { useCallback, useMemo, useSyncExternalStore } from 'react';
-import { createContextProvider } from '@kickass-coderz/react';
 import type { InfiniteData, QueryKey } from '@tanstack/react-query';
 import { useQueryClient } from '@tanstack/react-query';
+import { createContextProvider } from '../../lib/createContextProvider';
 import type { FeedItemData } from '../../graphql/feed';
 import { getFeedApiItemPost } from '../../graphql/feed';
 import type { Post } from '../../graphql/posts';

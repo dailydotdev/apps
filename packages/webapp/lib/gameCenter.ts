@@ -205,7 +205,6 @@ export type GameCenterAchievementSummary = {
 
 export const getAchievementSummary = (
   achievements?: UserAchievement[],
-  trackedAchievement?: UserAchievement | null,
 ): GameCenterAchievementSummary => {
   const allAchievements = achievements ?? [];
   const unlocked = allAchievements.filter(
@@ -249,10 +248,9 @@ export const getAchievementSummary = (
       return right.achievement.xp - left.achievement.xp;
     })[0] ?? null;
 
-  // The four are picked by role, then ordered by how far along they are, so
+  // The three are picked by role, then ordered by how far along they are, so
   // the shelf reads left to right from unlocked to furthest away.
   const featuredAchievements = dedupeAchievements([
-    trackedAchievement?.unlockedAt ? null : (trackedAchievement ?? null),
     nextToUnlock,
     latestUnlocked,
     rarestUnlocked,

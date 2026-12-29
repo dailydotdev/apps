@@ -35,6 +35,7 @@ export * from './onboarding/useGenerateUsername';
 export * from './post/useBlockPostPanel';
 export * from './post/usePostActions';
 export * from './useClickbaitTries';
+export * from './useClickbaitShieldAccess';
 export * from './usePostById';
 export * from './usePersistentState';
 export * from './useImagePreloader';

@@ -6,6 +6,8 @@ import { UserPersonalizedDigestType } from '../../graphql/users';
 import { useLogContext } from '../../contexts/LogContext';
 import AuthContext from '../../contexts/AuthContext';
 import { getUserInitialTimezone } from '../../lib/timezones';
+import { isAndroidNative, isIOSNative } from '../../lib/func';
+import { useToastNotification } from '../../hooks/useToastNotification';
 
 interface UseReadingReminderProps {
   onClickNext: (options?: { skipped?: boolean }) => void;
@@ -16,6 +18,7 @@ export const useReadingReminder = ({
 }: UseReadingReminderProps) => {
   const { user } = useContext(AuthContext);
   const { logEvent } = useLogContext();
+  const { displayToast } = useToastNotification();
   const [loading, setLoading] = useState(false);
   const [userTimeZone, setUserTimeZone] = useState<string>(
     getUserInitialTimezone({
@@ -65,9 +68,18 @@ export const useReadingReminder = ({
       hour: selectedHour,
       type: UserPersonalizedDigestType.ReadingReminder,
     });
-    await onEnablePush(NotificationPromptSource.ReadingReminder).catch(
-      () => false,
-    );
+    const isGranted = await onEnablePush(
+      NotificationPromptSource.ReadingReminder,
+    ).catch(() => false);
+    // The apps have no way to close the alert without an answer.
+    const isDenied =
+      isIOSNative() ||
+      isAndroidNative() ||
+      globalThis.Notification?.permission === 'denied';
+
+    if (!isGranted && isDenied) {
+      displayToast('Reminder saved. Allow notifications to get it.');
+    }
     onClickNext();
     setLoading(false);
   };

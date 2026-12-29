@@ -46,7 +46,7 @@ export const useBookmarkState = (): UseBookmarkState => {
   const { user } = useAuthContext();
   const {
     queryKey: feedQueryKey,
-    items,
+    getItems,
     onRemovePost,
     logOpts,
   } = useActiveFeedContext();
@@ -60,7 +60,7 @@ export const useBookmarkState = (): UseBookmarkState => {
         client,
         postId,
         feedQueryKey,
-        items,
+        items: getItems(),
         mutate: (post) => ({
           bookmarked: true,
           bookmark: {
@@ -69,12 +69,12 @@ export const useBookmarkState = (): UseBookmarkState => {
           },
         }),
       }),
-    [client, feedQueryKey, items],
+    [client, feedQueryKey, getItems],
   );
 
   const removeFromFeed = useCallback(
     (postId: string) => {
-      const index = items.findIndex(
+      const index = getItems().findIndex(
         (item) => item.type === 'post' && item.post.id === postId,
       );
 
@@ -82,13 +82,13 @@ export const useBookmarkState = (): UseBookmarkState => {
         onRemovePost?.(index);
       }
     },
-    [items, onRemovePost],
+    [getItems, onRemovePost],
   );
 
-  const invalidateFacets = useCallback(
-    () => client.invalidateQueries({ queryKey: [RequestKey.BookmarkFacets] }),
-    [client],
-  );
+  const invalidateCounts = useCallback(() => {
+    client.invalidateQueries({ queryKey: [RequestKey.BookmarkFacets] });
+    client.invalidateQueries({ queryKey: [RequestKey.BookmarksCount] });
+  }, [client]);
 
   // Archiving moves the bookmark between lists. The others are reset, not
   // invalidated, so a stale answer never shows while they refetch
@@ -111,7 +111,7 @@ export const useBookmarkState = (): UseBookmarkState => {
     mutationFn: setBookmarkReadState,
     onSuccess: (_, { postId, read }) => {
       patchBookmark(postId, { read });
-      invalidateFacets();
+      invalidateCounts();
     },
     onError: () => displayToast('Failed to update the bookmark'),
   });
@@ -125,7 +125,7 @@ export const useBookmarkState = (): UseBookmarkState => {
           ? { archivedAt: new Date(), read: true }
           : { archivedAt: null },
       );
-      invalidateFacets();
+      invalidateCounts();
       resetOtherBookmarkLists();
     },
     onError: () => displayToast('Failed to update the bookmark'),

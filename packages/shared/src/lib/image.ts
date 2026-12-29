@@ -180,9 +180,6 @@ export const cloudinaryDevcardDefaultCoverImage =
 export const cloudinaryReputationPrivilegesUnlocked =
   'https://media.daily.dev/image/upload/s--6sO7fJKh--/v1709136797/image_epr7dz.svg';
 
-export const cloudinaryReputationBadge =
-  'https://media.daily.dev/image/upload/s--FNOUQwnt--/f_auto,q_auto/v1795693127/public/reputation-badge';
-
 export const cloudinaryShortcutsIconsGmail =
   'https://media.daily.dev/image/upload/s--QYLzNTIV--/f_auto/v1717506847/public/Gmail%20Shortcut';
 
@@ -222,6 +219,11 @@ export const cloudinaryAuthBannerBackground1920w =
 
 export const cloudinaryAuthBannerBackground1440w =
   'https://media.daily.dev/image/upload/s--lf8LUJjq--/c_auto,g_center,w_1440/f_auto//v1732012913/login-popover-dailydev_mxb7lw';
+export const authBannerArt = {
+  src: cloudinaryAuthBannerBackground,
+  srcSet: `${cloudinaryAuthBannerBackground1440w} 1440w, ${cloudinaryAuthBannerBackground1920w} 1920w, ${cloudinaryAuthBannerBackground} 2880w`,
+  sizes: '(max-width: 1440px) 100vw, (max-width: 1920px) 1920px, 100vw',
+};
 
 export const cloudinaryPWA =
   'https://media.daily.dev/image/upload/s--_kFKAft3--/f_auto/v1735045791/web_-_safari_j52hcx';
@@ -544,6 +546,9 @@ export const cloudinaryCharmNotEnoughTags =
 // appended — serving this smaller than its 2072px source needs a re-sign.
 export const cloudinaryHijackingCoverArt =
   'https://media.daily.dev/image/upload/s--lCzzhJXe--/f_auto,q_auto/v1783981048/public/ChatGPT%20Image%20Jul%2014%2C%202026%2C%2001_17_08%20AM';
+
+export const cloudinaryPatchyFace =
+  'https://media.daily.dev/image/upload/v1794998764/public/patchy-v1-face-happy.webp';
 
 export const cloudinaryPatchyWaiting =
   'https://media.daily.dev/image/upload/s--U0ZcltHH--/f_auto/v1791728711/public/patchy-waiting';

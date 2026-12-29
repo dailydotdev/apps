@@ -1,0 +1,67 @@
+import type { CropRect } from './screenshot';
+
+export interface ImageSize {
+  width: number;
+  height: number;
+}
+
+export const COVER_SIZE: ImageSize = { width: 1536, height: 288 };
+export const COVER_PHONE_SHARE = 1 / 3;
+export const AVATAR_SIZE: ImageSize = { width: 512, height: 512 };
+
+export const CROP_SOURCE_LIMIT_MB = 10;
+export const MAX_CROP_ZOOM = 4;
+
+export interface CropPosition {
+  zoom: number;
+  x: number;
+  y: number;
+}
+
+export const initialCropPosition: CropPosition = { zoom: 1, x: 0.5, y: 0.5 };
+
+const clamp = (value: number, min: number, max: number): number =>
+  Math.min(Math.max(value, min), max);
+
+const getCropSize = (
+  image: ImageSize,
+  target: ImageSize,
+  zoom: number,
+): ImageSize => {
+  const ratio = target.width / target.height;
+  const width = Math.min(image.width, image.height * ratio) / zoom;
+  return { width, height: width / ratio };
+};
+
+export const clampCropPosition = (
+  image: ImageSize,
+  target: ImageSize,
+  position: CropPosition,
+): CropPosition => {
+  const zoom = clamp(position.zoom, 1, MAX_CROP_ZOOM);
+  const crop = getCropSize(image, target, zoom);
+  const marginX = crop.width / image.width / 2;
+  const marginY = crop.height / image.height / 2;
+
+  return {
+    zoom,
+    x: clamp(position.x, marginX, 1 - marginX),
+    y: clamp(position.y, marginY, 1 - marginY),
+  };
+};
+
+export const getCropRect = (
+  image: ImageSize,
+  target: ImageSize,
+  position: CropPosition,
+): CropRect => {
+  const { zoom, x, y } = clampCropPosition(image, target, position);
+  const { width, height } = getCropSize(image, target, zoom);
+
+  return {
+    x: x * image.width - width / 2,
+    y: y * image.height - height / 2,
+    width,
+    height,
+  };
+};

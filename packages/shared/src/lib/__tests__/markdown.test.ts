@@ -83,4 +83,9 @@ describe('looksLikeMarkdown', () => {
   test('should detect strikethrough markdown', () => {
     expect(looksLikeMarkdown('~~struck~~')).toBe(true);
   });
+
+  test('should detect blockquote markdown', () => {
+    expect(looksLikeMarkdown('> line one\n> line two')).toBe(true);
+    expect(looksLikeMarkdown('5 > 3')).toBe(false);
+  });
 });

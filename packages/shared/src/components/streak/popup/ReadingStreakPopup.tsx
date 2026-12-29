@@ -229,7 +229,7 @@ export function ReadingStreakPopup({
                 {!isTimezoneOk && (
                   <WarningIcon className="text-raw-cheese-40" secondary />
                 )}
-                <div className="flex min-w-0 justify-center font-normal !text-text-quaternary underline decoration-raw-pepper-10 tablet:m-0 tablet:justify-start">
+                <div className="flex min-w-0 shrink justify-center font-normal !text-text-quaternary underline decoration-raw-pepper-10 tablet:m-0 tablet:justify-start">
                   <Link href={timezoneSettingsUrl}>
                     <a
                       href={timezoneSettingsUrl}

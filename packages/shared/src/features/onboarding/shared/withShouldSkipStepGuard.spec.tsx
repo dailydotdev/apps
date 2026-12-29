@@ -74,9 +74,21 @@ describe('withShouldSkipStepGuard', () => {
     mockShouldSkip.mockReturnValue(true);
     rerender(<GuardedStep {...step} />);
 
+    expect(screen.getByText('step content')).toBeInTheDocument();
+    expect(step.onTransition).not.toHaveBeenCalled();
+  });
+
+  it('keeps an answered step open when the user comes back to it', () => {
+    const { step, rerender } = renderStep();
+    rerender(<GuardedStep {...step} isActive={false} />);
+
+    mockShouldSkip.mockReturnValue(true);
+    rerender(<GuardedStep {...step} isActive />);
+
+    expect(screen.getByText('step content')).toBeInTheDocument();
     expect(step.onRegisterStepToSkip).toHaveBeenLastCalledWith(
       FunnelStepType.UserRole,
-      true,
+      false,
     );
     expect(step.onTransition).not.toHaveBeenCalled();
   });

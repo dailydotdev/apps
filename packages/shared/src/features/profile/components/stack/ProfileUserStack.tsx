@@ -313,7 +313,7 @@ export function ProfileUserStack({
           </div>
           <DragOverlay>
             {activeItem ? (
-              <div className="opacity-90 w-fit max-w-full">
+              <div className="w-fit max-w-full">
                 <UserStackItem item={activeItem} isOwner={false} />
               </div>
             ) : null}

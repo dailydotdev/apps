@@ -8,11 +8,6 @@ import { SidebarDensitySection } from '@dailydotdev/shared/src/components/Profil
 import { useSettingsContext } from '@dailydotdev/shared/src/contexts/SettingsContext';
 import { useViewSize, ViewSize } from '@dailydotdev/shared/src/hooks';
 import { useSettingsBooleanFlag } from '@dailydotdev/shared/src/hooks/useSettingsBooleanFlag';
-import { useConditionalFeature } from '@dailydotdev/shared/src/hooks/useConditionalFeature';
-import { featureFeedWidgets } from '@dailydotdev/shared/src/lib/featureManagement';
-import { useFeedWidgetsOptOut } from '@dailydotdev/shared/src/features/feedWidgets/feedState';
-import { readStoredFeedRail } from '@dailydotdev/shared/src/features/feedWidgets/storedRail';
-import { slottedFeedWidgets } from '@dailydotdev/shared/src/features/feedWidgets/slots';
 import { useToggleFeedbackButton } from '@dailydotdev/shared/src/hooks/useToggleFeedbackButton';
 import { useLaptopLayout } from '@dailydotdev/shared/src/hooks/layout/useLaptopLayout';
 import { useReaderModalEligibility } from '@dailydotdev/shared/src/components/post/reader/hooks/useReaderModalEligibility';
@@ -187,21 +182,6 @@ const AccountManageSubscriptionPage = (): ReactElement => {
       toggleOpenNewTab();
     }
   };
-  const {
-    isOptedOut: isFeedWidgetsOptedOut,
-    setOptedOut: setFeedWidgetsOptedOut,
-  } = useFeedWidgetsOptOut();
-  // Only readers who have placed or hidden widgets, on a laptop where the
-  // feed takes them, so opening this page is no exposure.
-  const { value: isFeedWidgetsOn } = useConditionalFeature({
-    feature: featureFeedWidgets,
-    shouldEvaluate:
-      isLaptop &&
-      (isFeedWidgetsOptedOut ||
-        slottedFeedWidgets(
-          readStoredFeedRail(flags?.feedWidgets)?.widgets ?? [],
-        ).length > 0),
-  });
   const { showFeedbackButton, toggleFeedbackButton } =
     useToggleFeedbackButton();
   const isReadInsideEnabled = isReaderEnabled;
@@ -303,16 +283,6 @@ const AccountManageSubscriptionPage = (): ReactElement => {
           >
             Show hero cards for highlighted news
           </SettingsSwitch>
-
-          {isFeedWidgetsOn && (
-            <SettingsSwitch
-              name="feed-widgets"
-              checked={!isFeedWidgetsOptedOut}
-              onToggle={() => setFeedWidgetsOptedOut(!isFeedWidgetsOptedOut)}
-            >
-              Show widgets in the feed
-            </SettingsSwitch>
-          )}
 
           <SettingsSwitch
             name="feedback-button"

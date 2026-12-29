@@ -25,7 +25,7 @@ export const STREAK_GOAL_KEEP_GOING_COPY = 'Keep going';
 export const useStreakGoalCelebration = (): ((current?: number) => boolean) => {
   const { user } = useAuthContext();
   const { isCompanion } = useRequestProtocol();
-  const { displayToast, dismissToast } = useToastNotification();
+  const { displayToast } = useToastNotification();
   const { openModal } = useLazyModal();
   const { logEvent } = useLogContext();
   const { goal } = useStreakGoal();
@@ -59,8 +59,6 @@ export const useStreakGoalCelebration = (): ((current?: number) => boolean) => {
               ? STREAK_GOAL_NEXT_COPY
               : STREAK_GOAL_KEEP_GOING_COPY,
             onClick: () => {
-              dismissToast();
-
               if (!nextGoal) {
                 return;
               }
@@ -79,12 +77,12 @@ export const useStreakGoalCelebration = (): ((current?: number) => boolean) => {
       logEvent({
         event_name: LogEvent.HitStreakGoal,
         target_type: TargetType.StreakGoal,
-        target_id: goal,
+        target_id: String(goal),
         extra: JSON.stringify({ goal }),
       });
 
       return true;
     },
-    [dismissToast, displayToast, goal, isCompanion, logEvent, openModal, user],
+    [displayToast, goal, isCompanion, logEvent, openModal, user],
   );
 };

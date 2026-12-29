@@ -30,16 +30,11 @@ const OPEN_OVERLAP_PX = 6;
 // While resting the circles overlap ~62% of their width for a compact mark.
 const REST_OVERLAP_RATIO = 0.62;
 
-const avatarPx: Partial<Record<ProfileImageSize, number>> = {
-  [ProfileImageSize.Small]: 24,
-  [ProfileImageSize.Medium]: 32,
-  [ProfileImageSize.Large]: 40,
-};
+const AVATAR_PX = 32;
 
 interface CollectionSourceStackProps {
   sources: SourceTooltip[];
   totalSources: number;
-  size?: ProfileImageSize;
   className?: string;
   /**
    * Force the stack open (no hover needed). Defaults to true on touch/mobile
@@ -56,7 +51,6 @@ interface CollectionSourceStackProps {
 export const CollectionSourceStack = ({
   sources,
   totalSources,
-  size = ProfileImageSize.Medium,
   className,
   alwaysExpanded: alwaysExpandedProp,
   enableHoverCard: enableHoverCardProp,
@@ -71,10 +65,9 @@ export const CollectionSourceStack = ({
 
   const shown = sources.slice(0, MAX_AVATARS);
   const remaining = Math.max(totalSources - shown.length, 0);
-  const px = avatarPx[size] ?? 32;
   const restStep = alwaysExpanded
     ? OPEN_OVERLAP_PX
-    : Math.round(px * REST_OVERLAP_RATIO);
+    : Math.round(AVATAR_PX * REST_OVERLAP_RATIO);
 
   // margin-left is applied through a class reading a CSS var (never inline), so
   // the group-hover variant can win. Inline margin would always beat the class.
@@ -144,7 +137,7 @@ export const CollectionSourceStack = ({
             className={classNames('relative rounded-full', marginClass)}
             avatarClassName="!mr-0 box-content bg-background-default ring-2 ring-background-default"
             source={source}
-            size={size}
+            size={ProfileImageSize.Medium}
           />,
         ),
       )}
@@ -153,7 +146,7 @@ export const CollectionSourceStack = ({
           style={{ ...circleStyle(shown.length), zIndex: 0 }}
           className={classNames(
             'flex items-center justify-center rounded-full bg-surface-float font-bold tabular-nums text-text-secondary ring-2 ring-background-default typo-caption1',
-            sizeClasses[size],
+            sizeClasses[ProfileImageSize.Medium],
             marginClass,
           )}
         >

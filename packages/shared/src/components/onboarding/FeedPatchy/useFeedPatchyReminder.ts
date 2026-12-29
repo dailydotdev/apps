@@ -9,16 +9,18 @@ import {
   NotificationPromptSource,
   TargetType,
 } from '../../../lib/log';
-import { isIOSNative } from '../../../lib/func';
+import { isAndroidNative, isIOSNative } from '../../../lib/func';
 
 /** How the reminder ended, once a time was picked. */
 export type ReminderOutcome = 'granted' | 'denied' | 'dismissed';
 
 export type FeedMethod = 'drag' | 'tap';
 
-/** Web only: the iOS app asks through its own bridge and has no Notification. */
+const hasNativePush = (): boolean => isIOSNative() || isAndroidNative();
+
+/** Web only: the apps ask through their bridge and have no Notification. */
 const getWebPermission = (): NotificationPermission | undefined =>
-  isIOSNative() ? undefined : globalThis.Notification?.permission;
+  hasNativePush() ? undefined : globalThis.Notification?.permission;
 
 // Logs the same events as the control's reading-reminder step, so the two
 // arms read side by side; only the commitment itself is new. `variant` names
@@ -79,8 +81,8 @@ export const useFeedPatchyReminder = (variant = 'feed_patchy') => {
       return 'granted';
     }
 
-    // iOS has no way to close its alert without an answer.
-    return isIOSNative() || getWebPermission() === 'denied'
+    // The apps have no way to close the alert without an answer.
+    return hasNativePush() || getWebPermission() === 'denied'
       ? 'denied'
       : 'dismissed';
   }, [isBlocked, isSubscribed, onEnablePush]);

@@ -81,7 +81,10 @@ export function Section({
   };
 
   return (
-    <NavSection className={classNames('group/section mt-1', className)}>
+    <NavSection
+      className={classNames('group/section mt-1', className)}
+      role="none"
+    >
       {shouldRenderHeader && (
         <NavHeader className="relative hidden laptop:flex">
           {/* Divider shown when a visible titled section is collapsed */}
@@ -174,6 +177,7 @@ export function Section({
         )}
       >
         <div
+          role="list"
           className={classNames(
             'flex min-h-0 flex-col overflow-hidden',
             isV2Panel && 'gap-px',

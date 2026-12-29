@@ -35,6 +35,7 @@ export const CopyableCodeBlock = ({
       variant={ButtonVariant.Tertiary}
       size={ButtonSize.Small}
       icon={<CopyIcon />}
+      aria-label="Copy code"
       onClick={onCopy}
       className="shrink-0"
     />

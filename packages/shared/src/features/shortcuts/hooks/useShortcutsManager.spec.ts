@@ -53,10 +53,6 @@ jest.mock('../../../hooks/useToastNotification', () => ({
   useToastNotification: () => ({ displayToast: mockDisplayToast }),
 }));
 
-jest.mock('../contexts/ShortcutsProvider', () => ({
-  useShortcuts: () => ({ setShowImportSource: jest.fn() }),
-}));
-
 const resetState = () => {
   mockState.customLinks = [];
   mockState.flags = { shortcutMeta: {} };
@@ -136,27 +132,6 @@ describe('useShortcutsManager', () => {
 
     // The undo should merge the restored shortcut with the concurrent add,
     // not roll back to the pre-remove snapshot that would lose `c.com`.
-    expect(mockState.customLinks).toEqual([
-      'https://a.com',
-      'https://b.com',
-      'https://c.com',
-    ]);
-  });
-
-  it('imports sites up to the MAX_SHORTCUTS capacity and skips dupes', async () => {
-    mockState.customLinks = ['https://a.com'];
-    const { result } = renderHook(() => useShortcutsManager());
-
-    await act(async () => {
-      const res = await result.current.importFrom('topSites', [
-        { url: 'a.com' },
-        { url: 'b.com', title: 'B' },
-        { url: 'c.com' },
-      ]);
-      expect(res.imported).toBe(2);
-      expect(res.skipped).toBe(1);
-    });
-
     expect(mockState.customLinks).toEqual([
       'https://a.com',
       'https://b.com',

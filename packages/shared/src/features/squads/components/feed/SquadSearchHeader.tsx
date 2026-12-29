@@ -34,17 +34,17 @@ export const SquadSearchHeader = ({
         aria-label={`Back to ${squad.name}`}
         onClick={onClear}
       />
-      <span className="flex h-8 min-w-0 items-center rounded-10 bg-surface-float pr-1 text-text-primary">
+      <span className="flex h-8 min-w-0 shrink items-center rounded-10 bg-surface-float pr-1 text-text-primary">
         <button
           type="button"
           title="Edit search"
           onClick={() =>
             openWithSource(getSquadSpotlightSource(squad), { query })
           }
-          className="flex h-full min-w-0 items-center gap-2 pl-2 pr-1 typo-callout"
+          className="flex h-full min-w-0 shrink items-center gap-2 pl-2 pr-1 typo-callout"
         >
           <SquadImage {...squad} className="size-5 shrink-0" />
-          <span className="truncate">{query}</span>
+          <span className="shrink truncate">{query}</span>
         </button>
         <Button
           variant={ButtonVariant.Tertiary}

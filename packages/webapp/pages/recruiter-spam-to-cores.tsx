@@ -132,7 +132,7 @@ const HowItWorksSection = (): ReactElement => {
         {howItWorksItems.map(
           ({ icon: Icon, number, title, description, extra }) => (
             <div
-              className="shadow-sm relative flex flex-col gap-6 overflow-hidden rounded-16 border border-border-subtlest-primary bg-background-subtle p-6"
+              className="relative flex flex-col gap-6 overflow-hidden rounded-16 border border-border-subtlest-primary bg-background-subtle p-6"
               key={number}
             >
               <FlexRow className="items-center gap-4">
@@ -167,7 +167,7 @@ const HowItWorksSection = (): ReactElement => {
           ),
         )}
       </FlexCol>
-      <div className="shadow-sm md:p-8 flex flex-col gap-6 rounded-16 border border-border-subtlest-primary bg-background-subtle p-6">
+      <div className="flex flex-col gap-6 rounded-16 border border-border-subtlest-primary bg-background-subtle p-6">
         <div className="mb-4 flex items-start justify-between gap-4">
           <FlexCol className="flex-1 gap-4">
             <Typography type={TypographyType.Title3} bold>
@@ -241,7 +241,7 @@ const FinePrintSection = (): ReactElement => (
       Fine print 🛡️
     </Typography>
     <div className="gap-6">
-      <ul className="list ml-6 list-disc space-y-2">
+      <ul className="ml-6 list-disc space-y-2">
         {finePrint.map(({ description }) => (
           <li key={description}>
             <Typography

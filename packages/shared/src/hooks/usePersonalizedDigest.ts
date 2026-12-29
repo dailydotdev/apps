@@ -13,7 +13,6 @@ import {
 import { RequestKey, StaleTime, generateQueryKey } from '../lib/query';
 import { useAuthContext } from '../contexts/AuthContext';
 import { ApiError, getApiError, gqlClient } from '../graphql/common';
-import { gqlBatchRequest } from '../graphql/batch';
 import type { ApiErrorResult } from '../graphql/common';
 
 export enum SendType {
@@ -73,7 +72,7 @@ export const usePersonalizedDigest = ({
     queryKey,
     queryFn: async () => {
       try {
-        const result = await gqlBatchRequest<{
+        const result = await gqlClient.request<{
           personalizedDigest: UserPersonalizedDigest[];
         }>(GET_PERSONALIZED_DIGEST_SETTINGS, {});
 

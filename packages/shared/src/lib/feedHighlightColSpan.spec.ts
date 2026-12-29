@@ -249,43 +249,6 @@ describe('createPlacementBuilder', () => {
     ]);
   });
 
-  it('lays out a wide widget with hero cards off, and only it', () => {
-    const builder = createPlacementBuilder({
-      ...opts,
-      isEnabled: false,
-      hasWideWidgets: true,
-    });
-    const wide = {
-      type: FeedItemType.Widget,
-      widget: { id: 'w', kind: 'streak', size: 'large', slot: 1 },
-    } as FeedItem;
-    const hero = makePostItem(makePost({ significance: 'breaking' }));
-
-    expect([hero, wide, hero, hero].map((item) => builder.next(item))).toEqual([
-      { colSpan: 1, row: 0, column: 0 },
-      { colSpan: 2, row: 0, column: 1 },
-      { colSpan: 1, row: 0, column: 3 },
-      { colSpan: 1, row: 1, column: 0 },
-    ]);
-  });
-
-  it('narrows a wide widget to one card in the row’s last column', () => {
-    const builder = createPlacementBuilder({
-      ...opts,
-      isEnabled: false,
-      hasWideWidgets: true,
-    });
-    const post = makePostItem(makePost());
-    const wide = {
-      type: FeedItemType.Widget,
-      widget: { id: 'w', kind: 'streak', size: 'large', slot: 3 },
-    } as FeedItem;
-
-    [post, post, post].forEach((item) => builder.next(item));
-
-    expect(builder.next(wide)).toEqual({ colSpan: 1, row: 0, column: 3 });
-  });
-
   it('returns colSpan 1 on mobile regardless of significance', () => {
     const builder = createPlacementBuilder({ ...opts, isMobile: true });
     const item = makePostItem(makePost({ significance: 'breaking' }));
@@ -459,7 +422,6 @@ describe('computePlacements', () => {
     minSpacing: 10,
     startIndex: 0,
     widenableTypes: ALL_WIDENABLE,
-    minWideCardRow: 0,
   };
 
   const colSpans = (items: FeedItem[], o = opts) =>
@@ -550,35 +512,6 @@ describe('computePlacements', () => {
     expect(colSpans(items, { ...opts, startIndex: 4 })).toEqual([
       1, 1, 1, 1, 4,
     ]);
-  });
-
-  describe('minWideCardRow', () => {
-    it('keeps wide cards out of the rows below the floor', () => {
-      const items = Array.from({ length: 6 }, () =>
-        makePostItem(makePost({ significance: 'breaking' })),
-      );
-
-      expect(colSpans(items, { ...opts, minSpacing: 0 })).toEqual([
-        4, 4, 4, 4, 4, 4,
-      ]);
-      expect(
-        colSpans(items, { ...opts, minSpacing: 0, minWideCardRow: 1 }),
-      ).toEqual([1, 1, 1, 1, 4, 4]);
-    });
-
-    it('measures the floor in rows, not items', () => {
-      const items = Array.from({ length: 6 }, (_, index) =>
-        makePostItem(makePost(index === 5 ? { significance: 'breaking' } : {})),
-      );
-      // Five cards fill row 0 and spill into row 1, so the sixth widens — to
-      // the 3 columns left in its row, since the fit-to-row clamp applies.
-      const placements = computePlacements(items, {
-        ...opts,
-        minWideCardRow: 1,
-      });
-
-      expect(placements[5]).toEqual({ colSpan: 3, row: 1, column: 1 });
-    });
   });
 
   it('caps wide cards to one per ten items', () => {

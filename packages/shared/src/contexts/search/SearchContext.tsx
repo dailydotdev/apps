@@ -1,7 +1,7 @@
-import { createContextProvider } from '@kickass-coderz/react';
 import type { SetStateAction } from 'react';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useRouter } from 'next/router';
+import { createContextProvider } from '../../lib/createContextProvider';
 import type { SearchTimeKey } from '../../graphql/search';
 import {
   defaultSearchTime,

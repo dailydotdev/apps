@@ -22,7 +22,7 @@ import {
 } from '../../../../lib/constants';
 import { LogEvent, Origin } from '../../../../lib/log';
 import { useSquadPageContext } from '../../SquadPageContext';
-import { getSquadId } from '../../lib/features';
+import { getSquadId, isCompanySquad } from '../../lib/features';
 import { AgentClient } from '../../lib/setup';
 import { getSquadManageUrl, SquadManageSection } from '../../lib/routes';
 import { useLogStartups } from '../../hooks/useLogStartups';
@@ -47,14 +47,23 @@ const SectionTitle = ({
   </div>
 );
 
+// What the agent can do for a company page with no plan
+const freeAgentBenefits = [
+  'Post to the page as you',
+  'Keep the page details up to date',
+  'Read the page analytics',
+];
+
 /**
- * The page's agent card as a settings section, for the team of a verified
- * company squad: always here, unlike the card, which can be dismissed.
+ * The page's agent card as a settings section, for the team of a company page
+ * on any plan, free included: always here, unlike the card, which can be
+ * dismissed.
  */
 export const SquadManageAgent = (): ReactElement => {
   const { squad } = useSquadPageContext();
   const sourceId = getSquadId(squad);
   const hasSeat = !!squad.currentMember?.seat;
+  const hasPlan = isCompanySquad(squad);
   const [client, setClient] = useState(AgentClient.ClaudeCode);
   const logStartups = useLogStartups();
   const log = (event: LogEvent, targetId: string, extra?: object) =>
@@ -70,30 +79,36 @@ export const SquadManageAgent = (): ReactElement => {
         <div className="flex flex-col gap-4">
           <SectionTitle
             title={`Run ${squad.name} from your agent`}
-            description="Your plan includes the daily.dev MCP server and API. Use Claude Code, Cursor, Codex or your own scripts."
+            description="Connect the daily.dev MCP server or API. Use Claude Code, Cursor, Codex or your own scripts."
           />
           <ul className="flex flex-col gap-2">
-            {squadAgentBenefits.map((benefit) => (
-              <li
-                key={benefit}
-                className="flex items-start gap-2 text-text-secondary typo-footnote"
-              >
-                <VIcon
-                  size={IconSize.Size16}
-                  className="shrink-0 text-accent-cabbage-default"
-                />
-                <span className="min-w-0 flex-1">{benefit}</span>
-              </li>
-            ))}
+            {(hasPlan ? squadAgentBenefits : freeAgentBenefits).map(
+              (benefit) => (
+                <li
+                  key={benefit}
+                  className="flex items-start gap-2 text-text-secondary typo-footnote"
+                >
+                  <VIcon
+                    size={IconSize.Size16}
+                    className="shrink-0 text-accent-cabbage-default"
+                  />
+                  <span className="min-w-0 flex-1">{benefit}</span>
+                </li>
+              ),
+            )}
           </ul>
           {!hasSeat && (
             <p className="text-pretty rounded-12 bg-surface-float p-3 text-text-tertiary typo-footnote">
-              Only paid seats can use it.{' '}
+              {hasPlan
+                ? 'Your agent can post without a seat. The weekly intel and the page wallet need one.'
+                : 'Your agent can post for free. The weekly intel and boost credits come with a plan.'}{' '}
               <Link
                 href={getSquadManageUrl(squad.handle, SquadManageSection.Plan)}
                 passHref
               >
-                <a className="font-bold text-text-link">Give yourself a seat</a>
+                <a className="font-bold text-text-link">
+                  {hasPlan ? 'Give yourself a seat' : 'See plans'}
+                </a>
               </Link>
             </p>
           )}

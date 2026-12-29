@@ -36,7 +36,7 @@ const MetaItem = ({
 }): ReactElement => (
   <span className="flex min-w-0 items-center gap-1 text-text-tertiary typo-footnote">
     <span className="shrink-0">{icon}</span>
-    <span className="truncate">{children}</span>
+    <span className="shrink truncate">{children}</span>
   </span>
 );
 

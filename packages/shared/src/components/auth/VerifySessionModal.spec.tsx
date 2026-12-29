@@ -13,7 +13,5 @@ it('opens the security check without an error', async () => {
 
   expect(await screen.findByTestId('login_form')).toBeInTheDocument();
   expect(screen.queryByRole('alert')).not.toBeInTheDocument();
-  expect(
-    screen.queryByText(/match our records|went wrong/),
-  ).not.toBeInTheDocument();
+  expect(screen.queryByText(/match|went wrong/)).not.toBeInTheDocument();
 });

@@ -5,7 +5,6 @@ import { useSetAtom } from 'jotai/react';
 import type { FunnelStepHeroLanding } from '../types/funnel';
 import { FunnelStepTransitionType } from '../types/funnel';
 import AuthOptions from '../../../components/auth/AuthOptions';
-import { AgentOnboardingEntry } from '../../agentOnboarding/components/AgentOnboardingEntry';
 import { useIsOnboardingFunnel } from '../shared/FunnelStepDots';
 import { AuthTriggers } from '../../../lib/auth';
 import { ButtonSize, ButtonVariant } from '../../../components/buttons/common';
@@ -18,8 +17,6 @@ import type { AnonymousUser, LoggedUser } from '../../../lib/user';
 import { useAuthContext } from '../../../contexts/AuthContext';
 import { withIsActiveGuard } from '../shared/withActiveGuard';
 import { useOnboardingActions } from '../../../hooks/auth';
-import { useConditionalFeature } from '../../../hooks/useConditionalFeature';
-import { featureSignupWallHorizon } from '../../../lib/featureManagement';
 import { OnboardingSignupHero } from '../components/OnboardingSignupHero';
 
 type FunnelHeroLandingProps = FunnelStepHeroLanding;
@@ -61,16 +58,11 @@ const isSocialSignupUser = (
   );
 };
 
-// A safety net, not a budget: `ready` never flips when boot returns no
-// experiment features, and holding longer would blank the funnel's entry
-// screen for both arms every time that happens.
-const FLAG_RESOLVE_TIMEOUT_MS = 200;
-
 export const FunnelHeroLanding = withIsActiveGuard(
   ({
     parameters: {
       headline,
-      background: backgroundParam,
+      background,
       imageMode,
       imageMobile,
       showOrbs,
@@ -88,31 +80,6 @@ export const FunnelHeroLanding = withIsActiveGuard(
     const isOnboarding = useIsOnboardingFunnel();
     const { isOnboardingActionsReady, isOnboardingComplete } =
       useOnboardingActions();
-    // Evaluating is what enrolls — `getFeatureValue` fires GrowthBook's
-    // trackingCallback, which POSTs the allocation — so it waits for auth and
-    // is scoped to the onboarding funnel; paid funnels keep their served look.
-    const shouldEvaluateWallFlag = isAuthReady && isOnboarding;
-    const { value: isHorizonWallEnabled, isLoading: isHorizonFlagLoading } =
-      useConditionalFeature({
-        feature: featureSignupWallHorizon,
-        shouldEvaluate: shouldEvaluateWallFlag,
-      });
-    const [hasWaitedForFlag, setHasWaitedForFlag] = useState(false);
-    useEffect(() => {
-      if (!shouldEvaluateWallFlag) {
-        return undefined;
-      }
-      const timeout = setTimeout(
-        () => setHasWaitedForFlag(true),
-        FLAG_RESOLVE_TIMEOUT_MS,
-      );
-      return () => clearTimeout(timeout);
-    }, [shouldEvaluateWallFlag]);
-    // Painting the served wall and swapping when the flag lands would show
-    // the control arm to treatment users and waste a hero download.
-    const isWallPending =
-      shouldEvaluateWallFlag && isHorizonFlagLoading && !hasWaitedForFlag;
-    const background = isHorizonWallEnabled ? 'horizon' : backgroundParam;
     const isHorizonWall = background === 'horizon';
     const oauthOrder =
       oauthOrderParam ?? (isHorizonWall ? 'googleFirst' : undefined);
@@ -236,7 +203,6 @@ export const FunnelHeroLanding = withIsActiveGuard(
 
     if (
       !isAuthReady ||
-      isWallPending ||
       (isLoggedIn && user.infoConfirmed) ||
       isOnboardingComplete
     ) {
@@ -291,15 +257,6 @@ export const FunnelHeroLanding = withIsActiveGuard(
             });
           }}
         />
-        {isOnboarding && !isEmailSignupActive && !isSocialSignupActive && (
-          <AgentOnboardingEntry
-            className={
-              isHorizonWall
-                ? 'w-full text-center tablet:max-w-[22.5rem]'
-                : undefined
-            }
-          />
-        )}
       </OnboardingSignupHero>
     );
   },

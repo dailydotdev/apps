@@ -1,8 +1,8 @@
-import { useCallback, useContext, useMemo } from 'react';
+import { useCallback, useContext } from 'react';
 import type { Post } from '../../graphql/posts';
 import type { Source } from '../../graphql/sources';
 import useReportPost from '../useReportPost';
-import { useBlockPostPanel } from './useBlockPostPanel';
+import { useBlockPanelVisibility } from './useBlockPostPanel';
 import useTagAndSource from '../useTagAndSource';
 import { useCustomFeed } from '../feed/useCustomFeed';
 import { ActiveFeedContext } from '../../contexts/ActiveFeedContext';
@@ -66,11 +66,11 @@ export const useHidePost = ({
   origin = Origin.PostContextMenu,
 }: UseHidePostProps): UseHidePost => {
   const { hidePost, unhidePost } = useReportPost();
-  const { onShowPanel, onClose } = useBlockPostPanel(post);
+  const { onShowPanel, onClose } = useBlockPanelVisibility(post);
   const { logEvent } = useLogContext();
   const postLogEvent = usePostLogEvent();
   const { displayToast } = useToastNotification();
-  const { items, onRemovePost, logOpts } = useContext(ActiveFeedContext);
+  const { getItems, onRemovePost, logOpts } = useContext(ActiveFeedContext);
   const { feedId: customFeedId } = useCustomFeed();
   const { onBlockTags, onUnblockTags, onBlockSource, onUnblockSource } =
     useTagAndSource({
@@ -80,13 +80,18 @@ export const useHidePost = ({
       feedId: customFeedId,
     });
 
-  const postIndex = useMemo(
-    () =>
-      items.findIndex(
-        (item) => item.type === 'post' && item.post.id === post.id,
-      ),
-    [items, post.id],
-  );
+  const removeFromFeed = useCallback((): boolean => {
+    const postIndex = getItems().findIndex(
+      (item) => item.type === 'post' && item.post.id === post.id,
+    );
+
+    if (postIndex === -1) {
+      return false;
+    }
+
+    onRemovePost?.(postIndex);
+    return true;
+  }, [getItems, onRemovePost, post.id]);
 
   const onHide = useCallback(async () => {
     const { successful } = await hidePost(post.id);
@@ -175,12 +180,10 @@ export const useHidePost = ({
         }),
       );
 
-      const removed = postIndex >= 0;
-
       // Remove from the feed BEFORE clearing the panel state so the original
       // card never re-renders in place (avoids the "card flickers back" bug).
+      const removed = removeFromFeed();
       if (removed) {
-        onRemovePost?.(postIndex);
         onClose(true);
       }
 
@@ -206,8 +209,7 @@ export const useHidePost = ({
       postLogEvent,
       logOpts,
       origin,
-      postIndex,
-      onRemovePost,
+      removeFromFeed,
       onClose,
       displayToast,
       onUndoFeedback,
@@ -220,11 +222,9 @@ export const useHidePost = ({
         ...logOpts,
       }),
     );
-    if (postIndex >= 0) {
-      onRemovePost?.(postIndex);
-    }
+    removeFromFeed();
     onClose(true);
-  }, [logEvent, postLogEvent, post, logOpts, postIndex, onRemovePost, onClose]);
+  }, [logEvent, postLogEvent, post, logOpts, removeFromFeed, onClose]);
 
   const onReportSubmitted = useCallback(() => {
     logEvent(
@@ -232,9 +232,7 @@ export const useHidePost = ({
         ...logOpts,
       }),
     );
-    if (postIndex >= 0) {
-      onRemovePost?.(postIndex);
-    }
+    removeFromFeed();
     onClose(true);
     displayToast(labels.reporting.reportFeedbackText, {
       subject: ToastSubject.Feed,
@@ -244,8 +242,7 @@ export const useHidePost = ({
     postLogEvent,
     post,
     logOpts,
-    postIndex,
-    onRemovePost,
+    removeFromFeed,
     onClose,
     displayToast,
   ]);

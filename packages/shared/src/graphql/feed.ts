@@ -348,17 +348,6 @@ export const USER_POST_FRAGMENT = gql`
   }
 `;
 
-/**
- * The selection every feed card renders from. One place, so a surface that
- * lists posts outside a connection (the feed hero) gets the same payload as
- * the grid and cannot silently fall a field behind it.
- */
-const feedPostNodeSelection = (fields = '') => `
-  ...FeedPost
-  ${fields}
-  ...UserPost @include(if: $loggedIn)
-`;
-
 const getFeedPostFragment = (fields = '') => gql`
   fragment FeedPostConnection on PostConnection {
     pageInfo {
@@ -367,7 +356,9 @@ const getFeedPostFragment = (fields = '') => gql`
     }
     edges {
       node {
-        ${feedPostNodeSelection(fields)}
+        ...FeedPost
+        ${fields}
+        ...UserPost @include(if: $loggedIn)
       }
     }
   }
@@ -543,32 +534,6 @@ export const FEED_V2_EXPLAIN_QUERY = gql`
   ${POST_HIGHLIGHT_FRAGMENT}
 `;
 
-export interface FeedHeroData {
-  feedHero: {
-    posts: Post[];
-    highlights: PostHighlight[];
-  };
-}
-
-// The API's ceiling: enough headlines to fill Happening Now at Large.
-const FEED_HERO_HIGHLIGHTS = 12;
-
-export const FEED_HERO_QUERY = gql`
-  query FeedHero($loggedIn: Boolean! = false, $featured: Int, ${SUPPORTED_TYPES}) {
-    feedHero(supportedTypes: $supportedTypes, first: ${FEED_HERO_HIGHLIGHTS}, featured: $featured) {
-      posts {
-        ${feedPostNodeSelection('contentHtml')}
-      }
-      highlights {
-        ...PostHighlightCard
-      }
-    }
-  }
-  ${FEED_POST_FRAGMENT}
-  ${USER_POST_FRAGMENT}
-  ${POST_HIGHLIGHT_FRAGMENT}
-`;
-
 export const MOST_UPVOTED_FEED_QUERY = gql`
   query MostUpvotedFeed(
     $loggedIn: Boolean! = false
@@ -623,7 +588,7 @@ export const TAG_FEED_QUERY = gql`
 
 export const TAG_TOP_POSTS_QUERY = gql`
   query TagTopPosts($tag: String!, $first: Int) {
-    page: tagFeed(tag: $tag, first: $first, ranking: POPULARITY) {
+    page: tagFeed(tag: $tag, first: $first, ranking: TIME) {
       edges {
         node {
           id

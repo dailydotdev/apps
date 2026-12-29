@@ -21,7 +21,7 @@ import MainLayoutHeader from './layout/MainLayoutHeader';
 import { LazyInAppNotification } from './notifications/LazyInAppNotification';
 import { QuestUpdatesListener } from './quest/QuestUpdatesListener';
 import { useNotificationContext } from '../contexts/NotificationsContext';
-import { LogEvent, NotificationTarget, TargetType } from '../lib/log';
+import { LogEvent, NotificationTarget } from '../lib/log';
 import { LazyPromptElement } from './modals/LazyPromptElement';
 import { useNotificationParams } from '../hooks/useNotificationParams';
 import { useAuthContext } from '../contexts/AuthContext';
@@ -41,8 +41,6 @@ import { FirstCoresPopup } from './cores/FirstCoresPopup';
 import { StreakFreeFreezesUpsellPopup } from './streak/StreakFreeFreezesUpsellPopup';
 import { useFeedName } from '../hooks/feed/useFeedName';
 import { AuthTriggers } from '../lib/auth';
-import PlusMobileEntryBanner from './marketing/banners/PlusMobileEntryBanner';
-import usePlusEntry from '../hooks/usePlusEntry';
 import { SearchProvider } from '../contexts/search/SearchContext';
 import { SpotlightProvider } from './spotlight/SpotlightContext';
 import { SpotlightHost } from './spotlight/SpotlightHost';
@@ -52,9 +50,10 @@ import { isExtension } from '../lib/func';
 import { useLaptopLayout } from '../hooks/layout/useLaptopLayout';
 import { useLayoutVariantCookie } from '../hooks/layout/useLayoutVariantCookie';
 import { LayoutVariantContext } from '../contexts/LayoutVariantContext';
+import { isRouteSettled } from '../lib/routeSettled';
 import type { LayoutVariant } from '../lib/layoutVariant';
 import { LAYOUT_FRAME_CLASS } from '../lib/layoutVariant';
-import { SignInStrip } from './auth/SignInStrip';
+import { SignInStrip, SignInStripPlaceholder } from './auth/SignInStrip';
 import { useRecordRecentPages } from '../hooks/useRecentPages';
 import { isSidebarSettingsPath } from './sidebar/sidebarCategory';
 import { Sidebar } from './sidebar/Sidebar';
@@ -138,7 +137,6 @@ function MainLayoutComponent({
   const { isCustomFeed } = useFeedName({
     feedName: currentFeedName,
   });
-  const { plusEntryAnnouncementBar } = usePlusEntry();
   const { isNotificationsReady, unreadCount } = useNotificationContext();
   const isLaptopLayout = useLaptopLayout();
   const { rest: shellBlockRest } = useShellBlockPlan();
@@ -188,7 +186,8 @@ function MainLayoutComponent({
   // A still-valid cached session paints the page before boot; the onboarding
   // and login decisions below still wait for boot.
   const isPaintReady =
-    (growthbook?.ready && router?.isReady && isAuthReadyOrCached) || isTesting;
+    (growthbook?.ready && isRouteSettled(router) && isAuthReadyOrCached) ||
+    isTesting;
 
   // Everything that isn't feed-shaped (post, tag, source, profile) prerenders
   // real data through `getStaticProps`, but `isPaintReady` can never be true on
@@ -208,6 +207,9 @@ function MainLayoutComponent({
   const sidebarOwnsHeader = isLaptopLayout && showSidebar;
   const showSignInStrip =
     sidebarOwnsHeader && !isExtension && isAuthReady && !isLoggedIn;
+  const isHoldingSignInStrip =
+    sidebarOwnsHeader && !isExtension && !isAuthReady && !isLoggedIn;
+  const hasSignInStripSpace = showSignInStrip || isHoldingSignInStrip;
 
   const { setSlot: setTopHeroSlot } = useTopHeroSlot();
 
@@ -222,14 +224,14 @@ function MainLayoutComponent({
     stickyHeaderOffset = 'laptop:[--sticky-header-offset:6rem]';
   }
   let frameStickyHeaderOffset: string | undefined;
-  if (showSignInStrip) {
+  if (hasSignInStripSpace) {
     frameStickyHeaderOffset = isBannerAvailable
       ? 'laptop:[--sticky-header-offset:6rem]'
       : 'laptop:[--sticky-header-offset:4rem]';
   }
   let frameMinHeight: string | undefined;
   if (!topBanner) {
-    if (showSignInStrip) {
+    if (hasSignInStripSpace) {
       frameMinHeight = isBannerAvailable
         ? 'laptop:peer-empty/top-hero:min-h-[calc(100vh-8.25rem)] laptop:peer-empty/top-hero:has-[.feed-dock]:min-h-[calc(100vh-7.5rem)]'
         : 'laptop:peer-empty/top-hero:min-h-[calc(100vh-6.25rem)] laptop:peer-empty/top-hero:has-[.feed-dock]:min-h-[calc(100vh-5.5rem)]';
@@ -349,14 +351,6 @@ function MainLayoutComponent({
       <StreakMilestonePopup />
       <FirstCoresPopup />
       <StreakFreeFreezesUpsellPopup />
-      {plusEntryAnnouncementBar && (
-        <PlusMobileEntryBanner
-          className="relative"
-          {...plusEntryAnnouncementBar}
-          targetType={TargetType.PlusEntryAnnouncementBar}
-        />
-      )}
-
       {!sidebarOwnsHeader && (
         <MainLayoutHeader
           hasBanner={isBannerAvailable}
@@ -442,6 +436,7 @@ function MainLayoutComponent({
             )}
           >
             {showSignInStrip && <SignInStrip />}
+            {isHoldingSignInStrip && <SignInStripPlaceholder />}
             {sidebarOwnsHeader && topBanner}
             <div
               ref={sidebarOwnsHeader ? setTopHeroSlot : undefined}

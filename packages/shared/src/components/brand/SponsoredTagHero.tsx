@@ -75,7 +75,7 @@ export const SponsoredTagHero = ({
         }}
       />
       <div
-        className="opacity-30 pointer-events-none absolute left-1/2 top-1/2 size-20 -translate-x-1/2 -translate-y-1/2 rounded-full blur-2xl"
+        className="pointer-events-none absolute left-1/2 top-1/2 size-20 -translate-x-1/2 -translate-y-1/2 rounded-full blur-2xl"
         style={{
           background: secondary,
           animation: 'heroPulse 4s ease-in-out infinite',
@@ -89,7 +89,7 @@ export const SponsoredTagHero = ({
           {sponsorInfo.brandLogo && (
             <div className="relative flex-shrink-0">
               <div
-                className="opacity-70 absolute inset-0 rounded-full blur-md"
+                className="absolute inset-0 rounded-full blur-md"
                 style={{ background: 'white' }}
               />
               <img
@@ -122,7 +122,7 @@ export const SponsoredTagHero = ({
             href={ctaUrl}
             target="_blank"
             rel={anchorSponsoredRel}
-            className="hover:bg-white/90 w-full !bg-white text-raw-pepper-90 laptop:w-auto laptop:flex-shrink-0 laptop:self-center"
+            className="w-full !bg-white text-raw-pepper-90 laptop:w-auto laptop:flex-shrink-0 laptop:self-center"
           >
             {ctaText}
             <OpenLinkIcon className="ml-2" />

@@ -53,7 +53,10 @@ const Race = ({ title, entries, viewerId }: RaceProps): ReactElement => {
                 userId={entry.user.id}
                 tooltip={{ placement: 'bottom' }}
               >
-                <a href={`/${entry.user.username}`} className="shrink-0">
+                <a
+                  href={`/${entry.user.username || entry.user.id}`}
+                  className="shrink-0"
+                >
                   <ProfilePicture
                     user={entry.user}
                     size={ProfileImageSize.Small}
@@ -66,7 +69,7 @@ const Race = ({ title, entries, viewerId }: RaceProps): ReactElement => {
                   <Typography
                     type={TypographyType.Subhead}
                     bold={isViewer}
-                    className="truncate"
+                    className="shrink truncate"
                   >
                     {isViewer ? 'You' : entry.user.name}
                   </Typography>

@@ -6,7 +6,6 @@ import PostEngagements from './PostEngagements';
 import type { BasePostContentProps } from './common';
 import { PostHeaderActions } from './PostHeaderActions';
 import { ButtonSize } from '../buttons/common';
-import { PostSignupWidget } from './PostSignupWidget';
 import {
   useMobileAppHeader,
   useMobileAppHeaderIconOnlyRead,
@@ -82,7 +81,6 @@ export function BasePostContent({
         </GoBackHeaderMobile>
       )}
       {children}
-      {!!post?.id && <PostSignupWidget post={post} inline className="my-6" />}
       {!!engagementProps && (
         <PostEngagements
           post={post}
@@ -90,7 +88,6 @@ export function BasePostContent({
           logOrigin={origin}
           shouldOnboardAuthor={shouldOnboardAuthor}
           actionsClassName={hasCapsule ? 'hidden tablet:flex' : undefined}
-          isPostPage={isPostPage}
         />
       )}
     </BoostOriginContextProvider>

@@ -1,5 +1,4 @@
 import { gql } from 'graphql-request';
-import { gqlBatchRequest } from './batch';
 import { gqlClient } from './common';
 import type { LoggedUser } from '../lib/user';
 import { generateQueryKey, RequestKey, StaleTime } from '../lib/query';
@@ -457,7 +456,7 @@ export const squadIntelHighlightsQueryOptions = ({
     'highlights',
   ),
   queryFn: async (): Promise<SquadIntelHighlights | null> => {
-    const res = await gqlBatchRequest<{
+    const res = await gqlClient.request<{
       squadIntel: {
         weekStart: string;
         weekEnd: string;
@@ -593,7 +592,7 @@ export const developerTrendsQueryOptions = ({
 }) => ({
   queryKey: generateQueryKey(RequestKey.SquadIntel, user, 'trends'),
   queryFn: async (): Promise<DeveloperTrends | null> => {
-    const res = await gqlBatchRequest<{
+    const res = await gqlClient.request<{
       developerTrends: DeveloperTrends | null;
     }>(DEVELOPER_TRENDS_QUERY);
 

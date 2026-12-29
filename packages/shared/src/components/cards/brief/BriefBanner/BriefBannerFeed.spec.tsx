@@ -107,6 +107,8 @@ describe('BriefBannerFeed', () => {
       completeAction,
       checkHasCompleted,
       isActionsFetched: true,
+      isActionsError: false,
+      refetchActions: jest.fn(),
       actions: [],
     });
 

@@ -6,7 +6,7 @@ import { ReadArticleButton } from '../ReadArticleButton';
 import { getGroupedHoverContainer } from '../common';
 import { useBookmarkProvider, useFeedPreviewMode } from '../../../../hooks';
 import type { Post } from '../../../../graphql/posts';
-import { PostType } from '../../../../graphql/posts';
+import { getReadPostButtonText, PostType } from '../../../../graphql/posts';
 import { ButtonVariant } from '../../../buttons/common';
 import type { PostMetadataProps } from './PostMetadata';
 import PostMetadata from './PostMetadata';
@@ -119,6 +119,9 @@ export const PostCardHeader = ({
                 (primaryAction ?? (
                   <ReadArticleButton
                     content={readText}
+                    aria-label={
+                      readText ? undefined : getReadPostButtonText(post)
+                    }
                     className={classNames(readText && 'mr-2')}
                     variant={ButtonVariant.Tertiary}
                     icon={readButtonIcon ?? <OpenLinkIcon />}

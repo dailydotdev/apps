@@ -166,6 +166,7 @@ export default function PostItemCard({
                     size={ButtonSize.Small}
                     variant={ButtonVariant.Tertiary}
                     color={ButtonColor.Avocado}
+                    aria-label="Upvote"
                     className={showVoteActions ? 'flex' : 'hidden laptop:flex'}
                     pressed={post?.userState?.vote === UserVote.Up}
                     onClick={(e: React.MouseEvent) => {
@@ -183,6 +184,7 @@ export default function PostItemCard({
                     size={ButtonSize.Small}
                     variant={ButtonVariant.Tertiary}
                     color={ButtonColor.Ketchup}
+                    aria-label="Downvote"
                     className={showVoteActions ? 'flex' : 'hidden laptop:flex'}
                     pressed={post?.userState?.vote === UserVote.Down}
                     onClick={(e: React.MouseEvent) => {
@@ -207,6 +209,7 @@ export default function PostItemCard({
                   variant={ButtonVariant.Tertiary}
                   className="hidden laptop:flex"
                   icon={<XIcon />}
+                  aria-label="Hide"
                   onClick={onHideClick}
                 />
               )}

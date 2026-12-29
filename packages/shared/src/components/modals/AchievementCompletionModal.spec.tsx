@@ -82,12 +82,7 @@ beforeEach(() => {
   jest.mocked(copyShareImage).mockResolvedValue(true);
   jest.mocked(useTrackedAchievement).mockReturnValue({
     trackedAchievement: null,
-    isPending: false,
-    isError: false,
     trackAchievement: jest.fn().mockResolvedValue(undefined),
-    untrackAchievement: jest.fn().mockResolvedValue(undefined),
-    isTrackPending: false,
-    isUntrackPending: false,
   });
 });
 

@@ -1,5 +1,5 @@
-import type { ReactElement, ReactNode } from 'react';
-import React from 'react';
+import type { ReactElement } from 'react';
+import React, { useEffect } from 'react';
 import classNames from 'classnames';
 import { useQuery } from '@tanstack/react-query';
 import { useAuthContext } from '../../../contexts/AuthContext';
@@ -21,12 +21,9 @@ import {
   ButtonSize,
   ButtonVariant,
 } from '../../../components/buttons/Button';
-import {
-  dmConversationPeersQueryOptions,
-  dmConversationsQueryOptions,
-} from '../queries';
+import { dmConversationsQueryOptions } from '../queries';
+import { saveInbox } from '../savedScreen';
 import type { DmConversation } from '../types';
-import type { DirectMessageConversation } from '../graphql';
 import { getMessagePreview } from '../media';
 import { DmOrigin, getMessagesUrl } from '../urls';
 import { getGroupSender } from '../support';
@@ -49,6 +46,13 @@ const ConversationRow = ({
     (groupSender &&
       `${'username' in groupSender ? groupSender.name.split(' ')[0] : groupSender.name}: `) ||
     undefined;
+  const hasUnloadedMessages = peer.group
+    ? !lastMessage.body && !!peer.group.lastMessageAt
+    : !lastMessage.createdAt;
+  const subtitle =
+    (hasUnloadedMessages && 'Open to see messages') ||
+    (peer.group && !lastMessage.body && 'No messages yet') ||
+    `${senderLabel ?? ''}${getMessagePreview(lastMessage.body)}`;
 
   return (
     <Link href={getMessagesUrl(peer.id, { origin: DmOrigin.Inbox })} passHref>
@@ -74,84 +78,22 @@ const ConversationRow = ({
             >
               {peer.group ? `${peer.name} support` : peer.name}
             </Typography>
-            <Typography
-              tag={TypographyTag.Time}
-              type={TypographyType.Caption1}
-              color={TypographyColor.Tertiary}
-              className="shrink-0"
-              dateTime={lastMessage.createdAt}
-            >
-              {publishTimeRelativeShort(lastMessage.createdAt)}
-            </Typography>
-          </div>
-          <div className="flex items-center gap-2">
-            {isPreviewLoading ? (
-              <div className="h-3 w-2/3 animate-pulse rounded-6 bg-surface-float" />
-            ) : (
+            {!!lastMessage.createdAt && (
               <Typography
-                type={TypographyType.Footnote}
-                color={
-                  isUnread ? TypographyColor.Primary : TypographyColor.Tertiary
-                }
-                truncate
-                className="flex-1"
+                tag={TypographyTag.Time}
+                type={TypographyType.Caption1}
+                color={TypographyColor.Tertiary}
+                className="shrink-0"
+                dateTime={lastMessage.createdAt}
               >
-                {peer.group && !lastMessage.body
-                  ? (peer.group.lastMessageAt && 'Open to see messages') ||
-                    'No messages yet'
-                  : `${senderLabel ?? ''}${getMessagePreview(lastMessage.body)}`}
+                {publishTimeRelativeShort(lastMessage.createdAt)}
               </Typography>
             )}
-            {isUnread && (
-              <span
-                aria-label={`${unreadCount} unread`}
-                className="size-2 shrink-0 rounded-full bg-accent-cabbage-default"
-              />
-            )}
           </div>
-        </FlexCol>
-      </a>
-    </Link>
-  );
-};
-
-// A row from the API alone: the person and the unread dot are known before
-// the last message, so the conversation can be opened right away. Without a
-// subtitle the last message is still loading.
-export const PendingConversationRow = ({
-  conversation: { peer, unreadCount },
-  isActive = false,
-  origin = DmOrigin.Inbox,
-  subtitle,
-}: {
-  conversation: DirectMessageConversation;
-  isActive?: boolean;
-  origin?: DmOrigin;
-  subtitle?: ReactNode;
-}): ReactElement => {
-  const isUnread = unreadCount > 0 && !isActive;
-
-  return (
-    <Link href={getMessagesUrl(peer.id, { origin })} passHref>
-      <a
-        aria-current={isActive ? 'page' : undefined}
-        aria-busy={!subtitle}
-        className={classNames(
-          'flex items-center gap-3 rounded-12 px-3 py-2.5 transition-colors hover:bg-surface-hover',
-          isActive && 'bg-surface-float',
-        )}
-      >
-        <ProfilePicture
-          user={peer}
-          size={ProfileImageSize.Large}
-          nativeLazyLoading
-        />
-        <FlexCol className="min-w-0 flex-1 gap-1.5">
-          <Typography type={TypographyType.Callout} bold={isUnread} truncate>
-            {peer.name}
-          </Typography>
           <div className="flex items-center gap-2">
-            {subtitle ? (
+            {isPreviewLoading && !lastMessage.body ? (
+              <div className="h-3 w-2/3 animate-pulse rounded-6 bg-surface-float" />
+            ) : (
               <Typography
                 type={TypographyType.Footnote}
                 color={
@@ -162,13 +104,11 @@ export const PendingConversationRow = ({
               >
                 {subtitle}
               </Typography>
-            ) : (
-              <div className="h-3 w-2/3 animate-pulse rounded-6 bg-surface-float" />
             )}
             {isUnread && (
               <span
                 aria-label={`${unreadCount} unread`}
-                className="ml-auto size-2 shrink-0 rounded-full bg-accent-cabbage-default"
+                className="size-2 shrink-0 rounded-full bg-accent-cabbage-default"
               />
             )}
           </div>
@@ -192,14 +132,16 @@ export const ConversationList = ({
     isError,
     refetch,
   } = useQuery(dmConversationsQueryOptions(user));
-  const peersQuery = dmConversationPeersQueryOptions(user);
-  // Only needed until the full inbox lands.
-  const { data: pendingRows } = useQuery({
-    ...peersQuery,
-    enabled: isPending && peersQuery.enabled,
-  });
+  const userId = user?.id;
 
-  if (isError) {
+  useEffect(() => {
+    if (userId && conversations) {
+      saveInbox(userId, conversations);
+    }
+  }, [userId, conversations]);
+
+  // A failed refresh keeps the rows already there.
+  if (isError && !conversations) {
     return (
       <FlexCol className="items-center gap-3 px-6 py-10 text-center">
         <Typography
@@ -216,20 +158,6 @@ export const ConversationList = ({
           Try again
         </Button>
       </FlexCol>
-    );
-  }
-
-  if (isPending && pendingRows?.length) {
-    return (
-      <nav aria-label="Conversations" className="flex flex-col gap-0.5 px-2">
-        {pendingRows.map((conversation) => (
-          <PendingConversationRow
-            key={conversation.peer.id}
-            conversation={conversation}
-            isActive={conversation.peer.id === activePeerId}
-          />
-        ))}
-      </nav>
     );
   }
 

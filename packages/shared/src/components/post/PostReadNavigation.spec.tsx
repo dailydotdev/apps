@@ -20,8 +20,8 @@ jest.mock('../../hooks/useLazyModal', () => ({
   useLazyModal: () => ({
     openModal: mockOpenModal,
     closeModal: jest.fn(),
-    modal: null,
   }),
+  useActiveModal: () => null,
   useFeedbackModal: () => ({ closeModal: jest.fn(), modal: null }),
 }));
 

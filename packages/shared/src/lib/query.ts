@@ -184,10 +184,8 @@ export enum RequestKey {
   FeedProfile = 'feed_profile',
   FeedControls = 'feed_controls',
   FeedPostExplanation = 'feed_post_explanation',
-  FeedWidgetData = 'feed_widget_data',
   Ads = 'ads',
   FeedByIds = 'feedByIds',
-  FeedHero = 'feedHero',
   SlackChannels = 'slack_channels',
   IntegrationRecentChannels = 'integration_recent_channels',
   UserIntegrations = 'user_integrations',
@@ -202,7 +200,6 @@ export enum RequestKey {
   ArchiveIndex = 'archiveIndex',
   FeaturedArchives = 'featuredArchives',
   UserCompanies = 'user_companies',
-  PostCodeSnippets = 'post_code_snippets',
   ContentPreference = 'content_preference',
   UserFollowers = 'user_followers',
   UserFollowStats = 'user_follow_stats',
@@ -220,6 +217,7 @@ export enum RequestKey {
   UserShortById = 'user_short_by_id',
   BookmarkFolders = 'bookmark_folders',
   BookmarkFacets = 'bookmark_facets',
+  BookmarksCount = 'bookmarks_count',
   FetchedOriginalTitle = 'fetched_original_title',
   GifterUser = 'gifter_user',
   PostActions = 'post_actions',
@@ -309,7 +307,6 @@ export enum RequestKey {
   BrowserExtensionInstalled = 'browser_extension_installed',
   LeaderboardPosition = 'leaderboard_position',
   ShellState = 'shell_state',
-  AchievementTracker = 'achievement_tracker',
   EngagementCreatives = 'engagement_creatives',
 }
 
@@ -418,7 +415,9 @@ export const updateCachedPage = (
   feedQueryKey: QueryKey,
   queryClient: QueryClient,
   pageIndex: number,
-  manipulate: (page: AnyFeedConnection) => AnyFeedConnection,
+  manipulateEdges: (
+    edges: AnyFeedConnection['edges'],
+  ) => AnyFeedConnection['edges'],
 ): void => {
   queryClient.setQueryData<InfiniteData<AnyFeedData>>(
     feedQueryKey,
@@ -433,13 +432,15 @@ export const updateCachedPage = (
       }
 
       const { pages } = currentData;
-      const currentPage = structuredClone(currentPageData);
-      currentPage.page = manipulate(
-        currentPage.page as AnyFeedConnection,
-      ) as typeof currentPage.page;
       const newPages = [
         ...pages.slice(0, pageIndex),
-        currentPage,
+        {
+          ...currentPageData,
+          page: {
+            ...currentPageData.page,
+            edges: manipulateEdges(currentPageData.page.edges),
+          },
+        } as AnyFeedData,
         ...pages.slice(pageIndex + 1),
       ];
       return { pages: newPages, pageParams: currentData.pageParams };
@@ -450,8 +451,8 @@ export const updateCachedPage = (
 export const updateCachedPagePost =
   (feedQueryKey: QueryKey, queryClient: QueryClient) =>
   (pageIndex: number, index: number, post: Post): void => {
-    updateCachedPage(feedQueryKey, queryClient, pageIndex, (page) => {
-      const edge = page.edges[index];
+    updateCachedPage(feedQueryKey, queryClient, pageIndex, (edges) => {
+      const edge = edges[index];
 
       if (!edge) {
         throw new Error(
@@ -459,30 +460,18 @@ export const updateCachedPagePost =
         );
       }
 
-      if (isFeedApiPostItem(edge.node)) {
-        // eslint-disable-next-line no-param-reassign
-        edge.node = {
-          ...edge.node,
-          post,
-        };
+      const node = isFeedApiPostItem(edge.node) ? { ...edge.node, post } : post;
 
-        return page;
-      }
-
-      // eslint-disable-next-line no-param-reassign
-      edge.node = post;
-      return page;
+      return edges.map((item) => (item === edge ? { ...edge, node } : item));
     });
   };
 
 export const removeCachedPagePost =
   (feedQueryKey: QueryKey, queryClient: QueryClient) =>
   (pageIndex: number, index: number): void => {
-    updateCachedPage(feedQueryKey, queryClient, pageIndex, (page) => {
-      // eslint-disable-next-line no-param-reassign
-      page.edges.splice(index, 1);
-      return page;
-    });
+    updateCachedPage(feedQueryKey, queryClient, pageIndex, (edges) =>
+      edges.filter((_, edgeIndex) => edgeIndex !== index),
+    );
   };
 
 export const updateAuthorContentPreference = ({

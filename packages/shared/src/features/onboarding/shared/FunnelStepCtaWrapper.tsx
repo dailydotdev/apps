@@ -1,5 +1,5 @@
 import type { ReactElement, ReactNode } from 'react';
-import React, { useMemo } from 'react';
+import React, { useContext, useMemo } from 'react';
 import classNames from 'classnames';
 import type { ButtonProps } from '../../../components/buttons/Button';
 import {
@@ -16,7 +16,7 @@ import {
   TypographyType,
 } from '../../../components/typography/Typography';
 import { sanitizeMessage } from '../lib/utils';
-import { FunnelStepDots, useIsOnboardingFunnel } from './FunnelStepDots';
+import { FunnelProgressContext, FunnelStepDots } from './FunnelStepDots';
 import { FunnelStepTopBar } from './FunnelStepTopBar';
 import { FunnelGlassBar, funnelGlassBarCta } from './FunnelGlassBar';
 
@@ -41,9 +41,6 @@ export type FunnelStepCtaWrapperProps = ButtonProps<'button'> &
     /** Keeps the rail on the bottom edge at every width, for steps whose
      * content is a full-height scene rather than a list. */
     isCtaPinned?: boolean;
-    /** A back arrow in the glass top bar, for steps with a screen of their
-     * own to step back from. */
-    onBack?: () => void;
   };
 
 /** 32rem = 440px of content plus the px-6 gutter on each side. */
@@ -63,13 +60,13 @@ export function FunnelStepCtaWrapper({
   docked,
   isCtaHidden,
   isCtaPinned,
-  onBack,
   ...props
 }: FunnelStepCtaWrapperProps): ReactElement {
   const { cta: skipLabel, ...skipProps } = skip ?? {};
   // Gated here rather than per caller: the glass bar brings its own logo and
   // skip, which would double the stepper Header's on the paid funnel.
-  const isOnboarding = useIsOnboardingFunnel();
+  const progress = useContext(FunnelProgressContext);
+  const isOnboarding = !!progress?.isOnboarding;
   const hasGlass = isGlass && isOnboarding;
   const note = useMemo(() => {
     if (!cta?.note) {
@@ -125,7 +122,7 @@ export function FunnelStepCtaWrapper({
 
   return (
     <div className="relative flex flex-1 flex-col gap-4">
-      <FunnelStepTopBar skip={skip} onBack={onBack} />
+      <FunnelStepTopBar skip={skip} onBack={progress?.onBack} />
       <div
         className={classNames(
           'flex-1',

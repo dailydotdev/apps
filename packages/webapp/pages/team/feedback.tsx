@@ -153,7 +153,7 @@ const TeamFeedbackUser = ({
           }}
           size={ProfileImageSize.Small}
         />
-        <div className="flex min-w-0 flex-col">
+        <div className="flex min-w-0 shrink flex-col">
           <Typography type={TypographyType.Callout} bold className="truncate">
             {item.user.name || item.user.username || item.user.id}
           </Typography>

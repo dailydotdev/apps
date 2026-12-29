@@ -205,7 +205,7 @@ export const CompareAchievementsModal = ({
                             : TypographyColor.Tertiary
                         }
                         bold
-                        className="truncate"
+                        className="shrink truncate"
                       >
                         {ua.achievement.name}
                       </Typography>

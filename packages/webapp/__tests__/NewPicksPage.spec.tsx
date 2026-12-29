@@ -2,13 +2,9 @@ import React from 'react';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { QueryClient } from '@tanstack/react-query';
 import nock from 'nock';
-import { del, get, set } from 'idb-keyval';
 import type { NextRouter } from 'next/router';
 import { useRouter } from 'next/router';
-import {
-  createReadyGrowthBook,
-  TestBootProvider,
-} from '@dailydotdev/shared/__tests__/helpers/boot';
+import { TestBootProvider } from '@dailydotdev/shared/__tests__/helpers/boot';
 import { mockGraphQL } from '@dailydotdev/shared/__tests__/helpers/graphql';
 import { waitForNock } from '@dailydotdev/shared/__tests__/helpers/utilities';
 import loggedUser from '@dailydotdev/shared/__tests__/fixture/loggedUser';
@@ -20,7 +16,6 @@ import {
 } from '@dailydotdev/shared/src/graphql/picks';
 import type { Picks } from '@dailydotdev/shared/src/graphql/picks';
 import { LogEvent, Origin } from '@dailydotdev/shared/src/lib/log';
-import { PersistentContextKeys } from '@dailydotdev/shared/src/hooks/usePersistentContext';
 import NewPicksPage from '../pages/picks/new';
 
 const mockOpenShareSheet = jest.fn();
@@ -51,7 +46,7 @@ const author = { id: 'u1', name: 'A', username: 'a', image: '', permalink: '' };
 const mockData = (
   current: Picks | null,
   suggestions: unknown[],
-  fromPicksId?: string,
+  fromPicksId: string | null = 'picks-9',
 ) => {
   mockGraphQL({
     request: { query: MY_CURRENT_PICKS_QUERY },
@@ -78,98 +73,52 @@ const mockRouterQuery = (query: Record<string, string>) =>
       }) as unknown as NextRouter,
   );
 
-const renderPage = (enabled = true, user: unknown = loggedUser) => {
-  const gb = createReadyGrowthBook();
-  gb.setFeatures({ weekly_picks_v2: { defaultValue: enabled } });
-  return render(
+const renderPage = (user: unknown = loggedUser) =>
+  render(
     <TestBootProvider
       client={
         new QueryClient({ defaultOptions: { queries: { retry: false } } })
       }
       auth={{ user: user as typeof loggedUser }}
       log={{ logEvent }}
-      gb={gb}
     >
       <NewPicksPage />
     </TestBootProvider>,
   );
-};
 
 const title = (text: string) =>
   screen
     .getAllByText(text)
     .find((el) => el.classList.contains('line-clamp-2')) as HTMLElement;
 
-beforeEach(async () => {
+beforeEach(() => {
   nock.cleanAll();
   jest.clearAllMocks();
-  // The home card enrolls readers; the flag is read here only after it has
-  await set(PersistentContextKeys.WeeklyPicksEnrolled, [loggedUser.id]);
-  jest.mocked(useRouter).mockImplementation(
-    () =>
-      ({
-        pathname: '/picks/new',
-        query: { origin: 'bookmarks' },
-        replace,
-        push: jest.fn(),
-        isReady: true,
-      }) as unknown as NextRouter,
-  );
+  mockRouterQuery({ origin: 'picks_page', from: 'picks-9' });
 });
 
-it('should redirect a logged-in user to the feed when the flag is off', async () => {
-  renderPage(false);
+it('should redirect a reader with no picks who did not come from a picks page', async () => {
+  mockRouterQuery({ origin: 'bookmarks' });
+  mockData(null, [], null);
+  renderPage();
   await waitFor(() => expect(replace).toHaveBeenCalledWith('/'));
   expect(screen.queryByText('Weekly picks')).not.toBeInTheDocument();
 });
 
-it('should redirect a reader the home card has not enrolled', async () => {
-  await del(PersistentContextKeys.WeeklyPicksEnrolled);
-  renderPage(true);
-  await waitFor(() => expect(replace).toHaveBeenCalledWith('/'));
-  expect(screen.queryByText('Weekly picks')).not.toBeInTheDocument();
-});
-
-it('should open for a reader the Friday nudge enrolled and enroll the device', async () => {
-  await del(PersistentContextKeys.WeeklyPicksEnrolled);
-  mockRouterQuery({ origin: 'notification' });
-  mockData(null, [suggestion(1)]);
-  renderPage(true);
-
-  expect(await screen.findByText('Weekly picks')).toBeInTheDocument();
-  expect(replace).not.toHaveBeenCalled();
-  await waitFor(async () =>
-    expect(await get(PersistentContextKeys.WeeklyPicksEnrolled)).toEqual([
-      loggedUser.id,
-    ]),
-  );
-});
-
-it('should redirect a reader from the nudge who is in control', async () => {
-  await del(PersistentContextKeys.WeeklyPicksEnrolled);
-  mockRouterQuery({ origin: 'notification' });
-  renderPage(false);
-  await waitFor(() => expect(replace).toHaveBeenCalledWith('/'));
-});
-
-it('should send a logged-out visitor to auth, not the feed, when the flag is off', async () => {
-  renderPage(false, null);
+it('should send a logged-out visitor to auth, not the feed', async () => {
+  renderPage(null);
   await waitFor(() => expect(replace).toHaveBeenCalled());
   expect(replace).not.toHaveBeenCalledWith('/');
   expect(replace.mock.calls[0][0]).toContain('onboarding');
 });
 
-it('should open for a viewer outside the rollout who came from a picks page', async () => {
+it('should open for a viewer who came from a picks page', async () => {
   mockRouterQuery({ origin: 'picks_page', from: 'picks-9', add: 'p2' });
-  mockData(
-    null,
-    [
-      suggestion(1),
-      { ...suggestion(2), reason: 'from_picks', upvoted: false, read: false },
-    ],
-    'picks-9',
-  );
-  renderPage(false);
+  mockData(null, [
+    suggestion(1),
+    { ...suggestion(2), reason: 'from_picks', upvoted: false, read: false },
+  ]);
+  renderPage();
   await waitForNock();
   await waitFor(() => expect(title('Post 2')).toBeTruthy());
 
@@ -187,15 +136,16 @@ it('should open for a viewer outside the rollout who came from a picks page', as
   );
 });
 
-it('should open for a user with picks this week when the flag is off', async () => {
+it('should open for a user with picks this week', async () => {
+  mockRouterQuery({ origin: 'bookmarks' });
   const current = {
     id: 'picks-1',
     weekStart: '2026-11-02',
     author,
     items: [{ position: 0, note: null, post: post(2) }],
   } as Picks;
-  mockData(current, [suggestion(1), suggestion(2)]);
-  renderPage(false);
+  mockData(current, [suggestion(1), suggestion(2)], null);
+  renderPage();
   await waitForNock();
   await waitFor(() => expect(title('Post 2')).toBeTruthy());
 
@@ -214,7 +164,7 @@ it('should render suggestions and log the start with the origin', async () => {
     expect(logEvent).toHaveBeenCalledWith(
       expect.objectContaining({
         event_name: LogEvent.StartPicks,
-        extra: JSON.stringify({ origin: Origin.Bookmarks, is_edit: false }),
+        extra: JSON.stringify({ origin: Origin.PicksPage, is_edit: false }),
       }),
     ),
   );
@@ -289,7 +239,7 @@ it('should publish and open the share sheet', async () => {
   await waitFor(() =>
     expect(mockOpenShareSheet).toHaveBeenCalledWith(
       published,
-      Origin.Bookmarks,
+      Origin.PicksPage,
     ),
   );
   await waitForNock();
@@ -301,7 +251,10 @@ it('should show a retry state instead of the empty state when suggestions fail',
     result: { data: { myCurrentPicks: null } },
   });
   nock('http://localhost:3000')
-    .post('/graphql', { query: PICKS_SUGGESTIONS_QUERY })
+    .post('/graphql', {
+      query: PICKS_SUGGESTIONS_QUERY,
+      variables: { fromPicksId: 'picks-9' },
+    })
     .reply(500, { errors: [{ message: 'boom' }] });
   renderPage();
   expect(
@@ -311,7 +264,10 @@ it('should show a retry state instead of the empty state when suggestions fail',
     screen.queryByText('Nothing to pick yet this week'),
   ).not.toBeInTheDocument();
   mockGraphQL({
-    request: { query: PICKS_SUGGESTIONS_QUERY },
+    request: {
+      query: PICKS_SUGGESTIONS_QUERY,
+      variables: { fromPicksId: 'picks-9' },
+    },
     result: { data: { picksSuggestions: [suggestion(1)] } },
   });
   fireEvent.click(screen.getByText('Retry'));
@@ -323,7 +279,10 @@ it('should not offer publishing when the current picks failed to load', async ()
     .post('/graphql', { query: MY_CURRENT_PICKS_QUERY })
     .reply(500, { errors: [{ message: 'boom' }] });
   mockGraphQL({
-    request: { query: PICKS_SUGGESTIONS_QUERY },
+    request: {
+      query: PICKS_SUGGESTIONS_QUERY,
+      variables: { fromPicksId: 'picks-9' },
+    },
     result: { data: { picksSuggestions: [suggestion(1)] } },
   });
   renderPage();
@@ -340,7 +299,7 @@ it('should fall back to the picks page when reading the saved picks fails', asyn
     () =>
       ({
         pathname: '/picks/new',
-        query: {},
+        query: { from: 'picks-9' },
         replace,
         push,
         isReady: true,

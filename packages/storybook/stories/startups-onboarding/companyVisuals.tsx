@@ -651,7 +651,7 @@ export const companyVisuals = [
   {
     id: 'brand',
     title: '8. A brand from your name',
-    note: 'A colour and monogram worked out from the name, as Arc lets people pick a gradient early. Beautiful, but a placeholder brand may feel generic to a founder who has one.',
+    note: 'A color and monogram worked out from the name, as Arc lets people pick a gradient early. Beautiful, but a placeholder brand may feel generic to a founder who has one.',
   },
   {
     id: 'real-page',

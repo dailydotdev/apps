@@ -148,7 +148,7 @@ import { ProfileSection as ProfileMenuSection } from '../ProfileMenu/ProfileSect
 import type { ProfileSectionItemProps } from '../ProfileMenu/ProfileSectionItem';
 import { ThemeSection } from '../ProfileMenu/sections/ThemeSection';
 import { LogoutReason } from '../../lib/user';
-import { useLazyModal } from '../../hooks/useLazyModal';
+import { useActiveModal, useLazyModal } from '../../hooks/useLazyModal';
 import { LazyModal } from '../modals/common/types';
 import { useCanPurchaseCores } from '../../hooks/useCoresFeature';
 import useCustomDefaultFeed from '../../hooks/feed/useCustomDefaultFeed';
@@ -822,7 +822,8 @@ export const SidebarDesktopV2 = ({
   const { logEvent } = useLogContext();
   const { isAvailable: isBannerAvailable } = useBanner();
   const { open: openSpotlight, prefetch: prefetchSpotlight } = useSpotlight();
-  const { openModal, modal } = useLazyModal();
+  const { openModal } = useLazyModal();
+  const modal = useActiveModal();
   const { isCustomDefaultFeed } = useCustomDefaultFeed();
   // The brand mark targets the "For You" feed. On extension there's no router,
   // so it always uses the explicit my-feed path — absolute, so opening it in a
@@ -1207,7 +1208,7 @@ export const SidebarDesktopV2 = ({
     // Profile panel — the avatar navigates here, so it must resolve back to
     // Profile (otherwise the optimistic pending category never clears).
     const path = activePage.split('?')[0];
-    const ownProfileBase = user?.username ? `/${user.username}` : null;
+    const ownProfileBase = user ? `/${user.username || user.id}` : null;
     if (
       isLoggedIn &&
       ownProfileBase &&
@@ -1219,7 +1220,7 @@ export const SidebarDesktopV2 = ({
       return SidebarCategory.Main;
     }
     return getSidebarCategoryForPath(activePage);
-  }, [activePage, isFeedPage, isLoggedIn, user?.username]);
+  }, [activePage, isFeedPage, isLoggedIn, user]);
 
   // Opening a single post (`/posts/[id]`) shouldn't change the sidebar context
   // — the panel behind the post page keeps whatever you came from (History,
@@ -1491,7 +1492,7 @@ export const SidebarDesktopV2 = ({
     if (!user) {
       return;
     }
-    const targetPath = `${webappUrl}${user.username}`;
+    const targetPath = `${webappUrl}${user.username || user.id}`;
     Promise.resolve(router.push(targetPath)).catch(() => undefined);
   }, [router, user]);
 

@@ -71,7 +71,7 @@ export function AddShortcutTile({
         aria-label={`Add shortcut${dropHint}`}
       >
         <PlusIcon size={IconSize.Size16} />
-        <span className="truncate typo-caption1">Add</span>
+        <span className="shrink truncate typo-caption1">Add</span>
       </button>
     );
   }

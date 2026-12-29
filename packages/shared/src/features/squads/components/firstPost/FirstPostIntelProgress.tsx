@@ -195,7 +195,7 @@ export const FirstPostIntelProgress = ({
       <div className="flex items-center gap-3" role="status">
         <WorkingDots />
         <span className="flex min-w-0 flex-1 items-baseline gap-2">
-          <strong className="truncate typo-callout">
+          <strong className="shrink truncate typo-callout">
             {current?.label ?? 'Your intel is ready'}
           </strong>
           {look && (

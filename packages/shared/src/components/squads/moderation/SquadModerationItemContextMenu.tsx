@@ -64,6 +64,7 @@ export const SquadModerationItemContextMenu = ({
           variant={ButtonVariant.Tertiary}
           className="z-1 my-0"
           icon={<MenuIcon />}
+          aria-label="Options"
           size={ButtonSize.Small}
         />
       </DropdownMenuTrigger>

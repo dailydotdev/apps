@@ -72,7 +72,7 @@ describe('HighlightCardOptions', () => {
     });
     mockUseActiveFeedContext.mockReturnValue({
       queryKey: ['feed', 'main'],
-      items: [],
+      getItems: () => [],
     });
   });
 
@@ -117,7 +117,7 @@ describe('HighlightCardOptions', () => {
   });
 
   it('should skip feed invalidation when no active feed query key is set', async () => {
-    mockUseActiveFeedContext.mockReturnValue({ items: [] });
+    mockUseActiveFeedContext.mockReturnValue({ getItems: () => [] });
 
     renderComponent();
 

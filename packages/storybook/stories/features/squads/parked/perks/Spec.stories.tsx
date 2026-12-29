@@ -161,7 +161,7 @@ const Spec = () => (
     </Decision>
     <Decision>“Members only” instead of blurred codes for visitors.</Decision>
     <Decision>
-      Each perk opens a squad sub-page like Products, not a centred page like
+      Each perk opens a squad sub-page like Products, not a centered page like
       /tools.
     </Decision>
 

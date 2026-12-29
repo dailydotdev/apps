@@ -21,7 +21,6 @@ import {
   onboardingCompletedActions,
 } from '../hooks/auth/useOnboardingActions';
 import { useConditionalFeature } from '../hooks/useConditionalFeature';
-import { useGqlBatchingFlag } from '../hooks/useGqlBatchingFlag';
 import { useRequestProtocol } from '../hooks/useRequestProtocol';
 import {
   dmRequestCountQueryKey,
@@ -31,6 +30,7 @@ import { isDmMockMode } from '../features/messages/transport';
 import { lfgWaitingCountQueryKey } from '../features/lfg/queries';
 import { useAuthContext } from './AuthContext';
 import { ShellStateContextProvider } from './ShellStateContext';
+import { ActionsProvider } from './ActionsContext';
 
 export type ShellStateProviderProps = {
   children?: ReactNode;
@@ -153,7 +153,6 @@ export const ShellStateProvider = ({
   children,
 }: ShellStateProviderProps): ReactElement => {
   const { user } = useAuthContext();
-  useGqlBatchingFlag();
   const [settledUserId, setSettledUserId] = useState<string>();
   const isSettled = !user || settledUserId === user.id;
 
@@ -162,7 +161,7 @@ export const ShellStateProvider = ({
       {!!user && (
         <ShellStateRequest key={user.id} onSettled={setSettledUserId} />
       )}
-      {children}
+      <ActionsProvider>{children}</ActionsProvider>
     </ShellStateContextProvider>
   );
 };

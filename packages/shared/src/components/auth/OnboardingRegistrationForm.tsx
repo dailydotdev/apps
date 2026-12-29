@@ -9,7 +9,7 @@ import type { AuthTriggersType } from '../../lib/auth';
 import { AuthEventNames, AuthTriggers } from '../../lib/auth';
 import type { ButtonProps } from '../buttons/Button';
 import { Button, ButtonSize, ButtonVariant } from '../buttons/Button';
-import { isIOSNative } from '../../lib/func';
+import { isAndroidNative, isIOSNative } from '../../lib/func';
 import { IconSize } from '../Icon';
 
 import { MemberAlready } from '../onboarding/MemberAlready';
@@ -95,11 +95,15 @@ export const isWebView = (): boolean => {
   return isInAppBrowser || advancedInAppDetection();
 };
 
+// Google blocks its sign-in inside in-app browsers, so those only get GitHub.
+const isGoogleBlocked = (): boolean =>
+  !isIOSNative() && !isAndroidNative() && isWebView();
+
 const getSignupProviders = (preferGithub: boolean) => {
   if (isIOSNative()) {
     return [providerMap.google, providerMap.apple];
   }
-  if (isWebView()) {
+  if (isGoogleBlocked()) {
     return [providerMap.github];
   }
   // Developer-first audiences convert better when GitHub leads the OAuth list.
@@ -201,9 +205,6 @@ export const OnboardingRegistrationForm = ({
   const emailButtonLabel = isCreateAccountCopy
     ? 'Create account'
     : 'Continue with email';
-  const emailButtonAriaLabel = isCreateAccountCopy
-    ? 'Create account'
-    : 'Signup using email';
   const onEmailClick = () => {
     trackOpenSignup();
     onContinueWithEmail?.();
@@ -237,7 +238,6 @@ export const OnboardingRegistrationForm = ({
     emailLink
   ) : (
     <Button
-      aria-label={emailButtonAriaLabel}
       className={classNames(
         getEmailButtonClass(),
         (isOnboardingTrigger || isSplitLayout) && tertiarySignupButtonClass,
@@ -347,6 +347,11 @@ export const OnboardingRegistrationForm = ({
           </li>
         ))}
       </ul>
+      {isGoogleBlocked() && (
+        <p className="text-center text-text-tertiary typo-footnote">
+          Using Google? Open this page in your browser to sign in.
+        </p>
+      )}
       {!isSinglePrimary && (
         <OrDivider
           className={{

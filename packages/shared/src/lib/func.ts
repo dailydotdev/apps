@@ -46,7 +46,6 @@ export const postWindowMessage = (
 export const checkIsExtension = (): boolean => !!process.env.TARGET_BROWSER;
 export const isExtension = !!process.env.TARGET_BROWSER;
 export const isFirefoxExtension = process.env.TARGET_BROWSER === 'firefox';
-export const isChromeExtension = process.env.TARGET_BROWSER === 'chrome';
 
 // Derives the calling platform for the `X-Daily-Client` header. The extension
 // build (new tab and companion) always reports `extension`; otherwise the
@@ -120,6 +119,15 @@ export const isIOSNative = (): boolean => {
     document.documentElement.classList.contains('ios')
   );
 };
+
+// The Android app that wraps the webapp in a web view. The one before it was
+// Chrome in disguise: it has no bridge, and boot's `isAndroidApp` covers both.
+export const isAndroidNative = (): boolean =>
+  !!(globalThis as { DailyAndroid?: unknown }).DailyAndroid;
+
+// Zoomed in, a finger pans the page, so gestures of our own have to stand down.
+export const isPageZoomed = (): boolean =>
+  (globalThis.visualViewport?.scale ?? 1) > 1.01;
 
 const metaInAppBrowserMatch = /FBAN|FBAV|FB_IAB|Instagram/i;
 

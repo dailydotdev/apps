@@ -44,8 +44,8 @@ const getMissedDateTimezoneLabel = (
 
 interface StreakResetReasonProps {
   streak?: UserStreak;
-  // the surface showing the line, logged so surfaces on screen together (the
-  // sidebar and the feed widget) can be told apart
+  // the surface showing the line, logged so surfaces on screen together can
+  // be told apart
   origin: string;
   className?: string;
 }

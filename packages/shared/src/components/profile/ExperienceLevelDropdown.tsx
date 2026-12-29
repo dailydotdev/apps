@@ -20,6 +20,7 @@ interface Props extends Pick<
 > {
   className?: ClassName;
   defaultValue?: UserExperienceLevelKey;
+  placeholder?: string;
   onChange?: (value: UserExperienceLevelKey, index: number) => void;
 }
 
@@ -29,6 +30,7 @@ const ExperienceLevelDropdown = ({
   hint = '',
   valid = true,
   defaultValue,
+  placeholder = 'Experience level',
   name,
   saveHintSpace = false,
 }: Props): ReactElement => {
@@ -80,7 +82,7 @@ const ExperienceLevelDropdown = ({
           setSelectedIndex(index);
         }}
         onOpenChange={setOpen}
-        placeholder="Experience level"
+        placeholder={placeholder}
         icon={
           <TerminalIcon aria-hidden role="presentation" className="ml-0 mr-1" />
         }

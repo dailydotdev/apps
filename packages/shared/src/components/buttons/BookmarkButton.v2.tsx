@@ -7,7 +7,7 @@ import { BookmarkIcon } from '../icons';
 import { BookmarkReminderIcon } from '../icons/Bookmark/Reminder';
 import { useLazyModal } from '../../hooks/useLazyModal';
 import { LazyModal } from '../modals/common/types';
-import { useBookmarkReminder } from '../../hooks/notifications';
+import { useRemoveBookmarkReminder } from '../../hooks/notifications/useBookmarkReminder';
 import { ButtonV2Color } from '../../styles/buttonColors';
 import type { TooltipProps } from '../tooltip/Tooltip';
 import { Tooltip } from '../tooltip/Tooltip';
@@ -51,7 +51,7 @@ export function BookmarkButton({
   const isBookmarked = pressed ?? post.bookmarked;
   const hasReminder = !!post.bookmark?.remindAt;
   const { openModal } = useLazyModal();
-  const { onRemoveReminder } = useBookmarkReminder({ post });
+  const onRemoveReminder = useRemoveBookmarkReminder({ post });
 
   const baseIcon = hasReminder ? <BookmarkReminderIcon /> : <BookmarkIcon />;
   const pressedIcon = hasReminder ? (

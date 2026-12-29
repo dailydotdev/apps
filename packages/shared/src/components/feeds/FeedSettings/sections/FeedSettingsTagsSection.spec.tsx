@@ -12,6 +12,7 @@ import { FeedSettingsEditContext } from '../FeedSettingsEditContext';
 import type { FeedSettingsEditContextValue } from '../types';
 import type { FeedSettings } from '../../../../graphql/feedSettings';
 import { GET_ONBOARDING_TAGS_QUERY } from '../../../../graphql/feedSettings';
+import { gqlClient } from '../../../../graphql/common';
 import { TAG_DIRECTORY_QUERY } from '../../../../graphql/keywords';
 import { FeedType } from '../../../../graphql/feed';
 import useTagAndSource from '../../../../hooks/useTagAndSource';
@@ -23,9 +24,6 @@ const mockUnfollow = jest.fn();
 let mockFeedSettings: FeedSettings;
 let mockHasForYouControls = false;
 
-jest.mock('../../../../graphql/batch', () => ({
-  gqlBatchRequest: (...args: unknown[]) => mockRequest(...args),
-}));
 jest.mock('../../../../hooks/useFeedSettings', () => ({
   __esModule: true,
   default: () => ({ feedSettings: mockFeedSettings }),
@@ -85,6 +83,10 @@ const renderComponent = (type = FeedType.Main) => {
 
 beforeEach(() => {
   jest.clearAllMocks();
+  jest
+    .spyOn(gqlClient, 'request')
+    .mockImplementation(((...args: unknown[]) =>
+      mockRequest(...args)) as never);
   mockHasForYouControls = false;
   mockFeedSettings = { includeTags: ['docker', 'legacy-tag'] };
   mockRequest.mockImplementation((query) => {

@@ -60,6 +60,7 @@ export function SquadAdList({
         >
           <Link href={source.permalink}>
             <CardLink
+              aria-label={source.name}
               href={source.permalink}
               onClick={() => {
                 onClickAd();

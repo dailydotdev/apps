@@ -57,7 +57,7 @@ export const Overview: Story = {
             streak progression PR (#5613), with its ember burst and the rolling
             streak count.
           </Callout>
-          <Callout title="The partner catalogue">
+          <Callout title="The partner catalog">
             Disney+, Hulu, Notion, Apple Music, Spotify, NordVPN, Uber One and
             the rest, each with its own logo, its own photography and its own
             offer sentence.
@@ -134,7 +134,7 @@ export const Overview: Story = {
 
       <Section
         title="Five rules every variant is checked against"
-        description="Where a rule and a claim-rate optimisation disagree, the rule wins. This feature is worth nothing if it costs the trust that makes people open daily.dev every morning."
+        description="Where a rule and a claim-rate optimization disagree, the rule wins. This feature is worth nothing if it costs the trust that makes people open daily.dev every morning."
       >
         <div className="grid gap-4 tablet:grid-cols-2">
           <Callout title="1. The flame is ours, the box is theirs">
@@ -257,7 +257,7 @@ export const Overview: Story = {
             </p>
             <p>
               5. Country coverage per offer, so we filter before display rather
-              than apologising after the tap.
+              than apologizing after the tap.
             </p>
           </div>
         </div>

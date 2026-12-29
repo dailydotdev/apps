@@ -32,6 +32,15 @@ describe('getTagSeoTitle', () => {
     );
   });
 
+  it('should name releases for tags searched by release', () => {
+    expect(getTagSeoTitle('python', 'Python')).toEqual(
+      'Python News: Latest Releases & Updates',
+    );
+    expect(getTagSeoTitle('flutter', 'Flutter')).toEqual(
+      'Flutter News: Latest Releases & Updates',
+    );
+  });
+
   it('should not repeat news when the tag name already contains it', () => {
     expect(getTagSeoTitle('ai-news', 'AI News')).toEqual(
       'AI News: Latest Updates & Discussions',

@@ -1,23 +1,9 @@
-import type { Ad, AdRefreshConfig } from '../../../graphql/posts';
+import type { AdRefreshConfig } from '../../../graphql/posts';
 import { isExtension, isIOSNative } from '../../../lib/func';
 import { tablet } from '../../../styles/media';
 
 export enum AdRefreshSlot {
   FeedCard = 'feed_card',
-  FeedWidget = 'feed_widget',
-}
-
-/**
- * Where a refreshed creative goes for an ad that is not one of the feed's own
- * ads, e.g. the feed widget rail's pinned slot, which has its own query.
- * `useFeedAdRefresh` takes it. Without it, the refresh writes into the feed's
- * ad list at the ad's `index`, which would swap one of the feed's ads instead.
- */
-export interface AdRotationTarget {
-  /** Shows the new creative in the slot. */
-  replace: (ad: Ad) => void;
-  /** How the refresh logs name the slot. */
-  slot?: AdRefreshSlot;
 }
 
 export enum AdRefreshPlatform {

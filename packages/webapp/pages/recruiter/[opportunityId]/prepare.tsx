@@ -89,7 +89,7 @@ function PreparePageContent(): ReactElement {
     await router.push(`${webappUrl}recruiter/${opportunityId}/questions`);
   }, [isDirty, handleSave, router, opportunityId]);
 
-  if (isLoading || !opportunity) {
+  if (isLoading || !opportunity || !liveOpportunity) {
     return (
       <div className="flex flex-1 items-center justify-center">
         <Loader />
@@ -195,7 +195,7 @@ function PreparePageContent(): ReactElement {
           <div className="flex min-w-0 flex-1 items-center gap-2">
             <HeaderLogo isRecruiter href="/recruiter" />
             <div className="mx-2 h-6 w-px bg-border-subtlest-tertiary" />
-            <div className="min-w-0">
+            <div className="min-w-0 shrink">
               <Typography
                 type={TypographyType.Callout}
                 bold

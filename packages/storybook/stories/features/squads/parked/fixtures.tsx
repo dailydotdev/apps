@@ -164,7 +164,7 @@ const perk = (
     'Open coderabbit.ai and sign in with GitHub or GitLab',
     'Billing › Redeem code, then paste it',
   ],
-  terms: ['One code per member', 'New organisations only'],
+  terms: ['One code per member', 'New organizations only'],
   claimed: 1240,
   claimedByMe: false,
   isClaimable: true,

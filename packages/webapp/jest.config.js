@@ -18,7 +18,7 @@ module.exports = {
   ],
   transform,
   transformIgnorePatterns: [
-    '/node_modules/(?!.*(@dailydotdev|@tiptap|prosemirror-))',
+    '/node_modules/(?!.*(@dailydotdev|@tiptap|prosemirror-|uuid/))',
   ],
   moduleFileExtensions: ['ts', 'tsx', 'js', 'jsx', 'json', 'node'],
   moduleNameMapper: {

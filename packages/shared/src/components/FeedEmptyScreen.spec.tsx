@@ -31,9 +31,7 @@ describe('FeedEmptyScreen', () => {
       </AuthContextProvider>,
     );
 
-    expect(
-      screen.getByText('Your feed filters are too specific.'),
-    ).toBeInTheDocument();
+    expect(screen.getByText("Let's fill up your feed")).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Feed filters' })).toHaveAttribute(
       'href',
       'https://daily.dev/feeds/u1/edit',

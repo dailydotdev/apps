@@ -1,7 +1,6 @@
 import { gql } from 'graphql-request';
 import { gqlClient } from './common';
 import { generateQueryKey, RequestKey, StaleTime } from '../lib/query';
-import { gqlBatchRequest } from './batch';
 
 export type KeywordStatus = 'pending' | 'allow' | 'deny' | 'synonym';
 
@@ -149,7 +148,7 @@ export interface TagDirectoryData {
 
 export const tagDirectoryQueryOptions = () => ({
   queryKey: generateQueryKey(RequestKey.Tags, undefined, 'directory'),
-  queryFn: () => gqlBatchRequest<TagDirectoryData>(TAG_DIRECTORY_QUERY),
+  queryFn: () => gqlClient.request<TagDirectoryData>(TAG_DIRECTORY_QUERY),
   staleTime: StaleTime.OneHour,
 });
 

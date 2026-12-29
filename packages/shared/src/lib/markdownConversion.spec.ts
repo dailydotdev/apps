@@ -15,6 +15,46 @@ describe('markdownConversion', () => {
     expect(html).toBe('<p><s>gone</s></p>');
   });
 
+  it('should not treat intraword underscores as italic', () => {
+    expect(markdownToHtmlBasic('@nick_go_flinks well done')).toBe(
+      '<p>@nick_go_flinks well done</p>',
+    );
+    expect(markdownToHtmlBasic('rename snake_case_name')).toBe(
+      '<p>rename snake_case_name</p>',
+    );
+  });
+
+  it('should still convert underscore italic at word boundaries', () => {
+    expect(markdownToHtmlBasic('an _italic_ word, (_this_) too')).toBe(
+      '<p>an <em>italic</em> word, (<em>this</em>) too</p>',
+    );
+    expect(markdownToHtmlBasic('**_both_**')).toBe(
+      '<p><strong><em>both</em></strong></p>',
+    );
+  });
+
+  it('should not apply emphasis inside inline code', () => {
+    expect(markdownToHtmlBasic('`**kwargs and **args` and `_x_`')).toBe(
+      '<p><code>**kwargs and **args</code> and <code>_x_</code></p>',
+    );
+    expect(markdownToHtmlBasic('**use `a*b*c` here**')).toBe(
+      '<p><strong>use <code>a*b*c</code> here</strong></p>',
+    );
+  });
+
+  it('should not treat whitespace-wrapped asterisks as emphasis', () => {
+    const markdown = 'price is 5 * 2 * 3 and a ** b ** c';
+
+    expect(markdownToHtmlBasic(markdown)).toBe(`<p>${markdown}</p>`);
+    expect(htmlToMarkdownBasic(markdownToHtmlBasic(markdown))).toBe(markdown);
+  });
+
+  it('should keep mentions with underscores intact in a round-trip', () => {
+    const markdown = '@nick_go_flinks well i merge';
+
+    expect(htmlToMarkdownBasic(markdownToHtmlBasic(markdown))).toBe(markdown);
+  });
+
   it('should convert fenced code blocks to html', () => {
     const html = markdownToHtmlBasic('```js\nconst a = 1;\n```');
 
@@ -212,5 +252,27 @@ describe('markdownConversion', () => {
     );
 
     expect(markdown).toBe('![Clip](https://daily.dev/clip.mp4)');
+  });
+
+  it('should keep consecutive quoted lines in one blockquote', () => {
+    const html = markdownToHtmlBasic('> line one\n> line two');
+
+    expect(html).toBe(
+      '<blockquote><p>line one</p><p>line two</p></blockquote>',
+    );
+    expect(htmlToMarkdownBasic(html)).toBe('> line one\n>\n> line two');
+  });
+
+  it.each([
+    ['separate quotes', '> first\n\n> second'],
+    ['text around a quote', 'before\n\n> quote\n\nafter'],
+    [
+      'formatting in a quote',
+      '> **bold** [link](https://daily.dev)\n>\n> - a\n> - b',
+    ],
+    ['nested quotes', '> outer\n>\n> > inner'],
+    ['a code block with a leading >', '```\n> not a quote\n```'],
+  ])('should keep %s in markdown round-trip', (_, markdown) => {
+    expect(htmlToMarkdownBasic(markdownToHtmlBasic(markdown))).toBe(markdown);
   });
 });

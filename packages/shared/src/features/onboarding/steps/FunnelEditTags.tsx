@@ -26,7 +26,12 @@ function FunnelEditTagsComponent({
     });
   };
   const tagsCount = feedSettings?.includeTags?.length || 0;
-  const isDisabled = tagsCount < minimumRequirement;
+  const missingTags = minimumRequirement - tagsCount;
+  const isDisabled = missingTags > 0;
+  // A disabled CTA says what it is waiting for.
+  const ctaLabel = isDisabled
+    ? `Pick ${missingTags} more ${missingTags === 1 ? 'tag' : 'tags'}`
+    : cta;
 
   if (!user) {
     return null;
@@ -35,7 +40,7 @@ function FunnelEditTagsComponent({
   return (
     <FunnelStepCtaWrapper
       isGlass
-      cta={{ label: cta }}
+      cta={{ label: isOnboarding ? ctaLabel : cta }}
       // Onboarding disables the CTA below the minimum; the paid funnel hides it.
       {...(isOnboarding
         ? { disabled: isDisabled }

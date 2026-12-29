@@ -1,6 +1,6 @@
 import { useContext, useMemo } from 'react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import type { Post } from '../graphql/posts';
+import type { Post, PostUserState } from '../graphql/posts';
 import { dismissPostFeedback, UserVote } from '../graphql/posts';
 import { optimisticPostUpdateInFeed } from '../lib/feed';
 import {
@@ -28,7 +28,7 @@ export const usePostFeedback = ({
   post,
 }: UsePostFeedbackProps = {}): UsePostFeedback => {
   const client = useQueryClient();
-  const { queryKey: feedQueryKey, items } = useContext(ActiveFeedContext);
+  const { queryKey: feedQueryKey, getItems } = useContext(ActiveFeedContext);
   const { logEvent } = useLogContext();
 
   const isMyFeed = useMemo(() => {
@@ -36,7 +36,7 @@ export const usePostFeedback = ({
   }, [feedQueryKey]);
 
   const dismissFeedbackMutation = useMutation({
-    mutationFn: () => dismissPostFeedback(post.id),
+    mutationFn: () => dismissPostFeedback(post!.id),
 
     onMutate: () => {
       if (!post) {
@@ -47,7 +47,7 @@ export const usePostFeedback = ({
         event_name: LogEvent.ClickDismissFeedback,
       });
 
-      const mutationHandler = (postItem: Post) => {
+      const mutationHandler = (postItem: Post): Partial<Post> => {
         return {
           userState: {
             ...postItem.userState,
@@ -55,11 +55,12 @@ export const usePostFeedback = ({
               ...postItem.userState?.flags,
               feedbackDismiss: true,
             },
-          },
+          } as PostUserState,
         };
       };
 
       if (feedQueryKey) {
+        const items = getItems();
         const postIndex = items.findIndex(
           (item) =>
             (item.type === 'post' && item.post.id === post.id) ||
@@ -84,7 +85,7 @@ export const usePostFeedback = ({
             post.id,
             feedQueryKey,
             client,
-            mutationHandler(item.ad.data.post),
+            mutationHandler(item.ad.data!.post as Post),
           );
         }
       }

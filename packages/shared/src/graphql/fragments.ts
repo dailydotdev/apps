@@ -222,7 +222,6 @@ export const SOURCE_BASE_FRAGMENT = gql`
       products
       cta
       jobs
-      apiPosting
       showVerifiedBadge
       hideAds
     }
@@ -620,12 +619,6 @@ export const SOURCE_CATEGORY_FRAGMENT = gql`
     id
     slug
     title
-  }
-`;
-
-export const POST_CODE_SNIPPET_FRAGMENT = gql`
-  fragment PostCodeSnippet on PostCodeSnippet {
-    content
   }
 `;
 

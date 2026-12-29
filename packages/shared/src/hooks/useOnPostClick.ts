@@ -107,7 +107,7 @@ export default function useOnPostClick({
   const client = useQueryClient();
   const { logEvent } = useLogContext();
   const { checkReadingStreak } = useReadingStreak();
-  const { queryKey: feedQueryKey, items } = useContext(ActiveFeedContext);
+  const { queryKey: feedQueryKey, getItems } = useContext(ActiveFeedContext);
   const { shouldUseListFeedLayout } = useFeedLayout({
     feedRelated: false,
   });
@@ -149,6 +149,7 @@ export default function useOnPostClick({
           const mutationHandler = withPostRead;
 
           if (feedQueryKey) {
+            const items = getItems();
             const postIndex = items.findIndex(
               (item) =>
                 (item.type === 'post' && item.post.id === post.id) ||
@@ -220,7 +221,7 @@ export default function useOnPostClick({
       feedQueryKey,
       checkReadingStreak,
       shouldUseListFeedLayout,
-      items,
+      getItems,
       ranking,
       origin,
       searchLogExtra,

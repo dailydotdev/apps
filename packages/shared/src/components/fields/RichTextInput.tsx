@@ -147,6 +147,8 @@ interface RichTextInputProps {
   enabledCommand?: Partial<Record<MarkdownCommand, boolean>>;
   editCommentId?: string;
   parentCommentId?: string;
+  // The comment being replied to, so mention suggestions rank its author first
+  replyToCommentId?: string;
   mentionSuggestions?: UserShortProfile[];
   allowBlockFormatting?: boolean;
   minHeightClassName?: string;
@@ -196,6 +198,7 @@ function RichTextInput(
     enabledCommand = {},
     editCommentId,
     parentCommentId,
+    replyToCommentId,
     mentionSuggestions,
     allowBlockFormatting = true,
     minHeightClassName = 'min-h-[8rem]',
@@ -294,6 +297,7 @@ function RichTextInput(
     enabled: isMentionEnabled ?? false,
     postId,
     sourceId,
+    commentId: replyToCommentId,
     userId: user?.id,
     onOffsetUpdate: updateOffset,
     suggestions: mentionSuggestions,
@@ -346,7 +350,7 @@ function RichTextInput(
         orderedList: allowBlockFormatting ? undefined : false,
         listItem: allowBlockFormatting ? undefined : false,
         codeBlock: allowBlockFormatting ? undefined : false,
-        blockquote: false,
+        blockquote: allowBlockFormatting ? undefined : false,
         horizontalRule: false,
         link: false,
       }),
@@ -389,6 +393,7 @@ function RichTextInput(
         ...(inputId ? { id: inputId } : {}),
         role: 'textbox',
         'aria-multiline': 'true',
+        'aria-label': textareaProps.placeholder || 'Share your thoughts',
       },
       handlePaste: (_view, event) => {
         const hasFiles = (event.clipboardData?.files?.length ?? 0) > 0;
@@ -528,6 +533,23 @@ function RichTextInput(
 
   useEffect(() => {
     editorRef.current = editor;
+
+    if (!editor || editor.isDestroyed) {
+      return;
+    }
+
+    // An editor created with content hasn't run a transaction yet, so plugins
+    // like the trailing node after an image still owe the doc a change. On
+    // Android and iOS tiptap's focus command focuses the DOM synchronously, and
+    // that focus transaction applies the change before the command dispatches
+    // its own, which then throws "Applying a mismatched transaction". Settle
+    // the doc once up front so every later focus starts from a stable state.
+    const { doc } = editor.state;
+    isSyncingRef.current = true;
+    editor.view.dispatch(editor.state.tr.setMeta('addToHistory', false));
+    if (editor.state.doc === doc) {
+      isSyncingRef.current = false;
+    }
   }, [editor]);
 
   const upload = useImageUpload({

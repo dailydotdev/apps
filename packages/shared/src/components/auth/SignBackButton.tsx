@@ -24,7 +24,7 @@ export function SignBackButton({
     <button
       aria-busy={disabled}
       className={`btn-signback btn-primary ${
-        disabled ? 'opacity-60 pointer-events-none' : ''
+        disabled ? 'pointer-events-none' : ''
       }`}
       type="button"
       disabled={disabled}

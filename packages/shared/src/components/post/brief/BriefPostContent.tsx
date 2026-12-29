@@ -10,7 +10,7 @@ import {
   useConditionalFeature,
   usePersonalizedDigest,
   usePlusSubscription,
-  useToastNotification,
+  useToastSubject,
 } from '../../../hooks';
 import PostContentContainer from '../PostContentContainer';
 import { BasePostContent } from '../BasePostContent';
@@ -116,7 +116,7 @@ const BriefPostContentRaw = ({
     shouldEvaluate: isNotPlus,
   });
 
-  const { subject } = useToastNotification();
+  const subject = useToastSubject();
   const contentHtml = post.contentHtml ?? '';
   const postsCount = post.flags?.posts || 0;
   const sourcesCount = post.flags?.sources || 0;

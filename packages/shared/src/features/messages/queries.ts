@@ -9,7 +9,6 @@ import {
   getCompanySupportChat,
   getDirectMessageAccess,
   getDirectMessageConversation,
-  getDirectMessageConversations,
   getDirectMessageRequestCount,
   getDirectMessageRequests,
   getDirectMessageUnreadCount,
@@ -23,6 +22,8 @@ import type {
   DmPeer,
   DmPostPreview,
 } from './types';
+import { keepKnownMessages } from './conversations';
+import { getSavedScreen } from './savedScreen';
 import { applyEdit } from './stanzas';
 import {
   getSupportChatId,
@@ -113,22 +114,20 @@ export const dmThreadQueryKey = (user: QueryUser, peerId: string) =>
 export const dmConversationsQueryOptions = (user: QueryUser) =>
   queryOptions<DmConversation[]>({
     queryKey: dmConversationsQueryKey(user),
-    queryFn: () => getDmTransport(user!.id).listConversations(),
+    queryFn: async ({ client, queryKey }) =>
+      keepKnownMessages(
+        await getDmTransport(user!.id).listConversations(),
+        client.getQueryData<DmConversation[]>(queryKey),
+      ),
+    // The full inbox waits for the chat connection and one archive lookup per
+    // conversation, so the last visit's rows show in the meantime.
+    initialData: () => {
+      const { inbox } = getSavedScreen(user?.id);
+
+      return inbox?.length ? inbox : undefined;
+    },
+    initialDataUpdatedAt: 0,
     enabled: !!user?.id,
-  });
-
-// The inbox rows as the API knows them: who, and how many unread, but no last
-// message. They come back in one request, while the full inbox waits for the
-// chat connection and one archive lookup per conversation, so the list can
-// show these in the meantime. The mock's conversations aren't in the API.
-export const dmConversationPeersQueryKey = (user: QueryUser) =>
-  generateQueryKey(RequestKey.DirectMessages, user, 'peers');
-
-export const dmConversationPeersQueryOptions = (user: QueryUser) =>
-  queryOptions({
-    queryKey: dmConversationPeersQueryKey(user),
-    queryFn: getDirectMessageConversations,
-    enabled: !!user?.id && !isDmMockMode,
   });
 
 // Server copies win, but messages that never reached the server only exist
@@ -280,6 +279,7 @@ export const upsertConversationMessage = (
     {
       ...existing,
       lastMessage: message,
+      isPreviewLoading: false,
       unreadCount: existing.unreadCount + (isIncoming ? 1 : 0),
     },
     ...conversations.filter((conversation) => conversation !== existing),
@@ -542,15 +542,6 @@ export const markDmConversationRead = async (
   client.setQueryData<DirectMessageConversation | null>(
     rowKey,
     (conversation) => conversation && { ...conversation, unreadCount: 0 },
-  );
-  client.setQueryData<DirectMessageConversation[]>(
-    dmConversationPeersQueryKey(user),
-    (conversations) =>
-      conversations?.map((conversation) =>
-        conversation.peer.id === peerId
-          ? { ...conversation, unreadCount: 0 }
-          : conversation,
-      ),
   );
 
   await getDmTransport(user!.id).markRead(peerId);

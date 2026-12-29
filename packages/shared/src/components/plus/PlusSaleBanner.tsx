@@ -68,7 +68,7 @@ export function PlusSaleBanner({
       <DevPlusIcon
         aria-hidden
         secondary
-        className="opacity-80 absolute -bottom-12 -right-8 -z-1 hidden !size-52 rotate-12 mobileL:block"
+        className="absolute -bottom-12 -right-8 -z-1 hidden !size-52 rotate-12 mobileL:block"
         style={{ color: style.mark }}
       />
       <div

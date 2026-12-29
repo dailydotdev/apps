@@ -35,6 +35,7 @@ export const DndBanner = (): ReactElement => {
         variant={ButtonVariant.Tertiary}
         className="absolute right-2 top-2 laptop:inset-y-0 laptop:my-auto"
         icon={<XIcon />}
+        aria-label="Unpause"
         onClick={turnOff}
       />
     </div>

@@ -12,12 +12,11 @@ import {
 import { useActiveFeedNameContext } from '../../contexts';
 import useActiveNav from '../../hooks/useActiveNav';
 import { useFeeds, useViewSize, ViewSize } from '../../hooks';
-import usePersistentContext from '../../hooks/usePersistentContext';
 import {
-  algorithmsList,
   DEFAULT_ALGORITHM_INDEX,
-  DEFAULT_ALGORITHM_KEY,
-} from '../layout/common';
+  useFeedAlgorithm,
+} from '../../hooks/feed/useFeedAlgorithm';
+import { algorithmsList } from '../layout/common';
 import { useFeedName } from '../../hooks/feed/useFeedName';
 import { HomeSegments } from '../shell/HomeSegments';
 import { MobileFeedActions } from './MobileFeedActions';
@@ -39,9 +38,6 @@ import useCustomDefaultFeed from '../../hooks/feed/useCustomDefaultFeed';
 import { useSortedFeeds } from '../../hooks/feed/useSortedFeeds';
 import MyFeedHeading from '../filters/MyFeedHeading';
 import { SharedFeedPage } from '../utilities';
-import PlusMobileEntryBanner from '../marketing/banners/PlusMobileEntryBanner';
-import { TargetType } from '../../lib/log';
-import usePlusEntry from '../../hooks/usePlusEntry';
 import { withoutLayoutVariantPrefix } from '../../lib/layoutVariant';
 import { useFeedExplainMode } from '../../features/feedExplain/useFeedExplainMode';
 import {
@@ -102,12 +98,7 @@ function FeedNav({
     shouldEvaluate: isBelowLaptop && !inShellBlock,
   });
   const isFeedChipsEnabled = feedChipsVariant !== FeedChipsVariant.None;
-  const [selectedAlgo, setSelectedAlgo] = usePersistentContext(
-    DEFAULT_ALGORITHM_KEY,
-    DEFAULT_ALGORITHM_INDEX,
-    [0, 1],
-    DEFAULT_ALGORITHM_INDEX,
-  );
+  const [selectedAlgo, setSelectedAlgo] = useFeedAlgorithm();
   const forYouSort = useForYouSort();
   // Phones keep Debug in the For you sheet, opened from the lit For you tab,
   // so the row has no switch to crowd out the tabs.
@@ -120,9 +111,6 @@ function FeedNav({
   const { feeds } = useFeeds();
   const { isCustomDefaultFeed, defaultFeedId } = useCustomDefaultFeed();
   const sortedFeeds = useSortedFeeds({ edges: feeds?.edges });
-  const isForYouTab =
-    router.pathname === webappUrl || router.pathname === `${webappUrl}my-feed`;
-  const { plusEntryForYou } = usePlusEntry();
   const showFeedActions =
     isMobile &&
     ((sortingEnabled && isSortableFeed) || feedName === SharedFeedPage.Custom);
@@ -339,14 +327,6 @@ function FeedNav({
           </div>
         )}
       </div>
-      {isForYouTab && plusEntryForYou && (
-        <PlusMobileEntryBanner
-          targetType={TargetType.PlusEntryForYouTab}
-          className={inShellBlock ? undefined : '-mt-4'}
-          arrow
-          {...plusEntryForYou}
-        />
-      )}
     </div>
   );
 }

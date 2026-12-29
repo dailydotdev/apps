@@ -446,7 +446,7 @@ describe('useViewPost', () => {
       expect(logEvent).toHaveBeenCalledWith({
         event_name: LogEvent.HitStreakGoal,
         target_type: TargetType.StreakGoal,
-        target_id: 7,
+        target_id: '7',
         extra: JSON.stringify({ goal: 7 }),
       });
       expect(localStorage.getItem(getStreakGoalHitKey(user.id))).toContain(

@@ -115,7 +115,7 @@ const options: {
     group: 'Tools',
     icon: <StarIcon />,
     label: 'Plan',
-    note: 'Reads as "premium", but a star already means favourite in many products.',
+    note: 'Reads as "premium", but a star already means favorite in many products.',
   },
   {
     title: 'F. Plan, with a shield',
@@ -198,7 +198,7 @@ export const PlanNameAndIcon: StoryObj = {
       </Section>
       <Section
         title="What I checked"
-        note="Vendors' own help pages, read on 5 Nov 2026. Slack's and Figma's pages didn't state a label, so they aren't here. No source compares labels with data, so this is a judgement call."
+        note="Vendors' own help pages, read on 5 Nov 2026. Slack's and Figma's pages didn't state a label, so they aren't here. No source compares labels with data, so this is a judgment call."
       >
         <Grid>
           {sources.map(([name, body, href]) => (

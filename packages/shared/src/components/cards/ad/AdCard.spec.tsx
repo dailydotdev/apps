@@ -20,12 +20,7 @@ import { ActiveFeedContext } from '../../../contexts';
 import { businessWebsiteUrl, plusUrl } from '../../../lib/constants';
 import { anchorSponsoredRel } from '../../../lib/strings';
 import { useFeature } from '../../GrowthBookProvider';
-import {
-  AdLabelVariant,
-  featureAdLabel,
-  featureGridCardTldr,
-} from '../../../lib/featureManagement';
-import { gridCardTldrCoverClassName } from '../common/GridCardTldr';
+import { AdLabelVariant, featureAdLabel } from '../../../lib/featureManagement';
 
 jest.mock('../../GrowthBookProvider', () => ({
   ...(jest.requireActual('../../GrowthBookProvider') as Record<
@@ -62,7 +57,9 @@ const renderListComponent = (
   const client = new QueryClient();
   return render(
     <TestBootProvider client={client} {...boot}>
-      <ActiveFeedContext.Provider value={{ items: [], queryKey: ['test'] }}>
+      <ActiveFeedContext.Provider
+        value={{ getItems: () => [], queryKey: ['test'] }}
+      >
         <AdList {...defaultProps} {...props} />
       </ActiveFeedContext.Provider>
     </TestBootProvider>,
@@ -87,7 +84,9 @@ const renderGridComponent = (
 
   return render(
     <TestBootProvider client={client} {...boot}>
-      <ActiveFeedContext.Provider value={{ items: [], queryKey: ['test'] }}>
+      <ActiveFeedContext.Provider
+        value={{ getItems: () => [], queryKey: ['test'] }}
+      >
         <AdGrid {...defaultProps} {...props} />
       </ActiveFeedContext.Provider>
     </TestBootProvider>,
@@ -170,7 +169,9 @@ it('should keep the pixel cachebuster stable across re-renders', async () => {
 
   rerender(
     <TestBootProvider client={new QueryClient()}>
-      <ActiveFeedContext.Provider value={{ items: [], queryKey: ['test'] }}>
+      <ActiveFeedContext.Provider
+        value={{ getItems: () => [], queryKey: ['test'] }}
+      >
         <AdGrid {...defaultProps} ad={adWithMacroPixel} />
       </ActiveFeedContext.Provider>
     </TestBootProvider>,
@@ -228,65 +229,20 @@ it('should render advertise link on grid ad', () => {
   );
 });
 
-it('should keep the grid ad controls inline when not compact', () => {
+it('should render the grid ad controls inline', () => {
   renderGridComponent({ ad: { ...ad, callToAction: 'Try it' } });
 
-  expect(screen.getByTestId('adItem')).not.toHaveClass('group');
   expect(screen.getByRole('link', { name: 'Try it' })).toHaveAttribute(
     'href',
     ad.link,
   );
   expect(screen.getByRole('link', { name: 'Advertise here' })).toBeVisible();
   expect(screen.getByRole('link', { name: 'Remove' })).toBeVisible();
-  expect(
-    screen.queryByRole('button', { name: 'Options' }),
-  ).not.toBeInTheDocument();
 });
 
-it('should move the compact grid ad controls under a menu', () => {
-  const onLinkClick = jest.fn();
-  renderGridComponent({
-    ad: { ...ad, callToAction: 'Try it' },
-    isCompact: true,
-    onLinkClick,
-  });
-
-  expect(screen.getByTestId('adItem')).toHaveClass('group');
-  expect(
-    screen.queryByRole('link', { name: 'Advertise here' }),
-  ).not.toBeInTheDocument();
-  expect(
-    screen.queryByRole('link', { name: 'Try it' }),
-  ).not.toBeInTheDocument();
-
-  fireEvent.keyDown(screen.getByRole('button', { name: 'Options' }), {
-    key: 'Enter',
-  });
-
-  const menuLink = (name: string) =>
-    within(screen.getByRole('menu')).getByRole('link', { name });
-  expect(menuLink('Try it')).toHaveAttribute('href', ad.link);
-  expect(menuLink('Try it')).toHaveAttribute('rel', anchorSponsoredRel);
-  expect(menuLink('Advertise here')).toHaveAttribute(
-    'href',
-    businessWebsiteUrl,
-  );
-  expect(menuLink('Remove ads')).toHaveAttribute('href', plusUrl);
-
-  fireEvent.click(menuLink('Try it'));
-  expect(onLinkClick).toHaveBeenCalledWith(
-    expect.objectContaining({ callToAction: 'Try it' }),
-  );
-});
-
-it.each([
-  { layout: 'list', enabled: true },
-  { layout: 'list', enabled: false },
-  { layout: 'compact grid', enabled: true },
-  { layout: 'compact grid', enabled: false },
-])(
-  'gates click tracking for macro-bearing links in the $layout ad with lifecycle=$enabled',
-  ({ layout, enabled }) => {
+it.each([true, false])(
+  'gates click tracking for macro-bearing links in the list ad with lifecycle=%s',
+  (enabled) => {
     const boot = {
       gb: new GrowthBook({
         features: { ad_slot_lifecycle: { defaultValue: enabled } },
@@ -306,20 +262,10 @@ it.each([
         },
       },
     };
-    if (layout === 'list') {
-      renderListComponent({ ad: configured }, boot);
-      fireEvent.click(
-        within(screen.getByTestId('postItem')).getAllByRole('link')[0],
-      );
-    } else {
-      renderGridComponent({ ad: configured, isCompact: true }, boot);
-      fireEvent.keyDown(screen.getByRole('button', { name: 'Options' }), {
-        key: 'Enter',
-      });
-      fireEvent.click(
-        within(screen.getByRole('menu')).getByRole('link', { name: 'Try it' }),
-      );
-    }
+    renderListComponent({ ad: configured }, boot);
+    fireEvent.click(
+      within(screen.getByTestId('postItem')).getAllByRole('link')[0],
+    );
     expect(
       src.mock.calls.filter(([url]) => url === 'https://tracker.example/click'),
     ).toHaveLength(enabled ? 1 : 0);
@@ -427,6 +373,42 @@ describe('ad_label experiment', () => {
   });
 });
 
+describe('list header', () => {
+  const directAd = {
+    ...ad,
+    company: '',
+    source: 'Brave',
+    referralLink: 'https://example.com/referral',
+  };
+  it('should name a direct advertiser once, above the disclosure', async () => {
+    renderListComponent({ ad: directAd });
+
+    expect(await screen.findByText('Brave')).toHaveClass('font-bold');
+    const attribution = screen.getByTestId('adAttribution');
+    expect(getNormalizedText(attribution)).toBe('Promoted');
+    expect(attribution).toHaveAttribute('href', directAd.referralLink);
+  });
+
+  it('should keep crediting the network under the advertiser', async () => {
+    renderListComponent({
+      ad: { ...directAd, company: 'Acme', source: 'Carbon' },
+    });
+
+    expect(await screen.findByText('Acme')).toBeInTheDocument();
+    expect(getNormalizedText(screen.getByTestId('adAttribution'))).toBe(
+      'Promoted by Carbon',
+    );
+  });
+
+  it('should not name the advertiser on the ad_label treatments', async () => {
+    mockAdLabelVariant(AdLabelVariant.Ad);
+    renderListComponent({ ad: directAd });
+
+    expect(await screen.findByText(adLabelMatcher)).toBeInTheDocument();
+    expect(screen.queryByText('Brave')).not.toBeInTheDocument();
+  });
+});
+
 // These assert the class list, not the rendered gap: jsdom has no stylesheet to
 // compute against. They catch the class being dropped, not a parent rule
 // beating it, which is the failure Storybook's Ad Card Fixes page is the real
@@ -466,28 +448,6 @@ describe('ad card spacing and controls', () => {
     expect(remove).toHaveClass('btn-tertiary-bacon');
     expect(remove).not.toHaveClass('btn-tertiaryFloat-bacon');
   });
-});
-
-const renderGridTldrArm = (isEnabled: boolean): RenderResult => {
-  const gb = new GrowthBook();
-  gb.setFeatures({ [featureGridCardTldr.id]: { defaultValue: isEnabled } });
-  return renderGridComponent({}, { gb });
-};
-
-it('should give the grid creative the shorter TLDR cover in the grid_card_tldr arm', async () => {
-  renderGridTldrArm(true);
-
-  expect(await screen.findByAltText('Ad image')).toHaveClass(
-    gridCardTldrCoverClassName,
-  );
-});
-
-it('should keep the grid creative cover in the grid_card_tldr control', async () => {
-  renderGridTldrArm(false);
-
-  expect(await screen.findByAltText('Ad image')).not.toHaveClass(
-    gridCardTldrCoverClassName,
-  );
 });
 
 it('should link the Remove button to Plus', async () => {

@@ -2,7 +2,10 @@ import { act, renderHook } from '@testing-library/react';
 import { LogEvent, NotificationPromptSource } from '../../lib/log';
 import { SendType } from '../usePersonalizedDigest';
 import { UserPersonalizedDigestType } from '../../graphql/users';
-import { useReadingReminderHero } from './useReadingReminderHero';
+import {
+  useReadingReminderFeedHold,
+  useReadingReminderHero,
+} from './useReadingReminderHero';
 import { featureReadingReminderHeroCopy } from '../../lib/featureManagement';
 import { useConditionalFeature } from '../useConditionalFeature';
 
@@ -191,5 +194,93 @@ describe('useReadingReminderHero', () => {
     });
 
     expect(setLastSeen).toHaveBeenCalledWith('dismissed');
+  });
+});
+
+describe('useReadingReminderFeedHold', () => {
+  const mockReader = ({
+    isSettled = false,
+    lastSeen = null as string | null,
+  }) => {
+    mockUseAuthContext.mockReturnValue({
+      isLoggedIn: true,
+      isAuthReadyOrCached: true,
+      user: { createdAt: '2020-01-01T00:00:00.000Z' },
+    });
+    mockUsePersonalizedDigest.mockReturnValue({ isSettled });
+    mockPersistentContext.mockReturnValue([lastSeen, jest.fn(), true]);
+  };
+
+  beforeEach(() => {
+    jest.useFakeTimers();
+  });
+
+  afterEach(() => {
+    jest.useRealTimers();
+  });
+
+  it('should hold the feed until the reading reminder is decided', () => {
+    mockReader({});
+    const { result, rerender } = renderHook(() =>
+      useReadingReminderFeedHold(true),
+    );
+    expect(result.current).toBe(true);
+
+    mockReader({ isSettled: true });
+    rerender();
+    expect(result.current).toBe(false);
+  });
+
+  it('should stop holding the feed once the wait runs out', () => {
+    mockReader({});
+    const { result } = renderHook(() => useReadingReminderFeedHold(true));
+    expect(result.current).toBe(true);
+
+    act(() => {
+      jest.advanceTimersByTime(1000);
+    });
+    expect(result.current).toBe(false);
+  });
+
+  it('should not hold the feed for a reading reminder already dismissed', () => {
+    mockReader({ lastSeen: 'dismissed' });
+    const { result } = renderHook(() => useReadingReminderFeedHold(true));
+    expect(result.current).toBe(false);
+  });
+
+  it('should not hold the feed for a visitor, once auth is known', () => {
+    mockReader({});
+    mockUseAuthContext.mockReturnValue({
+      isLoggedIn: false,
+      isAuthReadyOrCached: false,
+    });
+    const { result, rerender } = renderHook(() =>
+      useReadingReminderFeedHold(true),
+    );
+    expect(result.current).toBe(true);
+
+    mockUseAuthContext.mockReturnValue({
+      isLoggedIn: false,
+      isAuthReadyOrCached: true,
+    });
+    rerender();
+    expect(result.current).toBe(false);
+  });
+
+  it('should decide again on the next return to the home feed', () => {
+    mockReader({});
+    const { result, rerender } = renderHook(
+      ({ enabled }) => useReadingReminderFeedHold(enabled),
+      { initialProps: { enabled: true } },
+    );
+    act(() => {
+      jest.advanceTimersByTime(1000);
+    });
+    expect(result.current).toBe(false);
+
+    rerender({ enabled: false });
+    expect(result.current).toBe(false);
+    rerender({ enabled: true });
+    expect(result.current).toBe(true);
   });
 });

@@ -1,11 +1,9 @@
 import { gql } from 'graphql-request';
 import type { EmptyResponse } from './emptyResponse';
 import { gqlClient } from './common';
-import { gqlBatchRequest } from './batch';
 import type { FeedData } from './feed';
 import {
   BOOKMARKS_FEED_QUERY,
-  BookmarkSort,
   BookmarkStatus,
   baseFeedSupportedTypes,
 } from './feed';
@@ -158,7 +156,7 @@ export const bookmarkFacetsQueryOptions = ({
     reminderOnly,
   }),
   queryFn: async (): Promise<BookmarkFacets> => {
-    const { bookmarkFacets } = await gqlBatchRequest<{
+    const { bookmarkFacets } = await gqlClient.request<{
       bookmarkFacets: BookmarkFacets;
     }>(
       reminderOnly ? BOOKMARK_REMINDER_FACETS_QUERY : BOOKMARK_FACETS_QUERY,
@@ -169,6 +167,107 @@ export const bookmarkFacetsQueryOptions = ({
   },
   staleTime: StaleTime.Default,
 });
+
+export const BOOKMARKS_COUNT_QUERY = gql`
+  query BookmarksCount(
+    $listId: ID
+    $status: BookmarkStatus
+    $reminderOnly: Boolean
+    $tags: [String!]
+    $sources: [ID!]
+    $query: String
+  ) {
+    bookmarksCount(
+      listId: $listId
+      status: $status
+      reminderOnly: $reminderOnly
+      tags: $tags
+      sources: $sources
+      query: $query
+    )
+  }
+`;
+
+export interface BookmarksScope {
+  listId?: string;
+  status?: BookmarkStatus;
+  reminderOnly?: boolean;
+  tags?: string[];
+  sources?: string[];
+  // A search spans every folder on the API, like the search results do
+  query?: string;
+}
+
+// The variables for one view: filters that are off are left out, so the
+// unfiltered view keeps one cache entry and one request shape
+const getBookmarksScopeVariables = ({
+  listId,
+  status = BookmarkStatus.All,
+  reminderOnly = false,
+  tags,
+  sources,
+  query,
+}: BookmarksScope) => ({
+  listId,
+  status,
+  reminderOnly,
+  ...(tags?.length && { tags }),
+  ...(sources?.length && { sources }),
+  ...(query && { query }),
+});
+
+// The same posts the view lists, so it is what "Unbookmark all" removes
+export const bookmarksCountQueryOptions = ({
+  user,
+  ...scope
+}: BookmarksScope & { user?: Pick<LoggedUser, 'id'> }) => {
+  const variables = getBookmarksScopeVariables(scope);
+
+  return {
+    queryKey: generateQueryKey(RequestKey.BookmarksCount, user, {
+      ...variables,
+      listId: variables.listId ?? null,
+    }),
+    queryFn: async (): Promise<number> => {
+      const { bookmarksCount } = await gqlClient.request<{
+        bookmarksCount: number;
+      }>(BOOKMARKS_COUNT_QUERY, variables);
+
+      return bookmarksCount;
+    },
+    staleTime: StaleTime.Default,
+  };
+};
+
+export const REMOVE_BOOKMARKS_MUTATION = gql`
+  mutation RemoveBookmarks(
+    $listId: ID
+    $status: BookmarkStatus
+    $reminderOnly: Boolean
+    $tags: [String!]
+    $sources: [ID!]
+    $query: String
+  ) {
+    removeBookmarks(
+      listId: $listId
+      status: $status
+      reminderOnly: $reminderOnly
+      tags: $tags
+      sources: $sources
+      query: $query
+    ) {
+      _
+    }
+  }
+`;
+
+export const removeBookmarks = (
+  scope: BookmarksScope,
+): Promise<EmptyResponse> =>
+  gqlClient.request(
+    REMOVE_BOOKMARKS_MUTATION,
+    getBookmarksScopeVariables(scope),
+  );
 
 export interface BookmarkFolder {
   id: string;
@@ -226,9 +325,11 @@ export const GET_BOOKMARK_FOLDERS = gql`
 `;
 
 export const getBookmarkFolders = async (): Promise<BookmarkFolder[]> => {
-  return gqlBatchRequest<{
-    bookmarkLists: Array<BookmarkFolder>;
-  }>(GET_BOOKMARK_FOLDERS).then((data) => data.bookmarkLists);
+  return gqlClient
+    .request<{
+      bookmarkLists: Array<BookmarkFolder>;
+    }>(GET_BOOKMARK_FOLDERS)
+    .then((data) => data.bookmarkLists);
 };
 
 export const CREATE_BOOKMARK_FOLDER = gql`
@@ -294,30 +395,6 @@ export const deleteBookmarkFolder = async (
   return gqlClient.request(DELETE_BOOKMARK_FOLDER, { id });
 };
 
-export const getLatestBookmarksQueryKey = (
-  user?: Pick<LoggedUser, 'id'>,
-): ReturnType<typeof generateQueryKey> =>
-  generateQueryKey(RequestKey.Bookmarks, user, 'latest');
-
-/** The reader's latest bookmarks, newest first, as the bookmarks page lists them. */
-export const latestBookmarksQueryOptions = ({
-  user,
-  first,
-}: {
-  user?: Pick<LoggedUser, 'id'>;
-  first: number;
-}) => ({
-  queryKey: [...getLatestBookmarksQueryKey(user), first],
-  queryFn: () =>
-    gqlBatchRequest<FeedData>(BOOKMARKS_FEED_QUERY, {
-      loggedIn: true,
-      first,
-      sort: BookmarkSort.TimeDesc,
-      supportedTypes: baseFeedSupportedTypes,
-    }),
-  staleTime: StaleTime.OneMinute,
-});
-
 /** Whether the folder or view keeps any archived bookmark, out of the All list. */
 export const archivedBookmarksQueryOptions = ({
   user,
@@ -333,7 +410,7 @@ export const archivedBookmarksQueryOptions = ({
     reminderOnly,
   }),
   queryFn: () =>
-    gqlBatchRequest<FeedData>(BOOKMARKS_FEED_QUERY, {
+    gqlClient.request<FeedData>(BOOKMARKS_FEED_QUERY, {
       loggedIn: true,
       first: 1,
       ...(listId && { listId }),

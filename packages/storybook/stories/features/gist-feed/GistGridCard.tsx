@@ -18,10 +18,7 @@ import { PostCardHeader } from '@dailydotdev/shared/src/components/cards/common/
 import ActionButtons from '@dailydotdev/shared/src/components/cards/common/ActionButtons';
 import { HighlightChip } from '@dailydotdev/shared/src/components/cards/common/HighlightChip';
 import type { FeaturedWideColSpan } from '@dailydotdev/shared/src/components/cards/common/featuredWide';
-import {
-  featuredWideGridClass,
-  featuredWideTextColClass,
-} from '@dailydotdev/shared/src/components/cards/common/featuredWide';
+import { INNER_GRID_COLS } from '@dailydotdev/shared/src/components/cards/common/featuredWide';
 import { FeaturedWideCardShell } from '@dailydotdev/shared/src/components/cards/common/FeaturedWideCardShell';
 import { FeaturedWideTextContainer } from '@dailydotdev/shared/src/components/cards/common/FeaturedWideTextContainer';
 import { FeaturedWideActions } from '@dailydotdev/shared/src/components/cards/common/FeaturedWideActions';
@@ -275,18 +272,10 @@ export const GistGridCard = ({
           <div
             className={classNames(
               'absolute inset-0 grid h-full min-h-0 gap-3 overflow-hidden laptop:gap-4',
-              featuredWideGridClass({
-                hasMedia: !!target.image,
-                wideColSpan,
-              }),
+              target.image ? INNER_GRID_COLS[wideColSpan] : 'grid-cols-1',
             )}
           >
-            <div
-              className={classNames(
-                'relative flex min-h-0 min-w-0 flex-col overflow-hidden',
-                featuredWideTextColClass({ hasMedia: !!target.image }),
-              )}
-            >
+            <div className="relative flex min-h-0 min-w-0 flex-col overflow-hidden">
               <FeaturedWideTextContainer>
                 {header}
                 <h3 className="mt-2 line-clamp-3 break-words font-bold text-text-primary typo-title2">

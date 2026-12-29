@@ -47,7 +47,7 @@ const SponsorRow = ({
         Made possible by
       </span>
       {/* The gold mark is the one slot that keeps its own inks and its
-        own size: one coloured mark at full height against a silhouetted
+        own size: one colored mark at full height against a silhouetted
         wall is the whole hierarchy of the row, without a hover effect
         on top. */}
       {gold && (

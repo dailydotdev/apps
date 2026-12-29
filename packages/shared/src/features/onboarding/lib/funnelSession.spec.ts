@@ -128,4 +128,33 @@ describe('funnel session', () => {
 
     jest.restoreAllMocks();
   });
+
+  it('resumes at the step in the URL once the session expires', () => {
+    const first = start('user');
+    saveFunnelSessionStep(first.id, 'tags', now);
+
+    const next = getOrCreateFunnelSession({
+      funnel,
+      userKey: 'user',
+      urlStepId: 'reading_reminder',
+      now: now + FUNNEL_SESSION_TTL_MS,
+    });
+
+    expect(next.id).not.toBe(first.id);
+    expect(next.initialStepId).toBe('reading_reminder');
+  });
+
+  it('ignores a URL step the funnel does not have', () => {
+    const first = start('user');
+    saveFunnelSessionStep(first.id, 'tags', now);
+
+    expect(
+      getOrCreateFunnelSession({
+        funnel,
+        userKey: 'user',
+        urlStepId: 'missing',
+        now: now + 1000,
+      }).initialStepId,
+    ).toBe('tags');
+  });
 });

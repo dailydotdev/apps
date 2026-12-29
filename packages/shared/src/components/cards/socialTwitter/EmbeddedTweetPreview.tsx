@@ -22,7 +22,6 @@ interface EmbeddedTweetPreviewProps {
   className?: string;
   textClampClass: string;
   bodyClassName?: string;
-  showXLogo?: boolean;
   fillAvailableHeight?: boolean;
   showImage?: boolean;
   interactiveImage?: boolean;
@@ -34,7 +33,6 @@ export function EmbeddedTweetPreview({
   className,
   textClampClass,
   bodyClassName,
-  showXLogo = true,
   fillAvailableHeight = false,
   showImage = false,
   interactiveImage = false,
@@ -113,12 +111,10 @@ export function EmbeddedTweetPreview({
             )}
           </div>
         </div>
-        {showXLogo && (
-          <TwitterIcon
-            className="ml-auto shrink-0 text-text-tertiary"
-            size={IconSize.XSmall}
-          />
-        )}
+        <TwitterIcon
+          className="ml-auto shrink-0 text-text-tertiary"
+          size={IconSize.XSmall}
+        />
       </div>
       <div
         className={classNames(

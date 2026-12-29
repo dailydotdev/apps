@@ -164,7 +164,7 @@ export const AdProviders = ({
           }}
         >
           <SettingsContext.Provider value={settings as never}>
-            <ActiveFeedContext.Provider value={{ items: [], queryKey: ['sb'] }}>
+            <ActiveFeedContext.Provider value={{ getItems: () => [], queryKey: ['sb'] }}>
               {children}
             </ActiveFeedContext.Provider>
           </SettingsContext.Provider>

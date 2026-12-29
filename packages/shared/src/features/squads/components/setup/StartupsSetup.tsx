@@ -550,7 +550,7 @@ export const StartupsSetup = ({
     isTeam && {
       id: 'seats',
       title: 'Give your team seats',
-      description: `${SQUAD_PLAN_SEATS[plan]} seats, each can post and boost through the API.`,
+      description: `${SQUAD_PLAN_SEATS[plan]} seats, each can read the weekly intel and spend the boost credits.`,
       isDone: done.seats,
       href: manageUrl(SquadManageSection.Plan),
       cta: 'Give seats',

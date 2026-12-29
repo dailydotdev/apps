@@ -33,6 +33,7 @@ export const OAUTH_SCOPES = [
   'offline_access',
   'read',
   'write',
+  'publish',
   'reading_history',
 ];
 

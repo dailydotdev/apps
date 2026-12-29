@@ -12,7 +12,6 @@ import useCustomDefaultFeed from '../../hooks/feed/useCustomDefaultFeed';
 import { useSortedFeeds } from '../../hooks/feed/useSortedFeeds';
 import { useScrollTopClassName } from '../../hooks/useScrollTopClassName';
 import { useFeatureTheme } from '../../hooks/utils/useFeatureTheme';
-import usePlusEntry from '../../hooks/usePlusEntry';
 import { FeedChipsVariant } from '../../lib/featureManagement';
 import { SharedFeedPage } from '../utilities';
 import FeedNav from './FeedNav';
@@ -71,11 +70,6 @@ jest.mock('../../hooks/useScrollTopClassName', () => ({
 
 jest.mock('../../hooks/utils/useFeatureTheme', () => ({
   useFeatureTheme: jest.fn(),
-}));
-
-jest.mock('../../hooks/usePlusEntry', () => ({
-  __esModule: true,
-  default: jest.fn(),
 }));
 
 jest.mock('../../features/feedExplain/useFeedExplainMode', () => ({
@@ -139,11 +133,6 @@ jest.mock('../notifications/NotificationsBell', () => ({
   default: () => <div data-testid="notifications-bell" />,
 }));
 
-jest.mock('../marketing/banners/PlusMobileEntryBanner', () => ({
-  __esModule: true,
-  default: () => <div data-testid="plus-mobile-entry-banner" />,
-}));
-
 jest.mock('../../lib/constants', () => ({
   webappUrl: '/',
 }));
@@ -161,7 +150,6 @@ const mockUseCustomDefaultFeed = useCustomDefaultFeed as jest.Mock;
 const mockUseSortedFeeds = useSortedFeeds as jest.Mock;
 const mockUseScrollTopClassName = useScrollTopClassName as jest.Mock;
 const mockUseFeatureTheme = useFeatureTheme as jest.Mock;
-const mockUsePlusEntry = usePlusEntry as jest.Mock;
 
 const createFeedEdges = () => [
   {
@@ -228,7 +216,6 @@ describe('FeedNav', () => {
     });
     mockUseScrollTopClassName.mockReturnValue('');
     mockUseFeatureTheme.mockReturnValue(null);
-    mockUsePlusEntry.mockReturnValue({ plusEntryForYou: null });
     mockViewport({ isMobile: true, isBelowLaptop: true });
   });
 
@@ -306,7 +293,7 @@ describe('FeedNav', () => {
     render(<FeedNav canShowSignInStrip />);
 
     expect(screen.getByTestId('sign-in-strip')).toBeInTheDocument();
-    expect(screen.queryByRole('list')).not.toBeInTheDocument();
+    expect(screen.queryByRole('tablist')).not.toBeInTheDocument();
   });
 
   it('leaves the strip out where the layout carries no sidebar or has a back bar', () => {
@@ -366,7 +353,7 @@ describe('FeedNav', () => {
 
     render(<FeedNav />);
 
-    const tabList = screen.getByRole('list');
+    const tabList = screen.getByRole('tablist');
     const legacyHeader = tabList.parentElement;
     const feedSettingsButton = screen.getByRole('button', {
       name: 'Feed settings',
@@ -382,7 +369,7 @@ describe('FeedNav', () => {
       'px-2',
       'pr-28',
     );
-    expect(screen.getByRole('menuitem', { name: 'Leaderboard' })).toHaveClass(
+    expect(screen.getByRole('tab', { name: 'Leaderboard' })).toHaveClass(
       'tablet:last-of-type:mr-12',
     );
     expect(stickyActions).toHaveClass(

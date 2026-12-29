@@ -77,17 +77,14 @@ const options: AutoPostingOption[] = [
 ];
 
 /**
- * Whether the squad's plan includes an auto-posting method, mirroring the API:
- * posting through the API needs `apiPosting`, on every daily.dev for Startups
- * plan and Enterprise; RSS, YouTube and web page feeds are Enterprise only.
+ * Whether the squad's plan includes an auto-posting method: posting through
+ * the API is free; RSS, YouTube and web page feeds are Enterprise only.
  */
 export const isAutoPostingIncluded = (
   squad: Pick<Squad, 'features'>,
   method: AutoPostingMethod,
 ): boolean =>
-  method === AutoPostingMethod.Api
-    ? hasSquadFeature(squad, 'apiPosting')
-    : hasSquadFeature(squad, 'verified');
+  method === AutoPostingMethod.Api || hasSquadFeature(squad, 'verified');
 
 const linkClassName =
   'text-text-tertiary typo-footnote hover:text-text-primary';
@@ -144,7 +141,6 @@ export const SquadManageAutoPosting = (): ReactElement => {
   const { squad } = useSquadPageContext();
   const groups = useSquadManageGroups();
   const sourceId = getSquadId(squad);
-  const hasSeat = !!squad.currentMember?.seat;
   const logStartups = useLogStartups();
   const log = (targetId: string) =>
     logStartups(LogEvent.Click, targetId, {
@@ -182,11 +178,6 @@ export const SquadManageAutoPosting = (): ReactElement => {
     if (method === AutoPostingMethod.Api) {
       return (
         <>
-          {!hasSeat && (
-            <p className="w-full text-pretty rounded-12 bg-surface-float p-3 text-text-tertiary typo-footnote">
-              Only paid seats can post through the API.
-            </p>
-          )}
           <Button
             tag="a"
             href={`${webappUrl}settings/api`}

@@ -11,6 +11,8 @@ export interface LogEvent extends Record<string, unknown> {
   event_timestamp?: Date;
   event_duration?: number;
   event_name: string;
+  target_id?: string;
+  target_type?: string;
   extra?: string;
   device_id?: string;
   cookies?: string;

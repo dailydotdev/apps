@@ -7,6 +7,7 @@ import type { PublicProfile, UserShortProfile } from '../lib/user';
 // eslint-disable-next-line no-restricted-imports
 import { graphqlUrl } from '../lib/config';
 import { createPersistedFetch } from './persistedQueries';
+import { withEarlyFeed } from '../lib/earlyFeed';
 import type { UserTransactionStatus } from './njord';
 // GraphQL Relay pagination types
 
@@ -248,7 +249,7 @@ const fetchAtLoad = globalThis.fetch;
 
 export const gqlClient = new GraphQLClient(graphqlUrl, {
   credentials: 'include',
-  fetch: createPersistedFetch(() => fetchAtLoad),
+  fetch: createPersistedFetch(() => withEarlyFeed(fetchAtLoad)),
 });
 
 const withoutRequestKey = (

@@ -1,3 +1,8 @@
+import type {
+  NativeAuthHandoff,
+  NativeAuthResponse,
+  NativeAuthToken,
+} from './auth';
 import { apiUrl } from './config';
 import { gqlClient } from '../graphql/common';
 import { SET_PASSWORD_MUTATION } from '../graphql/users';
@@ -298,6 +303,49 @@ export const betterAuthSignInWithIdToken = async ({
   );
 };
 
+export type AppHandoff = { code: string } | { error: 'signed-out' | 'failed' };
+
+export const createAppHandoff = async (
+  codeChallenge: string,
+): Promise<AppHandoff> => {
+  const { code, error } = await betterAuthPost<{ code?: string }>(
+    'app-handoff/create',
+    { codeChallenge },
+    'Failed to create a sign-in code',
+  );
+
+  // On an error `code` is the error's own.
+  if (error || !code) {
+    return { error: code === 'UNAUTHORIZED' ? 'signed-out' : 'failed' };
+  }
+  return { code };
+};
+
+export const exchangeAppHandoff = async ({
+  code,
+  verifier,
+}: NativeAuthHandoff['handoff']): Promise<BetterAuthResponse> =>
+  betterAuthPost(
+    'app-handoff/exchange',
+    { code, codeVerifier: verifier },
+    'Native sign in failed',
+  );
+
+/** Finishes what `requestNativeAuth` started, whichever way the app took. */
+export const betterAuthSignInNatively = (
+  provider: string,
+  res: NativeAuthResponse,
+  additionalData?: SocialAdditionalData,
+): Promise<BetterAuthResponse> =>
+  'handoff' in res
+    ? exchangeAppHandoff(res.handoff)
+    : betterAuthSignInWithIdToken({
+        provider: provider.toLowerCase(),
+        token: res.token,
+        nonce: res.nonce,
+        additionalData,
+      });
+
 export const betterAuthOneTapCallback = async ({
   idToken,
   timezone,
@@ -325,6 +373,17 @@ export const getBetterAuthLinkSocialUrl = (
 ): Promise<string | undefined> =>
   getBetterAuthSocialRedirect('link-social', provider, callbackURL).then(
     ({ url }) => url,
+  );
+
+export const betterAuthLinkIdToken = async ({
+  provider,
+  token,
+  nonce,
+}: NativeAuthToken): Promise<BetterAuthResponse> =>
+  betterAuthPost(
+    'link-social',
+    { provider, idToken: { token, nonce } },
+    'Failed to connect the account',
   );
 
 export const getBetterAuthProviders = async (): Promise<{
@@ -468,7 +527,7 @@ export const betterAuthForgetPassword = async (
 export const betterAuthResetPassword = async (
   newPassword: string,
   token: string,
-): Promise<{ status?: boolean; error?: string }> => {
+): Promise<{ status?: boolean; error?: string; code?: string }> => {
   return betterAuthPost(
     'reset-password',
     { newPassword, token },

@@ -41,14 +41,15 @@ export const SquadPostListItem = ({
             className={{
               name: 'text-text-primary typo-callout',
               handle: 'text-text-quaternary typo-callout',
-              details: 'flex-1 pr-8',
+              details: 'min-w-0 flex-1',
             }}
+            compact
             author={post.author}
             size={ProfileImageSize.Large}
             date={post.createdAt}
           />
         )}
-        <p className="mr-6 mt-1 line-clamp-3 text-text-primary typo-callout">
+        <p className="mt-1 line-clamp-3 text-text-primary typo-callout">
           {post.title ?? post.sharedPost?.title}
         </p>
       </div>

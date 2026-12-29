@@ -1,11 +1,10 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import React from 'react';
-import { Case, Page } from '../hero-cover/parts';
 import { GiveAwardFlow } from './production/GiveAward';
 import { CommentWithAward, ProfileAwards } from './production/AwardPreviews';
 import { AchievementDetail } from './production/AchievementShelfCard';
 import { Shelf } from './production/Shelf';
-import { DeviceRow, State, StateGrid } from './parts';
+import { Case, DeviceRow, Page, State, StateGrid } from './parts';
 import {
   productionAwards,
   readOnGtaDayAchievement,

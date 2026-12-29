@@ -26,15 +26,6 @@ export const cvUploadBannerBg =
 export const recruiterPremiumPlanBg =
   'radial-gradient(76.99% 27.96% at 53.99% 54.97%, #BA56E1 0%, rgba(114, 41, 240, 0.08) 50%)';
 
-export const profileCompletionCardBorder =
-  '1px solid color-mix(in srgb, var(--theme-accent-cabbage-subtler), transparent 50%)';
-
-export const profileCompletionCardBg =
-  'linear-gradient(180deg, color-mix(in srgb, var(--theme-accent-cabbage-bolder), transparent 92%) 0%, color-mix(in srgb, var(--theme-accent-cabbage-bolder), transparent 96%) 100%)';
-
-export const profileCompletionButtonBg =
-  'color-mix(in srgb, var(--theme-accent-cabbage-default), transparent 20%)';
-
 // Plus sale: a dusk-to-sunset wash behind a faded Plus mark. The Plus page
 // forces dark theme, so these are tuned against a dark surface only.
 export const plusSaleBannerBg =
@@ -100,6 +91,8 @@ export const verifiedSquadCardGlow =
 // dark enough for light status text and the floating squares to read.
 export const shellCoverScrim = `linear-gradient(to bottom, color-mix(in srgb, ${colors.pepper[90]}, transparent 65%), transparent)`;
 
+export const imageCropShade = `0 0 0 100rem color-mix(in srgb, ${colors.pepper[90]}, transparent 36%)`;
+
 // Marketplace hero behind card copy: dark on the left where the words sit,
 // clear on the right so the illustration still shows.
 export const marketplaceHeroScrim = `linear-gradient(90deg, color-mix(in srgb, ${colors.pepper[90]}, transparent 15%) 0%, color-mix(in srgb, ${colors.pepper[90]}, transparent 45%) 55%, transparent 100%)`;
@@ -147,3 +140,9 @@ export const startupsLavenderBorder = `color-mix(in srgb, ${startupsLavender} 32
 export const startupsLavenderWash = `linear-gradient(100deg, color-mix(in srgb, ${startupsLavender} 20%, transparent), color-mix(in srgb, ${startupsLavender} 6%, transparent))`;
 
 export const startupsLavenderGlow = `linear-gradient(180deg, color-mix(in srgb, ${startupsLavender} 9%, transparent), transparent 160px)`;
+
+// The Agents are photographed on this cream, so the page continues it.
+export const agentstoreBg = '#FEF7F3';
+
+// A shade deeper than the page, for the small app tiles on it
+export const agentstoreTile = '#FAEDE5';

@@ -9,7 +9,6 @@ export const FEEDBACK_MODAL_KEY = ['feedbackModal'];
 type UseLazyModal<K extends keyof ModalsType, T extends LazyModalType<K>> = {
   openModal: (data: T) => void;
   closeModal: () => void;
-  modal: T;
 };
 
 let scrollPosition = 0;
@@ -20,11 +19,6 @@ export function useLazyModal<
   T extends LazyModalType<K> = LazyModalType<K>,
 >(): UseLazyModal<K, T> {
   const client = useQueryClient();
-  const { data: modal } = useQuery({
-    queryKey: MODAL_KEY,
-    queryFn: () => client.getQueryData<T>(MODAL_KEY),
-    enabled: false,
-  });
   const openModal = useCallback(
     (data: T) => {
       if (data.type === LazyModal.Feedback) {
@@ -46,14 +40,22 @@ export function useLazyModal<
     client.setQueryData(MODAL_KEY, null);
   }, [client]);
 
-  return useMemo(
-    () => ({
-      openModal,
-      closeModal,
-      modal: modal as T,
-    }),
-    [openModal, closeModal, modal],
-  );
+  return useMemo(() => ({ openModal, closeModal }), [openModal, closeModal]);
+}
+
+// Re-renders the component each time a modal opens or closes
+export function useActiveModal<
+  K extends keyof ModalsType,
+  T extends LazyModalType<K> = LazyModalType<K>,
+>(): T {
+  const client = useQueryClient();
+  const { data: modal } = useQuery({
+    queryKey: MODAL_KEY,
+    queryFn: () => client.getQueryData<T>(MODAL_KEY),
+    enabled: false,
+  });
+
+  return modal as T;
 }
 
 type UseFeedbackModal = {

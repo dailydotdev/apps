@@ -83,10 +83,16 @@ export const COMMENT_WITH_CHILDREN_FRAGMENT = gql`
 export const RECOMMEND_MENTIONS_QUERY = gql`
   query RecommendedMentions(
     $postId: String
+    $commentId: String
     $query: String
     $sourceId: String
   ) {
-    recommendedMentions(postId: $postId, query: $query, sourceId: $sourceId) {
+    recommendedMentions(
+      postId: $postId
+      commentId: $commentId
+      query: $query
+      sourceId: $sourceId
+    ) {
       ...UserShortInfo
     }
   }

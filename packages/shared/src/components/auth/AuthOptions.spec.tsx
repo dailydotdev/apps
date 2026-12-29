@@ -12,6 +12,7 @@ import { AuthDisplay } from './common';
 import { AuthTriggers } from '../../lib/auth';
 import { TestBootProvider } from '../../../__tests__/helpers/boot';
 import { SOCIAL_AUTH_POPUP_CLOSED_ERROR } from './socialAuth';
+import { getBetterAuthSocialRedirectData } from '../../lib/betterAuth';
 
 jest.mock('../../lib/betterAuth', () => ({
   ...jest.requireActual('../../lib/betterAuth'),
@@ -395,4 +396,52 @@ describe('AuthOptions social popup', () => {
     );
     expect(refetchBoot.mock.calls.length).toBeGreaterThanOrEqual(4);
   }, 15000);
+});
+
+describe('AuthOptions social redirect', () => {
+  const showPage = (persisted: boolean) =>
+    act(() => {
+      const event = new Event('pageshow');
+      Object.defineProperty(event, 'persisted', { value: persisted });
+      window.dispatchEvent(event);
+    });
+
+  it('lets the user try again after going back from the provider', async () => {
+    jest.spyOn(window, 'open').mockReturnValue(null);
+    const getRedirect = jest.mocked(getBetterAuthSocialRedirectData);
+    getRedirect.mockClear();
+    getRedirect.mockResolvedValueOnce({ url: '#provider' });
+    getRedirect.mockResolvedValueOnce({ url: '#provider-again' });
+    const onAuthStateUpdate = jest.fn();
+
+    render(
+      <TestBootProvider
+        client={new QueryClient()}
+        auth={{ isLoggedIn: false, user: undefined }}
+      >
+        <AuthOptions
+          formRef={{ current: document.createElement('form') }}
+          trigger={AuthTriggers.MainButton}
+          defaultDisplay={AuthDisplay.Default}
+          forceDefaultDisplay
+          onAuthStateUpdate={onAuthStateUpdate}
+        />
+      </TestBootProvider>,
+    );
+
+    const button = await screen.findByTestId('auth-default');
+    fireEvent.click(button);
+    await waitFor(() => expect(window.location.hash).toBe('#provider'));
+    expect(onAuthStateUpdate).toHaveBeenLastCalledWith({ isLoading: true });
+
+    // an ordinary page load is not a return from the provider
+    showPage(false);
+    fireEvent.click(button);
+    expect(getRedirect).toHaveBeenCalledTimes(1);
+
+    showPage(true);
+    expect(onAuthStateUpdate).toHaveBeenLastCalledWith({ isLoading: false });
+    fireEvent.click(button);
+    await waitFor(() => expect(window.location.hash).toBe('#provider-again'));
+  });
 });

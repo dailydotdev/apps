@@ -17,7 +17,6 @@ import {
   getAdRefreshPlatform,
   getAdRefreshStopLogExtra,
 } from '../../features/monetization/refresh/adRefresh';
-import type { AdRotationTarget } from '../../features/monetization/refresh/adRefresh';
 import type {
   AdRefreshAttempt,
   AdRefreshStop,
@@ -30,20 +29,19 @@ import { generateAdLogEventKey } from './useLogImpression';
 
 export type InViewRef = InViewHookResponse['ref'];
 
+const slot = AdRefreshSlot.FeedCard;
+
 export const useFeedAdRefresh = (
   ad: Ad,
   index: number,
   feedIndex: number,
   ref: InViewRef,
-  disabled = false,
-  target?: AdRotationTarget,
 ): { ref: InViewRef; onAdClick: () => void } => {
   const { logEvent, logEventEnd } = useLogContext();
   const { queryKey: feedQueryKey } = useContext(ActiveFeedContext);
   const queryClient = useQueryClient();
-  const { fetchAd, isAdConsentReady } = useFetchAd(!disabled);
+  const { fetchAd, isAdConsentReady } = useFetchAd();
   const { isAndroidApp } = useAuthContext();
-  const slot = target?.slot ?? AdRefreshSlot.FeedCard;
 
   const onRefresh = useCallback(
     async ({
@@ -88,12 +86,6 @@ export const useFeedAdRefresh = (
 
       carryAdRefreshSlot(ad.generationId, newAd.generationId);
       logRefresh(AdRefreshOutcome.Refreshed, newAd);
-
-      if (target) {
-        target.replace(newAd);
-        return AdRefreshOutcome.Refreshed;
-      }
-
       logEventEnd(generateAdLogEventKey(feedIndex));
 
       queryClient.setQueryData<InfiniteData<Ad, unknown>>(
@@ -122,8 +114,6 @@ export const useFeedAdRefresh = (
       logEvent,
       logEventEnd,
       queryClient,
-      slot,
-      target,
     ],
   );
 
@@ -142,13 +132,13 @@ export const useFeedAdRefresh = (
           }),
         }),
       ),
-    [ad, isAndroidApp, logEvent, slot],
+    [ad, isAndroidApp, logEvent],
   );
 
   const { ref: engineRef, onAdClick } = useAdRefresh({
     id: ad.generationId,
     refresh: ad.refresh,
-    disabled: disabled || !isAdConsentReady,
+    disabled: !isAdConsentReady,
     onRefresh,
     onStop,
   });

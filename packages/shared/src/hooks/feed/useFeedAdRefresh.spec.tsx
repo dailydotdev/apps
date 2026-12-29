@@ -15,10 +15,8 @@ import {
 import type { AdRefreshAttempt } from '../../features/monetization/refresh/useAdRefresh';
 import {
   AdRefreshOutcome,
-  AdRefreshSlot,
   getAdRefreshPolicy,
 } from '../../features/monetization/refresh/adRefresh';
-import type { AdRotationTarget } from '../../features/monetization/refresh/adRefresh';
 import { RequestKey } from '../../lib/query';
 import { generateAdLogEventKey } from './useLogImpression';
 import { useFeedAdRefresh } from './useFeedAdRefresh';
@@ -60,19 +58,20 @@ const logEventEnd = jest.fn();
 const fetchAd = jest.fn();
 let client: QueryClient;
 
-const renderFeedAdRefresh = (target?: AdRotationTarget) => {
+const renderFeedAdRefresh = () => {
   const wrapper = ({ children }: { children: ReactNode }) => (
     <QueryClientProvider client={client}>
-      <ActiveFeedContext.Provider value={{ queryKey: feedQueryKey, items: [] }}>
+      <ActiveFeedContext.Provider
+        value={{ queryKey: feedQueryKey, getItems: () => [] }}
+      >
         {children}
       </ActiveFeedContext.Provider>
     </QueryClientProvider>
   );
 
-  return renderHook(
-    () => useFeedAdRefresh(ads[1], 1, 7, jest.fn(), false, target),
-    { wrapper },
-  );
+  return renderHook(() => useFeedAdRefresh(ads[1], 1, 7, jest.fn()), {
+    wrapper,
+  });
 };
 
 const refreshWith = async (): Promise<AdRefreshOutcome> => {
@@ -126,10 +125,9 @@ beforeEach(() => {
 });
 
 describe('useFeedAdRefresh', () => {
-  it('runs the refresh engine unless the slot is disabled', () => {
+  it('runs the refresh engine once ad consent is ready', () => {
     renderFeedAdRefresh();
 
-    expect(useFetchAd).toHaveBeenCalledWith(true);
     expect(useAdRefresh).toHaveBeenLastCalledWith(
       expect.objectContaining({ disabled: false }),
     );
@@ -155,25 +153,6 @@ describe('useFeedAdRefresh', () => {
     renderFeedAdRefresh();
 
     expect(await refreshWith()).toEqual(AdRefreshOutcome.NoFill);
-    expect(getCachedAds()).toEqual(ads);
-    expect(logEventEnd).not.toHaveBeenCalled();
-  });
-
-  it('hands the replacement to its own slot, not the feed, when it has a target', async () => {
-    fetchAd.mockResolvedValue(replacement);
-    const target: AdRotationTarget = {
-      replace: jest.fn(),
-      slot: AdRefreshSlot.FeedWidget,
-    };
-    renderFeedAdRefresh(target);
-
-    expect(await refreshWith()).toEqual(AdRefreshOutcome.Refreshed);
-    expect(target.replace).toHaveBeenCalledWith(replacement);
-    expect(logEvent).toHaveBeenCalledWith(
-      expect.objectContaining({
-        extra: expect.stringContaining('"refresh_slot":"feed_widget"'),
-      }),
-    );
     expect(getCachedAds()).toEqual(ads);
     expect(logEventEnd).not.toHaveBeenCalled();
   });

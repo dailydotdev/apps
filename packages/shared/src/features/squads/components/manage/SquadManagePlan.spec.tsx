@@ -90,7 +90,7 @@ describe('SquadManagePlan', () => {
     expect(
       await screen.findByText('Free · what you have now'),
     ).toBeInTheDocument();
-    expect(screen.getByText('No API posting')).toBeInTheDocument();
+    expect(screen.getByText('No monthly boost credits')).toBeInTheDocument();
     expect(
       screen.getByRole('link', { name: 'Share your first post' }),
     ).toHaveAttribute('href', expect.stringContaining('?sid=acme'));

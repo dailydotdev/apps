@@ -3,6 +3,8 @@ import React, { createContext, useContext } from 'react';
 
 type SpriteIconProps = SVGProps<SVGSVGElement>;
 
+const spriteUrl = process.env.ICON_SPRITE_URL;
+
 let useInlineSprite = false;
 
 // For documents that can't load the sprite from its URL: the companion's
@@ -54,11 +56,10 @@ const isIconInlined = (id: string): boolean => {
 // same root `<svg>` (attributes, `icon` class, 1em size) the svgr component
 // did, so sizing, `currentcolor` and every prop work unchanged.
 export const createSpriteIcon = (
-  href: string,
+  id: string,
   svgProps: SpriteIconProps,
 ): ((props: SpriteIconProps) => ReactElement) => {
-  const fragment = href.slice(href.indexOf('#'));
-  const id = fragment.slice(1);
+  const fragment = `#${id}`;
 
   return function SpriteIcon(props: SpriteIconProps): ReactElement {
     const serverIcons = useContext(ServerIconsContext);
@@ -70,7 +71,7 @@ export const createSpriteIcon = (
 
     return (
       <svg {...svgProps} width="1em" height="1em" className="icon" {...props}>
-        <use href={isInlined ? fragment : href} />
+        <use href={isInlined ? fragment : `${spriteUrl}${fragment}`} />
       </svg>
     );
   };

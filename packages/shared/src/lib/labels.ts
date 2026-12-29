@@ -23,10 +23,13 @@ export const labels = {
   auth: {
     error: {
       invalidEmailOrPassword: 'Invalid email or password',
+      tooManyAttempts: 'Too many attempts. Try again in a minute.',
+      network: "Can't connect. Check your internet and try again.",
+      securityCheck: 'Security check failed. Try again.',
       generic:
         '❌ We ran into an unexpected error on our end. Please try again.',
       existingEmail:
-        'That email is linked to a different sign-in method. Please try another provider.',
+        'This email already has an account. Sign in the way you did before.',
       githubEmailNotVerified:
         'Your GitHub email address is not verified. Please verify it on GitHub and try again.',
     },

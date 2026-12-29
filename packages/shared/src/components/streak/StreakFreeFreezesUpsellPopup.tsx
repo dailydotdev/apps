@@ -1,6 +1,6 @@
 import type { ReactElement } from 'react';
 import { useContext, useEffect, useRef } from 'react';
-import { useLazyModal } from '../../hooks/useLazyModal';
+import { useActiveModal, useLazyModal } from '../../hooks/useLazyModal';
 import { useActions } from '../../hooks/useActions';
 import { useReadingStreak } from '../../hooks/streaks/useReadingStreak';
 import { useHasAccessToCores } from '../../hooks/useCoresFeature';
@@ -22,7 +22,8 @@ import { LazyModal } from '../modals/common/types';
 export const STREAK_FREE_FREEZES_RECENT_RESET_MS = 7 * 24 * 60 * 60 * 1000;
 
 export const StreakFreeFreezesUpsellPopup = (): ReactElement | null => {
-  const { openModal, modal } = useLazyModal();
+  const { openModal } = useLazyModal();
+  const modal = useActiveModal();
   const { checkHasCompleted, completeAction, isActionsFetched } = useActions();
   const { alerts } = useContext(AlertContext);
   const { streak, isStreaksEnabled } = useReadingStreak();

@@ -58,10 +58,8 @@ export type ShortcutEditFormProps = {
   onStateChange?: (state: ShortcutEditFormState) => void;
 };
 
-// Reused by both `ShortcutEditModal` (standalone) and `ShortcutsManageModal`
-// (inline). The parent owns the action buttons and binds them to this form
-// via `formId` + `onStateChange` — the modal places them in `Modal.Footer`,
-// the inline version renders them below the form.
+// The parent owns the action buttons and binds them to this form via
+// `formId` + `onStateChange`; `ShortcutEditModal` places them in `Modal.Footer`.
 export function ShortcutEditForm({
   mode,
   shortcut,
@@ -300,7 +298,6 @@ export function ShortcutEditForm({
               isDropTarget
                 ? 'border-accent-cabbage-default bg-overlay-float-cabbage ring-2 ring-accent-cabbage-default/[0.3]'
                 : 'border-border-subtlest-tertiary hover:border-border-subtlest-secondary',
-              isUploading && 'opacity-60',
             )}
           >
             {/* eslint-disable-next-line no-nested-ternary */}

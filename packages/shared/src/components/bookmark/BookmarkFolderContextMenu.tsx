@@ -20,11 +20,14 @@ import type { MenuItemProps } from '../dropdown/common';
 interface BookmarkFolderContextMenuProps {
   folder: BookmarkFolder;
   buttonProps?: Pick<ButtonProps<'button'>, 'className' | 'size' | 'variant'>;
+  // Actions on the folder's bookmarks, listed before deleting the folder
+  bookmarkOptions?: MenuItemProps[];
 }
 
 export const BookmarkFolderContextMenu = ({
   folder,
   buttonProps,
+  bookmarkOptions = [],
 }: BookmarkFolderContextMenuProps): ReactElement => {
   const { openModal, closeModal } = useLazyModal();
   const { showPrompt } = usePrompt();
@@ -60,6 +63,7 @@ export const BookmarkFolderContextMenu = ({
       },
       icon: <EditIcon aria-hidden />,
     },
+    ...bookmarkOptions,
     {
       label: 'Delete Folder',
       action: handleDelete,

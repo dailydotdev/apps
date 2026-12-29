@@ -2,7 +2,7 @@ import type { ReactElement } from 'react';
 import React, { useEffect, useState } from 'react';
 import classNames from 'classnames';
 import { useViewSizeClient, ViewSize } from '../../hooks';
-import { isPWA } from '../../lib/func';
+import { isAndroidNative, isPWA } from '../../lib/func';
 import type { WithClassNameProps } from '../utilities';
 import { GoBackButton } from '../post/GoBackHeaderMobile';
 
@@ -33,7 +33,7 @@ export const ProfileDesktopPwaBackButton = ({
   const [isStandalonePWA, setIsStandalonePWA] = useState(false);
 
   useEffect(() => {
-    setIsStandalonePWA(isPWA());
+    setIsStandalonePWA(isPWA() || isAndroidNative());
   }, []);
 
   if (!isLaptop || !isStandalonePWA) {

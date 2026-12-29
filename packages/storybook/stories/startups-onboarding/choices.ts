@@ -69,7 +69,7 @@ export const variations: [string, string, string][] = [
   [
     'logos',
     '2. Crew and company logos',
-    'Recognised names, kept warm by the art. These companies buy through Enterprise, so the wording says "reaching developers on daily.dev" and no more. Worth a test later.',
+    'Recognized names, kept warm by the art. These companies buy through Enterprise, so the wording says "reaching developers on daily.dev" and no more. Worth a test later.',
   ],
   [
     'stats',
@@ -83,7 +83,7 @@ export const variations: [string, string, string][] = [
   ],
   [
     'brand',
-    '5. Brand colour and one line',
+    '5. Brand color and one line',
     'The boldest, and the fastest to read. It breaks from the dark landing page, and the plain line repeats what they just read.',
   ],
   [

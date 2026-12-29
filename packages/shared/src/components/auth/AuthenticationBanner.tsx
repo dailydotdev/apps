@@ -9,11 +9,7 @@ import { useIsLightTheme } from '../../hooks/utils/useThemedAsset';
 import { authGradientBg, BottomBannerContainer } from '../marketing/banners';
 import { useSidebarCompact } from '../../hooks/useSidebarCompact';
 import { Image } from '../image/Image';
-import {
-  cloudinaryAuthBannerBackground as bg,
-  cloudinaryAuthBannerBackground1440w as laptopBg,
-  cloudinaryAuthBannerBackground1920w as desktopBg,
-} from '../../lib/image';
+import { authBannerArt } from '../../lib/image';
 import type { AuthOptionsProps } from './common';
 import { AuthDisplay } from './common';
 
@@ -40,9 +36,7 @@ export const authBannerHeadlineClassName: HeadlineClassName = {
 const BannerArt = (): ReactElement => (
   <Image
     className="absolute left-0 top-0 -z-1 h-full w-full"
-    src={bg}
-    srcSet={`${laptopBg} 1440w, ${desktopBg} 1920w, ${bg} 2880w`}
-    sizes="(max-width: 1440px) 100vw, (max-width: 1920px) 1920px, 100vw"
+    {...authBannerArt}
   />
 );
 

@@ -7,6 +7,7 @@ import {
   isDateOnlyEqual,
   getTodayTz,
   formatDate,
+  formatMonthYearOnly,
   publishTimeRelativeShort,
   TimeFormatType,
 } from './dateFormat';
@@ -287,5 +288,17 @@ describe('getLastActivityDateFormat', () => {
     ).toEqual('3d ago');
 
     jest.useRealTimers();
+  });
+});
+
+describe('formatMonthYearOnly', () => {
+  it('should keep the calendar month of a UTC midnight date when utc is set', () => {
+    // date-only values from the API arrive as midnight UTC
+    expect(
+      formatMonthYearOnly(new Date('2026-10-01T00:00:00.000Z'), { utc: true }),
+    ).toBe('Oct 2026');
+    expect(
+      formatMonthYearOnly(new Date('2026-05-01T00:00:00.000Z'), { utc: true }),
+    ).toBe('May 2026');
   });
 });

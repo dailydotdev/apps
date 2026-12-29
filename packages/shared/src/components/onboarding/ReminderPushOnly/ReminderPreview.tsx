@@ -160,7 +160,7 @@ const DesktopScreen = ({
         <AppIcon className="size-9 rounded-10" />
         <div className="flex min-w-0 flex-1 flex-col gap-0.5">
           <div className="flex items-baseline justify-between gap-2 text-text-tertiary typo-caption2">
-            <span className="truncate">Chrome · app.daily.dev</span>
+            <span className="shrink truncate">Chrome · app.daily.dev</span>
             <span className="shrink-0">now</span>
           </div>
           <span className="line-clamp-2 font-bold text-text-primary typo-footnote">

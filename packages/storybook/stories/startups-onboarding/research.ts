@@ -48,7 +48,7 @@ export const groups: { title: string; findings: Finding[] }[] = [
       },
       {
         claim:
-          'Wizards should show labelled steps, explicit back, save and resume.',
+          'Wizards should show labeled steps, explicit back, save and resume.',
         source: 'NN/g, 2017',
         url: 'https://www.nngroup.com/articles/wizards/',
         kind: SourceKind.Research,
@@ -87,7 +87,7 @@ export const groups: { title: string; findings: Finding[] }[] = [
       },
       {
         claim:
-          'Remote: a vertical stepper with checks beside the setup form. FullEnrich: an unlabelled progress bar with Back and Next.',
+          'Remote: a vertical stepper with checks beside the setup form. FullEnrich: an unlabeled progress bar with Back and Next.',
         source: 'SaaSFrame',
         url: 'https://www.saasframe.io/patterns/stepper',
         kind: SourceKind.Observed,
@@ -160,7 +160,7 @@ export const groups: { title: string; findings: Finding[] }[] = [
       },
       {
         claim:
-          'Webhooks can be delayed. Also trigger idempotent fulfilment from the return page.',
+          'Webhooks can be delayed. Also trigger idempotent fulfillment from the return page.',
         source: 'Stripe',
         url: 'https://docs.stripe.com/checkout/fulfillment.md?ui=checkout-form',
         kind: SourceKind.VendorDoc,

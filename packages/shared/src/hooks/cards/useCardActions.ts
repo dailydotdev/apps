@@ -2,7 +2,7 @@ import { useCallback } from 'react';
 import type { Post } from '../../graphql/posts';
 import { UserVote } from '../../graphql/posts';
 import { usePostActions } from '../post/usePostActions';
-import { useBlockPostPanel } from '../post/useBlockPostPanel';
+import { useBlockPanelVisibility } from '../post/useBlockPostPanel';
 
 export interface CardActionCallbacks {
   onUpvoteClick?: (post: Post) => unknown;
@@ -42,7 +42,7 @@ export const useCardActions = ({
   const { onInteract, interaction, previousInteraction } = usePostActions({
     post,
   });
-  const { data, onShowPanel, onClose } = useBlockPostPanel(post);
+  const { data, onShowPanel, onClose } = useBlockPanelVisibility(post);
   const { showTagsPanel } = data;
 
   const isUpvoteActive = post.userState?.vote === UserVote.Up;

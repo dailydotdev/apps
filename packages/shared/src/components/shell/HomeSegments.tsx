@@ -15,7 +15,7 @@ import { LogEvent } from '../../lib/log';
 import { useActiveFeedNameContext } from '../../contexts';
 import { useSettingsContext } from '../../contexts/SettingsContext';
 import { useFeedName } from '../../hooks/feed/useFeedName';
-import usePersistentContext from '../../hooks/usePersistentContext';
+import { useFeedAlgorithm } from '../../hooks/feed/useFeedAlgorithm';
 import type { AllFeedPages } from '../../lib/query';
 import { FeedSettingsMenu } from '../feeds/FeedSettings/types';
 import { FilterIcon, PlusIcon } from '../icons';
@@ -23,18 +23,14 @@ import { IconSize } from '../Icon';
 import { Drawer } from '../drawers/Drawer';
 import { RootPortal } from '../tooltips/Portal';
 import Link from '../utilities/Link';
-import {
-  algorithmsList,
-  DEFAULT_ALGORITHM_INDEX,
-  DEFAULT_ALGORITHM_KEY,
-} from '../layout/common';
+import { algorithmsList } from '../layout/common';
 import type { RowItem } from './ShellRow';
 import { Segments, SheetChoice, ShellRow } from './ShellRow';
+import { useSegmentSwipe } from './useSegmentSwipe';
 
 const highlightsUrl = `${webappUrl}highlights`;
 
-// The address on screen, which can differ from the route: Happening now in
-// place under the widget rail keeps the feed page's route.
+// The address on screen, which can differ from the route.
 const getAsPathname = (router: NextRouter): string =>
   withoutLayoutVariantPrefix(
     (router.asPath ?? router.pathname ?? '').split(/[?#]/)[0],
@@ -57,12 +53,7 @@ const FeedSheet = ({
     feedName: feedName as AllFeedPages,
   });
   const { sortingEnabled } = useSettingsContext();
-  const [selectedAlgo, setSelectedAlgo] = usePersistentContext(
-    DEFAULT_ALGORITHM_KEY,
-    DEFAULT_ALGORITHM_INDEX,
-    [0, 1],
-    DEFAULT_ALGORITHM_INDEX,
-  );
+  const [selectedAlgo, setSelectedAlgo] = useFeedAlgorithm();
   const canSort = sortingEnabled && isSortableFeed;
 
   return (
@@ -284,6 +275,8 @@ export function HomeSegments({ forYou }: HomeSegmentsProps = {}): ReactElement {
       });
     });
   }
+
+  useSegmentSwipe(items);
 
   return (
     <>

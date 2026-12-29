@@ -1,5 +1,11 @@
 import type { ReactElement, ReactNode } from 'react';
-import React, { useCallback, useContext, useEffect, useState } from 'react';
+import React, {
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useState,
+} from 'react';
 
 export interface NotificationsContextData {
   unreadCount: number;
@@ -48,12 +54,20 @@ export const NotificationsContextProvider = ({
     [currentUnreadCount, onUpdateUnreadCount],
   );
 
-  const data: NotificationsContextData = {
-    isNotificationsReady,
-    unreadCount: currentUnreadCount,
-    clearUnreadCount,
-    incrementUnreadCount,
-  };
+  const data = useMemo<NotificationsContextData>(
+    () => ({
+      isNotificationsReady,
+      unreadCount: currentUnreadCount,
+      clearUnreadCount,
+      incrementUnreadCount,
+    }),
+    [
+      isNotificationsReady,
+      currentUnreadCount,
+      clearUnreadCount,
+      incrementUnreadCount,
+    ],
+  );
 
   return (
     <NotificationsContext.Provider value={data}>

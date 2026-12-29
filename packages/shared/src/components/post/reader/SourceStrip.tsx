@@ -68,7 +68,7 @@ export function SourceStrip({
                 />
               </a>
             </Link>
-            <div className="flex min-w-0 flex-col">
+            <div className="flex min-w-0 shrink flex-col">
               <span className="flex min-w-0 items-center gap-1">
                 <Link passHref href={source.permalink} prefetch={false}>
                   <Typography

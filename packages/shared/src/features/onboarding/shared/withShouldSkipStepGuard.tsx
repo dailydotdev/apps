@@ -12,7 +12,12 @@ export const withShouldSkipStepGuard = <Step extends FunnelStep>(
     const transitionRef = useRef(onTransition);
     transitionRef.current = onTransition;
     const wasActiveRef = useRef(false);
-    const { shouldSkip } = useShouldSkipStep();
+    // Only a first arrival skips: a step the user has seen stays open when
+    // they come back to it, with its saved answer, instead of bouncing them
+    // forward again.
+    const wasShownRef = useRef(false);
+    const { shouldSkip: isSkippable } = useShouldSkipStep();
+    const shouldSkip = isSkippable && !wasShownRef.current;
 
     // Registered while rendering, not in an effect: a step that completes
     // itself in an effect (the signup wall for a logged-in user) runs before
@@ -22,6 +27,10 @@ export const withShouldSkipStepGuard = <Step extends FunnelStep>(
     useEffect(() => {
       const isActivated = !!isActive && !wasActiveRef.current;
       wasActiveRef.current = !!isActive;
+
+      if (isActive && !shouldSkip) {
+        wasShownRef.current = true;
+      }
 
       if (isActivated && shouldSkip) {
         transitionRef.current?.({ type: FunnelStepTransitionType.Complete });

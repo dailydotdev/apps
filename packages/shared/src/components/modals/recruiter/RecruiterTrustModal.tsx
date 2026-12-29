@@ -41,7 +41,7 @@ export const RecruiterTrustModal = ({
           <ShieldIcon className="text-accent-water-bolder" />
           <Typography
             type={TypographyType.Footnote}
-            className="text-accent-water-default"
+            className="shrink text-accent-water-default"
           >
             Before you post your first role
           </Typography>
@@ -62,7 +62,7 @@ export const RecruiterTrustModal = ({
                   1
                 </Typography>
               </div>
-              <Typography type={TypographyType.Body}>
+              <Typography className="shrink" type={TypographyType.Body}>
                 <span className="font-bold">Be honest:</span> real salary
                 ranges, real requirements, real roles
               </Typography>
@@ -74,7 +74,7 @@ export const RecruiterTrustModal = ({
                   2
                 </Typography>
               </div>
-              <Typography type={TypographyType.Body}>
+              <Typography className="shrink" type={TypographyType.Body}>
                 <span className="font-bold">Be reliable:</span> if a developer
                 replies, you reply. Always
               </Typography>
@@ -86,7 +86,7 @@ export const RecruiterTrustModal = ({
                   3
                 </Typography>
               </div>
-              <Typography type={TypographyType.Body}>
+              <Typography className="shrink" type={TypographyType.Body}>
                 <span className="font-bold">Be respectful:</span> these are
                 professionals, not leads to chase
               </Typography>

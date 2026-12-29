@@ -13,6 +13,8 @@ const mockEditor = {
     setContent: jest.fn(),
   },
   getHTML: jest.fn(() => ''),
+  state: { doc: {}, tr: { setMeta: jest.fn() } },
+  view: { dispatch: jest.fn() },
 };
 let mockEditorReady = true;
 let mockUser: Partial<LoggedUser> | null = null;

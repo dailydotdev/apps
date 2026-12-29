@@ -77,7 +77,7 @@ const improve: [string, Severity, string][] = [
 
 const families: [string, string, string, string][] = [
   ['Flow', 'daily.dev', 'Recruiter', 'Startups, today'],
-  ['Header', 'Logo, top left', 'Logo with Recruiter pill', 'Grey text line'],
+  ['Header', 'Logo, top left', 'Logo with Recruiter pill', 'Gray text line'],
   [
     'Progress',
     'None, or dots in an experiment',

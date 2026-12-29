@@ -79,7 +79,6 @@ const baseConfig = {
               svgProps: {
                 className: 'icon',
               },
-              spriteUrl: `/${iconSpritePath}?v=${iconSprite.version}`,
             },
           },
         ],
@@ -152,6 +151,9 @@ const baseConfig = {
     new rspack.EnvironmentPlugin(['NODE_ENV', 'TARGET_BROWSER']),
     new rspack.DefinePlugin({
       'process.env.CURRENT_VERSION': `'${version}'`,
+      'process.env.ICON_SPRITE_URL': JSON.stringify(
+        `/${iconSpritePath}?v=${iconSprite.version}`,
+      ),
       ...Object.fromEntries(
         Object.entries(
           dotenv.config({
@@ -206,6 +208,25 @@ const baseConfig = {
               );
             },
           );
+
+          // Puts the sprite's symbols in the new tab, so SpriteIcon references
+          // them by id instead of the external sprite.
+          rspack.HtmlRspackPlugin.getCompilationHooks(
+            compilation,
+          ).beforeEmit.tap('IconSprite', (data) => {
+            if (data.outputName !== 'index.html') {
+              return data;
+            }
+
+            return {
+              ...data,
+              html: data.html.replace(
+                /<body[^>]*>/,
+                (body) =>
+                  `${body}<div hidden data-icon-sprite>${iconSprite.svg}</div>`,
+              ),
+            };
+          });
         });
       },
     },

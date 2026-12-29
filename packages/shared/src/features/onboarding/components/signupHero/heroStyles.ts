@@ -143,7 +143,7 @@ export const HERO_STYLES = `.onb-bg {
 /* --- signup wall: panel background --- */
 
 /* Stacked, the form is bottom-anchored like the cards/desk walls; the split
-   layout centres it in its column instead. */
+   layout centers it in its column instead. */
 .onb-hero-main { justify-content: flex-end; }
 @media (min-width: 1020px) {
   .onb-hero-main { justify-content: center; }
@@ -193,7 +193,7 @@ export const HERO_STYLES = `.onb-bg {
   border: 1px solid rgba(255, 255, 255, 0.1);
   background: color-mix(in srgb, var(--theme-accent-cabbage-default) 6%, transparent);
   /* small and soft, and on the theme-aware shadow tokens so light mode gets the
-     salt-based shadow instead of a heavy black one. The colour around the panel
+     salt-based shadow instead of a heavy black one. The color around the panel
      comes from .onb-ambilight, not from here. */
   box-shadow:
     0 8px 24px -10px var(--theme-shadow-shadow1),
@@ -220,7 +220,7 @@ export const HERO_STYLES = `.onb-bg {
 }
 
 /* Ambilight — the artwork itself, blurred and over-saturated behind the panel,
-   so the halo is literally the image's own colours bleeding out of the frame
+   so the halo is literally the image's own colors bleeding out of the frame
    (the TV backlight / YouTube ambient-mode trick). */
 .onb-ambilight {
   filter: blur(28px) saturate(1.5);

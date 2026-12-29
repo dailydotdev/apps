@@ -1,6 +1,6 @@
 import type { ReactElement } from 'react';
 import React, { useEffect } from 'react';
-import { useFeedbackModal, useLazyModal } from '../../hooks/useLazyModal';
+import { useActiveModal, useFeedbackModal } from '../../hooks/useLazyModal';
 import { lazyComponent, preloadOnIdle } from '../../lib/lazyComponent';
 
 // The map of every lazy modal is a chunk of its own, loaded when the browser
@@ -12,7 +12,7 @@ const ActiveLazyModals = lazyComponent(() =>
 );
 
 export function LazyModalElement(): ReactElement | null {
-  const { modal } = useLazyModal();
+  const modal = useActiveModal();
   const { modal: feedbackModal } = useFeedbackModal();
 
   useEffect(() => {

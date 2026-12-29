@@ -1,12 +1,17 @@
 import type { ReactElement } from 'react';
 import React from 'react';
-import { useFeedbackModal, useLazyModal } from '../../hooks/useLazyModal';
+import {
+  useActiveModal,
+  useFeedbackModal,
+  useLazyModal,
+} from '../../hooks/useLazyModal';
 import type { LazyPropTypes } from './common';
 import { modals } from './common';
 import { LazyModal } from './common/types';
 
 export function ActiveLazyModals(): ReactElement {
-  const { modal, closeModal } = useLazyModal();
+  const modal = useActiveModal();
+  const { closeModal } = useLazyModal();
   const { modal: feedbackModal, closeModal: closeFeedbackModal } =
     useFeedbackModal();
 

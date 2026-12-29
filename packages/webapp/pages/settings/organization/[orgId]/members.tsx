@@ -127,7 +127,7 @@ const OrganizationOptionsMenu = ({
   options.push({
     label: 'View profile',
     anchorProps: {
-      href: `${webappUrl}${member.user.username}`,
+      href: `${webappUrl}${member.user.username || member.user.id}`,
     },
     icon: <UserIcon aria-hidden />,
   });
@@ -163,6 +163,7 @@ const OrganizationOptionsMenu = ({
           variant={ButtonVariant.Tertiary}
           className="my-auto"
           icon={<MenuIcon />}
+          aria-label="Options"
           size={ButtonSize.Small}
         />
       </DropdownMenuTrigger>

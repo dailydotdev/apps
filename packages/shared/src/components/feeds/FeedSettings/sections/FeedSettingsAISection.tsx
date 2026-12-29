@@ -4,6 +4,7 @@ import {
   useConditionalFeature,
   usePlusSubscription,
   useToastNotification,
+  useClickbaitShieldAccess,
   useClickbaitTries,
 } from '../../../../hooks';
 import { useAuthContext } from '../../../../contexts/AuthContext';
@@ -48,6 +49,12 @@ export const FeedSettingsAISection = (): ReactElement => {
   });
 
   const { maxTries, triesLeft } = useClickbaitTries();
+  const {
+    hasAccess: hasClickbaitShield,
+    isTrialActive,
+    trialDaysLeft,
+    source: shieldSource,
+  } = useClickbaitShieldAccess();
 
   const { onLanguageChange } = useLanguage();
 
@@ -148,7 +155,7 @@ export const FeedSettingsAISection = (): ReactElement => {
           </Typography>
         </div>
         <ConditionalWrapper
-          condition={!isPlus}
+          condition={!hasClickbaitShield}
           wrapper={(child) => {
             return (
               <Tooltip
@@ -175,7 +182,11 @@ export const FeedSettingsAISection = (): ReactElement => {
                   });
                 }}
               >
-                {triesLeft}/{maxTries} uses left this month
+                {isTrialActive
+                  ? `Free for ${trialDaysLeft} more ${
+                      trialDaysLeft === 1 ? 'day' : 'days'
+                    }`
+                  : `${triesLeft}/${maxTries} uses left this month`}
               </Button>
             </Link>
           ) : undefined}
@@ -183,8 +194,8 @@ export const FeedSettingsAISection = (): ReactElement => {
             inputId="clickbait-shield-switch"
             name="clickbait_shield"
             compact={false}
-            disabled={!isPlus}
-            checked={isPlus ? flags?.clickbaitShieldEnabled : false}
+            disabled={!hasClickbaitShield}
+            checked={hasClickbaitShield ? flags?.clickbaitShieldEnabled : false}
             onClick={async () => {
               const newState = !flags?.clickbaitShieldEnabled;
               await updateFlag(
@@ -201,6 +212,7 @@ export const FeedSettingsAISection = (): ReactElement => {
                 target_id: newState ? TargetId.On : TargetId.Off,
                 extra: JSON.stringify({
                   origin: Origin.Settings,
+                  shieldSource,
                 }),
               });
             }}

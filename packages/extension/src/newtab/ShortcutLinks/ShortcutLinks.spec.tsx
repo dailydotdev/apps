@@ -41,13 +41,6 @@ jest.mock('@dailydotdev/shared/src/lib/boot', () => ({
   getBootData: jest.fn(),
 }));
 
-// Pin these tests to the legacy code path. The shortcuts hub redesign is
-// default-on in production; the suite below exercises the legacy UI that the
-// hub is replacing behind the feature flag.
-jest.mock('@dailydotdev/shared/src/hooks/useConditionalFeature', () => ({
-  useConditionalFeature: () => ({ value: false, isLoading: false }),
-}));
-
 jest.mock('webextension-polyfill', () => {
   let providedPermission = false;
 
@@ -140,6 +133,8 @@ jest.spyOn(actionHook, 'useActions').mockReturnValue({
   completeAction,
   checkHasCompleted,
   isActionsFetched: true,
+  isActionsError: false,
+  refetchActions: jest.fn(),
   actions: [],
 });
 jest.spyOn(libFuncs, 'checkIsExtension').mockReturnValue(true);

@@ -82,7 +82,7 @@ function PostSourceInfo({
         <div className="flex flex-row items-center">
           {!isUserSource && (
             <Link href={sourcePermalink}>
-              <a className="text-text-secondary typo-callout">
+              <a className="-my-1 py-1 text-text-secondary typo-callout">
                 {sourceName || sourceHandle}
               </a>
             </Link>

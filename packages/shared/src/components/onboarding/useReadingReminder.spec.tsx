@@ -20,6 +20,10 @@ jest.mock('../../hooks/notifications/usePushNotificationMutation', () => ({
 jest.mock('../../hooks/usePersonalizedDigest', () => ({
   usePersonalizedDigest: () => ({ subscribePersonalizedDigest: jest.fn() }),
 }));
+const mockDisplayToast = jest.fn();
+jest.mock('../../hooks/useToastNotification', () => ({
+  useToastNotification: () => ({ displayToast: mockDisplayToast }),
+}));
 
 const wrapper = ({ children }: { children: ReactNode }) => (
   <AuthContext.Provider
@@ -61,5 +65,22 @@ describe('useReadingReminder', () => {
 
     expect(onClickNext).toHaveBeenCalledTimes(1);
     expect(result.current.loading).toBe(false);
+  });
+
+  it('says why when notifications are blocked, then moves on', async () => {
+    mockOnEnablePush.mockResolvedValue(false);
+    Object.defineProperty(globalThis, 'Notification', {
+      configurable: true,
+      value: { permission: 'denied' },
+    });
+    const { result, onClickNext } = renderReminder();
+
+    await act(() => result.current.onSubmit());
+
+    expect(mockDisplayToast).toHaveBeenCalledWith(
+      'Reminder saved. Allow notifications to get it.',
+    );
+    expect(onClickNext).toHaveBeenCalledTimes(1);
+    Reflect.deleteProperty(globalThis, 'Notification');
   });
 });

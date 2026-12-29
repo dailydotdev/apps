@@ -1,5 +1,11 @@
 import type { ComponentType, ReactElement } from 'react';
-import React, { useCallback, useMemo, useRef } from 'react';
+import React, {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
 import classNames from 'classnames';
 import type {
   FunnelJSON,
@@ -103,9 +109,43 @@ export const FunnelStepper = ({
   });
 
   const shouldSkipRef = useRef<Partial<Record<FunnelStepType, boolean>>>({});
+  // Steps skipped on arrival never reach the browser history, so going back
+  // from a step lands on the last one before it that was shown.
+  const [shownStepIds, setShownStepIds] = useState<FunnelStep['id'][]>([]);
+
+  useEffect(() => {
+    if (!isReady || shouldSkipRef.current[step.type]) {
+      return;
+    }
+
+    setShownStepIds((ids) => (ids.includes(step.id) ? ids : [...ids, step.id]));
+  }, [isReady, step.id, step.type]);
+
+  // Onboarding has no stepper header, so the step's own top bar carries back.
+  // The signup wall is never a target: a signed-up user can only bounce off it.
+  const hasOnboardingBack = useMemo(() => {
+    if (!isOnboarding || !back.hasTarget) {
+      return false;
+    }
+
+    const currentIndex = steps.findIndex(({ id }) => id === step.id);
+
+    return steps
+      .slice(0, currentIndex)
+      .some(
+        ({ id, type }) =>
+          type !== FunnelStepType.HeroLanding && shownStepIds.includes(id),
+      );
+  }, [isOnboarding, back.hasTarget, steps, step.id, shownStepIds]);
+
   const funnelProgress = useMemo(
-    () => ({ chapters, position, isOnboarding }),
-    [chapters, position, isOnboarding],
+    () => ({
+      chapters,
+      position,
+      isOnboarding,
+      onBack: hasOnboardingBack ? back.navigate : undefined,
+    }),
+    [chapters, position, isOnboarding, hasOnboardingBack, back.navigate],
   );
 
   const currentNavigationRef = useRef({ step, position });

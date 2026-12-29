@@ -72,6 +72,8 @@ beforeEach(() => {
     completeAction: jest.fn(),
     checkHasCompleted,
     isActionsFetched: true,
+    isActionsError: false,
+    refetchActions: jest.fn(),
     actions: [],
   });
 

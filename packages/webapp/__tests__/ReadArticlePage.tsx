@@ -22,20 +22,11 @@ jest.mock('next/router', () => ({
   useRouter: jest.fn(),
 }));
 
-let mockTopicSignupEvaluated = false;
-
 jest.mock('@dailydotdev/shared/src/hooks/useConditionalFeature', () => ({
   __esModule: true,
   useConditionalFeature: (args: {
     feature?: { id?: string; defaultValue?: unknown };
-    shouldEvaluate?: boolean;
-  }) => {
-    if (args?.feature?.id === 'post_topic_signup') {
-      mockTopicSignupEvaluated ||= args?.shouldEvaluate !== false;
-      return { value: true, isLoading: false };
-    }
-    return { value: args?.feature?.defaultValue, isLoading: false };
-  },
+  }) => ({ value: args?.feature?.defaultValue, isLoading: false }),
 }));
 
 const postId = '0e4005b2d3cf191f8c44c2718a457a1e';
@@ -79,7 +70,6 @@ const commentsMock: MockedGraphQLResponse<PostCommentsData> = {
 beforeEach(() => {
   nock.cleanAll();
   jest.clearAllMocks();
-  mockTopicSignupEvaluated = false;
   jest.mocked(useRouter).mockImplementation(
     () =>
       ({
@@ -138,14 +128,5 @@ describe('ReadPostPage', () => {
       screen.queryByRole('button', { name: /^Snapshot/ }),
     ).not.toBeInTheDocument();
     selection.removeAllRanges();
-  });
-
-  it('carries no signup surface', async () => {
-    renderPage();
-    expect(await screen.findByTestId('postContainer')).toBeInTheDocument();
-    expect(screen.queryByText(/Get more posts about/)).not.toBeInTheDocument();
-    // Evaluating post_topic_signup would enrol read traffic in a second
-    // experiment.
-    expect(mockTopicSignupEvaluated).toBe(false);
   });
 });

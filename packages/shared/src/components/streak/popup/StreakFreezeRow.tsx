@@ -31,7 +31,7 @@ interface StreakFreezeRowProps {
  * without Cores access. Buying
  * more still needs Cores access, see useHasAccessToCores.
  */
-export const useIsStreakFreezeEnabled = (): boolean => {
+const useIsStreakFreezeEnabled = (): boolean => {
   const { isAuthReady, isLoggedIn } = useAuthContext();
   const { isStreaksEnabled, streak } = useReadingStreak();
   const hasAccessToCores = useHasAccessToCores();

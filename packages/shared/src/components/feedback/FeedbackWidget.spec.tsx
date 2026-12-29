@@ -46,7 +46,9 @@ it('renders the fixed feedback button for a logged-in desktop user when enabled'
   renderWidget();
 
   expect(
-    screen.getByRole('button', { name: 'Send feedback. Real people reply.' }),
+    screen.getByRole('button', {
+      name: 'Feedback. Usually replies in a day',
+    }),
   ).toBeInTheDocument();
 });
 
@@ -61,7 +63,7 @@ it.each([
 
     expect(
       screen.queryByRole('button', {
-        name: 'Send feedback. Real people reply.',
+        name: 'Feedback. Usually replies in a day',
       }),
     ).not.toBeInTheDocument();
   },
@@ -71,6 +73,8 @@ it('renders the support placement even when the feedback button setting is disab
   renderWidget({ showFeedbackButton: false, placement: 'support' });
 
   expect(
-    screen.getByRole('button', { name: 'Send feedback. Real people reply.' }),
+    screen.getByRole('button', {
+      name: 'Feedback. Usually replies in a day',
+    }),
   ).toBeInTheDocument();
 });

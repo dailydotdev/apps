@@ -13,31 +13,12 @@ const included = (squad: Squad) =>
   );
 
 describe('isAutoPostingIncluded', () => {
-  it('includes nothing for a squad with no plan', () => {
-    expect(included(squadWith({}))).toEqual([]);
-  });
-
-  it('includes only the API on a Startups plan', () => {
-    expect(
-      included(squadWith({ links: true, products: true, apiPosting: true })),
-    ).toEqual([AutoPostingMethod.Api]);
-  });
-
-  it('follows apiPosting for the API, not the other plan features', () => {
-    expect(included(squadWith({ links: true, products: true }))).toEqual([]);
+  it('includes only the API for a squad with no plan', () => {
+    expect(included(squadWith({}))).toEqual([AutoPostingMethod.Api]);
   });
 
   it('includes every method on Enterprise', () => {
-    expect(
-      included(
-        squadWith({
-          verified: true,
-          links: true,
-          products: true,
-          apiPosting: true,
-        }),
-      ),
-    ).toEqual([
+    expect(included(squadWith({ verified: true }))).toEqual([
       AutoPostingMethod.Api,
       AutoPostingMethod.Rss,
       AutoPostingMethod.Youtube,

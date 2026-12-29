@@ -7,7 +7,12 @@ import {
   escapeMarkdown,
   truncateAtWordBoundary,
 } from '@dailydotdev/shared/src/lib/strings';
-import { getAppOrigin, getLlmsTxtUrl, getPostCanonicalUrl } from './seo';
+import {
+  getAppOrigin,
+  getLlmsTxtUrl,
+  getPostCanonicalUrl,
+  getSiteOrigin,
+} from './seo';
 
 /** Post types whose body daily.dev hosts itself. Everything else links out. */
 const NATIVE_CONTENT_TYPES = [
@@ -56,6 +61,12 @@ export interface SimilarPost {
   numUpvotes?: number;
   numComments?: number;
   source?: { name?: string };
+}
+
+/** A post of the daily.dev blog on the same topic. */
+export interface BlogGuide {
+  title: string;
+  url: string;
 }
 
 export const POST_MARKDOWN_QUERY = gql`
@@ -180,6 +191,42 @@ export const getSimilarPostsVariables = (
   tags: post.tags ?? [],
   first: SIMILAR_POSTS_COUNT,
 });
+
+const MAX_BLOG_GUIDES = 2;
+const BLOG_GUIDES_TIMEOUT_MS = 2_000;
+
+/**
+ * Up to two blog guides on the post's topic, picked by the blog itself. Many
+ * posts have none, and a slow or failing blog must not hold up the page.
+ */
+export const fetchBlogGuides = async (
+  post: PostMarkdownPost,
+): Promise<BlogGuide[]> => {
+  const title = post.title || post.sharedPost?.title || '';
+  const summary = post.summary || post.sharedPost?.summary || '';
+  const tags = (post.tags ?? []).map((tag) => tag.replace(/-/g, ' '));
+  const params = new URLSearchParams({
+    title,
+    text: [summary, tags.join(', ')].filter(Boolean).join(' '),
+  });
+
+  try {
+    const response = await fetch(
+      `${getSiteOrigin()}/blog/guides.json?${params}`,
+      { signal: AbortSignal.timeout(BLOG_GUIDES_TIMEOUT_MS) },
+    );
+
+    if (!response.ok) {
+      return [];
+    }
+
+    const { guides } = (await response.json()) as { guides?: BlogGuide[] };
+
+    return (guides ?? []).slice(0, MAX_BLOG_GUIDES);
+  } catch {
+    return [];
+  }
+};
 
 const yaml = (value: string): string => JSON.stringify(value);
 
@@ -459,12 +506,19 @@ const buildComments = (comments: Comment[]): string[] => {
   return lines;
 };
 
-const buildSimilarPosts = (posts: SimilarPost[]): string[] => {
-  if (!posts.length) {
+const buildSimilarPosts = (
+  posts: SimilarPost[],
+  blogGuides: BlogGuide[],
+): string[] => {
+  if (!posts.length && !blogGuides.length) {
     return [];
   }
 
   const lines = ['## Similar posts on daily.dev', ''];
+
+  blogGuides.forEach((guide) =>
+    lines.push(`- [${escapeMarkdown(guide.title)}](${guide.url}) · daily.dev`),
+  );
 
   posts.forEach((post) => {
     const meta = [
@@ -504,12 +558,14 @@ export interface PostMarkdownInput {
   post: PostMarkdownPost;
   comments: Comment[];
   similarPosts: SimilarPost[];
+  blogGuides?: BlogGuide[];
 }
 
 export const buildPostMarkdown = ({
   post,
   comments,
   similarPosts,
+  blogGuides = [],
 }: PostMarkdownInput): string => {
   const title = post.title || post.sharedPost?.title || 'Untitled';
 
@@ -529,7 +585,7 @@ export const buildPostMarkdown = ({
     '',
     ...buildCommunityTake(post),
     ...buildComments(comments),
-    ...buildSimilarPosts(similarPosts),
+    ...buildSimilarPosts(similarPosts, blogGuides),
     ...buildFooter(post),
   ];
 

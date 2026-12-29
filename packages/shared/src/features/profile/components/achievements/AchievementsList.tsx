@@ -16,16 +16,13 @@ import { Button, ButtonVariant } from '../../../../components/buttons/Button';
 import type { PublicProfile } from '../../../../lib/user';
 import { useAuthContext } from '../../../../contexts/AuthContext';
 import { useAchievementSync } from '../../../../hooks/profile/useAchievementSync';
-import { useTrackedAchievement } from '../../../../hooks/profile/useTrackedAchievement';
-import { useConditionalFeature } from '../../../../hooks/useConditionalFeature';
 import { AchievementSyncModal } from '../ProfileWidgets/AchievementSyncModal';
 import { useActions } from '../../../../hooks';
 import { useLazyModal } from '../../../../hooks/useLazyModal';
 import { ActionType } from '../../../../graphql/actions';
 import { LazyModal } from '../../../../components/modals/common/types';
-import { achievementTrackingWidgetFeature } from '../../../../lib/featureManagement';
 import { useLogContext } from '../../../../contexts/LogContext';
-import { LogEvent, TargetType } from '../../../../lib/log';
+import { LogEvent } from '../../../../lib/log';
 import { ACHIEVEMENTS_LAUNCH_DATE } from './constants';
 import { Chips } from '../../../../components/shell/ShellRow';
 
@@ -54,28 +51,10 @@ export function AchievementsList({
   className,
 }: AchievementsListProps): ReactElement {
   const [filter, setFilter] = useState<FilterType>('all');
-  const [trackingId, setTrackingId] = useState<string | null>(null);
   const { user: loggedUser } = useAuthContext();
   const isOwner = loggedUser?.id === user.id;
   const shouldShowSync =
     isOwner && new Date(user.createdAt) < ACHIEVEMENTS_LAUNCH_DATE;
-  const {
-    value: isAchievementTrackingWidgetEnabled,
-    isLoading: isAchievementTrackingWidgetLoading,
-  } = useConditionalFeature({
-    feature: achievementTrackingWidgetFeature,
-    shouldEvaluate: isOwner,
-  });
-  const canTrackAchievements =
-    isOwner &&
-    !isAchievementTrackingWidgetLoading &&
-    isAchievementTrackingWidgetEnabled === true;
-  const {
-    trackedAchievement,
-    trackAchievement,
-    untrackAchievement,
-    isUntrackPending,
-  } = useTrackedAchievement(user.id, canTrackAchievements);
   const { syncStatus, syncAchievements, isSyncing, isStatusPending } =
     useAchievementSync(user);
   const { logEvent } = useLogContext();
@@ -145,33 +124,6 @@ export function AchievementsList({
     handleSync,
   ]);
 
-  const handleTrack = useCallback(
-    async (achievementId: string) => {
-      setTrackingId(achievementId);
-      try {
-        await trackAchievement(achievementId);
-        logEvent({
-          event_name: LogEvent.TrackAchievement,
-          target_type: TargetType.AchievementCard,
-          target_id: achievementId,
-        });
-      } finally {
-        setTrackingId(null);
-      }
-    },
-    [logEvent, trackAchievement],
-  );
-
-  const handleUntrack = useCallback(async () => {
-    const achievementId = trackedAchievement?.achievement.id;
-    await untrackAchievement();
-    logEvent({
-      event_name: LogEvent.UntrackAchievement,
-      target_type: TargetType.AchievementCard,
-      target_id: achievementId,
-    });
-  }, [logEvent, trackedAchievement?.achievement.id, untrackAchievement]);
-
   const filteredAchievements = useMemo(() => {
     const sorted = [...achievements].sort((a, b) => {
       // Unlocked achievements come first
@@ -217,8 +169,6 @@ export function AchievementsList({
     { type: 'unlocked', label: 'Unlocked', count: unlockedCount },
     { type: 'locked', label: 'Locked', count: lockedCount },
   ];
-
-  const trackedAchievementId = trackedAchievement?.achievement.id;
 
   const onFilter = (type: FilterType) => {
     setFilter(type);
@@ -282,17 +232,6 @@ export function AchievementsList({
               key={userAchievement.achievement.id}
               userAchievement={userAchievement}
               user={user}
-              isOwner={isOwner}
-              isTracked={
-                trackedAchievementId === userAchievement.achievement.id
-              }
-              isTrackPending={
-                canTrackAchievements &&
-                trackingId === userAchievement.achievement.id
-              }
-              onTrack={canTrackAchievements ? handleTrack : undefined}
-              onUntrack={canTrackAchievements ? handleUntrack : undefined}
-              isUntrackPending={isUntrackPending}
             />
           ))}
         </div>

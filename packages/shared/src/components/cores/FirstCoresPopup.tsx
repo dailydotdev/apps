@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { useAuthContext } from '../../contexts/AuthContext';
 import { useActions } from '../../hooks/useActions';
-import { useLazyModal } from '../../hooks/useLazyModal';
+import { useActiveModal, useLazyModal } from '../../hooks/useLazyModal';
 import { useHasAccessToCores } from '../../hooks/useCoresFeature';
 import { ActionType } from '../../graphql/actions';
 import { getTransactions } from '../../graphql/njord';
@@ -20,7 +20,8 @@ export const FirstCoresPopup = (): ReactElement | null => {
   const { user } = useAuthContext();
   const hasCoresAccess = useHasAccessToCores();
   const { checkHasCompleted, completeAction, isActionsFetched } = useActions();
-  const { openModal, modal } = useLazyModal();
+  const { openModal } = useLazyModal();
+  const modal = useActiveModal();
   const balance = user?.balance?.amount;
   const previousBalance = useRef(balance);
   const [earned, setEarned] = useState<number>();

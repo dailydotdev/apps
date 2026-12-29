@@ -1,5 +1,5 @@
 import { queryOptions } from '@tanstack/react-query';
-import { gqlBatchRequest } from '../../graphql/batch';
+import { gqlClient } from '../../graphql/common';
 import {
   HACKATHON_PARTICIPATION_QUERY,
   type HackathonParticipationData,
@@ -13,7 +13,7 @@ export const hackathonParticipationQueryOptions = (
   queryOptions({
     queryKey: generateQueryKey(RequestKey.HackathonParticipation, user),
     queryFn: () =>
-      gqlBatchRequest<HackathonParticipationData>(
+      gqlClient.request<HackathonParticipationData>(
         HACKATHON_PARTICIPATION_QUERY,
       ),
     enabled: !!user?.id,

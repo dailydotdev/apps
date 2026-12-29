@@ -32,3 +32,14 @@ export const SignInStrip = (): ReactElement => (
     </div>
   </section>
 );
+
+// Holds the strip's height until boot says whether the reader is signed in.
+// A cached session drops it before the first paint, see
+// `getCachedSessionScript`.
+export const SignInStripPlaceholder = (): ReactElement => (
+  <div
+    aria-hidden
+    data-testid="sign-in-strip-placeholder"
+    className="mb-3 hidden h-16 laptop:block [.cached-session_&]:hidden"
+  />
+);

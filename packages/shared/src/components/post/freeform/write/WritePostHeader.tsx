@@ -22,7 +22,7 @@ export function WritePostHeader({
       {squad && squad.type === SourceType.Squad && (
         <>
           <div className="ml-auto flex flex-col text-right">
-            <span className="text font-bold typo-subhead">{squad.name}</span>
+            <span className="font-bold typo-subhead">{squad.name}</span>
             <span className="text-text-tertiary typo-caption1">
               @{squad.handle}
             </span>

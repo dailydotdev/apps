@@ -4,7 +4,7 @@ import AlertContext from '../contexts/AlertContext';
 import { generateQueryKey, RequestKey } from '../lib/query';
 import type { Banner } from '../graphql/banner';
 import { BANNER_QUERY } from '../graphql/banner';
-import { gqlBatchRequest } from '../graphql/batch';
+import { gqlClient } from '../graphql/common';
 import { hackathonParticipationQueryOptions } from '../features/hackathon/queries';
 import { useAuthContext } from '../contexts/AuthContext';
 
@@ -21,7 +21,7 @@ export function useBanner(): UseBanner {
   const { data: latestBanner } = useQuery({
     queryKey: generateQueryKey(RequestKey.Banner, null),
     queryFn: () =>
-      gqlBatchRequest<{ banner?: Banner }>(BANNER_QUERY, {
+      gqlClient.request<{ banner?: Banner }>(BANNER_QUERY, {
         lastSeen: alerts.lastBanner,
       }),
     enabled: !!alerts.banner,

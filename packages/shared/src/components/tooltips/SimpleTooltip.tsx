@@ -36,7 +36,7 @@ export function SimpleTooltip({
     const tooltipProps: { 'aria-label'?: string } = {};
     if (ariaLabel) {
       tooltipProps['aria-label'] = ariaLabel;
-    } else if (typeof content === 'string') {
+    } else if (typeof content === 'string' && !props.disabled) {
       tooltipProps['aria-label'] = content;
     }
 

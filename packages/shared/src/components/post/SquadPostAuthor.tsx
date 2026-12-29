@@ -41,6 +41,12 @@ interface SquadPostAuthorProps {
   date?: string;
   isUserSource?: boolean;
   showSkeletonWhenMissing?: boolean;
+  /**
+   * For narrow lists (e.g. the post sidebar): drops the @handle and moves the
+   * date next to the reputation badge, so the name gets the whole first row
+   * instead of name, handle and date all truncating against each other.
+   */
+  compact?: boolean;
 }
 
 const SquadPostAuthorSkeleton = ({
@@ -68,6 +74,7 @@ function SquadPostAuthor({
   date,
   isUserSource = false,
   showSkeletonWhenMissing = true,
+  compact = false,
 }: SquadPostAuthorProps): ReactElement | null {
   const isMobile = useViewSize(ViewSize.MobileXL);
   const authorId = author?.id || '';
@@ -103,9 +110,23 @@ function SquadPostAuthor({
   }
 
   const showFollow = !!authorId && isMobile && showFollowButton;
+  const isStacked = isMobile && !compact;
+  const isInline = !isMobile && !compact;
   const badges = (
-    <div className="flex shrink-0 items-center gap-1">
+    <div
+      className={classNames('flex items-center gap-1', !compact && 'shrink-0')}
+    >
       <ReputationUserBadge user={author} />
+      {compact && !!date && (
+        <>
+          <Separator className="!mx-0 text-text-quaternary" />
+          <DateFormat
+            className="shrink-0 text-text-quaternary typo-footnote"
+            date={date}
+            type={TimeFormatType.Post}
+          />
+        </>
+      )}
       {!!author.companies?.length && <VerifiedCompanyUserBadge user={author} />}
       {!isUserSource && role && (
         <UserBadge role={role}>{getRoleName(role)}</UserBadge>
@@ -160,17 +181,17 @@ function SquadPostAuthor({
               clickable={false}
             />
           )}
-          {!isMobile && (
+          {isInline && (
             <TruncateText title={`@${author.username}`} translate="no">
               @{author.username}
             </TruncateText>
           )}
-          {!isMobile && !!date && <Separator className="!mx-0" />}
-          {!isMobile && !!date && (
+          {isInline && !!date && <Separator className="!mx-0" />}
+          {isInline && !!date && (
             <DateFormat date={date} type={TimeFormatType.Post} />
           )}
         </div>
-        {isMobile && (
+        {isStacked ? (
           <div className="flex min-w-0 items-center gap-1 text-text-tertiary typo-footnote">
             <TruncateText title={`@${author.username}`} translate="no">
               @{author.username}
@@ -185,8 +206,9 @@ function SquadPostAuthor({
             )}
             {badges}
           </div>
+        ) : (
+          <div className="flex w-full">{badges}</div>
         )}
-        {!isMobile && <div className="flex w-full">{badges}</div>}
       </a>
       {showFollow && (
         <FollowButton
