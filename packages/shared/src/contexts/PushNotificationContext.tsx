@@ -400,6 +400,21 @@ function NativePushSubProvider({
     ...disabledRefetch,
   });
 
+  // The app forgets a member who signs out. Without this, signing in again
+  // would find their answer in the cache and never tell the app who it is.
+  const userId = user?.id;
+  const lastUserId = useRef(userId);
+  useEffect(() => {
+    if (lastUserId.current && lastUserId.current !== userId) {
+      client.removeQueries({
+        queryKey: generateQueryKey(RequestKey.ApplePush, {
+          id: lastUserId.current,
+        }),
+      });
+    }
+    lastUserId.current = userId;
+  }, [client, userId]);
+
   const subscribe = useCallback(
     async (source: NotificationPromptSource) => {
       if (!hasNativeHandler(WebKitMessageHandlers.PushSubscribe)) {
