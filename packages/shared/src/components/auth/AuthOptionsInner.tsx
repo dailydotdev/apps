@@ -208,7 +208,10 @@ function AuthOptionsInner({
     );
   };
   const [activeDisplay, setActiveDisplay] = useState(() =>
-    storage.getItem(SIGNIN_METHOD_KEY) && !forceDefaultDisplay && !isStartups
+    storage.getItem(SIGNIN_METHOD_KEY) &&
+    !forceDefaultDisplay &&
+    !isStartups &&
+    defaultDisplay !== AuthDisplay.ForgotPassword
       ? AuthDisplay.SignBack
       : defaultDisplay,
   );

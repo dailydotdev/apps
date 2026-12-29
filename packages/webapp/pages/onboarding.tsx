@@ -7,7 +7,9 @@ import React, {
   useRef,
 } from 'react';
 import classNames from 'classnames';
+import dynamic from 'next/dynamic';
 import AuthOptions from '@dailydotdev/shared/src/components/auth/AuthOptions';
+import { AuthDataProvider } from '@dailydotdev/shared/src/contexts/AuthDataContext';
 import { AuthTriggers } from '@dailydotdev/shared/src/lib/auth';
 import {
   ButtonSize,
@@ -65,6 +67,13 @@ import {
 import type { UserShortProfile } from '@dailydotdev/shared/src/lib/user';
 import { getPageSeoTitles } from '../components/layouts/utils';
 import { defaultOpenGraph, defaultSeo, getShareImageUrl } from '../next-seo';
+
+const ForgotPasswordForm = dynamic(
+  () =>
+    import(
+      /* webpackChunkName: "forgotPasswordForm" */ '@dailydotdev/shared/src/components/auth/ForgotPasswordForm'
+    ),
+);
 
 const seoTitles = getPageSeoTitles('Get started');
 const seo: NextSeoProps = {
@@ -237,6 +246,19 @@ const useOnboardingAuth = () => {
     updateAuth,
   ]);
 
+  // An action (e.g. signupEmail) keeps the funnel from initialising.
+  const clearAction = useCallback(() => {
+    if (!router.query.action) {
+      return;
+    }
+
+    const query = { ...router.query };
+    delete query.action;
+    router.replace({ pathname: router.pathname, query }, undefined, {
+      shallow: true,
+    });
+  }, [router]);
+
   // The page's own auth shell has no signup intro: OnboardingSignup only has
   // its headline and layout inside the funnel's signup step. Whenever page
   // level auth would land there (back from the email form, "back to intro"),
@@ -247,16 +269,16 @@ const useOnboardingAuth = () => {
       defaultDisplay: AuthDisplay.OnboardingSignup,
       isLoginFlow: false,
     });
+    clearAction();
+  }, [clearAction, updateAuth]);
 
-    // An action (e.g. signupEmail) keeps the funnel from initialising.
-    if (router.query.action) {
-      const query = { ...router.query };
-      delete query.action;
-      router.replace({ pathname: router.pathname, query }, undefined, {
-        shallow: true,
-      });
+  const onAuthenticated = useCallback(() => {
+    updateAuth({ isAuthenticating: false });
+
+    if (action === OnboardingActions.Recover) {
+      clearAction();
     }
-  }, [router, updateAuth]);
+  }, [action, clearAction, updateAuth]);
 
   const [screenBack, setScreenBack] = useState<() => void>();
 
@@ -278,8 +300,8 @@ const useOnboardingAuth = () => {
       initialEmail: auth.email,
       isLoginFlow,
       targetId: ExperimentWinner.OnboardingV4,
-      onSuccessfulRegistration: () => updateAuth({ isAuthenticating: false }),
-      onSuccessfulLogin: () => updateAuth({ isAuthenticating: false }),
+      onSuccessfulRegistration: onAuthenticated,
+      onSuccessfulLogin: onAuthenticated,
       onAuthStateUpdate: (props: Partial<AuthProps>) => {
         const { isAuthenticating: incoming, ...rest } = props;
         if (
@@ -306,6 +328,7 @@ const useOnboardingAuth = () => {
       loginState?.trigger,
       updateAuth,
       exitToFunnelSignup,
+      onAuthenticated,
     ],
   );
 
@@ -315,6 +338,11 @@ const useOnboardingAuth = () => {
     isAuthReady,
     isAuthenticating: auth.isAuthenticating,
     isLoggedIn,
+    isSignedInRecovery:
+      isLoggedIn &&
+      !auth.isAuthenticating &&
+      action === OnboardingActions.Recover &&
+      defaultDisplay === AuthDisplay.ForgotPassword,
     screenBack,
     shouldVerify: anonymous?.shouldVerify,
   };
@@ -332,6 +360,7 @@ function Onboarding(): ReactElement | null {
     isAuthReady,
     authOptionProps,
     isLoggedIn,
+    isSignedInRecovery,
     screenBack,
     shouldVerify,
   } = useOnboardingAuth();
@@ -458,7 +487,7 @@ function Onboarding(): ReactElement | null {
     router,
   ]);
 
-  if (isAuthenticating) {
+  if (isAuthenticating || isSignedInRecovery) {
     return (
       // These screens render before FunnelStepper mounts, so they take the
       // funnel's chrome directly.
@@ -469,7 +498,15 @@ function Onboarding(): ReactElement | null {
       >
         <FunnelStepTopBar onBack={screenBack} />
         <div className="relative z-2 flex w-full flex-grow flex-col flex-wrap justify-start px-5 pt-3 tablet:flex-row tablet:justify-center tablet:gap-10 tablet:px-6">
-          <AuthOptions {...authOptionProps} />
+          {isSignedInRecovery ? (
+            <AuthDataProvider initialEmail={user?.email}>
+              <div className="z-1 flex w-full max-w-[26.25rem] flex-col tablet:max-w-[27.5rem]">
+                <ForgotPasswordForm simplified />
+              </div>
+            </AuthDataProvider>
+          ) : (
+            <AuthOptions {...authOptionProps} />
+          )}
         </div>
       </div>
     );
