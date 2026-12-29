@@ -91,7 +91,7 @@ export const AgentstoreStage = ({
         )}
       >
         {top}
-        <h1 className="max-w-[72rem] text-balance text-center font-bold tracking-[-0.045em] typo-mega3 tablet:typo-giga2 laptop:typo-giga1">
+        <h1 className="w-full max-w-[72rem] text-balance break-words text-center font-bold tracking-[-0.045em] typo-mega3 tablet:typo-giga2 laptop:typo-giga1">
           {title}
         </h1>
         {children}
