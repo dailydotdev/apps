@@ -90,11 +90,13 @@ function PostSourceInfo({
           {showsVerifiedBadge(source) && (
             <VerifiedSquadBadge className="ml-1 size-4" />
           )}
+          {/* On mobile the author row has no room for the date, so it sits next
+              to the squad name instead. */}
           {!!date && (
-            <>
+            <div className="contents mobileXL:hidden">
               {!isUserSource && <Separator />}
               <DateFormat date={date} type={TimeFormatType.Post} />
-            </>
+            </div>
           )}
           {showActionBtn && (
             <>

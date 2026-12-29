@@ -114,10 +114,6 @@ export function SquadPostContentRaw({
     inlineActions,
   };
   const isUserSource = isSourceUserSource(post?.source);
-  const isMobile = useViewSize(ViewSize.MobileXL);
-  // On mobile the author row has no room for the date, so it sits next to
-  // the squad name instead.
-  const showDateInSourceInfo = isMobile && !isUserSource;
   let sourceInfoClassName: string | undefined;
   if (!isUserSource) {
     if (shouldShowBanner && isLaptop) {
@@ -211,7 +207,7 @@ export function SquadPostContentRaw({
               onReadArticle={onReadArticle}
               hideSubscribeAction={hideSubscribeAction}
               className={sourceInfoClassName}
-              date={showDateInSourceInfo ? post.createdAt : undefined}
+              date={isUserSource ? undefined : post.createdAt}
             />
             {shouldShowBanner && !isUserSource && isLaptop && (
               <BoostNewPostStrip post={post} />
@@ -220,7 +216,7 @@ export function SquadPostContentRaw({
               <SquadPostAuthor
                 author={post?.author}
                 role={role}
-                date={showDateInSourceInfo ? undefined : post.createdAt}
+                date={post.createdAt}
                 className={{
                   container: !isUserSource ? 'mt-3' : 'shrink truncate',
                 }}
