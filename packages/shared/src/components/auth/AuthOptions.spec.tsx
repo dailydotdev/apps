@@ -13,6 +13,8 @@ import { AuthTriggers } from '../../lib/auth';
 import { TestBootProvider } from '../../../__tests__/helpers/boot';
 import { SOCIAL_AUTH_POPUP_CLOSED_ERROR } from './socialAuth';
 import { getBetterAuthSocialRedirectData } from '../../lib/betterAuth';
+import { storageWrapper } from '../../lib/storageWrapper';
+import { SIGNIN_METHOD_KEY } from '../../hooks/auth/useSignBack';
 
 jest.mock('../../lib/betterAuth', () => ({
   ...jest.requireActual('../../lib/betterAuth'),
@@ -150,6 +152,17 @@ describe('AuthOptions forgot password', () => {
 
     expect(await screen.findByTestId('auth-default')).toBeInTheDocument();
     expect(screen.queryByText('Reset password')).not.toBeInTheDocument();
+  });
+});
+
+describe('AuthOptions on a device that signed in before', () => {
+  beforeEach(() => storageWrapper.setItem(SIGNIN_METHOD_KEY, 'google'));
+  afterEach(() => storageWrapper.removeItem(SIGNIN_METHOD_KEY));
+
+  it('opens Reset password when asked to', async () => {
+    renderOptions(AuthDisplay.ForgotPassword);
+
+    expect(await screen.findByText('Reset password')).toBeInTheDocument();
   });
 });
 
