@@ -458,7 +458,15 @@ export const dmRequestCountQueryKey = (user: QueryUser) =>
 export const dmRequestsQueryOptions = (user: QueryUser) =>
   queryOptions<DirectMessageConversation[]>({
     queryKey: dmRequestsQueryKey(user),
-    queryFn: getDirectMessageRequests,
+    // The API reads from a replica, which can still list a request the viewer
+    // just answered. An answered one never waits again.
+    queryFn: async ({ client }) =>
+      (await getDirectMessageRequests()).filter(
+        ({ peer }) =>
+          client.getQueryData<DirectMessageConversation | null>(
+            dmConversationQueryKey(user, peer.id),
+          )?.isRequest !== false,
+      ),
     staleTime: StaleTime.Default,
     enabled: !!user?.id,
   });
@@ -482,20 +490,33 @@ export const dmRequestCountQueryOptions = (user: QueryUser) =>
     enabled: !!user?.id,
   });
 
-// After a request is sent, accepted or declined. Only accepting adds to the
-// inbox, which costs an archive query per conversation to reload.
-export const invalidateDmRequestQueries = (
+// After a request is accepted or declined. Adjusted locally like the unread
+// count: a refetch right away can bring the request back. Only accepting adds
+// to the inbox, which costs an archive query per conversation to reload.
+export const resolveDmRequest = (
   client: QueryClient,
   user: QueryUser,
   peerId: string,
   { isAccepted = false }: { isAccepted?: boolean } = {},
 ): void => {
-  client.invalidateQueries({
-    queryKey: generateQueryKey(RequestKey.DirectMessagePeer, user, peerId),
-  });
-  client.invalidateQueries({ queryKey: dmConversationQueryKey(user, peerId) });
-  client.invalidateQueries({ queryKey: dmRequestsQueryKey(user) });
-  client.invalidateQueries({ queryKey: dmRequestCountQueryKey(user) });
+  const rowKey = dmConversationQueryKey(user, peerId);
+  const row = client.getQueryData<DirectMessageConversation | null>(rowKey);
+
+  if (row?.isRequest) {
+    client.setQueryData<DirectMessageConversation>(rowKey, {
+      ...row,
+      isRequest: false,
+    });
+    client.setQueryData<number>(dmRequestCountQueryKey(user), (count) =>
+      count === undefined ? count : Math.max(0, count - 1),
+    );
+  }
+
+  client.setQueryData<DirectMessageConversation[]>(
+    dmRequestsQueryKey(user),
+    (requests) => requests?.filter(({ peer }) => peer.id !== peerId),
+  );
+  client.invalidateQueries({ queryKey: dmPeerQueryKey(user, peerId) });
 
   if (isAccepted) {
     client.invalidateQueries({ queryKey: dmConversationsQueryKey(user) });

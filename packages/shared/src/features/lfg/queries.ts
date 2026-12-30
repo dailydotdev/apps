@@ -24,7 +24,8 @@ import {
   getLfgReachOutWaitingCount,
   getUserLfgPost,
 } from './graphql';
-import type { LfgBoardFilters, LfgKind, LfgPost } from './types';
+import type { LfgBoardFilters, LfgKind, LfgPost, LfgReachOut } from './types';
+import { LfgReachOutStatus } from './types';
 
 type QueryUser = Pick<LoggedUser, 'id'> | undefined;
 
@@ -46,6 +47,9 @@ export const lfgInboxQueryKey = (user: QueryUser, filtered?: boolean) =>
   filtered === undefined
     ? lfgKey(user, 'inbox')
     : lfgKey(user, 'inbox', { filtered });
+
+export const lfgReachOutQueryKey = (user: QueryUser, id: string) =>
+  lfgKey(user, 'reach_out', id);
 
 export const lfgHelperQueryKey = (user: QueryUser) => lfgKey(user, 'helper');
 
@@ -192,7 +196,7 @@ export const lfgInboxQueryOptions = (
 
 export const lfgReachOutQueryOptions = (user: QueryUser, id: string) =>
   queryOptions({
-    queryKey: lfgKey(user, 'reach_out', id),
+    queryKey: lfgReachOutQueryKey(user, id),
     queryFn: () => getLfgReachOut(id),
     staleTime: StaleTime.OneMinute,
     enabled: !!user?.id && !!id,
@@ -255,19 +259,98 @@ export const invalidateLfgBoardQueries = (
   client.invalidateQueries({ queryKey: lfgKey(user, 'facets') });
 };
 
-// After a reach-out is answered, or a post closing answers them all: the
-// inbox and its count, the reach-outs, the post's counts and, once one turned
-// into a chat, the conversations.
+// The post's counts and, once a reach-out turned into a chat, the
+// conversations.
+const invalidateLfgReachOutPostQueries = (
+  client: QueryClient,
+  user: QueryUser,
+): void => {
+  client.invalidateQueries({ queryKey: lfgBoardQueryKey(user) });
+  client.invalidateQueries({ queryKey: myLfgPostQueryKey(user) });
+  client.invalidateQueries({ queryKey: lfgKey(user, 'post') });
+  client.invalidateQueries({ queryKey: lfgKey(user, 'accepted') });
+  client.invalidateQueries({ queryKey: lfgKey(user, 'conversation') });
+};
+
+// After a post closing answers all its reach-outs: the inbox and its count,
+// the reach-outs and what they change on the post.
 export const invalidateLfgReachOutQueries = (
   client: QueryClient,
   user: QueryUser,
 ): void => {
   client.invalidateQueries({ queryKey: lfgInboxQueryKey(user) });
   client.invalidateQueries({ queryKey: lfgWaitingCountQueryKey(user) });
-  client.invalidateQueries({ queryKey: lfgBoardQueryKey(user) });
   client.invalidateQueries({ queryKey: lfgKey(user, 'reach_out') });
-  client.invalidateQueries({ queryKey: myLfgPostQueryKey(user) });
-  client.invalidateQueries({ queryKey: lfgKey(user, 'post') });
-  client.invalidateQueries({ queryKey: lfgKey(user, 'accepted') });
-  client.invalidateQueries({ queryKey: lfgKey(user, 'conversation') });
+  invalidateLfgReachOutPostQueries(client, user);
+};
+
+const setLfgReachOutStatus = (
+  client: QueryClient,
+  user: QueryUser,
+  reachOut: LfgReachOut,
+  status: LfgReachOutStatus,
+): void => {
+  const key = lfgReachOutQueryKey(user, reachOut.id);
+  const isChanged =
+    client.getQueryData<LfgReachOut | null>(key)?.status !== status;
+  const isWaiting = status === LfgReachOutStatus.Pending;
+  const updated = { ...reachOut, status };
+
+  client.setQueryData<LfgReachOut | null>(key, updated);
+  client.setQueryData<LfgReachOut[]>(
+    lfgInboxQueryKey(user, !!reachOut.filtered),
+    (inbox) => {
+      const others = inbox?.filter(({ id }) => id !== reachOut.id);
+
+      return isWaiting && others
+        ? [...others, updated].sort((a, b) =>
+            b.createdAt.localeCompare(a.createdAt),
+          )
+        : others;
+    },
+  );
+
+  // The filtered folder stays out of the count.
+  if (isChanged && !reachOut.filtered) {
+    client.setQueryData<number>(lfgWaitingCountQueryKey(user), (count) =>
+      count === undefined ? count : Math.max(0, count + (isWaiting ? 1 : -1)),
+    );
+  }
+};
+
+// After a reach-out is accepted, declined or restored. Set locally rather than
+// refetched: the API reads from a replica, so a refetch right away can bring
+// the old status back.
+export const updateLfgReachOutStatus = (
+  client: QueryClient,
+  user: QueryUser,
+  reachOut: LfgReachOut,
+  status: LfgReachOutStatus,
+): void => {
+  setLfgReachOutStatus(client, user, reachOut, status);
+  invalidateLfgReachOutPostQueries(client, user);
+};
+
+// Reporting a reach-out also declines everything else its sender has waiting.
+export const declineLfgReachOutsFromSender = (
+  client: QueryClient,
+  user: QueryUser,
+  reachOut: LfgReachOut,
+): void => {
+  const waiting = [false, true].flatMap(
+    (filtered) =>
+      client.getQueryData<LfgReachOut[]>(lfgInboxQueryKey(user, filtered)) ??
+      [],
+  );
+
+  [
+    reachOut,
+    ...waiting.filter(
+      ({ id, sender }) =>
+        id !== reachOut.id && sender.id === reachOut.sender.id,
+    ),
+  ].forEach((item) =>
+    setLfgReachOutStatus(client, user, item, LfgReachOutStatus.Declined),
+  );
+  invalidateLfgReachOutPostQueries(client, user);
 };
