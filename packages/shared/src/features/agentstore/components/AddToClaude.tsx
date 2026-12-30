@@ -85,7 +85,7 @@ export const AddToClaude = ({
         )
       }
     >
-      <div className="flex w-full max-w-[22rem] flex-col items-center gap-4">
+      <div className="flex w-full max-w-[22rem] flex-col items-center gap-4 tablet:max-w-[40rem] tablet:gap-6">
         <AppButton
           app={claude}
           href={claudeAddUrl}
@@ -95,7 +95,7 @@ export const AddToClaude = ({
         >
           Add to Claude
         </AppButton>
-        <p className="text-balance text-center text-text-secondary typo-callout">
+        <p className="text-balance text-center text-text-secondary typo-callout tablet:typo-title3">
           In Claude, tap Continue, then Confirm and add, and sign in. Then go
           back to your chat and say &quot;done&quot;.
         </p>
