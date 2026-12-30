@@ -24,7 +24,7 @@ import {
   acceptDirectMessageRequest,
   declineDirectMessageRequest,
 } from '../graphql';
-import { invalidateDmRequestQueries } from '../queries';
+import { resolveDmRequest } from '../queries';
 import type { DmPeer } from '../types';
 import { getMessagesUrl } from '../urls';
 
@@ -59,7 +59,7 @@ export const MessageRequestResponse = ({
           : LogEvent.DeclineDirectMessageRequest,
         target_id: peer.id,
       });
-      invalidateDmRequestQueries(queryClient, user, peer.id, {
+      resolveDmRequest(queryClient, user, peer.id, {
         isAccepted: accept,
       });
 
