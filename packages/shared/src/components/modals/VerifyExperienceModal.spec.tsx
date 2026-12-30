@@ -15,6 +15,7 @@ import {
   LINK_VERIFIED_COMPANY_TO_EXPERIENCE,
   UserExperienceType,
 } from '../../graphql/user/profile';
+import type { Company } from '../../lib/userCompany';
 import { generateQueryKey, RequestKey } from '../../lib/query';
 import VerifyExperienceModal from './VerifyExperienceModal';
 
@@ -39,7 +40,7 @@ const listKey = generateQueryKey(
 
 let client: QueryClient;
 
-const renderModal = (companies: unknown[]) => {
+const renderModal = (companies: unknown[], job = experience) => {
   mockGraphQL({
     request: { query: GET_USER_COMPANIES },
     result: { data: { companies } },
@@ -53,7 +54,7 @@ const renderModal = (companies: unknown[]) => {
     <TestBootProvider client={client} auth={{ user: loggedUser }}>
       <VerifyExperienceModal
         isOpen
-        experience={experience}
+        experience={job}
         onRequestClose={onRequestClose}
       />
     </TestBootProvider>,
@@ -100,8 +101,7 @@ describe('VerifyExperienceModal', () => {
     expect(onRequestClose).toHaveBeenCalled();
   });
 
-  it('asks about the job after the code is confirmed', async () => {
-    renderModal([]);
+  const verifyWithCode = async () => {
     mockGraphQL({
       request: { query: ADD_USER_COMPANY_MUTATION, variables: { email } },
       result: { data: { addUserCompany: { _: true } } },
@@ -113,18 +113,35 @@ describe('VerifyExperienceModal', () => {
       },
       result: { data: { verifyUserCompanyCode: { email, company: acme } } },
     });
-    mockLink();
 
     await sendCodeTo(email);
     fireEvent.input(await screen.findByPlaceholderText('Enter 6-digit code'), {
       target: { value: '123456' },
     });
     fireEvent.click(screen.getByRole('button', { name: 'Verify email' }));
-    fireEvent.click(
-      await screen.findByRole('button', { name: 'Yes, add my badge' }),
-    );
+  };
+
+  it('links the job as soon as the code is confirmed', async () => {
+    renderModal([]);
+    mockLink();
+
+    await verifyWithCode();
 
     await expectJobLinked();
+    expect(onRequestClose).toHaveBeenCalled();
+  });
+
+  it('asks before replacing a company the person picked', async () => {
+    renderModal([], {
+      ...experience,
+      company: { ...acme, id: 'other', name: 'Other' } as Company,
+      customCompanyName: null,
+    });
+
+    await verifyWithCode();
+
+    expect(await screen.findByText('Is this job at Acme?')).toBeInTheDocument();
+    expect(onRequestClose).not.toHaveBeenCalled();
   });
 
   it('does not ask for a code while a verified company is in review', async () => {

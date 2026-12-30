@@ -99,10 +99,12 @@ function VerifyExperienceModal({
   const companyToConfirm = useMemo(
     () =>
       selectedCompany ??
-      getLinkableCompanies(experience, userCompanies).find(
-        ({ id }) => !declinedIds.includes(id),
-      ),
-    [declinedIds, experience, selectedCompany, userCompanies],
+      (codeSentTo
+        ? undefined
+        : getLinkableCompanies(experience, userCompanies).find(
+            ({ id }) => !declinedIds.includes(id),
+          )),
+    [codeSentTo, declinedIds, experience, selectedCompany, userCompanies],
   );
   const isWaitingToResend = timer > 0 && workEmail.trim() === codeSentTo;
   const jobCompanyName =
@@ -164,8 +166,22 @@ function VerifyExperienceModal({
       displayToast(`You now have the ${company.name} badge`);
       onRequestClose();
     },
-    onError: () => displayToast(labels.error.generic),
+    onError: (_, company) => {
+      displayToast(labels.error.generic);
+      setSelectedCompany(company);
+    },
   });
+
+  const linkOrConfirm = (company: Company) => {
+    // Typing the work email for this job is already the answer, unless linking
+    // would replace a company the person picked.
+    if (experience.company && experience.company.id !== company.id) {
+      setSelectedCompany(company);
+      return;
+    }
+
+    linkCompany(company);
+  };
 
   const { mutate: sendCode, isPending: isSending } = useMutation({
     mutationFn: (email: string) =>
@@ -218,13 +234,7 @@ function VerifyExperienceModal({
         verified: true,
       });
 
-      if (experience.company?.id === company.id) {
-        displayToast(`You now have the ${company.name} badge`);
-        onRequestClose();
-        return;
-      }
-
-      setSelectedCompany(company);
+      linkOrConfirm(company);
     },
     onError: (error: ApiErrorResult) => {
       if (getApiError(error, ApiError.RateLimited)) {
@@ -251,7 +261,7 @@ function VerifyExperienceModal({
     }
 
     if (verified.company) {
-      setSelectedCompany(verified.company);
+      linkOrConfirm(verified.company);
       return;
     }
 
@@ -371,7 +381,7 @@ function VerifyExperienceModal({
               variant={ButtonVariant.Primary}
               type="button"
               disabled={!workEmail || isWaitingToResend}
-              loading={isSending}
+              loading={isSending || isLinking}
               onClick={onSendCode}
               size={ButtonSize.Small}
             >
@@ -411,7 +421,7 @@ function VerifyExperienceModal({
               className="mt-3 w-full"
               type="submit"
               disabled={!code}
-              loading={isVerifying}
+              loading={isVerifying || isLinking}
               variant={ButtonVariant.Primary}
             >
               Verify email
