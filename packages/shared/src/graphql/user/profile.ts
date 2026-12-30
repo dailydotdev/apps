@@ -386,3 +386,17 @@ export const upsertUserWorkExperience = async (
   });
   return result;
 };
+
+export const LINK_VERIFIED_COMPANY_TO_EXPERIENCE = gql`
+  mutation LinkVerifiedCompanyToExperience($id: ID!, $companyId: ID!) {
+    linkVerifiedCompanyToExperience(id: $id, companyId: $companyId) {
+      id
+    }
+  }
+`;
+
+export const linkVerifiedCompanyToExperience = (
+  id: string,
+  companyId: string,
+): Promise<{ linkVerifiedCompanyToExperience: Pick<UserExperience, 'id'> }> =>
+  gqlClient.request(LINK_VERIFIED_COMPANY_TO_EXPERIENCE, { id, companyId });

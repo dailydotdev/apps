@@ -103,6 +103,7 @@ export function UserExperiencesGroupedList({
                 onClick={() =>
                   openModal({
                     type: LazyModal.VerifyExperience,
+                    props: { experience: first },
                   })
                 }
               >
