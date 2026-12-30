@@ -3,6 +3,8 @@ import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { QueryClient } from '@tanstack/react-query';
 import { useRouter } from 'next/router';
 import { TestBootProvider } from '../../../../__tests__/helpers/boot';
+import { mockGraphQL } from '../../../../__tests__/helpers/graphql';
+import { AGENTSTORE_AGENTS_QUERY } from '../graphql';
 import { InvitePage } from './InvitePage';
 
 const logEvent = jest.fn();
@@ -58,11 +60,30 @@ describe('adding Agentstore to Claude', () => {
     renderPage();
   };
 
+  beforeEach(() =>
+    mockGraphQL({
+      request: { query: AGENTSTORE_AGENTS_QUERY },
+      result: {
+        data: {
+          agentstoreAgents: [
+            { id: 'landing-page', name: 'Landing Page', image: '/page.webp' },
+            { id: 'qa', name: 'QA', image: 'https://media.daily.dev/qa' },
+          ],
+        },
+      },
+    }),
+  );
+
+  it('shows the picked Agents that exist', async () => {
+    renderSteps('landing-page,qa,nope');
+
+    expect(await screen.findByText('Landing Page')).toBeInTheDocument();
+    expect(screen.getByText('QA')).toBeInTheDocument();
+    expect(screen.getAllByRole('listitem')).toHaveLength(2);
+  });
+
   it('saves the picked Agents in a new chat, with the invite', () => {
     renderSteps('landing-page,name-ideas');
-
-    expect(screen.getByText('Landing Page')).toBeInTheDocument();
-    expect(screen.getByText('Name Ideas')).toBeInTheDocument();
 
     expect(screen.getByRole('link', { name: /Add to Claude/ })).toHaveAttribute(
       'href',

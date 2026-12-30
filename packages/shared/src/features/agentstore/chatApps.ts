@@ -75,6 +75,3 @@ export const teamPhonePicture = {
   height: 1124,
   media: '(max-width: 655.98px)',
 };
-
-export const getAvatar = (agentId: string): string =>
-  getAssetUrl(`avatars/${agentId}.webp?v=2`);

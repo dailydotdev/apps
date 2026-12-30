@@ -107,6 +107,7 @@ export const generateStorageKey = (
   (generateQueryKey(key, undefined, ...params) as Array<string>).join(':');
 
 export enum RequestKey {
+  AgentstoreAgents = 'agentstore_agents',
   DevCard = 'devcard',
   Providers = 'providers',
   Bookmarks = 'bookmarks',
