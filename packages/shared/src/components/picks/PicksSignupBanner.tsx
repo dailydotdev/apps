@@ -10,7 +10,7 @@ import useLogEventOnce from '../../hooks/log/useLogEventOnce';
 import { useViewSize, ViewSize } from '../../hooks/useViewSize';
 import { LogEvent, TargetId, TargetType } from '../../lib/log';
 import { onboardingUrl } from '../../lib/constants';
-import { AFTER_AUTH_PARAM } from '../auth/common';
+import { AFTER_AUTH_PARAM } from '../../lib/auth';
 import {
   AuthenticationBanner,
   authBannerHeadlineClassName,

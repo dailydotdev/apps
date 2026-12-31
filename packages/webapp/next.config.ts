@@ -237,6 +237,10 @@ const nextConfig: NextConfig = {
         // GrowthBook's visual editor experiments, which boot never sends.
         // eslint-disable-next-line no-param-reassign
         config.resolve.alias['dom-mutator'] = false;
+        // GrowthBook's own fetching and streaming of features. Ours come with
+        // boot, and nothing in the browser gives GrowthBook a client key.
+        // eslint-disable-next-line no-param-reassign
+        config.resolve.alias['./feature-repository.mjs'] = false;
       }
 
       // Below Next's own groups and webpack's defaults, so it only takes what
@@ -259,6 +263,11 @@ const nextConfig: NextConfig = {
       }
 
       if (!isServer && !dev) {
+        config.module.rules.push({
+          test: /[\\/]react-syntax-highlighter[\\/]dist[\\/]esm[\\/].*\.js$/,
+          enforce: 'pre',
+          use: [{ loader: resolve('./dropChunkNamesLoader.js') }],
+        });
         config.plugins.push(new NextEsmPlugin());
         // Chunk names and hashes are listed in the runtime and the build
         // manifest, which every page loads.

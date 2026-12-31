@@ -37,6 +37,31 @@ type SaltColor = Record<ColorLevels, string>;
 type ColorPalette = Record<Exclude<ColorName, ColorName.Salt>, Color> &
   Record<ColorName.Salt, SaltColor>;
 
+export const salt = {
+  '0': '#FFFFFF',
+  '10': '#F5F6FA',
+  '20': '#EBEEF5',
+  '30': '#E1E5EF',
+  '40': '#D7DDE9',
+  '50': '#CDD4E4',
+  '60': '#C3CCE0',
+  '70': '#BAC4DA',
+  '80': '#B1BBD5',
+  '90': '#A8B3CE',
+};
+
+export const pepper = {
+  '10': '#545861',
+  '20': '#4B4E57',
+  '30': '#41454D',
+  '40': '#383C44',
+  '50': '#2F333B',
+  '60': '#272A32',
+  '70': '#1E2229',
+  '80': '#161921',
+  '90': '#0F1218',
+};
+
 const colors: ColorPalette = {
   burger: {
     '10': '#CA8368',
@@ -159,29 +184,8 @@ const colors: ColorPalette = {
     '80': '#174ECC',
     '90': '#0B42C1',
   },
-  salt: {
-    '0': '#FFFFFF',
-    '10': '#F5F6FA',
-    '20': '#EBEEF5',
-    '30': '#E1E5EF',
-    '40': '#D7DDE9',
-    '50': '#CDD4E4',
-    '60': '#C3CCE0',
-    '70': '#BAC4DA',
-    '80': '#B1BBD5',
-    '90': '#A8B3CE',
-  },
-  pepper: {
-    '10': '#545861',
-    '20': '#4B4E57',
-    '30': '#41454D',
-    '40': '#383C44',
-    '50': '#2F333B',
-    '60': '#272A32',
-    '70': '#1E2229',
-    '80': '#161921',
-    '90': '#0F1218',
-  },
+  salt,
+  pepper,
   twitter: {
     '10': '#37BBF6',
     '20': '#37BBF6',

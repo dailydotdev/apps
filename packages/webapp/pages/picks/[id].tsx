@@ -24,7 +24,7 @@ import { useLogContext } from '@dailydotdev/shared/src/contexts/LogContext';
 import { useSharePicks } from '@dailydotdev/shared/src/hooks/picks/useSharePicks';
 import { LogEvent, Origin } from '@dailydotdev/shared/src/lib/log';
 import { onboardingUrl } from '@dailydotdev/shared/src/lib/constants';
-import { AFTER_AUTH_PARAM } from '@dailydotdev/shared/src/components/auth/common';
+import { AFTER_AUTH_PARAM } from '@dailydotdev/shared/src/lib/auth';
 import { cloudinaryPostImageCoverPlaceholder } from '@dailydotdev/shared/src/lib/image';
 import { Image } from '@dailydotdev/shared/src/components/image/Image';
 import Link from '@dailydotdev/shared/src/components/utilities/Link';

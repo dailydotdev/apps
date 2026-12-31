@@ -17,8 +17,6 @@ export interface Provider {
   value: string;
 }
 
-export const AFTER_AUTH_PARAM = 'after_auth';
-
 export enum SocialProvider {
   Google = 'google',
   GitHub = 'github',
