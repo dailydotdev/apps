@@ -21,7 +21,7 @@ export const getRoom = (size: Size) => {
   const [left, right, top, bottom] =
     (getIsSmall(size) && small) ||
     (isTall
-      ? [20, width - 20, 40, Math.min(height * 0.66, height - 230)]
+      ? [20, width - 20, 64, Math.min(height * 0.7, height - 200)]
       : [80, width - 80, 322, height - 44]);
 
   return {
@@ -50,7 +50,7 @@ export const getAdBox = (
   // It comes a little closer while it's on, and never touches anything.
   const grows = 1.05;
   const [left, right, top, bottom] = isTall
-    ? [0, width, 24, Math.min(height * 0.66, height - 264)]
+    ? [0, width, 68, Math.min(height * 0.7, height - 264)]
     : [
         88,
         width - 56,

@@ -33,7 +33,7 @@ export const Segments = ({
   return (
     <div
       aria-hidden
-      className="pointer-events-none absolute inset-x-4 top-2 z-1 flex gap-0.5"
+      className="pointer-events-none absolute inset-x-4 top-2 flex gap-0.5"
     >
       {ids.map((id, index) => (
         <span

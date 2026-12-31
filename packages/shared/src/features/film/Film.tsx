@@ -59,6 +59,8 @@ export interface FilmProps {
   onUpdatePost: UpdateFilmPost;
   /** There is no film on this device after all. */
   onFail: () => void;
+  /** On top of the picture, on a phone. */
+  tabs?: ReactNode;
   /** Above the list. */
   listHeader?: ReactNode;
 }
@@ -95,6 +97,10 @@ const findProgress = (
   return start(parts.map(({ stories }) => stories.map(({ id }) => id)));
 };
 
+/** Under the progress of the film. */
+export const filmTabsClassName =
+  'absolute inset-x-0 top-0 z-1 flex items-center pt-3';
+
 const grow = 'flex-1 tablet:min-w-40 tablet:flex-none';
 
 /** Any list of posts as a film, with the list next to it. */
@@ -106,6 +112,7 @@ export const Film = ({
   startId,
   onUpdatePost,
   onFail,
+  tabs,
   listHeader,
 }: FilmProps): ReactElement => {
   const filmRef = useRef<HTMLDivElement>(null);
@@ -260,7 +267,6 @@ export const Film = ({
   );
   // On a phone the buttons wait until somebody reads.
   const isOneRow = !!story && !isLaptop;
-  const listLabel = `${left} left, open the list`;
   const source = story && getSource(story);
   const body = story && getBody(story);
   const nextPart = parts[part + 1];
@@ -273,7 +279,7 @@ export const Film = ({
           styles.words,
           'px-4 laptop:px-0',
           isOpen &&
-            'pointer-events-auto max-h-[50dvh] touch-pan-y select-text overflow-y-auto overscroll-contain laptop:pointer-events-none laptop:max-h-none laptop:overflow-visible',
+            'pointer-events-auto max-h-[max(50dvh,calc(100dvh-14rem))] touch-pan-y select-text overflow-y-auto overscroll-contain laptop:pointer-events-none laptop:max-h-none laptop:overflow-visible',
         )}
       >
         <Headline
@@ -331,30 +337,25 @@ export const Film = ({
                     alt=""
                     className="size-6 rounded-full"
                   />
-                  <span className="min-w-0 shrink truncate text-text-secondary">
-                    {source?.name}
-                  </span>
-                  <RelativeTime
-                    dateTime={story.at}
-                    maxHoursAgo={72}
-                    className="whitespace-nowrap"
-                  />
+                  {/* The time wraps out of sight before the name is cut. */}
+                  <div className="flex h-5 min-w-0 flex-1 shrink flex-wrap gap-x-2 overflow-hidden laptop:flex-none">
+                    <span className="min-w-0 max-w-full truncate text-text-secondary">
+                      {source?.name}
+                    </span>
+                    <RelativeTime
+                      dateTime={story.at}
+                      maxHoursAgo={72}
+                      className="whitespace-nowrap"
+                    />
+                  </div>
                   <FilmActions
                     post={story.post}
                     origin={origin}
                     logExtra={getExtra(story)}
                     onUpdatePost={onUpdatePost}
                     onComments={() => logStory(LogEvent.CommentsClick, story)}
-                    className="ml-auto laptop:ml-3"
+                    className="-mr-2 laptop:ml-3 laptop:mr-0"
                   />
-                  {!isLaptop && (
-                    <CardAction
-                      icon={<HamburgerIcon />}
-                      label={listLabel}
-                      onClick={() => setIsListOpen(true)}
-                      className="-ml-1"
-                    />
-                  )}
                 </div>
               )}
               {ad && (
@@ -442,16 +443,6 @@ export const Film = ({
                     {nextPart ? nextPart.action : 'Play again'}
                   </Button>
                 )}
-                {!story && !isLaptop && (
-                  <Button
-                    variant={ButtonVariant.Float}
-                    size={ButtonSize.Large}
-                    icon={<HamburgerIcon />}
-                    aria-label={listLabel}
-                    onClick={() => setIsListOpen(true)}
-                    className="ml-auto tablet:ml-0"
-                  />
-                )}
               </div>
             </div>
           </div>
@@ -470,7 +461,7 @@ export const Film = ({
         // On a phone it goes on under the bar, and the words end above it. The
         // page is as tall as the screen without the browser's own bars, because
         // those only slide away on a page that scrolls.
-        'mb-[calc(100lvh-100dvh-var(--shell-bottom,0px))] flex min-h-[28rem] w-full overflow-hidden bg-background-default text-text-primary tablet:mb-0 tablet:[--film-floor:var(--sponsor-strip-height,0px)] laptop:min-h-[36rem] laptop:rounded-b-16 laptop:[--film-floor:calc(0.875rem+var(--sponsor-strip-height,0px))]',
+        'relative mb-[calc(100lvh-100dvh-var(--shell-bottom,0px))] flex min-h-[28rem] w-full overflow-hidden bg-background-default text-text-primary tablet:mb-0 tablet:[--film-floor:var(--sponsor-strip-height,0px)] laptop:min-h-[36rem] laptop:rounded-b-16 laptop:[--film-floor:calc(0.875rem+var(--sponsor-strip-height,0px))]',
         appFooterTitle ? mobileAppFooterFloor : '[--film-floor:0px]',
         // The film is always dark.
         isLight && 'invert',
@@ -504,16 +495,13 @@ export const Film = ({
           aria-hidden
           className="pointer-events-none absolute inset-y-0 left-0 hidden w-20 bg-gradient-to-r from-background-default to-transparent laptop:block"
         />
-        {!isLaptop && (
-          <Segments ids={playlist[part]} current={id} onFrame={onFrame} />
-        )}
         {ad?.isPlain && (
           <img
             key={`${id}-image`}
             data-then={-9}
             src={ad.image}
             alt=""
-            className="pointer-events-none absolute inset-x-0 bottom-[16.5rem] top-6 h-[calc(100%-18rem)] w-full object-contain laptop:bottom-6 laptop:top-[16.5rem] laptop:px-20"
+            className="pointer-events-none absolute inset-x-0 bottom-[16.5rem] top-16 h-[calc(100%-20.5rem)] w-full object-contain laptop:bottom-6 laptop:top-[16.5rem] laptop:h-[calc(100%-18rem)] laptop:px-20"
           />
         )}
         {ad ? (
@@ -535,6 +523,20 @@ export const Film = ({
           overlay
         )}
       </section>
+      {!isLaptop && (
+        <div className={filmTabsClassName}>
+          <Segments ids={playlist[part]} current={id} onFrame={onFrame} />
+          <div className={classNames(styles.tabs, 'min-w-0 flex-1 shrink')}>
+            {tabs}
+          </div>
+          <CardAction
+            icon={<HamburgerIcon />}
+            label={`${left} left, open the list`}
+            onClick={() => setIsListOpen(true)}
+            className="mx-2"
+          />
+        </div>
+      )}
       {!isLaptop && (
         <RootPortal>
           <Drawer isOpen={isListOpen} onClose={() => setIsListOpen(false)}>

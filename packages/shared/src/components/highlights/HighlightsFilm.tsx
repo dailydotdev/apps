@@ -1,8 +1,8 @@
-import type { ReactElement } from 'react';
+import type { ReactElement, ReactNode } from 'react';
 import React, { useCallback, useEffect, useMemo } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useAuthContext } from '../../contexts/AuthContext';
-import { Film } from '../../features/film/Film';
+import { Film, filmTabsClassName } from '../../features/film/Film';
 import type {
   FilmPart,
   FilmStory,
@@ -76,6 +76,8 @@ interface HighlightsFilmProps {
   significance?: PostHighlightSignificance[];
   startId?: string;
   onFail: () => void;
+  /** On a phone these stand over the film, in place of the page's header. */
+  tabs?: ReactNode;
 }
 
 export const HighlightsFilm = ({
@@ -83,6 +85,7 @@ export const HighlightsFilm = ({
   significance,
   startId,
   onFail,
+  tabs,
 }: HighlightsFilmProps): ReactElement => {
   const { user, isAuthReady } = useAuthContext();
   const client = useQueryClient();
@@ -140,7 +143,9 @@ export const HighlightsFilm = ({
 
   if (!parts?.length) {
     return (
-      <div className="flex h-[60vh] items-center justify-center">
+      // On a phone it's as tall as the film, so the browser's bars stay away.
+      <div className="relative flex h-[calc(100lvh-var(--shell-bottom,0px))] items-center justify-center tablet:h-[60vh]">
+        {tabs && <div className={filmTabsClassName}>{tabs}</div>}
         <Loader />
       </div>
     );
@@ -160,6 +165,7 @@ export const HighlightsFilm = ({
       startId={startId}
       onUpdatePost={onUpdatePost}
       onFail={onFail}
+      tabs={tabs}
       listHeader={
         channel?.digest && (
           <DigestCTA

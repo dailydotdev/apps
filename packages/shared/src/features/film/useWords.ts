@@ -69,7 +69,7 @@ export const useWords = (
             reach: 176,
           });
         } else {
-          calm(new DOMRect(place.left, place.top - 40, place.width, 88), {
+          calm(new DOMRect(place.left, place.top - 40, place.width, 104), {
             strength: 0.9,
             reach: 56,
           });

@@ -61,6 +61,11 @@ h2.headline {
   scrollbar-width: none;
 }
 
+/* They go on behind the button next to them. */
+.tabs {
+  mask-image: linear-gradient(to right, black calc(100% - 1rem), transparent);
+}
+
 /* The words follow a finger, and spring back if it changes its mind. */
 .words,
 .buttons {

@@ -16,7 +16,7 @@ import {
 import type { PostHighlightSignificance } from '../../graphql/types';
 import { Origin } from '../../lib/log';
 import { Tab, TabContainer } from '../tabs/TabContainer';
-import { useIsPhone } from '../../hooks/useViewSize';
+import { useIsPhone, useIsPhoneNow } from '../../hooks/useViewSize';
 import { useLaptopLayout } from '../../hooks/layout/useLaptopLayout';
 import { pageHeaderClassName } from '../layout/PageHeader';
 import {
@@ -24,6 +24,8 @@ import {
   SquadDirectoryNavbarItem,
 } from '../squads/layout/SquadDirectoryNavbar';
 import { ButtonSize } from '../buttons/Button';
+import { ShellPage } from '../shell/ShellPageContext';
+import { Chips, ShellRow, ShellRowKind } from '../shell/ShellRow';
 import { CopyHighlightsLink } from './CopyHighlightsLink';
 import { DigestCTA } from './DigestCTA';
 import { HighlightItem } from './HighlightItem';
@@ -196,6 +198,7 @@ export const HighlightsPage = (): ReactElement => {
     ? ALL_HIGHLIGHTS_LABEL
     : (channelLabel ?? MAJOR_HEADLINES_LABEL);
   const { isFilm, onFail } = useHighlightsFilm(activeTab);
+  const isPhoneFilm = useIsPhoneNow() && isFilm;
 
   const tabs = [
     { label: MAJOR_HEADLINES_LABEL, url: HIGHLIGHTS_BASE_URL },
@@ -205,6 +208,20 @@ export const HighlightsPage = (): ReactElement => {
       url: `${HIGHLIGHTS_BASE_URL}/${ch.channel}`,
     })),
   ];
+
+  const filmTabs = isPhoneFilm && (
+    <ShellRow kind={ShellRowKind.Chips}>
+      <Chips
+        items={tabs.map(({ label, url }) => ({
+          key: url,
+          label,
+          href: url,
+          active: label === activeTab,
+          replace: true,
+        }))}
+      />
+    </ShellRow>
+  );
 
   const navId = useId();
   const activeIndex = tabs.findIndex(({ label }) => label === activeTab);
@@ -226,6 +243,8 @@ export const HighlightsPage = (): ReactElement => {
 
   return (
     <>
+      {/* The film takes the whole screen of a phone, with the tabs on it. */}
+      {isPhoneFilm && <ShellPage hidden />}
       {/* Laptop: the floating card already frames the page, so the channel
           tabs move into the standard page-header strip (the pill navbar the
           Explore and Squads directory headers use) and the list drops its
@@ -307,6 +326,7 @@ export const HighlightsPage = (): ReactElement => {
                   significance={majorSignificance}
                   startId={expandedId}
                   onFail={onFail}
+                  tabs={filmTabs}
                 />
               ) : (
                 <MajorHeadlinesTab
@@ -322,7 +342,11 @@ export const HighlightsPage = (): ReactElement => {
               url={ALL_HIGHLIGHTS_URL}
             >
               {isFilm ? (
-                <HighlightsFilm startId={expandedId} onFail={onFail} />
+                <HighlightsFilm
+                  startId={expandedId}
+                  onFail={onFail}
+                  tabs={filmTabs}
+                />
               ) : (
                 <AllHighlightsTab active={isAllTab} expandedId={expandedId} />
               )}
@@ -338,6 +362,7 @@ export const HighlightsPage = (): ReactElement => {
                     channel={ch}
                     startId={expandedId}
                     onFail={onFail}
+                    tabs={filmTabs}
                   />
                 ) : (
                   <ChannelTab channel={ch} expandedId={expandedId} />
