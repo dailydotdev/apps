@@ -84,13 +84,17 @@ const AuthModal = dynamic(
     ),
 );
 
-// Waits for boot anyway, and its chunk arrives while boot is on its way.
+// Waits for boot anyway, so its chunk loads while boot is on its way.
 const Iubenda = lazyComponent(() =>
   Promise.all([
     import('../components/Iubenda'),
     import('../styles/iubenda.css'),
   ]).then(([mod]) => mod.Iubenda),
 );
+
+if (typeof window !== 'undefined') {
+  Iubenda.preload();
+}
 
 const SlackShareReturn = dynamic(
   () =>
