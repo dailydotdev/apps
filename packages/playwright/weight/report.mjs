@@ -141,7 +141,7 @@ const prReport = (staticFile, loadsFile) => {
   // deployment, so a file only counts as new when nothing of the same name
   // and uncompressed size was loaded before.
   const sameFile = (file, raw) =>
-    `${file.replace(/-[0-9a-f]{16,}\.js$/, '')}:${raw}`;
+    `${file.replace(/-[0-9a-f]{8,}\.js$/, '')}:${raw}`;
   const added = loads.head.flatMap((after, index) => {
     const before = new Set(
       Object.entries(loads.baseline[index].scripts).flatMap(
