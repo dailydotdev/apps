@@ -54,7 +54,7 @@
     "date-fns-tz": "1.2.2",
     "dompurify": "^3.5.0",
     "fake-indexeddb": "^3.1.7",
-    "glob": "^14.0.8",
+    "glob": "^15.0.14",
     "graphql": "^16.13.2",
     "graphql-request": "^3.6.1",
     "idb-keyval": "^5.1.5",
