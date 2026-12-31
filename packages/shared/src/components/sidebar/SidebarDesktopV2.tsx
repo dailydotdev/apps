@@ -2287,7 +2287,7 @@ export const SidebarDesktopV2 = ({
           'laptop:bottom-0 laptop:h-dvh laptop:min-h-dvh laptop:flex-row laptop:border-r-0',
           isExpanded ? railExpandedWidth : railCollapsedWidth,
           isBannerAvailable
-            ? 'laptop:[--safe-area-top-offset:2rem]'
+            ? 'laptop:[--safe-area-top-offset:2.75rem]'
             : 'laptop:[--safe-area-top-offset:0px]',
           // Match the V2 page background exactly (same color-mix MainLayout uses)
           // so the rail + panel blend with the rest of the app in every state —

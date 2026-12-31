@@ -224,28 +224,28 @@ function MainLayoutComponent({
   let stickyHeaderOffset = 'laptop:[--sticky-header-offset:4rem]';
   if (sidebarOwnsHeader) {
     stickyHeaderOffset = isBannerAvailable
-      ? 'laptop:[--sticky-header-offset:2rem]'
+      ? 'laptop:[--sticky-header-offset:2.75rem]'
       : // `0px`, not `0rem`: the build drops the unit from a zero rem and a bare
         // `0` inside `calc()` invalidates every rule that subtracts the offset
         'laptop:[--sticky-header-offset:0px]';
   } else if (isBannerAvailable) {
-    stickyHeaderOffset = 'laptop:[--sticky-header-offset:6rem]';
+    stickyHeaderOffset = 'laptop:[--sticky-header-offset:6.75rem]';
   }
   let frameStickyHeaderOffset: string | undefined;
   if (hasSignInStripSpace) {
     frameStickyHeaderOffset = isBannerAvailable
-      ? 'laptop:[--sticky-header-offset:6rem]'
+      ? 'laptop:[--sticky-header-offset:6.75rem]'
       : 'laptop:[--sticky-header-offset:4rem]';
   }
   let frameMinHeight: string | undefined;
   if (!topBanner) {
     if (hasSignInStripSpace) {
       frameMinHeight = isBannerAvailable
-        ? 'laptop:peer-empty/top-hero:min-h-[calc(100vh-8.25rem)] laptop:peer-empty/top-hero:has-[.feed-dock]:min-h-[calc(100vh-7.5rem)]'
+        ? 'laptop:peer-empty/top-hero:min-h-[calc(100vh-9rem)] laptop:peer-empty/top-hero:has-[.feed-dock]:min-h-[calc(100vh-8.25rem)]'
         : 'laptop:peer-empty/top-hero:min-h-[calc(100vh-6.25rem)] laptop:peer-empty/top-hero:has-[.feed-dock]:min-h-[calc(100vh-5.5rem)]';
     } else {
       frameMinHeight = isBannerAvailable
-        ? 'laptop:peer-empty/top-hero:min-h-[calc(100vh-3.5rem)] laptop:peer-empty/top-hero:has-[.feed-dock]:min-h-[calc(100vh-2.75rem)]'
+        ? 'laptop:peer-empty/top-hero:min-h-[calc(100vh-4.25rem)] laptop:peer-empty/top-hero:has-[.feed-dock]:min-h-[calc(100vh-3.5rem)]'
         : 'laptop:peer-empty/top-hero:min-h-[calc(100vh-1.5rem)] laptop:peer-empty/top-hero:has-[.feed-dock]:min-h-[calc(100vh-0.75rem)]';
     }
   }
@@ -376,11 +376,11 @@ function MainLayoutComponent({
             showSidebar &&
             (sidebarExpanded || forceSidebarExpanded) &&
             expandedPadding,
-          isBannerAvailable && !sidebarOwnsHeader && 'laptop:pt-24',
+          isBannerAvailable && !sidebarOwnsHeader && 'laptop:pt-[6.75rem]',
           // The rail is `fixed` and drops by the banner's height on its own
           // (--safe-area-top-offset), so the content has to drop by the same
-          // 2rem or the pinned banner paints over the top of it.
-          isBannerAvailable && sidebarOwnsHeader && 'laptop:pt-8',
+          // 2.75rem or the pinned banner paints over the top of it.
+          isBannerAvailable && sidebarOwnsHeader && 'laptop:pt-11',
           // Mirrors the padding above as an inheritable value, so a sticky
           // descendant can pin directly under whatever fixed chrome this
           // layout actually has. A hardcoded offset overshoots wherever the

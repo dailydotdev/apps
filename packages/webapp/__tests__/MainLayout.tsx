@@ -112,15 +112,15 @@ describe('MainLayout', () => {
       screen.getByRole('region', { name: 'Sign in to daily.dev' }),
     ).toHaveClass('sticky', 'top-[var(--sticky-header-offset,0px)]');
     expect(screen.getByRole('main')).toHaveClass(
-      'laptop:[--sticky-header-offset:2rem]',
+      'laptop:[--sticky-header-offset:2.75rem]',
     );
     expect(
       // eslint-disable-next-line testing-library/no-container
       container.querySelector(`.${LAYOUT_FRAME_CLASS}`),
     ).toHaveClass(
-      'laptop:[--sticky-header-offset:6rem]',
-      'laptop:peer-empty/top-hero:min-h-[calc(100vh-8.25rem)]',
-      'laptop:peer-empty/top-hero:has-[.feed-dock]:min-h-[calc(100vh-7.5rem)]',
+      'laptop:[--sticky-header-offset:6.75rem]',
+      'laptop:peer-empty/top-hero:min-h-[calc(100vh-9rem)]',
+      'laptop:peer-empty/top-hero:has-[.feed-dock]:min-h-[calc(100vh-8.25rem)]',
     );
   });
 

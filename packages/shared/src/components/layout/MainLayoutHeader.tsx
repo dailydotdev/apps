@@ -139,7 +139,7 @@ function MainLayoutHeader({
           'z-header',
           !isMobileSearchPage &&
             (profile ? 'hidden laptop:flex' : 'hidden tablet:flex'),
-          hasBanner && 'laptop:[--safe-area-top-offset:2rem]',
+          hasBanner && 'laptop:[--safe-area-top-offset:2.75rem]',
           !isMobileSearchPage && isSearchPage && 'mb-16 laptop:mb-0',
           !isMobileSearchPage && scrollClassName,
         )}
