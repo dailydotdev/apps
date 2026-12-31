@@ -45,6 +45,36 @@ const stylesByTheme: Record<BannerTheme, ThemeStyle> = {
     ink: 'invert',
     cta: 'inverted',
   },
+  [BannerCustomTheme.CheeseBun]: {
+    fill: 'from-accent-cheese-default to-accent-bun-default bg-gradient-to-r',
+    ink: 'pepper',
+    cta: 'theme',
+  },
+  [BannerCustomTheme.BunBacon]: {
+    fill: 'from-accent-bun-default to-accent-bacon-default bg-gradient-to-r',
+    ink: 'pepper',
+    cta: 'theme',
+  },
+  [BannerCustomTheme.BaconCabbage]: {
+    fill: 'from-accent-bacon-subtler to-accent-cabbage-subtler bg-gradient-to-r',
+    ink: 'invert',
+    cta: 'white',
+  },
+  [BannerCustomTheme.WaterOnion]: {
+    fill: 'from-accent-water-subtler to-accent-onion-subtler bg-gradient-to-r',
+    ink: 'invert',
+    cta: 'white',
+  },
+  [BannerCustomTheme.AvocadoBlueCheese]: {
+    fill: 'from-accent-avocado-default to-accent-blueCheese-default bg-gradient-to-r',
+    ink: 'pepper',
+    cta: 'theme',
+  },
+  [BannerCustomTheme.LettuceCheese]: {
+    fill: 'from-accent-lettuce-default to-accent-cheese-default bg-gradient-to-r',
+    ink: 'pepper',
+    cta: 'theme',
+  },
   [Theme.Avocado]: {
     fill: 'bg-accent-avocado-default',
     ink: 'pepper',
