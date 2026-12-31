@@ -1,6 +1,7 @@
 import React from 'react';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { QueryClient } from '@tanstack/react-query';
+import nock from 'nock';
 import { subDays } from 'date-fns';
 import { TestBootProvider } from '../../../../__tests__/helpers/boot';
 import type { LoggedUser } from '../../../lib/user';
@@ -99,10 +100,9 @@ const mockAlertsMutation = () => {
 };
 
 const renderComponent = (props: TestProps = {}) => {
-  const {
-    user = { ...loggedUser, balance: { amount: 0 } },
-    alerts = alertsWithStreakRecovery,
-  } = props;
+  const { alerts = alertsWithStreakRecovery } = props;
+  const user =
+    'user' in props ? props.user : { ...loggedUser, balance: { amount: 0 } };
 
   return render(
     <TestBootProvider
@@ -122,6 +122,7 @@ const renderComponent = (props: TestProps = {}) => {
 };
 
 beforeEach(async () => {
+  nock.cleanAll();
   jest.spyOn(actionHook, 'useActions').mockReturnValue({
     completeAction,
     checkHasCompleted,
@@ -161,6 +162,16 @@ beforeEach(async () => {
   logEvent.mockReset();
 });
 
+const recoverableStreak: UserStreakRecoverData = {
+  canRecover: true,
+  cost: 100,
+  oldStreakLength: 10,
+  regularCost: 100,
+};
+
+const expectNoPopup = () =>
+  expect(screen.findByTestId('streak-recover-modal-heading')).rejects.toThrow();
+
 const mockBrokenStreak = () =>
   jest.spyOn(streakHook, 'useReadingStreak').mockReturnValue({
     isLoading: false,
@@ -178,20 +189,16 @@ const mockBrokenStreak = () =>
     checkReadingStreak: jest.fn(),
   });
 
-it('should not render if user is not logged in', async () => {
-  renderComponent({ user: undefined, alerts: defaultAlerts });
-  const popup = screen.queryByLabelText('Recover your streak');
-  expect(popup).not.toBeInTheDocument();
+it('should not render if "recoverStreak" is false from boot', async () => {
+  mockRecoveryQuery(recoverableStreak);
+  renderComponent({ alerts: defaultAlerts });
+  await expectNoPopup();
 });
 
 it('should not render if not logged && "recoverStreak" is true from boot', async () => {
+  mockRecoveryQuery(recoverableStreak);
   renderComponent({ user: undefined });
-  await waitForNock();
-
-  await waitFor(() => {
-    const popup = screen.queryByLabelText('Restore my streak');
-    expect(popup).not.toBeInTheDocument();
-  });
+  await expectNoPopup();
 });
 
 it('should never render if user disabled this popup', async () => {

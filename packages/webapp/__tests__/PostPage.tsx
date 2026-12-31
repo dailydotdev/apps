@@ -678,8 +678,8 @@ it('should open the comment composer from the phone capsule', async () => {
 
 it('should not show stats when they are zero', async () => {
   renderPost();
-  const el = screen.queryByTestId('statsBar');
-  expect(el).not.toBeInTheDocument();
+  await screen.findByText('Learn SQL');
+  expect(screen.getByTestId('statsBar')).toBeEmptyDOMElement();
 });
 
 it('should show num upvotes when it is greater than zero', async () => {
@@ -741,14 +741,9 @@ it('should show the comments sort toggle when there are comments', async () => {
   expect(screen.queryByText('No comments yet')).not.toBeInTheDocument();
 });
 
-it('should not show author link when author is null', async () => {
+it('should not show author onboarding by default', async () => {
   renderPost();
-  const el = screen.queryByTestId('authorLink');
-  expect(el).not.toBeInTheDocument();
-});
-
-it('should not show author onboarding by default', () => {
-  renderPost();
+  await screen.findByText('Learn SQL');
   const el = screen.queryByTestId('authorOnboarding');
   expect(el).not.toBeInTheDocument();
 });
@@ -835,7 +830,7 @@ it('should send bookmark mutation from bookmark action', async () => {
   );
   fireEvent.click(el);
 
-  await waitFor(() => mutationCalled);
+  await waitFor(() => expect(mutationCalled).toBeTruthy());
 });
 
 it('should send remove bookmark mutation from remove bookmark action', async () => {
@@ -872,7 +867,7 @@ it('should send remove bookmark mutation from remove bookmark action', async () 
   const [el] = await screen.findAllByLabelText('Remove bookmark');
   fireEvent.click(el);
 
-  await waitFor(() => mutationCalled);
+  await waitFor(() => expect(mutationCalled).toBeTruthy());
 });
 
 it('should show TLDR when there is a summary', async () => {

@@ -112,7 +112,7 @@ it('should send allowKeyword mutation', async () => {
   ]);
   const el = await screen.findByText('Allow');
   el.click();
-  await waitFor(() => mutationCalled);
+  await waitFor(() => expect(mutationCalled).toBeTruthy());
 });
 
 it('should send denyKeyword mutation', async () => {
@@ -138,7 +138,7 @@ it('should send denyKeyword mutation', async () => {
   ]);
   const el = await screen.findByText('Deny');
   el.click();
-  await waitFor(() => mutationCalled);
+  await waitFor(() => expect(mutationCalled).toBeTruthy());
 });
 
 it('should show empty screen when no posts', async () => {

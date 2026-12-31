@@ -175,7 +175,7 @@ it('should send upvote mutation', async () => {
   ]);
   const el = await screen.findByLabelText('Upvote');
   el.click();
-  await waitFor(() => mutationCalled);
+  await waitFor(() => expect(mutationCalled).toBeTruthy());
 
   expect(logEvent).toHaveBeenCalledTimes(1);
   expect(logEvent).toHaveBeenCalledWith({
@@ -227,7 +227,7 @@ it('should send cancel upvote mutation', async () => {
   );
   const el = await screen.findByLabelText('Upvote');
   el.click();
-  await waitFor(() => mutationCalled);
+  await waitFor(() => expect(mutationCalled).toBeTruthy());
 
   expect(logEvent).toHaveBeenCalledTimes(1);
   expect(logEvent).toHaveBeenCalledWith({
@@ -303,9 +303,9 @@ it('should call onShowUpvotes callback', async () => {
 });
 
 it('should not show num upvotes when it is zero', async () => {
-  renderComponent();
-  const el = await screen.findByLabelText('Upvote');
-  expect(el).toHaveTextContent('');
+  renderComponent({ numUpvotes: 0 });
+  await screen.findByLabelText('Upvote');
+  expect(screen.queryByLabelText(/see who upvoted$/)).not.toBeInTheDocument();
 });
 
 it('should show num upvotes when it is greater than zero', async () => {
@@ -341,7 +341,7 @@ it('should send downvote mutation', async () => {
   ]);
   const el = await screen.findByLabelText('Downvote');
   el.click();
-  await waitFor(() => mutationCalled);
+  await waitFor(() => expect(mutationCalled).toBeTruthy());
 
   expect(logEvent).toHaveBeenCalledTimes(1);
   expect(logEvent).toHaveBeenCalledWith({
@@ -392,7 +392,7 @@ it('should send cancel downvote mutation', async () => {
   );
   const el = await screen.findByLabelText('Downvote');
   el.click();
-  await waitFor(() => mutationCalled);
+  await waitFor(() => expect(mutationCalled).toBeTruthy());
 
   expect(logEvent).toHaveBeenCalledTimes(1);
   expect(logEvent).toHaveBeenCalledWith({

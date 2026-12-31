@@ -16,6 +16,7 @@ import { settingsContext } from '../../../../../__tests__/helpers/boot';
 import SettingsContext from '../../../../contexts/SettingsContext';
 import { getLogContextStatic } from '../../../../contexts/LogContext';
 import { gqlClient } from '../../../../graphql/common';
+import { USER_READING_HISTORY_QUERY } from '../../../../graphql/users';
 import { DayOfWeek } from '../../../../lib/date';
 
 const LogContext = getLogContextStatic();
@@ -299,9 +300,8 @@ it('should not fetch reading history when tokenRefreshed is false', async () => 
   const badgesHeading = await screen.findByText('Badges & Awards');
   expect(badgesHeading).toBeInTheDocument();
 
-  // ReadingOverview should not appear
-  await waitFor(() => {
-    const readingHeading = screen.queryByText('Reading');
-    expect(readingHeading).not.toBeInTheDocument();
-  });
+  expect(gqlClient.request).not.toHaveBeenCalledWith(
+    USER_READING_HISTORY_QUERY,
+    expect.anything(),
+  );
 });

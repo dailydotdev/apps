@@ -363,12 +363,6 @@ const getRequiredValue = <T,>(
 const getPostTitle = (post: Pick<Post, 'title'>, label: string): string =>
   getRequiredValue(post.title, `Expected ${label} post title`);
 
-const getPostCreatedAt = (
-  post: Pick<Post, 'createdAt'>,
-  label: string,
-): string =>
-  getRequiredValue(post.createdAt, `Expected ${label} post createdAt`);
-
 describe('Feed logged in', () => {
   it('should add one placeholder when loading', async () => {
     renderComponent();
@@ -397,46 +391,16 @@ describe('Feed logged in', () => {
     });
   });
 
-  it('should render feed with sorting ranking by date', async () => {
-    variables = { ...defaultVariables, ranking: 'TIME' };
-    renderComponent(
-      [createFeedMock(defaultFeedPage, ANONYMOUS_FEED_QUERY)],
-      defaultUser,
-    );
+  it('should keep the order the API returns', async () => {
+    const edges = [...defaultFeedPage.edges].reverse();
+    renderComponent([createFeedMock({ ...defaultFeedPage, edges })]);
     await waitForNock();
     const elements = await screen.findAllByTestId('postItem');
-    expect(elements.length).toBeGreaterThan(0);
-    const [latest, old] = elements;
-    // eslint-disable-next-line testing-library/no-node-access
-    const latestLink = getRequiredValue(
-      latest.querySelector('a'),
-      'Expected latest post link',
+    const titles = elements.map((el) =>
+      // eslint-disable-next-line testing-library/no-node-access
+      el.querySelector('a')?.getAttribute('title'),
     );
-    const latestTitle = getRequiredValue(
-      latestLink.getAttribute('title'),
-      'Expected latest post title',
-    );
-    const latestPost = getRequiredValue(
-      defaultFeedPage.edges.find((edge) => edge.node.title === latestTitle)
-        ?.node,
-      'Expected latest post in default feed',
-    );
-    // eslint-disable-next-line testing-library/no-node-access
-    const oldLink = getRequiredValue(
-      old.querySelector('a'),
-      'Expected old post link',
-    );
-    const oldTitle = getRequiredValue(
-      oldLink.getAttribute('title'),
-      'Expected old post title',
-    );
-    const oldPost = getRequiredValue(
-      defaultFeedPage.edges.find((edge) => edge.node.title === oldTitle)?.node,
-      'Expected old post in default feed',
-    );
-    expect(
-      new Date(getPostCreatedAt(latestPost, 'latest')).getTime(),
-    ).toBeGreaterThan(new Date(getPostCreatedAt(oldPost, 'old')).getTime());
+    expect(titles).toEqual(edges.map(({ node }) => node.title));
   });
 
   it('should render posts from feedV2 post items', async () => {

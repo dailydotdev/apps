@@ -1,5 +1,5 @@
 import React from 'react';
-import { render, screen } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
 import { QueryClient } from '@tanstack/react-query';
 import type { NextRouter } from 'next/router';
 import { useRouter } from 'next/router';
@@ -71,8 +71,9 @@ describe('PollGrid', () => {
       isCastingVote: true,
     });
 
-    renderComponent();
+    renderComponent({ post: { ...pollPost, endsAt: undefined } });
+    fireEvent.click(screen.getByRole('button', { name: 'JavaScript' }));
 
-    expect(mockUsePoll).toHaveBeenCalledWith({ post: pollPost });
+    expect(mockOnVote).not.toHaveBeenCalled();
   });
 });
