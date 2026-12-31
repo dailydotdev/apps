@@ -18,6 +18,9 @@ interface SheetDragOptions {
   // The element whose scroll position decides whether a downward touch
   // drags the sheet or scrolls its content; the panel by default.
   scroller?: () => HTMLElement | null;
+  // A sheet that already rests near the top has no second stop, so an
+  // upward touch scrolls its content right away.
+  canExpand?: boolean;
 }
 
 const flick = 0.6;
@@ -26,7 +29,7 @@ const upFlick = -0.5;
 export const attachSheetDrag = (
   panel: HTMLElement,
   onDismiss: (event: TouchEvent) => void,
-  { scroller = () => panel }: SheetDragOptions = {},
+  { scroller = () => panel, canExpand = true }: SheetDragOptions = {},
 ): (() => void) => {
   const { style } = panel;
   let startX = 0;
@@ -46,9 +49,11 @@ export const attachSheetDrag = (
   // The height of a sheet at the top: its overlay's, or the viewport's
   // for a sheet that is not inside one (the menu sheet).
   const measureFull = () =>
-    panel.closest<HTMLElement>('.shell-sheet-overlay')?.clientHeight ??
-    window.visualViewport?.height ??
-    window.innerHeight;
+    canExpand
+      ? (panel.closest<HTMLElement>('.shell-sheet-overlay')?.clientHeight ??
+        window.visualViewport?.height ??
+        window.innerHeight)
+      : panel.offsetHeight;
 
   // The settle that is still running, so a new one or a new drag ends it.
   let endSettle: () => void = () => undefined;
@@ -241,11 +246,11 @@ export const attachSheetDrag = (
       return;
     }
 
-    if (velocity < upFlick) {
+    if (canExpand && velocity < upFlick) {
       settleTo(true);
       return;
     }
-    if (velocity > flick) {
+    if (!canExpand || velocity > flick) {
       settleTo(false);
       return;
     }

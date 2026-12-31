@@ -5,11 +5,11 @@ import { attachSheetDrag } from './sheetDrag';
 jest.mock('../../lib/nativeBridge', () => ({ playHaptic: jest.fn() }));
 
 describe('attachSheetDrag', () => {
-  const mount = () => {
+  const mount = (options?: Parameters<typeof attachSheetDrag>[2]) => {
     const panel = document.createElement('div');
     Object.defineProperty(panel, 'offsetHeight', { value: 300 });
     document.body.appendChild(panel);
-    const detach = attachSheetDrag(panel, jest.fn());
+    const detach = attachSheetDrag(panel, jest.fn(), options);
     return { panel, detach };
   };
 
@@ -83,6 +83,26 @@ describe('attachSheetDrag', () => {
 
     expect(panel).not.toHaveAttribute('data-dragging');
     expect(move.defaultPrevented).toBe(false);
+    detach();
+  });
+
+  it('leaves an upward swipe to the content of a sheet that cannot expand', () => {
+    const { panel, detach } = mount({ canExpand: false });
+
+    fireEvent.touchStart(panel, { touches: [{ clientY: 400 }] });
+    const up = createEvent.touchMove(panel, { touches: [{ clientY: 340 }] });
+    fireEvent(panel, up);
+    expect(up.defaultPrevented).toBe(false);
+    expect(panel).not.toHaveAttribute('data-dragging');
+    fireEvent.touchEnd(panel, { changedTouches: [{ clientY: 340 }] });
+
+    // Changing direction halfway a pull down doesn't grow it either.
+    fireEvent.touchStart(panel, { touches: [{ clientY: 200 }] });
+    fireEvent.touchMove(panel, { touches: [{ clientY: 240 }] });
+    fireEvent.touchMove(panel, { touches: [{ clientY: 100 }] });
+    expect(panel).toHaveStyle({ height: '300px' });
+    fireEvent.touchEnd(panel, { changedTouches: [{ clientY: 100 }] });
+    expect(panel).not.toHaveAttribute('data-expanded');
     detach();
   });
 

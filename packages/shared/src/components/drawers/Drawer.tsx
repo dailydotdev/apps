@@ -59,6 +59,8 @@ export interface DrawerProps
   displayCloseButton?: boolean;
   appendOnRoot?: boolean;
   instantOpen?: boolean;
+  /** Whether a bottom sheet grows to the top when it's pulled up. */
+  canExpand?: boolean;
 }
 
 export interface DrawerOnMobileProps {
@@ -122,6 +124,7 @@ function BaseDrawer({
   onAfterOpen,
   onAfterClose,
   instantOpen = false,
+  canExpand = true,
   ...props
 }: DrawerProps): ReactElement {
   const container = useRef<HTMLDivElement | null>(null);
@@ -187,9 +190,9 @@ function BaseDrawer({
     return attachSheetDrag(
       panel,
       (event) => onCloseRef.current(event as unknown as PopupEventType),
-      { scroller: () => body.current },
+      { scroller: () => body.current, canExpand },
     );
-  }, [isSheet]);
+  }, [canExpand, isSheet]);
 
   useEffect(() => {
     onAfterOpen?.();
