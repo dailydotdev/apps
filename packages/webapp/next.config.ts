@@ -7,7 +7,6 @@ import { writeIconSprite } from '@dailydotdev/shared/iconSprite';
 import type { NextConfig } from 'next';
 import type { Redirect, Rewrite } from 'next/dist/lib/load-custom-routes';
 import { getMarkdownRewrites } from './lib/markdownRoutes';
-import NextEsmPlugin from './nextEsmPlugin';
 
 const { version } = JSON.parse(
   readFileSync('../extension/package.json', 'utf8'),
@@ -187,21 +186,11 @@ const nextConfig: NextConfig = {
 
       // Modify the file loader rule to ignore *.svg, since we have it handled now.
       fileLoaderRule.exclude = /\.svg$/i;
-      // Pre loaders run from the last rule to the first, so this one reads what
-      // the two below leave.
-      if (!isServer && !dev) {
-        config.module.rules.push({
-          test: /\.ts$/,
-          include: resolve('../shared/src'),
-          enforce: 'pre',
-          use: [{ loader: resolve('./splitExportsLoader.js') }],
-        });
-      }
       config.module.rules.push({
         test: /\.tsx?$/,
         exclude: /node_modules/,
         enforce: 'pre',
-        use: [{ loader: resolve('./inlineEnumsLoader.js') }],
+        use: [{ loader: resolve('./inlineLogEnumsLoader.js') }],
       });
       config.module.rules.push({
         test: /\.m?js/,
@@ -229,20 +218,6 @@ const nextConfig: NextConfig = {
       // eslint-disable-next-line no-param-reassign
       config.resolve.alias['cross-fetch'] = false;
 
-      if (!isServer) {
-        // graphql-request prints parsed documents with it. Ours are strings,
-        // which it sends as they are.
-        // eslint-disable-next-line no-param-reassign
-        config.resolve.alias['graphql/language/printer'] = false;
-        // GrowthBook's visual editor experiments, which boot never sends.
-        // eslint-disable-next-line no-param-reassign
-        config.resolve.alias['dom-mutator'] = false;
-        // GrowthBook's own fetching and streaming of features. Ours come with
-        // boot, and nothing in the browser gives GrowthBook a client key.
-        // eslint-disable-next-line no-param-reassign
-        config.resolve.alias['./feature-repository.mjs'] = false;
-      }
-
       // Below Next's own groups and webpack's defaults, so it only takes what
       // they leave inlined in the feed pages, and only what every feed page
       // shares, so one page's extras never ride along on the others.
@@ -260,24 +235,6 @@ const nextConfig: NextConfig = {
           enforce: true,
           reuseExistingChunk: true,
         };
-      }
-
-      if (!isServer && !dev) {
-        config.module.rules.push({
-          test: /[\\/]react-syntax-highlighter[\\/]dist[\\/]esm[\\/].*\.js$/,
-          enforce: 'pre',
-          use: [{ loader: resolve('./dropChunkNamesLoader.js') }],
-        });
-        config.plugins.push(new NextEsmPlugin());
-        // Chunk names and hashes are listed in the runtime and the build
-        // manifest, which every page loads.
-        // eslint-disable-next-line no-param-reassign
-        config.output.hashDigestLength = 8;
-      }
-
-      if (!isServer && !dev && config.optimization.splitChunks) {
-        // eslint-disable-next-line no-param-reassign
-        config.optimization.splitChunks.maxInitialRequests = 32;
       }
 
       // The chat client only connects from the browser, and Strophe's node

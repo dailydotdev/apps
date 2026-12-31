@@ -1,6 +1,6 @@
 import { useMemo } from 'react';
 import { ThemeMode, useSettingsContext } from '../../contexts/SettingsContext';
-import { pepper, salt } from '../../styles/colors';
+import colors from '../../styles/colors';
 import {
   cloudinaryFeedFiltersYourFeedLight,
   cloudinaryFeedFiltersYourFeedDark,
@@ -52,7 +52,7 @@ export const useThemedAsset = (): UseAsset => {
     scrollBlock: isLight
       ? cloudinaryFeedFiltersScrollLight
       : cloudinaryFeedFiltersScrollDark,
-    themeColor: isLight ? salt['0'] : pepper['90'],
+    themeColor: isLight ? colors.salt['0'] : colors.pepper['90'],
     githubShortcut: isLight
       ? cloudinaryShortcutsIconsGithubLight
       : cloudinaryShortcutsIconsGithubDark,
