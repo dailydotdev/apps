@@ -89,10 +89,7 @@ export const AddToClaude = ({
           href={claudeAddUrl}
           target="_blank"
           rel="noopener"
-          onClick={(event) => {
-            log(LogEvent.AddAgentstore);
-            openInApp(event);
-          }}
+          onClick={() => log(LogEvent.AddAgentstore)}
         >
           Add to Claude
         </AppButton>
