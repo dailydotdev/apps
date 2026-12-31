@@ -64,7 +64,7 @@ import {
 import { useCheckLocation } from '@dailydotdev/shared/src/hooks/useCheckLocation';
 import { useEnsureUserTimezone } from '@dailydotdev/shared/src/hooks/useEnsureUserTimezone';
 import { useStreakViewQueue } from '@dailydotdev/shared/src/hooks/streaks/useStreakViewQueue';
-import { useSlackShareReturn } from '@dailydotdev/shared/src/hooks/integrations/slack/useSlackShareButton';
+import { getSlackShareReturnSearch } from '@dailydotdev/shared/src/hooks/integrations/slack/slackShareReturnParams';
 import Seo, { defaultSeo, defaultSeoTitle, robotsProps } from '../next-seo';
 import useWebappVersion from '../hooks/useWebappVersion';
 import { getAppOrigin, getSiteOrigin, toJsonLd } from '../lib/seo';
@@ -82,6 +82,13 @@ const AuthModal = dynamic(
   () =>
     import(
       /* webpackChunkName: "authModal" */ '@dailydotdev/shared/src/components/auth/AuthModal'
+    ),
+);
+
+const SlackShareReturn = dynamic(
+  () =>
+    import(
+      /* webpackChunkName: "slackShareReturn" */ '@dailydotdev/shared/src/hooks/integrations/slack/SlackShareReturn'
     ),
 );
 
@@ -308,7 +315,8 @@ function InternalApp({ Component, pageProps, router }: AppProps): ReactElement {
   useCheckLocation();
   useEnsureUserTimezone();
   useStreakViewQueue();
-  useSlackShareReturn();
+  // read once: the params are cleared as soon as the return is handled
+  const [slackReturnSearch] = useState(getSlackShareReturnSearch);
 
   useEffect(() => {
     const redirect = getOnboardingRedirect({
@@ -422,6 +430,7 @@ function InternalApp({ Component, pageProps, router }: AppProps): ReactElement {
       <>
         <FeedAlgorithmPreload />
         <LazyModalElement />
+        {slackReturnSearch && <SlackShareReturn search={slackReturnSearch} />}
         <DndContextProvider>
           <PageLayout
             Component={Component}

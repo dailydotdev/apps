@@ -1,6 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
 import { generateQueryKey, RequestKey } from '../lib/query';
-import { getUserDefaultTimezone } from '../lib/timezones';
 import { useAuthContext } from '../contexts/AuthContext';
 import { UPDATE_USER_PROFILE_MUTATION } from '../graphql/users';
 import { useRequestProtocol } from './useRequestProtocol';
@@ -12,6 +11,7 @@ export const useEnsureUserTimezone = (): void => {
   useQuery({
     queryKey: generateQueryKey(RequestKey.EnsureUserTimezone, user),
     queryFn: async () => {
+      const { getUserDefaultTimezone } = await import('../lib/timezones');
       const timezone = getUserDefaultTimezone();
 
       try {
