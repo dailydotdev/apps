@@ -7,6 +7,7 @@ import { writeIconSprite } from '@dailydotdev/shared/iconSprite';
 import type { NextConfig } from 'next';
 import type { Redirect, Rewrite } from 'next/dist/lib/load-custom-routes';
 import { getMarkdownRewrites } from './lib/markdownRoutes';
+import NextEsmPlugin from './nextEsmPlugin';
 
 const { version } = JSON.parse(
   readFileSync('../extension/package.json', 'utf8'),
@@ -255,6 +256,14 @@ const nextConfig: NextConfig = {
           enforce: true,
           reuseExistingChunk: true,
         };
+      }
+
+      if (!isServer && !dev) {
+        config.plugins.push(new NextEsmPlugin());
+        // Chunk names and hashes are listed in the runtime and the build
+        // manifest, which every page loads.
+        // eslint-disable-next-line no-param-reassign
+        config.output.hashDigestLength = 8;
       }
 
       if (!isServer && !dev && config.optimization.splitChunks) {
