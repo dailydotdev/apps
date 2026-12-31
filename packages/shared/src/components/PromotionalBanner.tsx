@@ -145,25 +145,27 @@ export function PromotionalBannerView({
         className,
       )}
     >
-      <p className="min-w-0 flex-1 shrink break-words laptop:flex-initial laptop:truncate">
-        <strong className="block typo-callout laptop:inline laptop:typo-footnote">
-          {banner.title}
-        </strong>{' '}
-        {banner.subtitle}
-      </p>
-      <Button
-        tag="a"
-        href={banner.url}
-        size={buttonSize}
-        variant={ButtonVariant.Primary}
-        className={classNames('ml-3 laptop:ml-4', ctaClassNames[cta])}
-        onClick={onCtaClick}
-      >
-        {banner.cta}
-      </Button>
+      <div className="flex min-w-0 flex-1 shrink flex-wrap items-center gap-2 laptop:contents">
+        <p className="min-w-0 flex-1 shrink basis-32 break-words laptop:flex-initial laptop:truncate">
+          <strong className="block typo-callout laptop:inline laptop:typo-footnote">
+            {banner.title}
+          </strong>{' '}
+          {banner.subtitle}
+        </p>
+        <Button
+          tag="a"
+          href={banner.url}
+          size={buttonSize}
+          variant={ButtonVariant.Primary}
+          className={classNames('max-w-full laptop:ml-4', ctaClassNames[cta])}
+          onClick={onCtaClick}
+        >
+          <span className="min-w-0 shrink truncate">{banner.cta}</span>
+        </Button>
+      </div>
       <CloseButton
         size={buttonSize}
-        className="btn-on-fill relative ml-1 after:absolute after:-inset-1.5 laptop:absolute laptop:inset-y-0 laptop:right-2 laptop:my-auto laptop:after:hidden"
+        className="btn-on-fill relative ml-1.5 after:absolute after:-inset-1.5 laptop:absolute laptop:inset-y-0 laptop:right-2 laptop:my-auto laptop:after:hidden"
         onClick={onDismiss}
       />
     </div>
