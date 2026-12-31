@@ -183,11 +183,19 @@ function MainLayoutComponent({
 
   const isPageReady =
     (growthbook?.ready && router?.isReady && isAuthReady) || isTesting;
+  const canForceOnboarding =
+    !isExtension &&
+    !user &&
+    // Same set the webapp's `getOnboardingRedirect` uses for signed-in users,
+    // so a given URL doesn't force onboarding for one audience and not the
+    // other.
+    isOnboardingFeedPathname(router?.pathname);
   // A still-valid cached session paints the page before boot; the onboarding
   // and login decisions below still wait for boot.
-  const isPaintReady =
-    (growthbook?.ready && isRouteSettled(router) && isAuthReadyOrCached) ||
-    isTesting;
+  const isPaintReady = canForceOnboarding
+    ? isPageReady
+    : (growthbook?.ready && isRouteSettled(router) && isAuthReadyOrCached) ||
+      isTesting;
 
   // Everything that isn't feed-shaped (post, tag, source, profile) prerenders
   // real data through `getStaticProps`, but `isPaintReady` can never be true on
@@ -262,13 +270,8 @@ function MainLayoutComponent({
   // about layout stability, not about forcing onboarding.
   const isFeedShapedPage = !page || feeds.includes(page) || isCustomFeed;
   const shouldRedirectOnboarding =
-    !isExtension &&
-    !user &&
+    canForceOnboarding &&
     isPageReady &&
-    // Same set the webapp's `getOnboardingRedirect` uses for signed-in users,
-    // so a given URL doesn't force onboarding for one audience and not the
-    // other.
-    isOnboardingFeedPathname(router?.pathname) &&
     // Install referrals (`?ref=install`) are routed by `_app` (to `/activate`).
     // Redirecting here too would race that and bounce the user off `/activate`.
     router?.query?.ref !== 'install' &&
