@@ -1,5 +1,4 @@
 import { useCallback, useEffect } from 'react';
-import { onCLS, onFCP, onFID, onINP, onLCP, onTTFB } from 'web-vitals';
 import type { Metric } from 'web-vitals';
 import { useLogContext } from '../contexts/LogContext';
 import { getPageWeight } from '../lib/pageWeight';
@@ -41,12 +40,16 @@ export function useWebVitals(): void {
   useEffect(() => {
     // We apply sampling rate of 10%
     if (Math.random() < 0.1) {
-      onCLS(logMetric);
-      onFID(logMetric);
-      onINP(logMetric);
-      onLCP(logMetric);
-      onTTFB(logMetric);
-      onFCP(logMetric);
+      import(/* webpackChunkName: "webVitals" */ 'web-vitals')
+        .then(({ onCLS, onFCP, onFID, onINP, onLCP, onTTFB }) => {
+          onCLS(logMetric);
+          onFID(logMetric);
+          onINP(logMetric);
+          onLCP(logMetric);
+          onTTFB(logMetric);
+          onFCP(logMetric);
+        })
+        .catch(() => undefined);
 
       if (typeof performance?.getEntriesByType === 'function') {
         performance.setResourceTimingBufferSize?.(RESOURCE_BUFFER_SIZE);
