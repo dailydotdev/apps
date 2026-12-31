@@ -6,15 +6,18 @@ import { useLogContext } from '../../../contexts/LogContext';
 import { LogEvent } from '../../../lib/log';
 import { agentstoreTile } from '../../../styles/custom';
 import { chatApps, makeAgentMessage } from '../chatApps';
+import { useClaudeApp } from '../hooks/useClaudeApp';
 import { getSubmissionPath } from '../paths';
 import { AgentPicture } from './AgentPicture';
 import { AgentstoreStage } from './AgentstoreStage';
 import { AppButton } from './AppButton';
+import { ClaudeWebsiteLink } from './ClaudeWebsiteLink';
 import { SubmissionsStage } from './SubmissionsStage';
 import { SubmissionStatus } from './SubmissionStatus';
 
 const NoSubmissions = (): ReactElement => {
   const { logEvent } = useLogContext();
+  const { openInApp, websiteUrl } = useClaudeApp();
 
   return (
     <AgentstoreStage title="Turn something you do well into an Agent">
@@ -23,17 +26,19 @@ const NoSubmissions = (): ReactElement => {
           key={app.id}
           app={app}
           href={app.getUrl(makeAgentMessage)}
-          onClick={() =>
+          onClick={(event) => {
             logEvent({
               event_name: LogEvent.StartAgentstore,
               target_id: app.id,
               extra: JSON.stringify({ origin: 'submissions' }),
-            })
-          }
+            });
+            openInApp(event);
+          }}
         >
           Start in {app.name}
         </AppButton>
       ))}
+      {websiteUrl && <ClaudeWebsiteLink url={websiteUrl} />}
     </AgentstoreStage>
   );
 };
