@@ -186,6 +186,16 @@ const nextConfig: NextConfig = {
 
       // Modify the file loader rule to ignore *.svg, since we have it handled now.
       fileLoaderRule.exclude = /\.svg$/i;
+      // Pre loaders run from the last rule to the first, so this one reads what
+      // the two below leave.
+      if (!isServer && !dev) {
+        config.module.rules.push({
+          test: /\.ts$/,
+          include: resolve('../shared/src'),
+          enforce: 'pre',
+          use: [{ loader: resolve('./splitExportsLoader.js') }],
+        });
+      }
       config.module.rules.push({
         test: /\.tsx?$/,
         exclude: /node_modules/,
