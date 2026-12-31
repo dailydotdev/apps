@@ -261,6 +261,3 @@ export const featureClickbaitShieldNewUsers = new Feature(
   'clickbait_shield_new_users',
   0,
 );
-
-// Plays the Happening Now pages as a film. Needs `Post.film` in the API.
-export const featureHighlightsFilm = new Feature('highlights_film', false);

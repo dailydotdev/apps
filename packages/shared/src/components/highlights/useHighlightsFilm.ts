@@ -1,12 +1,10 @@
 import { useCallback, useEffect, useState } from 'react';
 import { canPlayFilm } from '../../features/film/canPlayFilm';
-import { useConditionalFeature } from '../../hooks/useConditionalFeature';
-import { featureHighlightsFilm } from '../../lib/featureManagement';
 
 /** Known after the first page, so the next one starts with its film. */
 let wasAble = false;
 
-/** The list is there for everybody else, and whenever the film can't play. */
+/** The list is there whenever the film can't play. */
 export const useHighlightsFilm = (
   tab: string,
 ): {
@@ -15,10 +13,6 @@ export const useHighlightsFilm = (
 } => {
   const [isAble, setIsAble] = useState(wasAble);
   const [failed, setFailed] = useState<string[]>([]);
-  const { value: isEnabled } = useConditionalFeature({
-    feature: featureHighlightsFilm,
-    shouldEvaluate: isAble,
-  });
 
   useEffect(() => {
     wasAble = canPlayFilm();
@@ -26,7 +20,7 @@ export const useHighlightsFilm = (
   }, []);
 
   return {
-    isFilm: isAble && isEnabled && !failed.includes(tab),
+    isFilm: isAble && !failed.includes(tab),
     onFail: useCallback(() => setFailed((current) => [...current, tab]), [tab]),
   };
 };

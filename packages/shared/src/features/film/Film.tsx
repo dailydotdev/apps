@@ -98,6 +98,8 @@ const findProgress = (
 };
 
 /** Under the progress of the film. */
+export const filmClassName = styles.film;
+
 export const filmTabsClassName =
   'absolute inset-x-0 top-0 z-1 flex items-center pt-3';
 
@@ -461,6 +463,7 @@ export const Film = ({
         // On a phone it goes on under the bar, and the words end above it. The
         // page is as tall as the screen without the browser's own bars, because
         // those only slide away on a page that scrolls.
+        filmClassName,
         'relative mb-[calc(100lvh-100dvh-var(--shell-bottom,0px))] flex min-h-[28rem] w-full overflow-hidden bg-background-default text-text-primary tablet:mb-0 tablet:[--film-floor:var(--sponsor-strip-height,0px)] laptop:min-h-[36rem] laptop:rounded-b-16 laptop:[--film-floor:calc(0.875rem+var(--sponsor-strip-height,0px))]',
         appFooterTitle ? mobileAppFooterFloor : '[--film-floor:0px]',
         // The film is always dark.

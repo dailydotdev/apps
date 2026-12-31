@@ -16,6 +16,7 @@ import {
 import type { PostHighlightSignificance } from '../../graphql/types';
 import { Origin } from '../../lib/log';
 import { Tab, TabContainer } from '../tabs/TabContainer';
+import { useAuthContext } from '../../contexts/AuthContext';
 import { useIsPhone, useIsPhoneNow } from '../../hooks/useViewSize';
 import { useLaptopLayout } from '../../hooks/layout/useLaptopLayout';
 import { pageHeaderClassName } from '../layout/PageHeader';
@@ -198,7 +199,9 @@ export const HighlightsPage = (): ReactElement => {
     ? ALL_HIGHLIGHTS_LABEL
     : (channelLabel ?? MAJOR_HEADLINES_LABEL);
   const { isFilm, onFail } = useHighlightsFilm(activeTab);
-  const isPhoneFilm = useIsPhoneNow() && isFilm;
+  const { isLoggedIn } = useAuthContext();
+  // Signed out, the header stays for its ways to log in and get the app.
+  const isPhoneFilm = useIsPhoneNow() && isLoggedIn && isFilm;
 
   const tabs = [
     { label: MAJOR_HEADLINES_LABEL, url: HIGHLIGHTS_BASE_URL },

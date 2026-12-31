@@ -1,3 +1,8 @@
+/* The film is dark under the bar too, so the page's fade would show there. */
+:global(body):has(.film) :global(.shell-scrim) {
+  display: none;
+}
+
 h2.headline {
   letter-spacing: -0.028em;
   line-height: 1.12;
