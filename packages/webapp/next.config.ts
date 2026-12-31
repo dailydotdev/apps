@@ -230,10 +230,9 @@ const nextConfig: NextConfig = {
       config.resolve.alias['cross-fetch'] = false;
 
       if (!isServer) {
-        // graphql-request prints parsed documents with it. Ours are strings,
-        // which it sends as they are.
         // eslint-disable-next-line no-param-reassign
-        config.resolve.alias['graphql/language/printer'] = false;
+        config.resolve.alias['graphql-request$'] =
+          require.resolve('./lib/graphqlRequest.ts');
         // GrowthBook's visual editor experiments, which boot never sends.
         // eslint-disable-next-line no-param-reassign
         config.resolve.alias['dom-mutator'] = false;
