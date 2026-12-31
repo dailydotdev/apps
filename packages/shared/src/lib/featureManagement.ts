@@ -257,10 +257,3 @@ export const featureClickbaitShieldNewUsers = new Feature(
   'clickbait_shield_new_users',
   0,
 );
-
-// Links to Gmail and Outlook under the verification code. Evaluated only on
-// laptop and up, when the reader still has to look the code up.
-export const featureVerificationInboxLinks = new Feature(
-  'verification_inbox_links',
-  false,
-);
