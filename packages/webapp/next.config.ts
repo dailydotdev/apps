@@ -269,6 +269,10 @@ const nextConfig: NextConfig = {
         config.output.hashDigestLength = 6;
         // eslint-disable-next-line no-param-reassign
         config.output.chunkFilename = 'static/chunks/[id].[contenthash].js';
+        // eslint-disable-next-line no-param-reassign
+        config.optimization.chunkIds = 'total-size';
+        // eslint-disable-next-line no-param-reassign
+        config.optimization.moduleIds = 'size';
       }
 
       if (!isServer && !dev && config.optimization.splitChunks) {
