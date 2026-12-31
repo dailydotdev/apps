@@ -200,7 +200,7 @@ const nextConfig: NextConfig = {
         test: /\.tsx?$/,
         exclude: /node_modules/,
         enforce: 'pre',
-        use: [{ loader: resolve('./inlineLogEnumsLoader.js') }],
+        use: [{ loader: resolve('./inlineEnumsLoader.js') }],
       });
       config.module.rules.push({
         test: /\.m?js/,
@@ -228,6 +228,16 @@ const nextConfig: NextConfig = {
       // eslint-disable-next-line no-param-reassign
       config.resolve.alias['cross-fetch'] = false;
 
+      if (!isServer) {
+        // graphql-request prints parsed documents with it. Ours are strings,
+        // which it sends as they are.
+        // eslint-disable-next-line no-param-reassign
+        config.resolve.alias['graphql/language/printer'] = false;
+        // GrowthBook's visual editor experiments, which boot never sends.
+        // eslint-disable-next-line no-param-reassign
+        config.resolve.alias['dom-mutator'] = false;
+      }
+
       // Below Next's own groups and webpack's defaults, so it only takes what
       // they leave inlined in the feed pages, and only what every feed page
       // shares, so one page's extras never ride along on the others.
@@ -245,6 +255,11 @@ const nextConfig: NextConfig = {
           enforce: true,
           reuseExistingChunk: true,
         };
+      }
+
+      if (!isServer && !dev && config.optimization.splitChunks) {
+        // eslint-disable-next-line no-param-reassign
+        config.optimization.splitChunks.maxInitialRequests = 32;
       }
 
       // The chat client only connects from the browser, and Strophe's node
