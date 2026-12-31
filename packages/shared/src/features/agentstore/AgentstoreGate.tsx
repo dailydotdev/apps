@@ -4,11 +4,14 @@ import { useRouter } from 'next/router';
 import { useAuthContext } from '../../contexts/AuthContext';
 import { useSettingsContext } from '../../contexts/SettingsContext';
 import { useConditionalFeature } from '../../hooks/useConditionalFeature';
-import { featureAgentstore } from '../../lib/featureManagement';
+import { featureAgentstoreChat } from '../../lib/featureManagement';
 import { agentsHighlightsPath } from '../../lib/links';
 import { forgetOpened, rememberOpened, stopForcingLight } from './firstPaint';
 
-/** Until launch, everyone else goes where these addresses went before. */
+/**
+ * The same flag opens Agentstore in ChatGPT and Claude, so turning it off
+ * closes both. The page then sends people to the vibes highlights.
+ */
 export const AgentstoreGate = ({
   children,
 }: {
@@ -18,7 +21,7 @@ export const AgentstoreGate = ({
   const { isAuthReady } = useAuthContext();
   const { applyThemeMode } = useSettingsContext();
   const { value: isOpen, isLoading } = useConditionalFeature({
-    feature: featureAgentstore,
+    feature: featureAgentstoreChat,
     shouldEvaluate: isAuthReady,
   });
   const isClosed = !isLoading && !isOpen;

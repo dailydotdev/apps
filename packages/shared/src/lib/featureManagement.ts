@@ -17,7 +17,7 @@ const feature = {
   showRoadmap: new Feature('show_roadmap', true),
 };
 
-export const featureAgentstore = new Feature('agentstore', false);
+export const featureAgentstoreChat = new Feature('agentstore_chat', false);
 
 export const followingFeedVersion = new Feature('following_feed_version', 2);
 export const popularFeedVersion = new Feature('popular_feed_version', 2);
