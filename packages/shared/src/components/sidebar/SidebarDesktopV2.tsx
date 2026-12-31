@@ -2284,11 +2284,11 @@ export const SidebarDesktopV2 = ({
           handleRailMouseMove(event);
         }}
         className={classNames(
-          'laptop:bottom-0 laptop:h-dvh laptop:min-h-dvh laptop:flex-row laptop:border-r-0',
+          'laptop:bottom-0 laptop:h-dvh laptop:flex-row laptop:border-r-0',
           isExpanded ? railExpandedWidth : railCollapsedWidth,
           isBannerAvailable
-            ? 'laptop:[--safe-area-top-offset:2.75rem]'
-            : 'laptop:[--safe-area-top-offset:0px]',
+            ? 'laptop:min-h-[calc(100dvh-2.75rem)] laptop:[--safe-area-top-offset:2.75rem]'
+            : 'laptop:min-h-dvh laptop:[--safe-area-top-offset:0px]',
           // Match the V2 page background exactly (same color-mix MainLayout uses)
           // so the rail + panel blend with the rest of the app in every state —
           // collapsed, peeking overlay and pinned. It's opaque, which the peek
@@ -2336,7 +2336,7 @@ export const SidebarDesktopV2 = ({
               // swap is triggered by the pointer being anywhere on the rail,
               // not just on the logo, so the way home is visible while you're
               // reading the tabs rather than only after you already found it.
-              'group/rail flex h-dvh min-h-dvh shrink-0 flex-col items-center px-1.5 pb-3 pt-[13px]',
+              'group/rail flex h-full shrink-0 flex-col items-center px-1.5 pb-3 pt-[13px]',
               railColumnGapClass,
               railNavWidth,
             )}
@@ -2707,7 +2707,7 @@ export const SidebarDesktopV2 = ({
               : `${activeLabel ?? 'Settings'} navigation`
           }
           className={classNames(
-            'relative flex h-dvh min-h-0 min-w-0 flex-1 flex-col overflow-hidden transition-[opacity,width] duration-300',
+            'relative flex h-full min-h-0 min-w-0 flex-1 flex-col overflow-hidden transition-[opacity,width] duration-300',
             // Settings collapses the rail, so the panel fills the whole sidebar.
             // eslint-disable-next-line no-nested-ternary
             isSettingsSelected
