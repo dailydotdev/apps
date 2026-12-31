@@ -173,23 +173,25 @@ describe('BriefBanner', () => {
         });
       });
 
-      // Clear the mock to verify it doesn't get called again
       mockLogEvent.mockClear();
 
-      // Rerender the component
+      // Turning Plus rebuilds the log callback, which runs the effect again
+      mockUseAuthContext.mockReturnValue({
+        user: { ...defaultUser, isPlus: true },
+        isLoggedIn: true,
+        isAuthReady: true,
+        updateUser: jest.fn(),
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      } as any);
       rerender(
         <TestWrapper>
           <BriefBanner />
         </TestWrapper>,
       );
 
-      // Wait a bit and verify impression wasn't logged again
-      await new Promise((resolve) => setTimeout(resolve, 100));
-      expect(mockLogEvent).not.toHaveBeenCalledWith({
-        event_name: 'impression',
-        target_id: 'scroll',
-        extra: expect.any(String),
-      });
+      expect(mockLogEvent).not.toHaveBeenCalledWith(
+        expect.objectContaining({ event_name: 'impression brief' }),
+      );
     });
   });
 });

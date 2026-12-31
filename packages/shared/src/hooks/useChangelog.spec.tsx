@@ -115,8 +115,8 @@ describe('useChangelog hook', () => {
 
     client.setQueryData(['changelog', 'anonymous', 'latest-post'], defaultPost);
     defaultAlerts.changelog = true;
-    const lastChangelog = new Date(defaultAlerts.lastChangelog!);
-    lastChangelog.setMonth(lastChangelog.getMonth() + 1);
+    const lastChangelog = new Date(defaultPost.createdAt!);
+    lastChangelog.setMonth(lastChangelog.getMonth() - 1);
     defaultAlerts.lastChangelog = lastChangelog.toISOString();
 
     const { result } = renderHook(() => useChangelog(), {
@@ -140,8 +140,8 @@ describe('useChangelog hook', () => {
 
     client.setQueryData(['changelog', 'anonymous', 'latest-post'], defaultPost);
     defaultAlerts.changelog = true;
-    const lastChangelog = new Date(defaultAlerts.lastChangelog!);
-    lastChangelog.setMonth(lastChangelog.getMonth() + 1);
+    const lastChangelog = new Date(defaultPost.createdAt!);
+    lastChangelog.setMonth(lastChangelog.getMonth() - 1);
     defaultAlerts.lastChangelog = lastChangelog.toISOString();
 
     const { result } = renderHook(() => useChangelog(), {

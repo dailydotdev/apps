@@ -146,15 +146,15 @@ describe('UserWorkExperienceForm', () => {
       country: 'USA',
     };
 
-    const { container } = render(
+    render(
       <FormWrapper>
         <UserWorkExperienceForm location={mockLocation} />
       </FormWrapper>,
     );
 
-    // Verify form renders with location - the ProfileLocation component should handle it
-    expect(getFieldByName(container, 'title')).toBeInTheDocument();
-    expect(screen.getByText('Description')).toBeInTheDocument();
+    expect(
+      screen.getByDisplayValue('San Francisco, CA, USA'),
+    ).toBeInTheDocument();
   });
 
   it('should render with pre-filled data', () => {

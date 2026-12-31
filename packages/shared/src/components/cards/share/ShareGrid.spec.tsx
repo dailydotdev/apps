@@ -104,14 +104,12 @@ it('should not display publication date createdAt is empty', async () => {
     ...defaultProps,
     post: { ...post, createdAt: undefined },
   });
-  const el = screen.queryByText('Jun 13, 2018');
-  expect(el).not.toBeInTheDocument();
+  expect(screen.queryByRole('time')).not.toBeInTheDocument();
 });
 
 it('should format publication date', async () => {
   renderComponent();
-  const el = await screen.findByText('Feb 09, 2023');
-  expect(el).toBeInTheDocument();
+  expect(await screen.findByRole('time')).toHaveTextContent('Feb 09, 2023');
 });
 
 it('should hide read time when not available', async () => {
