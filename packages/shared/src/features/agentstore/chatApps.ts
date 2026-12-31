@@ -31,6 +31,10 @@ export const getSaveMessage = (agents: string, invite?: string): string =>
     invite ? ` My invite is ${invite}.` : ''
   }`;
 
+/** For someone who hasn't made an Agent yet. */
+export const makeAgentMessage =
+  'I want to turn something I do well into an Agent. Help me with Agentstore: https://daily.dev/agentstore.md?v=2';
+
 /**
  * Agentstore isn't in Claude's store, so people add it themselves first. The
  * link opens Claude's own window with the name and the address filled in, and

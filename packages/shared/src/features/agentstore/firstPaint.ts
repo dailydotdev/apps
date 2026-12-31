@@ -27,12 +27,14 @@ const preloads = [
   })),
 ];
 
-/** The picked Agents stand in place of the team, so their page skips it. */
-export const firstPaintScript = `(function(){try{
+/** Pages with one Agent or the picked ones skip the picture of the team. */
+export const getFirstPaintScript = (
+  hasTeam: boolean,
+): string => `(function(){try{
 var d=document.documentElement;
 d.classList.add("light");
 d.dataset.forcedTheme="light";
-var p=/[?&]agents=/.test(location.search);
+var p=${!hasTeam}||/[?&]agents=/.test(location.search);
 ${JSON.stringify(preloads)}.forEach(function(l){
 if(p&&l.media)return;
 document.head.appendChild(Object.assign(document.createElement("link"),{rel:"preload"},l));

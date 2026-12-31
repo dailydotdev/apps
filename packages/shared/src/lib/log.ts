@@ -183,6 +183,8 @@ export enum LogEvent {
   AddAgentstore = 'add agentstore',
   OpenAgentstoreChat = 'open agentstore chat',
   ViewAgentstoreInvite = 'view agentstore invite',
+  ViewAgentstoreAgent = 'view agentstore agent',
+  ViewAgentstoreSubmissions = 'view agentstore submissions',
   // AdSense slots on the /read template and the organic post page. First-party
   // per-placement lifecycle — the shared unit ids blend AdSense's own
   // reporting, and Google reports nothing about requests it never answered.

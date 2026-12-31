@@ -76,8 +76,8 @@ export const AgentstoreStage = ({
       {!top && <Team />}
       <div
         className={classNames(
-          'order-2 flex w-full flex-col items-center gap-5 px-4 pb-6 pt-3 tablet:order-1 tablet:my-auto tablet:gap-7 tablet:px-8 tablet:pb-0',
-          !!top && 'my-auto',
+          'order-2 flex w-full flex-col items-center gap-5 px-4 pb-6 tablet:order-1 tablet:my-auto tablet:gap-7 tablet:px-8 tablet:pb-0',
+          top ? 'my-auto pt-8' : 'pt-3',
         )}
       >
         {top}
