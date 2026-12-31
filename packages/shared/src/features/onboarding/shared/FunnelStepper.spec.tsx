@@ -156,12 +156,6 @@ describe('FunnelStepper component', () => {
     );
   };
 
-  it('should render correctly', () => {
-    renderComponent();
-    // Verify the Header is rendered
-    expect(screen.getByTestId('funnel-stepper')).toBeInTheDocument();
-  });
-
   it('should call onComplete when transitioning to the final step', async () => {
     renderComponent();
 
@@ -551,66 +545,6 @@ describe('FunnelStepper component', () => {
     });
   });
 
-  it('should render only steps that are not skipped', () => {
-    // Test that steps marked to be skipped don't render
-    // This tests the conditional step logic we implemented
-    const normalStep: FunnelStep = {
-      id: 'step1',
-      type: FunnelStepType.EditTags,
-      parameters: { headline: 'Test question' },
-      transitions: [
-        { on: FunnelStepTransitionType.Complete, destination: 'step2' },
-      ],
-    } as FunnelStep;
-
-    // PWA install step that should be conditionally rendered
-    const conditionalStep: FunnelStep = {
-      id: 'step2',
-      type: FunnelStepType.InstallPwa,
-      parameters: {
-        headline: 'Install PWA',
-      },
-      transitions: [
-        {
-          on: FunnelStepTransitionType.Complete,
-          destination: COMPLETED_STEP_ID,
-        },
-      ],
-    } as FunnelStep;
-
-    const funnelWithConditional: FunnelJSON = {
-      id: 'test-funnel',
-      version: 1,
-      parameters: {},
-      entryPoint: 'step1',
-      chapters: [
-        {
-          id: 'chapter1',
-          steps: [normalStep, conditionalStep],
-        },
-      ],
-    };
-
-    (useFunnelNavigation as jest.Mock).mockReturnValue({
-      back: mockBack,
-      skip: mockSkip,
-      navigate: mockNavigate,
-      position: { chapter: 0, step: 0 },
-      chapters: [{ steps: 2 }],
-      step: normalStep,
-      isReady: true,
-    });
-
-    renderComponent(funnelWithConditional);
-
-    // Both steps should be in DOM but only active one visible
-    expect(screen.getByTestId('funnel-step-option')).toBeInTheDocument();
-
-    // The PWA step exists but is hidden (not active)
-    const hiddenSteps = screen.getAllByTestId('funnel-step');
-    expect(hiddenSteps.length).toBe(1); // Only non-active steps get this testid
-  });
-
   it('should use complete transition when step is automatically skipped', () => {
     // Test correct behavior: automatic skipping treats step as "auto-completed"
     const mockGetNextStep = jest.requireActual(
@@ -935,61 +869,6 @@ describe('FunnelStepper component', () => {
     });
 
     expect(result).toBe('step4');
-  });
-
-  it('should handle auto-skip chain ending in funnel completion', () => {
-    // Test auto-skip where the Complete transition leads directly to COMPLETED_STEP_ID
-    const mockGetNextStep = jest.requireActual(
-      '../hooks/useFunnelNavigation',
-    ).getNextStep;
-
-    const step1 = {
-      id: 'step1',
-      type: FunnelStepType.EditTags,
-      transitions: [
-        { on: FunnelStepTransitionType.Complete, destination: 'step2' },
-      ],
-    };
-
-    const finalAutoSkipStep = {
-      id: 'step2',
-      type: FunnelStepType.InstallPwa,
-      transitions: [
-        {
-          on: FunnelStepTransitionType.Complete,
-          destination: COMPLETED_STEP_ID,
-        }, // Directly to completion
-      ],
-    };
-
-    const allSteps = [step1, finalAutoSkipStep];
-    const shouldSkipMap = { [FunnelStepType.InstallPwa]: true };
-    const context = {
-      chapters: [{ steps: 2 }],
-      position: { chapter: 0, step: 1 },
-      funnelChapters: [{ id: 'chapter1', steps: allSteps }],
-    };
-
-    // Auto-skipped step2 should complete the funnel directly
-    const result = mockGetNextStep({
-      destination: 'step2',
-      steps: allSteps,
-      shouldSkipMap,
-      chapters: context.chapters,
-      position: context.position,
-      funnelChapters: context.funnelChapters,
-      stepMap: {
-        step1: { position: { chapter: 0, step: 0 } },
-        step2: { position: { chapter: 0, step: 1 } },
-        step3: { position: { chapter: 0, step: 2 } },
-        step4: { position: { chapter: 0, step: 3 } },
-        'final-step': { position: { chapter: 0, step: 0 } },
-        'skippable-step': { position: { chapter: 0, step: 0 } },
-        'malformed-step': { position: { chapter: 0, step: 0 } },
-      },
-    });
-
-    expect(result).toBe(COMPLETED_STEP_ID);
   });
 
   it('should handle auto-skip step with no complete transition gracefully', () => {

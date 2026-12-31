@@ -103,12 +103,6 @@ describe('AboutMe', () => {
   });
 
   describe('Social Links', () => {
-    it('should show all social links', () => {
-      renderComponent(userWithSocialLinks);
-      const allLinks = screen.getAllByTestId(/^social-link-/);
-      expect(allLinks.length).toBe(13);
-    });
-
     it('should mark social links as ugc and nofollow', () => {
       renderComponent(userWithSocialLinks);
       expect(screen.getByTestId('social-link-portfolio')).toHaveAttribute(

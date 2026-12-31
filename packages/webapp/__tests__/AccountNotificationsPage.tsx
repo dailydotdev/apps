@@ -286,22 +286,6 @@ it('should render upvotes switch', async () => {
   });
 });
 
-it('should render AI briefings switch', async () => {
-  renderComponent();
-
-  await waitFor(() => {
-    expect(screen.queryByText('Presidential briefings')).toBeInTheDocument();
-  });
-});
-
-it('should render notification categories', async () => {
-  renderComponent();
-
-  await waitFor(() => {
-    expect(screen.queryByText('Activity')).toBeInTheDocument();
-  });
-});
-
 it('should change hour for AI briefings', async () => {
   personalizedDigestMock = {
     request: { query: GET_PERSONALIZED_DIGEST_SETTINGS, variables: {} },

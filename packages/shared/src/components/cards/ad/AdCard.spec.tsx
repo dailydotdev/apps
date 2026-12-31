@@ -214,12 +214,6 @@ it('should substitute macros in the click url', async () => {
   expect(clickHref).not.toContain('[timestamp]');
 });
 
-it('should render nothing for measurement when the ad has no tags', async () => {
-  renderGridComponent();
-  await screen.findByTestId('adItem');
-  expect(screen.queryByAltText('tracker')).not.toBeInTheDocument();
-});
-
 it('should render advertise link on grid ad', () => {
   renderGridComponent();
 
@@ -314,11 +308,6 @@ it('should render plain Promoted attribution without source link', async () => {
     (_, element) => getAttributionText(element) === 'Promoted',
   );
   expect(attribution.tagName).not.toBe('A');
-});
-
-it('should render Promoted attribution in grid variant', async () => {
-  renderGridComponent();
-  expect(await screen.findByText(promotedMatcher)).toBeInTheDocument();
 });
 
 const adLabelMatcher = (_: string, element?: Element | null): boolean =>

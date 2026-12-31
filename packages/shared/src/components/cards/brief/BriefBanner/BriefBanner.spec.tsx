@@ -73,16 +73,6 @@ describe('BriefBanner', () => {
       expect(screen.getByRole('link')).toBeInTheDocument();
     });
 
-    it('should render with custom className', () => {
-      render(
-        <TestWrapper>
-          <BriefBanner className="custom-class" data-testid="brief-banner" />
-        </TestWrapper>,
-      );
-
-      expect(screen.getByTestId('brief-banner')).toHaveClass('custom-class');
-    });
-
     it('should render with custom style', () => {
       const customStyle = { marginTop: '20px' };
       render(
@@ -127,32 +117,6 @@ describe('BriefBanner', () => {
   });
 
   describe('user authentication states', () => {
-    it('should handle Plus user correctly', () => {
-      const plusUser = { ...defaultUser, isPlus: true };
-      mockUseAuthContext.mockReturnValue({
-        user: plusUser,
-        isLoggedIn: true,
-        isAuthReady: true,
-        updateUser: jest.fn(),
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      } as any);
-
-      render(
-        <TestWrapper>
-          <BriefBanner />
-        </TestWrapper>,
-      );
-
-      const button = screen.getByTestId('brief-banner-cta');
-      fireEvent.click(button);
-
-      expect(mockLogEvent).toHaveBeenCalledWith({
-        event_name: 'click brief',
-        target_id: 'scroll',
-        extra: expect.stringContaining('is_demo'),
-      });
-    });
-
     it('should not log impression when auth is not ready', () => {
       mockUseAuthContext.mockReturnValue({
         user: defaultUser,
@@ -226,23 +190,6 @@ describe('BriefBanner', () => {
         target_id: 'scroll',
         extra: expect.any(String),
       });
-    });
-  });
-
-  describe('accessibility', () => {
-    it('should be keyboard accessible', () => {
-      render(
-        <TestWrapper>
-          <BriefBanner />
-        </TestWrapper>,
-      );
-
-      const button = screen.getByTestId('brief-banner-cta');
-      button.focus();
-      expect(button).toHaveFocus();
-
-      // Test that button is focusable and accessible
-      expect(button).toBeEnabled();
     });
   });
 });

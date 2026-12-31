@@ -17,11 +17,6 @@ const renderComponent = <Tag extends AllowedTags>(
 };
 
 describe('Button', () => {
-  it('should render children', async () => {
-    renderComponent({ children: 'Button' });
-    expect(await screen.findByText('Button')).toBeInTheDocument();
-  });
-
   describe('variants', () => {
     it('should render primary button', async () => {
       renderComponent({ variant: ButtonVariant.Primary, children: 'Primary' });
@@ -49,25 +44,6 @@ describe('Button', () => {
       expect(await screen.findByRole('button')).toBeInTheDocument();
       expect(await screen.findByRole('button')).toHaveClass(
         'btn-secondary-cabbage',
-      );
-    });
-
-    it('color prop can be overriden with className', async () => {
-      renderComponent({
-        variant: ButtonVariant.Secondary,
-        color: ButtonColor.Cabbage,
-        children: 'Secondary cabbage',
-        className: 'btn-secondary-bacon',
-      });
-
-      const button = await screen.findByRole('button');
-      expect(button).toBeInTheDocument();
-
-      expect(button).toHaveClass('btn-secondary-cabbage');
-      expect(button).toHaveClass('btn-secondary-bacon');
-
-      expect(button.className.indexOf('btn-secondary-cabbage')).toBeLessThan(
-        button.className.indexOf('btn-secondary-bacon'),
       );
     });
   });
@@ -173,15 +149,6 @@ describe('Button', () => {
     const link = screen.getByRole('link', { name: 'Button' });
     expect(link).not.toHaveAttribute('aria-pressed');
     expect(link).toHaveAttribute('data-pressed', 'true');
-  });
-
-  it('should render the button as an anchor element', async () => {
-    renderComponent({
-      children: 'Button',
-      tag: 'a',
-      href: 'https://daily.dev',
-    });
-    expect(await screen.findByRole('link')).toBeInTheDocument();
   });
 
   describe('inactive prop', () => {

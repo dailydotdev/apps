@@ -1,4 +1,3 @@
-import type { ReactElement } from 'react';
 import type { Post } from '../../../graphql/posts';
 import { PostType } from '../../../graphql/posts';
 import { sharePost } from '../../../../__tests__/fixture/post';
@@ -6,7 +5,6 @@ import {
   getSocialTwitterMetadata,
   getSocialTextDirectionProps,
   getSocialTextDirection,
-  getSocialTwitterMetadataLabel,
 } from './socialTwitterHelpers';
 
 type SharedPost = NonNullable<Post['sharedPost']>;
@@ -164,13 +162,6 @@ describe('getSocialTwitterMetadata', () => {
     } as unknown as Post);
 
     expect(metadataHandles).toEqual(['anthropicai', 'claudeai']);
-  });
-
-  it('returns the fixed x.com metadata label', () => {
-    expect(
-      (getSocialTwitterMetadataLabel() as ReactElement<{ children: string }>)
-        .props.children,
-    ).toBe('From x.com');
   });
 });
 

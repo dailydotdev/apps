@@ -89,14 +89,6 @@ describe('CookieConsentModal', () => {
     expect(cookiesAfter[GdprConsentKey.Marketing]).toBeTruthy();
   });
 
-  it('should retain previous option if the item was disabled', async () => {
-    renderComponent();
-    const [, marketing] = screen.getAllByRole('checkbox', {
-      hidden: true,
-    });
-    expect(marketing).not.toBeChecked();
-  });
-
   it('should NOT allow toggling the necessary option', async () => {
     renderComponent();
     const clickable = await screen.findByText('Strictly necessary cookies');

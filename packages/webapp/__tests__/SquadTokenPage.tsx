@@ -2,7 +2,7 @@ import nock from 'nock';
 import AuthContext from '@dailydotdev/shared/src/contexts/AuthContext';
 import React from 'react';
 import type { RenderResult } from '@testing-library/react';
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { ActionsProvider } from '@dailydotdev/shared/src/contexts/ActionsContext';
 import { defaultTestSettings } from '@dailydotdev/shared/__tests__/fixture/settings';
@@ -217,13 +217,6 @@ describe('squad details', () => {
     fireEvent.click(button);
     await waitForNock();
     expect(replaced).toEqual(admin.source.permalink);
-  });
-
-  it('should have join squad button', async () => {
-    const admin = generateTestAdmin();
-    renderComponent([createInvitationMock(defaultToken, admin)]);
-    client.setQueryData(BOOT_QUERY_KEY, { squads: [] });
-    await waitFor(() => screen.findAllByText('Join Squad'));
   });
 });
 

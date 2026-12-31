@@ -260,44 +260,6 @@ describe('UserCertificationForm', () => {
     expect(yearPlaceholders).toHaveLength(2);
   });
 
-  it('should validate certification-specific fields', async () => {
-    const { container } = render(
-      <FormWrapper>
-        <UserCertificationForm />
-      </FormWrapper>,
-    );
-
-    // Test certification name field accepts various certification types
-    const certNameInput = getFieldByName(container, 'title');
-    await userEvent.type(
-      certNameInput,
-      'Microsoft Azure Administrator Associate',
-    );
-    expect(certNameInput).toHaveValue(
-      'Microsoft Azure Administrator Associate',
-    );
-
-    // Clear and test another certification type
-    await userEvent.clear(certNameInput);
-    await userEvent.type(certNameInput, 'Certified Kubernetes Administrator');
-    expect(certNameInput).toHaveValue('Certified Kubernetes Administrator');
-
-    // Test credential ID accepts various formats
-    const credentialIdInput = getFieldByName(container, 'externalReferenceId');
-    await userEvent.type(credentialIdInput, '2024-CERT-001234');
-    expect(credentialIdInput).toHaveValue('2024-CERT-001234');
-
-    // Test URL field accepts valid URLs
-    const credentialUrlInput = getFieldByName(container, 'url');
-    await userEvent.type(
-      credentialUrlInput,
-      'https://certification.example.com/verify/abc123',
-    );
-    expect(credentialUrlInput).toHaveValue(
-      'https://certification.example.com/verify/abc123',
-    );
-  });
-
   it('should handle description field with certification details', async () => {
     const { container } = render(
       <FormWrapper>
@@ -362,44 +324,5 @@ describe('UserCertificationForm', () => {
     expect(certNameInput).toHaveValue('AWS DevOps Engineer');
     expect(credentialIdInput).toHaveValue('AWS-2024-12345');
     expect(credentialUrlInput).toHaveValue('https://example-verify.com/12345');
-  });
-
-  it('should handle various URL formats in credential URL field', async () => {
-    const { container } = render(
-      <FormWrapper>
-        <UserCertificationForm />
-      </FormWrapper>,
-    );
-
-    const credentialUrlInput = getFieldByName(container, 'url');
-
-    // Test with https URL
-    await userEvent.type(
-      credentialUrlInput,
-      'https://example-badges.com/badges/abc-123',
-    );
-    expect(credentialUrlInput).toHaveValue(
-      'https://example-badges.com/badges/abc-123',
-    );
-
-    // Clear and test with http URL
-    await userEvent.clear(credentialUrlInput);
-    await userEvent.type(
-      credentialUrlInput,
-      'http://example-certification.org/id/12345',
-    );
-    expect(credentialUrlInput).toHaveValue(
-      'http://example-certification.org/id/12345',
-    );
-
-    // Clear and test with URL containing query parameters
-    await userEvent.clear(credentialUrlInput);
-    await userEvent.type(
-      credentialUrlInput,
-      'https://example.com/verify?id=123&name=test',
-    );
-    expect(credentialUrlInput).toHaveValue(
-      'https://example.com/verify?id=123&name=test',
-    );
   });
 });

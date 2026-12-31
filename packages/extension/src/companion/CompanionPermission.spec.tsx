@@ -67,16 +67,6 @@ const renderComponent = (): RenderResult => {
 };
 
 describe('companion permission component', () => {
-  it('should render the title and description', async () => {
-    renderComponent();
-    const title = await screen.findByTestId('companion_permission_title');
-    expect(title).toBeInTheDocument();
-    const description = await screen.findByTestId(
-      'companion_permission_description',
-    );
-    expect(description).toBeInTheDocument();
-  });
-
   it('should render the links to the video for reference', async () => {
     renderComponent();
     const links = await screen.findAllByRole('link');

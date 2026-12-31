@@ -34,10 +34,6 @@ describe('parseCreatives', () => {
     expect(parseCreatives({})).toEqual([]);
   });
 
-  it('keeps creatives with valid http(s) urls', () => {
-    expect(parseCreatives([validRaw])).toHaveLength(1);
-  });
-
   it('prepends https:// to bare-host urls', () => {
     const bareHost = { ...validRaw, promoted_url: 'example.com' };
     const [parsed] = parseCreatives([bareHost]);

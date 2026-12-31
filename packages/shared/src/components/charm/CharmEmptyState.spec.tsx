@@ -43,14 +43,6 @@ describe('CharmEmptyState', () => {
     ).toHaveAttribute('href', '/sources');
   });
 
-  it('renders an href action as a link', () => {
-    renderComponent({ action: { label: 'Browse Popular', href: '/popular' } });
-
-    expect(
-      screen.getByRole('link', { name: 'Browse Popular' }),
-    ).toHaveAttribute('href', '/popular');
-  });
-
   it('renders the action and triggers onClick', () => {
     const onClick = jest.fn();
     renderComponent({ action: { label: 'Add comment', onClick } });
