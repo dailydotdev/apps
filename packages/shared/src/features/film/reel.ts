@@ -40,11 +40,11 @@ export type Picture =
   | { kind: 'ad'; src: string; sentence: string };
 
 /** Nobody has to hurry: every sentence is up for this long per word. */
-const secondsPerWord = 0.3;
+const secondsPerWord = 0.45;
 const wordsPerSecond = 7.1;
 const firstWord = 0.15;
 const leaving = 0.18;
-const shortest = 5;
+const shortest = 7;
 /** Every advertiser gets the same time, however long the sentence is. */
 const adSeconds = 6;
 /** What fits next to the list. */

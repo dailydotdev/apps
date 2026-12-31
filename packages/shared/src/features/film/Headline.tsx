@@ -59,7 +59,7 @@ export const Headline = ({
           calm(line, {
             strength: 0.9,
             reach: 48,
-            to: isWide ? ['left', 'bottom'] : ['left', 'right', 'bottom'],
+            to: isWide ? ['left', 'top'] : ['left', 'right', 'bottom'],
           }),
         );
       }),

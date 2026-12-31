@@ -34,6 +34,7 @@ import { AdButtons, AdTracking } from './PlayingAd';
 import { countLeft, start } from './playlist';
 import type { Progress } from './playlist';
 import { createReel } from './reel';
+import { Segments } from './Segments';
 import { getEndId, isEndId, isStoryId } from './types';
 import type { FilmPart, SceneId, UpdateFilmPost } from './types';
 import { useFilmAds } from './useFilmAds';
@@ -265,7 +266,7 @@ export const Film = ({
   const nextPart = parts[part + 1];
 
   const overlay = (
-    <div className="pointer-events-none absolute inset-x-0 bottom-0 flex flex-col pb-4 laptop:px-12 laptop:pb-10">
+    <div className="pointer-events-none absolute inset-x-0 bottom-0 flex flex-col pb-4 laptop:bottom-auto laptop:top-0 laptop:px-12 laptop:pt-10">
       <div
         data-reading={isOpen ? '' : undefined}
         className={classNames(
@@ -503,13 +504,16 @@ export const Film = ({
           aria-hidden
           className="pointer-events-none absolute inset-y-0 left-0 hidden w-20 bg-gradient-to-r from-background-default to-transparent laptop:block"
         />
+        {!isLaptop && (
+          <Segments ids={playlist[part]} current={id} onFrame={onFrame} />
+        )}
         {ad?.isPlain && (
           <img
             key={`${id}-image`}
             data-then={-9}
             src={ad.image}
             alt=""
-            className="pointer-events-none absolute inset-x-0 bottom-[16.5rem] top-6 h-[calc(100%-18rem)] w-full object-contain laptop:px-20"
+            className="pointer-events-none absolute inset-x-0 bottom-[16.5rem] top-6 h-[calc(100%-18rem)] w-full object-contain laptop:bottom-6 laptop:top-[16.5rem] laptop:px-20"
           />
         )}
         {ad ? (

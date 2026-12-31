@@ -11,8 +11,8 @@ export interface QuietSpot {
 
 /** What is under the words goes dark, wide and without an outline. */
 export interface QuietCorner {
-  /** How far up and how far right the words go. */
-  top: number;
+  /** How far down and how far right the words go. */
+  bottom: number;
   right: number;
   strength: number;
   /** From here down it's dark all the way across. */
@@ -78,24 +78,21 @@ export const createQuiet = () => {
       });
 
       if (corner) {
-        const { top, right, strength, low } = corner;
+        const { bottom, right, strength, low } = corner;
         // An ellipse around the corner of the page, through the last word.
         const wide = (right / cell) * Math.SQRT2;
-        const tall = (height - top / cell) * Math.SQRT2;
+        const tall = (bottom / cell) * Math.SQRT2;
         const dusk = Math.min(longestDusk, height * cell * 0.3);
 
         for (let index = 0; index < target.length; index += 1) {
           const x = (index % width) + 0.5;
-          const y = height - Math.floor(index / width) - 0.5;
+          const y = Math.floor(index / width) + 0.5;
           const out = Math.hypot(x / wide, y / tall);
           const near = Math.min(
             1,
             Math.max(0, (cornerEnds - out) / (cornerEnds - 0.92)),
           );
-          const down = Math.min(
-            1,
-            Math.max(0, 1 + ((height - y) * cell - low) / dusk),
-          );
+          const down = Math.min(1, Math.max(0, 1 + (y * cell - low) / dusk));
           target[index] = Math.max(
             target[index],
             strength *

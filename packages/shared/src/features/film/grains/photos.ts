@@ -1,7 +1,7 @@
 import type { Box, Frame } from './engine';
 import { createCanvas, createSlots, getLight, sample } from './slots';
 import type { Look, Rgb, Slots } from './slots';
-import { getAdBox, getIsSmall, getIsTall } from './shapes';
+import { getAdBox, getIsTall } from './shapes';
 
 interface Placement {
   /** The part of the picture to use, 0 to 1. */
@@ -149,9 +149,8 @@ export const buildPhoto = (
   const isTall = getIsTall(frame);
   const share = hasBand ? 1 - band : 1;
   const shape = photo.naturalWidth / (photo.naturalHeight * share);
-  // Under the words it's dark, so on a computer the last bit may be missing.
-  const tallShare = getIsSmall(frame) ? 0.74 : 0.66;
-  const tall = frame.height * (isTall ? tallShare : 0.84);
+  // Under the words of a phone it's dark, so there the last bit may be missing.
+  const tall = frame.height * (isTall ? 0.76 : 1);
   const wide = Math.max(frame.width * 1.06, tall * shape);
   const high = wide / shape / frame.height;
   const spot: [number, number] = [focus[0], Math.min(1, focus[1] / share)];
@@ -163,7 +162,10 @@ export const buildPhoto = (
   const left = Math.min(most, Math.max(least, goal));
   const at: [number, number] = [
     left + (spot[0] * wide) / frame.width,
-    isTall ? 0.27 : Math.min(0.36, spot[1] * high),
+    isTall
+      ? 0.29
+      : // Under the words, as far as the picture goes.
+        Math.min(0, Math.max(1 - high, 0.62 - spot[1] * high)) + spot[1] * high,
   ];
   const { plate, box } = placePhoto(frame, photo, {
     crop: [0, 0, 1, share],

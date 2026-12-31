@@ -11,7 +11,7 @@ export const getIsSmall = ({ height }: Size): boolean => height < 500;
 export const getIsTall = ({ width, height }: Size): boolean =>
   width < height * 0.85 || width < 480;
 
-/** The free space above the words. Every drawing fills it. */
+/** The free space above the words, or below them on a computer. */
 export const getRoom = (size: Size) => {
   const { width, height } = size;
   const isTall = getIsTall(size);
@@ -21,8 +21,8 @@ export const getRoom = (size: Size) => {
   const [left, right, top, bottom] =
     (getIsSmall(size) && small) ||
     (isTall
-      ? [20, width - 20, 40, height * 0.5]
-      : [80, width - 80, 44, height - 322]);
+      ? [20, width - 20, 40, Math.min(height * 0.66, height - 230)]
+      : [80, width - 80, 322, height - 44]);
 
   return {
     left,
@@ -39,7 +39,7 @@ export const getRoom = (size: Size) => {
 /** How much of an ad's sentence fits on a line, and how high that line is. */
 const adLine = { letters: 43, height: 48 };
 
-/** An ad stands above the words with its whole picture, as large as it can. */
+/** An ad stands next to the words with its whole picture, as large as it can. */
 export const getAdBox = (
   size: Size,
   shape: number,
@@ -54,10 +54,8 @@ export const getAdBox = (
     : [
         88,
         width - 56,
-        36,
-        height -
-          220 -
-          adLine.height * Math.ceil(sentence.length / adLine.letters),
+        220 + adLine.height * Math.ceil(sentence.length / adLine.letters),
+        height - 36,
       ];
   const wide = Math.min(right - left, (bottom - top) * shape) / grows;
   const high = wide / shape;
@@ -75,11 +73,11 @@ export type Camera = [scale: number, x: number, y: number];
 /** The words get more room to read, so a drawing steps back a little. */
 export const getCamera = (size: Size, held: number): Camera => {
   const isTall = getIsTall(size);
-  const { middle, top } = getRoom(size);
+  const { middle, top, bottom } = getRoom(size);
 
   return [
     1 - (isTall ? 0.44 : 0.2) * held,
     middle,
-    isTall ? top * 0.7 : top * 0.5,
+    isTall ? top * 0.7 : (bottom + size.height) / 2,
   ];
 };

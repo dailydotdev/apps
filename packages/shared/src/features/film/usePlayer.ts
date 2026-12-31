@@ -14,7 +14,7 @@ import { getCamera, getIsTall, getRoom } from './grains/shapes';
 import { createStage } from './grains/stage';
 import type { Stage } from './grains/stage';
 
-type Edge = 'left' | 'right' | 'bottom';
+type Edge = 'left' | 'right' | 'top' | 'bottom';
 
 interface CalmOptions {
   strength: number;
@@ -389,7 +389,7 @@ export const usePlayer = (
           const from = to.includes('left') ? 0 : left - origin.left;
           const upTo = to.includes('right') ? width : right - origin.left;
           const down = to.includes('bottom') ? height : bottom - origin.top;
-          const y = top - origin.top;
+          const y = to.includes('top') ? 0 : top - origin.top;
           spots.push({
             rect: new DOMRect(from, y, upTo - from, Math.max(0, down - y)),
             strength: strength * isNeeded,
@@ -398,8 +398,8 @@ export const usePlayer = (
         },
         calmPhoto: (place, side, strength) => {
           const top = place.top - origin.top;
-          const { right, low, ...rest } = corner ?? {
-            top: height,
+          const { right, bottom, low, ...rest } = corner ?? {
+            bottom: 0,
             right: 0,
             strength: 1,
             low: height + 40,
@@ -409,7 +409,10 @@ export const usePlayer = (
               ? {
                   ...rest,
                   low,
-                  top: Math.min(rest.top, top),
+                  bottom: Math.max(
+                    bottom,
+                    (place.bottom - origin.top) * strength,
+                  ),
                   right: Math.max(
                     right,
                     place.left - origin.left + place.width * strength,
@@ -418,6 +421,7 @@ export const usePlayer = (
               : {
                   ...rest,
                   right,
+                  bottom,
                   low: Math.min(
                     low,
                     height + 40 - (height + 40 - top) * strength,

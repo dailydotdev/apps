@@ -36,10 +36,11 @@ export const List = ({
 
   useEffect(
     () =>
-      onFrame(({ beat, local }) => {
+      onFrame(({ beat, local, held }) => {
         const line = ref.current?.querySelector<HTMLElement>('[data-progress]');
 
-        if (line) {
+        // It stands still while somebody reads.
+        if (line && !held) {
           line.style.transform = `scaleX(${Math.min(1, local / beat.length)})`;
         }
       }),

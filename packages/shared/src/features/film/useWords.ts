@@ -54,7 +54,7 @@ export const useWords = (
             strength: 0.97 * strength,
             reach: 48,
             to: isWide
-              ? [isRight ? 'right' : 'left', 'bottom']
+              ? [isRight ? 'right' : 'left', 'top']
               : ['left', 'right', 'bottom'],
           });
         });
