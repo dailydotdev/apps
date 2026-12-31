@@ -263,16 +263,13 @@ const nextConfig: NextConfig = {
       }
 
       if (!isServer && !dev) {
-        config.module.rules.push({
-          test: /[\\/]react-syntax-highlighter[\\/]dist[\\/]esm[\\/].*\.js$/,
-          enforce: 'pre',
-          use: [{ loader: resolve('./dropChunkNamesLoader.js') }],
-        });
         config.plugins.push(new NextEsmPlugin());
         // Chunk names and hashes are listed in the runtime and the build
         // manifest, which every page loads.
         // eslint-disable-next-line no-param-reassign
         config.output.hashDigestLength = 8;
+        // eslint-disable-next-line no-param-reassign
+        config.output.chunkFilename = 'static/chunks/[id].[contenthash].js';
       }
 
       if (!isServer && !dev && config.optimization.splitChunks) {
