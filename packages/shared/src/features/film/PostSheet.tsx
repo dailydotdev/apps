@@ -81,6 +81,7 @@ export const PostSheet = ({
       isOpen={isOpen}
       onClose={onClose}
       appendOnRoot
+      canExpand={false}
       aria-label={title}
       className={{
         overlay: '!bg-overlay-secondary-pepper',
