@@ -5,13 +5,16 @@ import { useLogContext } from '../../../contexts/LogContext';
 import { LogEvent } from '../../../lib/log';
 import { agentstoreTile } from '../../../styles/custom';
 import { chatApps, comingSoonApps, getStartMessage } from '../chatApps';
+import { useClaudeApp } from '../hooks/useClaudeApp';
 import { AddToClaude } from './AddToClaude';
 import { AgentstoreStage } from './AgentstoreStage';
 import { AppButton } from './AppButton';
+import { ClaudeWebsiteLink } from './ClaudeWebsiteLink';
 
 /** Opens a chat that starts the onboarding by itself. */
 const StartButtons = ({ invite }: { invite?: string }): ReactElement => {
   const { logEvent } = useLogContext();
+  const { openInApp, websiteUrl } = useClaudeApp();
 
   return (
     <div className="flex w-full flex-col items-center gap-6">
@@ -21,18 +24,20 @@ const StartButtons = ({ invite }: { invite?: string }): ReactElement => {
             key={app.id}
             app={app}
             href={app.getUrl(getStartMessage(invite))}
-            onClick={() =>
+            onClick={(event) => {
               logEvent({
                 event_name: LogEvent.StartAgentstore,
                 target_id: app.id,
                 extra: JSON.stringify({ invite_id: invite }),
-              })
-            }
+              });
+              openInApp(event);
+            }}
           >
             Start in {app.name}
           </AppButton>
         ))}
       </div>
+      {websiteUrl && <ClaudeWebsiteLink url={websiteUrl} />}
       <section className="flex flex-col items-center gap-3 tablet:flex-row tablet:gap-5">
         <h2 className="text-text-tertiary typo-footnote">Coming soon</h2>
         <ul className="flex gap-6 tablet:gap-5">

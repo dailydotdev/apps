@@ -26,6 +26,7 @@ const renderPage = (hash = '') => {
 beforeEach(() => {
   jest.clearAllMocks();
   window.sessionStorage.clear();
+  document.querySelectorAll('iframe').forEach((frame) => frame.remove());
 });
 
 it('greets the friend and keeps their name to this page', async () => {
@@ -97,6 +98,55 @@ describe('adding Agentstore to Claude', () => {
         'Save these Agentstore Agents for me: landing-page, name-ideas. My invite is inv1.',
       )}`,
     );
+  });
+
+  describe('on a computer', () => {
+    const addUrl = expect.stringContaining('/customize/connectors?modal=');
+    const pressAdd = () => {
+      renderSteps('landing-page');
+      fireEvent.click(screen.getByRole('link', { name: /Add to Claude/ }));
+    };
+    const getFrame = () => document.querySelector('iframe');
+
+    beforeEach(() => {
+      jest.useFakeTimers();
+      jest.spyOn(window, 'open').mockReturnValue({} as Window);
+    });
+
+    afterEach(() => {
+      jest.useRealTimers();
+      jest.restoreAllMocks();
+    });
+
+    it('opens the Claude app', () => {
+      pressAdd();
+      fireEvent.blur(window);
+      jest.runAllTimers();
+
+      expect(getFrame()?.src).toMatch(/^claude:\/\/claude\.ai\/customize/);
+      expect(window.open).not.toHaveBeenCalled();
+      expect(
+        screen.getByRole('link', { name: 'Use the website' }),
+      ).toHaveAttribute('href', addUrl);
+    });
+
+    it('opens the website when the app is not there', () => {
+      pressAdd();
+      jest.runAllTimers();
+
+      expect(window.open).toHaveBeenCalledWith(addUrl, '_blank');
+    });
+
+    it('leaves the link alone on a phone', () => {
+      jest
+        .spyOn(window.navigator, 'userAgent', 'get')
+        .mockReturnValue('Mozilla/5.0 (iPhone; CPU iPhone OS 19_0)');
+      pressAdd();
+      jest.runAllTimers();
+
+      expect(getFrame()).not.toBeInTheDocument();
+      expect(window.open).not.toHaveBeenCalled();
+    });
   });
 
   it('puts nothing but Agents in the message', () => {

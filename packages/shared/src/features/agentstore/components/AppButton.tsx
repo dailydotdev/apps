@@ -1,4 +1,4 @@
-import type { ReactElement, ReactNode } from 'react';
+import type { MouseEvent, ReactElement, ReactNode } from 'react';
 import React from 'react';
 import {
   Button,
@@ -21,7 +21,7 @@ export const AppButton = ({
   href: string;
   target?: string;
   rel?: string;
-  onClick: () => void;
+  onClick: (event: MouseEvent<HTMLAnchorElement>) => void;
   children: ReactNode;
 }): ReactElement => (
   <Button

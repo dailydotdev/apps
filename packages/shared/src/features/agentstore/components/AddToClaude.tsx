@@ -1,4 +1,4 @@
-import type { ReactElement } from 'react';
+import type { MouseEvent, ReactElement } from 'react';
 import React from 'react';
 import { useQuery } from '@tanstack/react-query';
 import {
@@ -15,8 +15,10 @@ import {
   getStartMessage,
 } from '../chatApps';
 import { agentstoreAgentsQueryOptions } from '../graphql';
+import { useClaudeApp } from '../hooks/useClaudeApp';
 import { AgentstoreStage } from './AgentstoreStage';
 import { AppButton } from './AppButton';
+import { ClaudeWebsiteLink } from './ClaudeWebsiteLink';
 
 const claude = chatApps.find(({ id }) => id === 'claude')!;
 
@@ -68,6 +70,7 @@ export const AddToClaude = ({
 }): ReactElement => {
   const picked = getAgentIds(agents);
   const { logEvent } = useLogContext();
+  const { openInApp, websiteUrl } = useClaudeApp();
   const log = (event: LogEvent) =>
     logEvent({
       event_name: event,
@@ -86,7 +89,10 @@ export const AddToClaude = ({
           href={claudeAddUrl}
           target="_blank"
           rel="noopener"
-          onClick={() => log(LogEvent.AddAgentstore)}
+          onClick={(event) => {
+            log(LogEvent.AddAgentstore);
+            openInApp(event);
+          }}
         >
           Add to Claude
         </AppButton>
@@ -101,10 +107,14 @@ export const AddToClaude = ({
           )}
           size={ButtonSize.Medium}
           variant={ButtonVariant.Tertiary}
-          onClick={() => log(LogEvent.OpenAgentstoreChat)}
+          onClick={(event: MouseEvent<HTMLAnchorElement>) => {
+            log(LogEvent.OpenAgentstoreChat);
+            openInApp(event);
+          }}
         >
           Start in a new chat
         </Button>
+        {websiteUrl && <ClaudeWebsiteLink url={websiteUrl} />}
       </div>
     </AgentstoreStage>
   );
