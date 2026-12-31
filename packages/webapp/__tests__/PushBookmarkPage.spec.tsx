@@ -24,7 +24,7 @@ import defaultPost from '@dailydotdev/shared/__tests__/fixture/post';
 import { TOAST_NOTIF_KEY } from '@dailydotdev/shared/src/hooks/useToastNotification';
 import type { ToastNotification } from '@dailydotdev/shared/src/hooks/useToastNotification';
 import { LogEvent } from '@dailydotdev/shared/src/lib/log';
-import { AFTER_AUTH_PARAM } from '@dailydotdev/shared/src/components/auth/common';
+import { AFTER_AUTH_PARAM } from '@dailydotdev/shared/src/lib/auth';
 import PushBookmarkPage, {
   pushAlreadyBookmarkedToast,
   pushBookmarkFailedToast,
