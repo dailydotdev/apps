@@ -4,8 +4,6 @@ import { isAndroidNative, promisifyEventListener } from './func';
 import { WebKitMessageHandlers } from './ios';
 import { hasNativeHandler, postNativeMessage } from './nativeBridge';
 
-export const AFTER_AUTH_PARAM = 'after_auth';
-
 export enum AuthEvent {
   Login = 'login',
   Error = 'error',

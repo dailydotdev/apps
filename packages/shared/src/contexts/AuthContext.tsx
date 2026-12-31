@@ -19,7 +19,7 @@ import type { AuthDisplay } from '../components/auth/common';
 import type { Squad } from '../graphql/sources';
 import type { Feed } from '../graphql/feed';
 import { checkIsExtension, isIOSNative, isNullOrUndefined } from '../lib/func';
-import { AFTER_AUTH_PARAM } from '../lib/auth';
+import { AFTER_AUTH_PARAM } from '../components/auth/common';
 import { Continent, outsideGdpr } from '../lib/geo';
 import { invalidPlusRegions, onboardingUrl } from '../lib/constants';
 import { isRouteSettled } from '../lib/routeSettled';
