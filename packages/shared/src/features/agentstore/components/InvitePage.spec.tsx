@@ -26,6 +26,7 @@ const renderPage = (hash = '') => {
 beforeEach(() => {
   jest.clearAllMocks();
   window.sessionStorage.clear();
+  document.querySelectorAll('iframe').forEach((frame) => frame.remove());
 });
 
 it('greets the friend and keeps their name to this page', async () => {
@@ -105,5 +106,62 @@ describe('adding Agentstore to Claude', () => {
     expect(
       screen.getByRole('link', { name: /Start in a new chat/ }),
     ).toHaveAttribute('href', expect.not.stringContaining('evil'));
+  });
+});
+
+describe('starting on a computer', () => {
+  const { location } = window;
+  const assign = jest.fn();
+  const pressStart = () => {
+    jest.mocked(useRouter).mockReturnValue({ query: {} } as never);
+    renderPage();
+    Object.defineProperty(window, 'location', {
+      configurable: true,
+      value: { assign },
+    });
+    jest.useFakeTimers();
+    fireEvent.click(screen.getByRole('link', { name: 'Start in Claude' }));
+  };
+  const getFrame = () => document.querySelector('iframe');
+
+  afterEach(() => {
+    jest.useRealTimers();
+    jest.restoreAllMocks();
+    Object.defineProperty(window, 'location', {
+      configurable: true,
+      value: location,
+    });
+  });
+
+  it('opens the Claude app', () => {
+    pressStart();
+    fireEvent.blur(window);
+    jest.runAllTimers();
+
+    expect(getFrame()?.src).toMatch(/^claude:\/\/claude\.ai\/new\?q=/);
+    expect(assign).not.toHaveBeenCalled();
+    expect(
+      screen.getByRole('link', { name: 'Use the website' }),
+    ).toHaveAttribute('href', expect.stringContaining('https://claude.ai/new'));
+  });
+
+  it('opens the website when the app is not there', () => {
+    pressStart();
+    jest.runAllTimers();
+
+    expect(assign).toHaveBeenCalledWith(
+      expect.stringContaining('https://claude.ai/new?q='),
+    );
+  });
+
+  it('leaves the link alone on a phone', () => {
+    jest
+      .spyOn(window.navigator, 'userAgent', 'get')
+      .mockReturnValue('Mozilla/5.0 (iPhone; CPU iPhone OS 19_0)');
+    pressStart();
+    jest.runAllTimers();
+
+    expect(getFrame()).not.toBeInTheDocument();
+    expect(assign).not.toHaveBeenCalled();
   });
 });
