@@ -71,6 +71,7 @@ import { getOnboardingRedirect } from '../lib/onboardingRedirect';
 import { isBareEmbedRoute } from '../lib/bareEmbedRoute';
 import { PixelsProvider } from '../context/PixelsContext';
 import { redactSensitivePath } from '../lib/sensitivePages';
+import { ConsentStubs } from '../components/ConsentStubs';
 import { FeedAlgorithmPreload } from '../components/FeedAlgorithmPreload';
 
 structuredCloneJsonPolyfill();
@@ -450,7 +451,12 @@ function InternalApp({ Component, pageProps, router }: AppProps): ReactElement {
           trigger={loginState?.trigger}
         />
       )}
-      {!isImageGenerator && <Iubenda />}
+      {!isImageGenerator && (
+        <>
+          <ConsentStubs />
+          <Iubenda />
+        </>
+      )}
       <div className="award-easter-egg-container" />
     </>
   );

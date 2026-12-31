@@ -1,7 +1,6 @@
 import { useCallback, useEffect } from 'react';
 import type { Metric } from 'web-vitals';
 import { useLogContext } from '../contexts/LogContext';
-import { getPageWeight } from '../lib/pageWeight';
 import { LogEvent } from '../lib/log';
 
 const RESOURCE_BUFFER_SIZE = 1000;
@@ -66,12 +65,16 @@ export function useWebVitals(): void {
           const resources = performance.getEntriesByType(
             'resource',
           ) as PerformanceResourceTiming[];
-          logEvent({
-            event_name: LogEvent.PageWeight,
-            extra: JSON.stringify(
-              getPageWeight(navigation, resources, RESOURCE_BUFFER_SIZE),
-            ),
-          });
+          import(/* webpackChunkName: "webVitals" */ '../lib/pageWeight')
+            .then(({ getPageWeight }) => {
+              logEvent({
+                event_name: LogEvent.PageWeight,
+                extra: JSON.stringify(
+                  getPageWeight(navigation, resources, RESOURCE_BUFFER_SIZE),
+                ),
+              });
+            })
+            .catch(() => undefined);
         });
       }
     }

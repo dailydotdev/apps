@@ -20,7 +20,6 @@ import {
 import { useTcfConsent } from '@dailydotdev/shared/src/features/monetization/useTcfConsent';
 import { resolveAdRequestConsent } from '@dailydotdev/shared/src/features/monetization/adConsent';
 import { RequestKey } from '@dailydotdev/shared/src/lib/query';
-import { GPP_STUB_SOURCE, TCF_STUB_SOURCE } from './cmpStubs';
 import { enhanceIubendaBannerNow, watchIubendaBanner } from './iubendaBanner';
 
 /**
@@ -77,37 +76,12 @@ const readMarketingConsent = (pref: IubendaPreference): boolean => {
   return api?.isConsentGiven?.() === true;
 };
 
-type CmpScript = { src: string } | { inline: string };
-
-// The consent-sync call comes first and the TCF stub before anything that
-// could query `window.__tcfapi`, mirroring iubenda's dashboard snippet. The
-// stubs are inline (cmpStubs.ts) rather than fetched: an ad tag looks for
-// the consent queue the moment it runs, and a separately fetched file is a
-// race it can lose.
-//
-// The TCF pair loads only for GDPR-covered visitors: Google's ad tags hold
-// every ad request on any page where `__tcfapi` exists until the CMP delivers
-// a terminal answer, which iubenda only does once the banner is actioned — so
-// a worldwide stub gated ads on consent in countries where no consent is
-// required (and where Google itself requires no CMP). Outside GDPR scope the
-// banner still shows and records preferences; ads just don't wait for it.
-// The GPP stub is scoped the same way for the same reason: `window.__gpp` is
-// another consent API Google's tags can wait on, and the US state laws it
-// carries (enableUspr) apply to US visitors only.
-const getIubendaScripts = (
-  siteId: string,
-  withTcf: boolean,
-  withGpp: boolean,
-): CmpScript[] => [
-  { src: `https://cs.iubenda.com/sync/${siteId}.js` },
-  ...(withTcf
-    ? [
-        { inline: TCF_STUB_SOURCE },
-        { src: 'https://cdn.iubenda.com/cs/tcf/safe-tcf-v2.js' },
-      ]
-    : []),
-  ...(withGpp ? [{ inline: GPP_STUB_SOURCE }] : []),
-  { src: 'https://cdn.iubenda.com/cs/iubenda_cs.js' },
+// The consent-sync call comes first. `ConsentStubs` has already defined the
+// consent APIs by the time these load.
+const getIubendaScripts = (siteId: string, withTcf: boolean): string[] => [
+  `https://cs.iubenda.com/sync/${siteId}.js`,
+  ...(withTcf ? ['https://cdn.iubenda.com/cs/tcf/safe-tcf-v2.js'] : []),
+  'https://cdn.iubenda.com/cs/iubenda_cs.js',
 ];
 
 export const openIubendaPreferences = (): boolean => {
@@ -306,18 +280,12 @@ export const Iubenda = (): ReactElement | null => {
       ),
     };
 
-    getIubendaScripts(siteId, withTcf, withGpp).forEach((entry) => {
+    getIubendaScripts(siteId, withTcf).forEach((src) => {
       const script = document.createElement('script');
-      if ('inline' in entry) {
-        // runs synchronously on append, so the stub's API exists before the
-        // next script is even created
-        script.text = entry.inline;
-      } else {
-        script.src = entry.src;
-        // dynamically injected scripts default to async; force in-order
-        // execution — iubenda requires the TCF stub before the core script
-        script.async = false;
-      }
+      script.src = src;
+      // dynamically injected scripts default to async; force in-order
+      // execution — iubenda requires the TCF stub before the core script
+      script.async = false;
       document.head.appendChild(script);
     });
 
