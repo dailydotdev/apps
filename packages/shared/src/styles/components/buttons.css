@@ -152,8 +152,8 @@
     --button-default-color: currentColor;
     --button-hover-color: currentColor;
     --button-active-color: currentColor;
-    --button-hover-background: color-mix(in srgb, currentColor, transparent 82%);
-    --button-active-background: color-mix(in srgb, currentColor, transparent 72%);
+    --button-hover-background: color-mix(in srgb, currentColor, transparent 88%);
+    --button-active-background: color-mix(in srgb, currentColor, transparent 82%);
   }
 
   /*

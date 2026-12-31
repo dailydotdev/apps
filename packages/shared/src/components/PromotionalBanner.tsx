@@ -11,7 +11,6 @@ import CloseButton from './CloseButton';
 import { useLogContext } from '../contexts/LogContext';
 import { LogEvent, TargetType } from '../lib/log';
 import useLogEventOnce from '../hooks/log/useLogEventOnce';
-import { useViewSize, ViewSize } from '../hooks/useViewSize';
 
 type Ink = 'white' | 'pepper' | 'invert' | 'theme';
 
@@ -45,6 +44,36 @@ const stylesByTheme: Record<BannerTheme, ThemeStyle> = {
     fill: 'bg-surface-primary',
     ink: 'invert',
     cta: 'inverted',
+  },
+  [BannerCustomTheme.CheeseBun]: {
+    fill: 'from-accent-cheese-default to-accent-bun-default bg-gradient-to-r',
+    ink: 'pepper',
+    cta: 'theme',
+  },
+  [BannerCustomTheme.BunBacon]: {
+    fill: 'from-accent-bun-default to-accent-bacon-default bg-gradient-to-r',
+    ink: 'pepper',
+    cta: 'theme',
+  },
+  [BannerCustomTheme.BaconCabbage]: {
+    fill: 'from-accent-bacon-subtler to-accent-cabbage-subtler bg-gradient-to-r',
+    ink: 'invert',
+    cta: 'white',
+  },
+  [BannerCustomTheme.WaterOnion]: {
+    fill: 'from-accent-water-subtler to-accent-onion-subtler bg-gradient-to-r',
+    ink: 'invert',
+    cta: 'white',
+  },
+  [BannerCustomTheme.AvocadoBlueCheese]: {
+    fill: 'from-accent-avocado-default to-accent-blueCheese-default bg-gradient-to-r',
+    ink: 'pepper',
+    cta: 'theme',
+  },
+  [BannerCustomTheme.LettuceCheese]: {
+    fill: 'from-accent-lettuce-default to-accent-cheese-default bg-gradient-to-r',
+    ink: 'pepper',
+    cta: 'theme',
   },
   [Theme.Avocado]: {
     fill: 'bg-accent-avocado-default',
@@ -103,12 +132,12 @@ const stylesByTheme: Record<BannerTheme, ThemeStyle> = {
     cta: 'inverted',
   },
   [Theme.Pepper]: {
-    fill: 'bg-accent-pepper-default border border-border-subtlest-tertiary laptop:border-0',
+    fill: 'bg-accent-pepper-default border border-border-subtlest-tertiary laptop:border-x-0 laptop:border-t-0',
     ink: 'theme',
     cta: 'theme',
   },
   [Theme.Background]: {
-    fill: 'bg-background-default border border-border-subtlest-tertiary laptop:border-0',
+    fill: 'bg-background-default border border-border-subtlest-tertiary laptop:border-x-0 laptop:border-t-0',
     ink: 'theme',
     cta: 'theme',
   },
@@ -130,8 +159,6 @@ export function PromotionalBannerView({
   const { fill, ink, cta } =
     stylesByTheme[banner.theme] ??
     stylesByTheme[BannerCustomTheme.CabbageOnion];
-  const isLaptop = useViewSize(ViewSize.Laptop);
-  const buttonSize = isLaptop ? ButtonSize.XSmall : ButtonSize.Small;
 
   return (
     <div
@@ -139,15 +166,15 @@ export function PromotionalBannerView({
         // Pinned from laptop up, so it has to sit on the header's layer: at z-3
         // it ties with sticky page content (e.g. the post action bar), which
         // comes later in the DOM and paints over it on scroll.
-        'relative z-3 mx-4 mt-3 flex items-center rounded-16 py-2.5 pl-4 pr-1.5 typo-footnote tablet:ml-20 laptop:fixed laptop:z-header laptop:m-0 laptop:h-8 laptop:w-full laptop:justify-center laptop:rounded-none laptop:px-10 laptop:py-0',
+        'relative z-3 mx-4 mt-3 flex items-center rounded-16 py-2.5 pl-4 pr-1.5 typo-footnote tablet:ml-20 laptop:fixed laptop:z-header laptop:m-0 laptop:h-11 laptop:w-full laptop:justify-center laptop:rounded-none laptop:px-14 laptop:py-0',
         fill,
         inkClassNames[ink],
         className,
       )}
     >
       <div className="flex min-w-0 flex-1 shrink flex-wrap items-center gap-2 laptop:contents">
-        <p className="min-w-0 flex-1 shrink basis-32 break-words laptop:flex-initial laptop:truncate">
-          <strong className="block typo-callout laptop:inline laptop:typo-footnote">
+        <p className="min-w-0 flex-1 shrink basis-32 break-words laptop:flex-initial laptop:truncate laptopL:typo-callout">
+          <strong className="block typo-callout laptop:mr-1 laptop:inline laptop:typo-footnote laptopL:typo-callout">
             {banner.title}
           </strong>{' '}
           {banner.subtitle}
@@ -155,7 +182,7 @@ export function PromotionalBannerView({
         <Button
           tag="a"
           href={banner.url}
-          size={buttonSize}
+          size={ButtonSize.Small}
           variant={ButtonVariant.Primary}
           className={classNames('max-w-full laptop:ml-4', ctaClassNames[cta])}
           onClick={onCtaClick}
@@ -164,8 +191,8 @@ export function PromotionalBannerView({
         </Button>
       </div>
       <CloseButton
-        size={buttonSize}
-        className="btn-on-fill relative ml-1.5 after:absolute after:-inset-1.5 laptop:absolute laptop:inset-y-0 laptop:right-2 laptop:my-auto laptop:after:hidden"
+        size={ButtonSize.Small}
+        className="btn-on-fill relative ml-1.5 after:absolute after:-inset-1.5 laptop:absolute laptop:inset-y-0 laptop:right-3 laptop:my-auto laptop:after:hidden"
         onClick={onDismiss}
       />
     </div>
