@@ -18,7 +18,7 @@ export const AgentPage = ({
   agent: AgentstoreAgentDetails;
 }): ReactElement => {
   const { logEvent } = useLogContext();
-  const { id, name, outcomes } = agent;
+  const { id, name, promise, outcomes } = agent;
 
   useLogEventOnce(() => ({
     event_name: LogEvent.ViewAgentstoreAgent,
@@ -35,6 +35,9 @@ export const AgentPage = ({
         />
       }
     >
+      <p className="max-w-[40rem] text-balance text-center text-text-secondary typo-body tablet:typo-title3">
+        {promise}
+      </p>
       {chatApps.map((app) => (
         <AppButton
           key={app.id}

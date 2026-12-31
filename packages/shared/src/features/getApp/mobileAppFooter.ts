@@ -44,6 +44,10 @@ const titleByRoute: Record<string, string> = {
 export const mobileAppFooterHeight =
   'h-[calc(9.5rem_+_max(env(safe-area-inset-bottom),1.5rem))]';
 
+// For a page that ends above the footer instead of under it.
+export const mobileAppFooterFloor =
+  '[--film-floor:calc(9.5rem_+_max(env(safe-area-inset-bottom),1.5rem))]';
+
 export const getMobileAppFooterTitle = (pathname: string): string | undefined =>
   titleByRoute[pathname];
 

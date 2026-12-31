@@ -240,6 +240,9 @@ export enum LogEvent {
   KeyboardShortcutTriggered = 'keyboard shortcut triggered',
   FeedEmpty = 'feed empty',
   FinishFeed = 'finish feed',
+  StartFilm = 'start film',
+  NavigateFilm = 'navigate film',
+  FinishFilm = 'finish film',
   // notifications - start
   ClickNotificationIcon = 'click notification icon',
   OpenNotificationList = 'open notification list',

@@ -3,6 +3,7 @@ import { gqlClient } from './common';
 import type { Connection } from './common';
 import type { PostHighlightSignificance } from './types';
 import type { Source } from './sources';
+import type { Post } from './posts';
 import { ONE_MINUTE } from '../lib/time';
 
 export interface PostHighlight {
@@ -334,6 +335,112 @@ export const channelHighlightsFeedQueryOptions = (channel: string) => ({
   queryFn: () =>
     gqlClient.request<PostHighlightsFeedData>(POST_HIGHLIGHTS_FEED_QUERY, {
       channel,
+    }),
+  staleTime: ONE_MINUTE,
+});
+
+export interface FilmHighlight extends Omit<PostHighlightFeed, 'post'> {
+  post: Post;
+}
+
+export interface HighlightsFilmData {
+  postHighlightsFeed: Connection<FilmHighlight>;
+}
+
+const HIGHLIGHTS_FILM_QUERY = gql`
+  query HighlightsFilm(
+    $channel: String
+    $significance: [String!]
+    $first: Int
+  ) {
+    postHighlightsFeed(
+      channel: $channel
+      significance: $significance
+      first: $first
+    ) {
+      pageInfo {
+        endCursor
+        hasNextPage
+      }
+      edges {
+        node {
+          id
+          channel
+          headline
+          highlightedAt
+          significance
+          post {
+            ...FilmPost
+            slug
+            permalink
+            commentsPermalink
+            createdAt
+            readTime
+            tags
+            numUpvotes
+            numComments
+            commented
+            bookmarked
+            userState {
+              vote
+            }
+            sharedPost {
+              ...FilmPost
+            }
+          }
+        }
+      }
+    }
+  }
+  fragment FilmPost on Post {
+    id
+    type
+    title
+    image
+    summary
+    source {
+      id
+      name
+      image
+      type
+    }
+    film {
+      shortTitle
+      picture
+      focusX
+      focusY
+      hasBand
+      isLight
+      figure
+      act
+    }
+  }
+`;
+
+/** A day of a busy channel, and the days before it. */
+const HIGHLIGHTS_FILM_FIRST = 36;
+
+export const highlightsFilmQueryOptions = ({
+  channel,
+  significance,
+  userId,
+}: {
+  channel?: string;
+  significance?: PostHighlightSignificance[];
+  /** Votes and bookmarks are the reader's own. */
+  userId?: string;
+}) => ({
+  queryKey: [
+    'highlights-film',
+    userId ?? 'anonymous',
+    channel ?? '',
+    significance?.join(',') ?? '',
+  ],
+  queryFn: () =>
+    gqlClient.request<HighlightsFilmData>(HIGHLIGHTS_FILM_QUERY, {
+      channel: channel ?? null,
+      significance: significance ?? null,
+      first: HIGHLIGHTS_FILM_FIRST,
     }),
   staleTime: ONE_MINUTE,
 });

@@ -261,6 +261,21 @@ export interface PostUserState {
   pollOption?: { id: string };
 }
 
+/** What a post needs to play as a scene, made once when it comes in. */
+export interface PostFilm {
+  shortTitle?: string | null;
+  /** Only a photo is worth showing large. */
+  picture: 'photo' | 'text' | 'generic' | 'none';
+  /** The point of the image that has to stay in sight, 0 to 1. */
+  focusX: number;
+  focusY: number;
+  hasBand: boolean;
+  isLight: boolean;
+  /** At most nine characters that say it all. */
+  figure?: string | null;
+  act: 'breaks' | 'copied' | 'gone' | 'grows' | 'shrinks' | 'holds';
+}
+
 export interface Post {
   __typename?: string;
   id: string;
@@ -268,6 +283,7 @@ export interface Post {
   titleHtml?: string;
   permalink?: string;
   image: string;
+  film?: PostFilm | null;
   content?: string;
   contentHtml?: string;
   contentEmbeds?: ContentEmbed[];
