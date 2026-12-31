@@ -1,16 +1,19 @@
 import { resolve } from 'path';
+import { LazyModal } from '@dailydotdev/shared/src/components/modals/common/types';
+import { ActionType } from '@dailydotdev/shared/src/graphql/actions';
 import * as log from '@dailydotdev/shared/src/lib/log';
-import inlineLogEnumsLoader from './inlineLogEnumsLoader';
+import { RequestKey } from '@dailydotdev/shared/src/lib/query';
+import inlineEnumsLoader from './inlineEnumsLoader';
 
 const transform = (source: string, file = 'components/Example.tsx'): string =>
-  inlineLogEnumsLoader.call(
+  inlineEnumsLoader.call(
     { resourcePath: resolve(__dirname, file), addDependency: jest.fn() },
     source,
   );
 
 const logImport = `import { LogEvent, Origin as LogOrigin } from '@dailydotdev/shared/src/lib/log';\n`;
 
-describe('inlineLogEnumsLoader', () => {
+describe('inlineEnumsLoader', () => {
   it('inlines every enum member with its runtime value', () => {
     Object.entries(log).forEach(([name, values]) => {
       if (name === 'purchaseTypeToTargetType') {
@@ -23,6 +26,20 @@ describe('inlineLogEnumsLoader', () => {
         expect(output).toContain(`log(${JSON.stringify(value)});`);
       });
     });
+  });
+
+  it.each([
+    ['lib/query', 'RequestKey', RequestKey],
+    ['graphql/actions', 'ActionType', ActionType],
+    ['components/modals/common/types', 'LazyModal', LazyModal],
+  ])('inlines %s', (module, name, values) => {
+    const [key, value] = Object.entries(values)[0];
+
+    expect(
+      transform(
+        `import { ${name} } from '@dailydotdev/shared/src/${module}';\nrun(${name}.${key});`,
+      ),
+    ).toContain(`run(${JSON.stringify(value)});`);
   });
 
   it('inlines aliased and relative imports', () => {
