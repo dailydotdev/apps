@@ -15,6 +15,8 @@ const cell = 5;
 const small = { width: 224, height: 141 };
 /** Always from the wide version, on a phone too. */
 const wide = { width: 1250, height: 800 };
+/** More at once would push each other out before they are here. */
+const mostLoading = 4;
 
 /** The small pictures of the list: a moment of every scene, in the same grains. */
 export const createPictures = (
@@ -28,6 +30,7 @@ export const createPictures = (
   const made = new Set<SceneId>();
   let frame: Frame | undefined;
   let wanted: SceneId[] = [];
+  let turn = 0;
   let work: { id: SceneId; steps: ReturnType<typeof build> } | undefined;
 
   const take = (id: SceneId, [x, y, width]: [number, number, number]) => {
@@ -75,15 +78,10 @@ export const createPictures = (
       engine.resize(frame);
     }
     if (!work || !missing.includes(work.id)) {
+      const id = missing[turn % Math.min(mostLoading, missing.length)];
       work = {
-        id: missing[0],
-        steps: build(
-          missing[0],
-          reel.getPicture(missing[0]),
-          frame,
-          paint,
-          engine,
-        ),
+        id,
+        steps: build(id, reel.getPicture(id), frame, paint, engine),
       };
     }
 
@@ -97,7 +95,7 @@ export const createPictures = (
       work = undefined;
     } else if (value === 'waiting') {
       // Its photo is on its way, so another one goes first.
-      wanted = [...wanted.filter((scene) => scene !== id), id];
+      turn += 1;
       work = undefined;
 
       return 'done';
@@ -108,9 +106,7 @@ export const createPictures = (
 
   return {
     want: (scenes) => {
-      if (scenes.some((id) => !wanted.includes(id))) {
-        wanted = scenes;
-      }
+      wanted = scenes;
     },
     prepare: (milliseconds) => {
       const started = performance.now();
