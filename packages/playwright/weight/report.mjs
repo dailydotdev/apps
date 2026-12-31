@@ -116,7 +116,11 @@ const prReport = (staticFile, loadsFile) => {
     '',
   );
   if (loads.head.length === 0) {
-    lines.push('The page loads did not finish; the job log has the error.');
+    lines.push(
+      process.env.HAS_PREVIEW_DOMAIN === 'false'
+        ? 'Skipped: this run has no access to the secrets that assign a preview domain.'
+        : 'The page loads did not finish; the job log has the error.',
+    );
   } else {
     lines.push(
       '| Page | First-party JS | Δ JS wire | Δ JS raw | Δ CSS | Δ images | Δ API data | Δ requests | Δ third party |',
