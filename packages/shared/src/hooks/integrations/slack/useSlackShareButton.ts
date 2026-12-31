@@ -8,6 +8,7 @@ import { getPicksPath, picksQueryOptions } from '../../../graphql/picks';
 import { UserIntegrationType } from '../../../graphql/integrations';
 import { useSlackShare } from './useSlackShare';
 import type { SlackShareSubject } from './useSlackShare';
+import { picksIdParam, postIdParam } from './slackShareReturnParams';
 import { useSlack } from './useSlack';
 import type { SlackShareSnapshot } from './slackShareSnapshot';
 import {
@@ -42,8 +43,6 @@ export type UseSlackShareButton = {
   label: string;
 };
 
-const postIdParam = 'slackPostId';
-const picksIdParam = 'slackPicksId';
 const scrollParam = 'slackScrollY';
 const originParam = 'slackOrigin';
 const placementParam = 'slackPlacement';
@@ -311,12 +310,8 @@ type SlackShareReturn = {
 const readOrigin = (value: string | null): Origin | undefined =>
   value && origins.has(value) ? (value as Origin) : undefined;
 
-const readSlackShareReturn = (): SlackShareReturn | undefined => {
-  if (typeof window === 'undefined') {
-    return undefined;
-  }
-
-  const params = new URLSearchParams(window.location.search);
+const readSlackShareReturn = (search: string): SlackShareReturn | undefined => {
+  const params = new URLSearchParams(search);
   const postId = params.get(postIdParam);
   const picksId = params.get(picksIdParam);
   const lzym = params.get('lzym');
@@ -348,13 +343,13 @@ const readSlackShareReturn = (): SlackShareReturn | undefined => {
  * post page, from the extension), so this sits on the app shell and fetches
  * the post itself rather than relying on a button that may not be there.
  */
-export const useSlackShareReturn = (): void => {
+export const useSlackShareReturn = (search = window.location.search): void => {
   const router = useRouter();
   const { openModal } = useLazyModal();
   const { displayToast } = useToastNotification();
   const { tokenRefreshed } = useAuthContext();
   // read once: the params are cleared as soon as the return is handled
-  const [pending] = useState(readSlackShareReturn);
+  const [pending] = useState(() => readSlackShareReturn(search));
   const isRefused = !!pending?.error;
   const {
     data: integrations,
