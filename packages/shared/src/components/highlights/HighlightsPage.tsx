@@ -1,6 +1,7 @@
 import type { ReactElement } from 'react';
 import React, { useEffect, useId, useMemo } from 'react';
 import { useQuery } from '@tanstack/react-query';
+import dynamic from 'next/dynamic';
 import { useRouter } from 'next/router';
 import classNames from 'classnames';
 import type {
@@ -12,6 +13,7 @@ import {
   highlightsPageQueryOptions,
   postHighlightsFeedQueryOptions,
 } from '../../graphql/highlights';
+import type { PostHighlightSignificance } from '../../graphql/types';
 import { Origin } from '../../lib/log';
 import { Tab, TabContainer } from '../tabs/TabContainer';
 import { useIsPhone } from '../../hooks/useViewSize';
@@ -25,10 +27,20 @@ import { ButtonSize } from '../buttons/Button';
 import { CopyHighlightsLink } from './CopyHighlightsLink';
 import { DigestCTA } from './DigestCTA';
 import { HighlightItem } from './HighlightItem';
+import { useHighlightsFilm } from './useHighlightsFilm';
+
+const HighlightsFilm = dynamic(
+  () =>
+    import(/* webpackChunkName: "highlightsFilm" */ './HighlightsFilm').then(
+      (mod) => mod.HighlightsFilm,
+    ),
+  { ssr: false },
+);
 
 const MAJOR_HEADLINES_LABEL = 'Headlines';
 const ALL_HIGHLIGHTS_LABEL = 'All';
 const SKELETON_COUNT = 5;
+const majorSignificance: PostHighlightSignificance[] = ['breaking', 'major'];
 const HIGHLIGHTS_BASE_URL = '/highlights';
 const ALL_HIGHLIGHTS_URL = `${HIGHLIGHTS_BASE_URL}/all`;
 
@@ -183,6 +195,7 @@ export const HighlightsPage = (): ReactElement => {
   const activeTab = isAllTab
     ? ALL_HIGHLIGHTS_LABEL
     : (channelLabel ?? MAJOR_HEADLINES_LABEL);
+  const { isFilm, onFail } = useHighlightsFilm(activeTab);
 
   const tabs = [
     { label: MAJOR_HEADLINES_LABEL, url: HIGHLIGHTS_BASE_URL },
@@ -254,8 +267,9 @@ export const HighlightsPage = (): ReactElement => {
       )}
       <main
         className={classNames(
-          'mx-auto flex w-full max-w-2xl flex-col pb-8',
-          isLaptopLayout ? 'pt-3' : 'pt-1 tablet:pt-0',
+          'mx-auto flex w-full flex-col',
+          !isFilm && 'max-w-2xl pb-8',
+          !isFilm && (isLaptopLayout ? 'pt-3' : 'pt-1 tablet:pt-0'),
         )}
       >
         {!isLaptopLayout && (
@@ -288,18 +302,30 @@ export const HighlightsPage = (): ReactElement => {
               label={MAJOR_HEADLINES_LABEL}
               url={HIGHLIGHTS_BASE_URL}
             >
-              <MajorHeadlinesTab
-                highlights={majorHeadlines}
-                loading={majorLoading}
-                expandedId={expandedId}
-              />
+              {isFilm ? (
+                <HighlightsFilm
+                  significance={majorSignificance}
+                  startId={expandedId}
+                  onFail={onFail}
+                />
+              ) : (
+                <MajorHeadlinesTab
+                  highlights={majorHeadlines}
+                  loading={majorLoading}
+                  expandedId={expandedId}
+                />
+              )}
             </Tab>,
             <Tab
               key="all"
               label={ALL_HIGHLIGHTS_LABEL}
               url={ALL_HIGHLIGHTS_URL}
             >
-              <AllHighlightsTab active={isAllTab} expandedId={expandedId} />
+              {isFilm ? (
+                <HighlightsFilm startId={expandedId} onFail={onFail} />
+              ) : (
+                <AllHighlightsTab active={isAllTab} expandedId={expandedId} />
+              )}
             </Tab>,
             ...channels.map((ch) => (
               <Tab
@@ -307,7 +333,15 @@ export const HighlightsPage = (): ReactElement => {
                 label={ch.displayName}
                 url={`${HIGHLIGHTS_BASE_URL}/${ch.channel}`}
               >
-                <ChannelTab channel={ch} expandedId={expandedId} />
+                {isFilm ? (
+                  <HighlightsFilm
+                    channel={ch}
+                    startId={expandedId}
+                    onFail={onFail}
+                  />
+                ) : (
+                  <ChannelTab channel={ch} expandedId={expandedId} />
+                )}
               </Tab>
             )),
           ]}

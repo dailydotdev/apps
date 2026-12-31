@@ -1,11 +1,13 @@
 import React from 'react';
 import { QueryClient } from '@tanstack/react-query';
-import { render, screen } from '@testing-library/react';
+import { GrowthBook } from '@growthbook/growthbook-react';
+import { fireEvent, render, screen } from '@testing-library/react';
 import type { NextRouter } from 'next/router';
 import { useRouter } from 'next/router';
 import { TestBootProvider } from '../../../__tests__/helpers/boot';
 import type { HighlightsPageData } from '../../graphql/highlights';
 import { HIGHLIGHTS_PAGE_QUERY_KEY } from '../../graphql/highlights';
+import { featureHighlightsFilm } from '../../lib/featureManagement';
 import { useLaptopLayout } from '../../hooks/layout/useLaptopLayout';
 import { HighlightsPage } from './HighlightsPage';
 
@@ -15,6 +17,18 @@ jest.mock('next/router', () => ({
 
 jest.mock('../../hooks/layout/useLaptopLayout', () => ({
   useLaptopLayout: jest.fn(),
+}));
+
+jest.mock('./HighlightsFilm', () => ({
+  HighlightsFilm: ({ onFail }: { onFail: () => void }) => (
+    <button type="button" onClick={onFail}>
+      The film
+    </button>
+  ),
+}));
+
+jest.mock('../../features/film/canPlayFilm', () => ({
+  canPlayFilm: () => true,
 }));
 
 const mockUseLaptopLayout = useLaptopLayout as jest.Mock;
@@ -43,7 +57,7 @@ const pageData: HighlightsPageData = {
   ],
 };
 
-const renderComponent = (pathname = '/highlights') => {
+const renderComponent = (pathname = '/highlights', gb?: GrowthBook) => {
   jest.mocked(useRouter).mockReturnValue({
     pathname,
     asPath: pathname,
@@ -57,7 +71,7 @@ const renderComponent = (pathname = '/highlights') => {
   client.setQueryData(HIGHLIGHTS_PAGE_QUERY_KEY, pageData);
 
   return render(
-    <TestBootProvider client={client}>
+    <TestBootProvider client={client} gb={gb}>
       <HighlightsPage />
     </TestBootProvider>,
   );
@@ -100,6 +114,19 @@ describe('HighlightsPage', () => {
     expect(
       screen.getByRole('heading', { level: 1, name: 'Happening Now' }),
     ).toHaveClass('sr-only');
+    expect(screen.getByText('The first highlight')).toBeInTheDocument();
+  });
+
+  it('should show the list when the film fails', async () => {
+    mockUseLaptopLayout.mockReturnValue(true);
+    const gb = new GrowthBook();
+    gb.setFeatures({ [featureHighlightsFilm.id]: { defaultValue: true } });
+    renderComponent('/highlights', gb);
+
+    const film = await screen.findByRole('button', { name: 'The film' });
+    expect(screen.queryByText('The first highlight')).not.toBeInTheDocument();
+    fireEvent.click(film);
+
     expect(screen.getByText('The first highlight')).toBeInTheDocument();
   });
 });

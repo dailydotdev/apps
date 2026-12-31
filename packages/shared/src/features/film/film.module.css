@@ -1,0 +1,83 @@
+h2.headline {
+  letter-spacing: -0.028em;
+  line-height: 1.12;
+  text-wrap: balance;
+}
+
+.headline > span {
+  will-change: transform, opacity;
+}
+
+/* The paragraph opens between the headline and the voice, and pushes up. */
+.fold {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  transition:
+    grid-template-rows 520ms cubic-bezier(0.3, 0, 0.1, 1),
+    opacity 260ms ease-out;
+}
+
+.open {
+  grid-template-rows: 1fr;
+  opacity: 1;
+  transition:
+    grid-template-rows 520ms cubic-bezier(0.3, 0, 0.1, 1),
+    opacity 420ms ease-out 200ms;
+}
+
+/* The same height with and without somebody in it, so nothing jumps. */
+.voice {
+  min-height: 2.5rem;
+}
+
+@media (min-width: 1668px) {
+  .voice {
+    min-height: 2.75rem;
+  }
+}
+
+@media (max-width: 1019px) {
+  .words[data-reading] {
+    mask-image: linear-gradient(
+      to bottom,
+      transparent,
+      black 1.25rem,
+      black calc(100% - 1rem),
+      transparent
+    );
+    padding-block: 1rem;
+    scrollbar-width: none;
+  }
+}
+
+/* The list. */
+.list {
+  mask-image: linear-gradient(
+    to bottom,
+    black calc(100% - 2.5rem),
+    transparent
+  );
+  scrollbar-width: none;
+}
+
+/* The words follow a finger, and spring back if it changes its mind. */
+.words,
+.buttons {
+  transform: translateY(var(--film-drag, 0));
+  transition: transform 240ms cubic-bezier(0.2, 0.9, 0.25, 1);
+}
+
+[data-dragging] .words,
+[data-dragging] .buttons {
+  transition: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fold,
+  .open,
+  .words,
+  .buttons {
+    transition: none;
+  }
+}
