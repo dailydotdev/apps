@@ -11,6 +11,7 @@ import {
   useMobileAppHeaderIconOnlyRead,
 } from '../../features/getApp/hooks/useMobileAppHeader';
 import { useIsPhone } from '../../hooks/useViewSize';
+import { useActivePostContext } from '../../contexts/ActivePostContext';
 import { useHasPostCapsule } from './PostCapsule';
 import { BoostOriginContextProvider } from '../../features/boost/BoostOriginContext';
 
@@ -49,6 +50,7 @@ export function BasePostContent({
   const isPhone = useIsPhone();
   const isIconOnlyRead = useMobileAppHeaderIconOnlyRead();
   const hasCapsule = useHasPostCapsule(isPostPage ? post : undefined);
+  const { hasActionBar } = useActivePostContext();
 
   if (!id && !isFallback) {
     return <Custom404 />;
@@ -87,7 +89,9 @@ export function BasePostContent({
           onCopyLinkClick={onCopyPostLink}
           logOrigin={origin}
           shouldOnboardAuthor={shouldOnboardAuthor}
-          actionsClassName={hasCapsule ? 'hidden tablet:flex' : undefined}
+          actionsClassName={
+            hasCapsule || hasActionBar ? 'hidden tablet:flex' : undefined
+          }
         />
       )}
     </BoostOriginContextProvider>

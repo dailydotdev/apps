@@ -1,6 +1,7 @@
 import type { MouseEvent, ReactElement, ReactNode } from 'react';
 import React, { useEffect, useRef, useState } from 'react';
 import classNames from 'classnames';
+import { useQueryClient } from '@tanstack/react-query';
 import {
   Button,
   ButtonSize,
@@ -14,12 +15,14 @@ import { PlayIcon } from '../../components/icons/Play';
 import { RootPortal } from '../../components/tooltips/Portal';
 import { RelativeTime } from '../../components/utilities/RelativeTime';
 import { useLaptopLayout } from '../../hooks/layout/useLaptopLayout';
+import { useIsPhoneNow } from '../../hooks/useViewSize';
 import { usePrefersReducedMotion } from '../../hooks/usePrefersReducedMotion';
 import { useIsLightTheme } from '../../hooks/utils/useThemedAsset';
 import { AdActions } from '../../lib/ads';
 import { getPostPath } from '../../lib/links';
 import type { Origin } from '../../lib/log';
 import { LogEvent } from '../../lib/log';
+import { updatePostCache } from '../../lib/query';
 import { playHaptic } from '../../lib/nativeBridge';
 import { useMobileAppFooterContext } from '../getApp/contexts/MobileAppFooterContext';
 import { mobileAppFooterFloor } from '../getApp/mobileAppFooter';
@@ -30,6 +33,7 @@ import { FilmActions } from './FilmActions';
 import { Headline } from './Headline';
 import { List } from './List';
 import { OpenPost } from './OpenPost';
+import { PostSheet } from './PostSheet';
 import { AdButtons, AdTracking } from './PlayingAd';
 import { countLeft, start } from './playlist';
 import type { Progress } from './playlist';
@@ -120,15 +124,18 @@ export const Film = ({
   tabs,
   listHeader,
 }: FilmProps): ReactElement => {
+  const client = useQueryClient();
   const filmRef = useRef<HTMLDivElement>(null);
   const stageRef = useRef<HTMLElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const [isListOpen, setIsListOpen] = useState(false);
+  const [isPostOpen, setIsPostOpen] = useState(false);
   const [progress, setProgress] = useState(() =>
     findProgress(parts, feedName, startId),
   );
   const isReduced = usePrefersReducedMotion();
   const isLaptop = useLaptopLayout();
+  const isPhone = useIsPhoneNow();
   const isLight = useIsLightTheme();
   const { hideAdvertiser } = useAdLabel();
   const top = useFilmTop(filmRef);
@@ -262,6 +269,17 @@ export const Film = ({
       move('next', 'click');
     }
   };
+  // On a phone the post comes up over the film, and a link to it stays a link.
+  const openSheet = (event: MouseEvent) => {
+    if (isPhone && !event.metaKey && !event.ctrlKey && !event.shiftKey) {
+      event.preventDefault();
+      setIsPostOpen(true);
+    }
+  };
+  const updatePost: UpdateFilmPost = (postId, update) => {
+    onUpdatePost(postId, update);
+    updatePostCache(client, postId, update);
+  };
   const promoted = (company: string) =>
     hideAdvertiser ? 'Ad' : `Promoted by ${company}`;
 
@@ -392,8 +410,11 @@ export const Film = ({
                     post={story.post}
                     origin={origin}
                     logExtra={getExtra(story)}
-                    onUpdatePost={onUpdatePost}
-                    onComments={() => logStory(LogEvent.CommentsClick, story)}
+                    onUpdatePost={updatePost}
+                    onComments={(event) => {
+                      logStory(LogEvent.CommentsClick, story);
+                      openSheet(event);
+                    }}
                     className="-mr-2 tablet:ml-3 tablet:mr-0"
                   />
                 </div>
@@ -450,7 +471,10 @@ export const Film = ({
                     {isOpen && (
                       <OpenPost
                         path={getPostPath(story.post)}
-                        onClick={() => logStory(LogEvent.Click, story)}
+                        onClick={(event) => {
+                          logStory(LogEvent.Click, story);
+                          openSheet(event);
+                        }}
                       />
                     )}
                   </>
@@ -576,6 +600,15 @@ export const Film = ({
             {list}
           </Drawer>
         </RootPortal>
+      )}
+      {isPhone && story && (isOpen || isPostOpen) && (
+        <PostSheet
+          key={id}
+          post={story.post}
+          isOpen={isPostOpen}
+          onClose={() => setIsPostOpen(false)}
+          onUpdatePost={onUpdatePost}
+        />
       )}
     </div>
   );
