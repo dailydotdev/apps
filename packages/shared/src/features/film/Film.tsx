@@ -6,6 +6,7 @@ import {
   ButtonSize,
   ButtonVariant,
 } from '../../components/buttons/Button';
+import { CardAction } from '../../components/buttons/CardAction';
 import { AdSlot } from '../../components/cards/ad/common/AdSlot';
 import { Drawer } from '../../components/drawers/Drawer';
 import { HamburgerIcon } from '../../components/icons/Hamburger';
@@ -256,18 +257,9 @@ export const Film = ({
       className={isLaptop ? undefined : '!px-1'}
     />
   );
-  const listButton = !isLaptop && (
-    <Button
-      variant={ButtonVariant.Float}
-      size={ButtonSize.Large}
-      icon={<HamburgerIcon />}
-      aria-label={`${left} left, open the list`}
-      onClick={() => setIsListOpen(true)}
-      className="ml-auto tablet:ml-0"
-    >
-      {ad || isOpen || !left ? undefined : `${left} left`}
-    </Button>
-  );
+  // On a phone the buttons wait until somebody reads.
+  const isOneRow = !!story && !isLaptop;
+  const listLabel = `${left} left, open the list`;
   const source = story && getSource(story);
   const body = story && getBody(story);
   const nextPart = parts[part + 1];
@@ -288,6 +280,23 @@ export const Film = ({
           beat={reel.getBeat(id)}
           onFrame={onFrame}
           isWide={isLaptop}
+          end={
+            !!story &&
+            !isLaptop && (
+              <button
+                type="button"
+                data-then={0}
+                aria-label="Read more"
+                onClick={() => readMore()}
+                className={classNames(
+                  'pointer-events-auto inline-block font-normal text-text-tertiary opacity-0 typo-callout',
+                  isOpen && 'invisible',
+                )}
+              >
+                … more
+              </button>
+            )
+          }
           className="typo-title1 laptop:max-w-[52rem] laptop:typo-mega3 laptopXL:max-w-[60rem] laptopXL:typo-mega2"
         />
         {!!body && (
@@ -337,6 +346,14 @@ export const Film = ({
                     onComments={() => logStory(LogEvent.CommentsClick, story)}
                     className="ml-auto laptop:ml-3"
                   />
+                  {!isLaptop && (
+                    <CardAction
+                      icon={<HamburgerIcon />}
+                      label={listLabel}
+                      onClick={() => setIsListOpen(true)}
+                      className="-ml-1"
+                    />
+                  )}
                 </div>
               )}
               {ad && (
@@ -358,68 +375,86 @@ export const Film = ({
       <div
         key={story ? 'story' : id}
         data-then={ad || isEnd ? 0.3 : undefined}
-        className={classNames('mt-4 laptop:mt-6', !story && 'opacity-0')}
+        className={classNames(
+          isOneRow && [styles.fold, isOpen && styles.open],
+          !story && 'opacity-0',
+        )}
       >
-        <div className={classNames(styles.buttons, 'px-4 laptop:px-0')}>
-          <div
-            data-calm="left"
-            className="pointer-events-auto flex w-full items-center gap-2 tablet:w-fit"
-          >
-            {story && (
-              <>
-                <Button
-                  variant={ButtonVariant.Primary}
-                  size={ButtonSize.Large}
-                  icon={
-                    isOpen ? (
-                      <PlayIcon
-                        secondary
-                        className="[&_path]:fill-text-primary"
-                      />
-                    ) : undefined
-                  }
-                  onClick={() => (isOpen ? move('next', 'button') : readMore())}
-                  className={grow}
-                >
-                  {isOpen ? 'Continue' : 'Read more'}
-                </Button>
-                {isOpen && (
-                  <Link href={getPostPath(story.post)} passHref>
-                    <Button
-                      tag="a"
-                      variant={ButtonVariant.Float}
-                      size={ButtonSize.Large}
-                      onClick={() => logStory(LogEvent.Click, story)}
-                    >
-                      Open post
-                    </Button>
-                  </Link>
-                )}
-              </>
-            )}
-            {ad && (
-              <AdButtons
-                ad={ad}
-                onClickAd={() => logAd(AdActions.Click, ad.ad)}
-                onSkip={() => move('next', 'button')}
-              />
-            )}
-            {isEnd && (
-              <Button
-                variant={ButtonVariant.Primary}
-                size={ButtonSize.Large}
-                onClick={() => {
-                  logMove('restart', 'button');
-                  player.restart(nextPart ? part + 1 : 0);
-                }}
-                className={grow}
+        {(!isOneRow || isOpen) && (
+          <div className="min-h-0 overflow-hidden pt-4 laptop:overflow-visible laptop:pt-6">
+            <div className={classNames(styles.buttons, 'px-4 laptop:px-0')}>
+              <div
+                data-calm="left"
+                className="pointer-events-auto flex w-full items-center gap-2 tablet:w-fit"
               >
-                {nextPart ? nextPart.action : 'Play again'}
-              </Button>
-            )}
-            {listButton}
+                {story && (
+                  <>
+                    <Button
+                      variant={ButtonVariant.Primary}
+                      size={ButtonSize.Large}
+                      icon={
+                        isOpen ? (
+                          <PlayIcon
+                            secondary
+                            className="[&_path]:fill-text-primary"
+                          />
+                        ) : undefined
+                      }
+                      onClick={() =>
+                        isOpen ? move('next', 'button') : readMore()
+                      }
+                      className={grow}
+                    >
+                      {isOpen ? 'Continue' : 'Read more'}
+                    </Button>
+                    {isOpen && (
+                      <Link href={getPostPath(story.post)} passHref>
+                        <Button
+                          tag="a"
+                          variant={ButtonVariant.Float}
+                          size={ButtonSize.Large}
+                          onClick={() => logStory(LogEvent.Click, story)}
+                        >
+                          Open post
+                        </Button>
+                      </Link>
+                    )}
+                  </>
+                )}
+                {ad && (
+                  <AdButtons
+                    ad={ad}
+                    onClickAd={() => logAd(AdActions.Click, ad.ad)}
+                    onSkip={() => move('next', 'button')}
+                  />
+                )}
+                {isEnd && (
+                  <Button
+                    variant={ButtonVariant.Primary}
+                    size={ButtonSize.Large}
+                    onClick={() => {
+                      logMove('restart', 'button');
+                      player.restart(nextPart ? part + 1 : 0);
+                    }}
+                    className={grow}
+                  >
+                    {nextPart ? nextPart.action : 'Play again'}
+                  </Button>
+                )}
+                {!story && !isLaptop && (
+                  <Button
+                    variant={ButtonVariant.Float}
+                    size={ButtonSize.Large}
+                    icon={<HamburgerIcon />}
+                    aria-label={listLabel}
+                    onClick={() => setIsListOpen(true)}
+                    className="ml-auto tablet:ml-0"
+                  />
+                )}
+              </div>
+            </div>
           </div>
-        </div>
+        )}
       </div>
     </div>
   );
@@ -431,8 +466,10 @@ export const Film = ({
         height: `calc(100dvh - ${top ?? 0}px - var(--film-floor))`,
       }}
       className={classNames(
-        // On a phone it goes on under the bar, and the words end above it.
-        '-mb-[var(--shell-bottom,0px)] flex min-h-[28rem] w-full overflow-hidden bg-background-default text-text-primary tablet:mb-0 tablet:[--film-floor:var(--sponsor-strip-height,0px)] laptop:min-h-[36rem] laptop:rounded-b-16 laptop:[--film-floor:calc(0.875rem+var(--sponsor-strip-height,0px))]',
+        // On a phone it goes on under the bar, and the words end above it. The
+        // page is as tall as the screen without the browser's own bars, because
+        // those only slide away on a page that scrolls.
+        'mb-[calc(100lvh-100dvh-var(--shell-bottom,0px))] flex min-h-[28rem] w-full overflow-hidden bg-background-default text-text-primary tablet:mb-0 tablet:[--film-floor:var(--sponsor-strip-height,0px)] laptop:min-h-[36rem] laptop:rounded-b-16 laptop:[--film-floor:calc(0.875rem+var(--sponsor-strip-height,0px))]',
         appFooterTitle ? mobileAppFooterFloor : '[--film-floor:0px]',
         // The film is always dark.
         isLight && 'invert',

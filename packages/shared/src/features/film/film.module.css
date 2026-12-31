@@ -4,7 +4,7 @@ h2.headline {
   text-wrap: balance;
 }
 
-.headline > span {
+.headline [data-word] {
   will-change: transform, opacity;
 }
 

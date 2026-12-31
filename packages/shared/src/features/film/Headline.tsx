@@ -1,4 +1,4 @@
-import type { ReactElement } from 'react';
+import type { ReactElement, ReactNode } from 'react';
 import React, { Fragment, useEffect, useRef } from 'react';
 import classNames from 'classnames';
 import type { Beat } from './reel';
@@ -11,6 +11,8 @@ interface HeadlineProps {
   onFrame: Player['onFrame'];
   /** Words on the left, with the picture free on the right. */
   isWide: boolean;
+  /** Comes in with the last word, on its line. */
+  end?: ReactNode;
   className: string;
 }
 
@@ -19,6 +21,7 @@ export const Headline = ({
   beat,
   onFrame,
   isWide,
+  end,
   className,
 }: HeadlineProps): ReactElement => {
   const ref = useRef<HTMLHeadingElement>(null);
@@ -35,7 +38,7 @@ export const Headline = ({
         }
 
         const parts = Array.from(
-          sentence.querySelectorAll<HTMLElement>('span'),
+          sentence.querySelectorAll<HTMLElement>('[data-word]'),
         );
         showWords(parts, words, local, held, staying);
 
@@ -72,12 +75,27 @@ export const Headline = ({
         className,
       )}
     >
-      {words.map(({ text, at, isNewLine }) => (
-        <Fragment key={at}>
-          {isNewLine && isWide && <br />}
-          <span className="inline-block whitespace-pre opacity-0">{text} </span>
-        </Fragment>
-      ))}
+      {words.map(({ text, at, isNewLine }, index) => {
+        const word = (
+          <span data-word className="inline-block whitespace-pre opacity-0">
+            {text}{' '}
+          </span>
+        );
+
+        return (
+          <Fragment key={at}>
+            {isNewLine && isWide && <br />}
+            {end && index === words.length - 1 ? (
+              <span className="whitespace-nowrap">
+                {word}
+                {end}
+              </span>
+            ) : (
+              word
+            )}
+          </Fragment>
+        );
+      })}
     </h2>
   );
 };
