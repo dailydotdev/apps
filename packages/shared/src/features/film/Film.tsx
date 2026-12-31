@@ -448,10 +448,11 @@ export const Film = ({
       {/* eslint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-noninteractive-element-interactions */}
       <section
         ref={stageRef}
+        data-own-swipe
         aria-label={title}
         onClick={onClick}
         className={classNames(
-          'relative mb-[var(--shell-bottom,0px)] min-w-0 flex-1 shrink touch-none select-none tablet:mb-0 laptop:touch-auto',
+          'relative mb-[var(--shell-bottom,0px)] min-w-0 flex-1 shrink touch-pan-y select-none tablet:mb-0 laptop:touch-auto',
           story && 'cursor-pointer',
         )}
       >

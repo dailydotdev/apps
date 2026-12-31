@@ -6,15 +6,9 @@ import { isPageZoomed } from '../../lib/func';
 /** How far the words follow a finger. */
 const follows = 0.45;
 
-const isScroller = (target: EventTarget | null): boolean => {
-  const text = target instanceof Element && target.closest('[data-reading]');
-
-  return !!text && text.scrollHeight > text.clientHeight;
-};
-
 /**
- * Up for the next story, down for the one before. Sideways stays free for the
- * page around the film.
+ * Left for the next story, right for the one before. Up and down stay free for
+ * the text and the page around the film.
  */
 export const useSwipe = (
   ref: RefObject<HTMLElement | null>,
@@ -31,7 +25,7 @@ export const useSwipe = (
     }
 
     let from: { x: number; y: number; at: number } | undefined;
-    let isUpright = false;
+    let isSideways = false;
 
     const drag = (distance?: number) => {
       stage.toggleAttribute('data-dragging', distance !== undefined);
@@ -41,21 +35,21 @@ export const useSwipe = (
       );
     };
     const reset = () => {
-      if (isUpright) {
+      if (isSideways) {
         drag();
       }
       from = undefined;
-      isUpright = false;
+      isSideways = false;
     };
     const onTouchStart = (event: TouchEvent) => {
       reset();
       const [touch] = Array.from(event.touches);
+      // The edges are the system's back and forward gestures.
+      const isAtEdge =
+        touch.clientX < swipe.edge ||
+        touch.clientX > window.innerWidth - swipe.edge;
 
-      if (
-        event.touches.length === 1 &&
-        !isPageZoomed() &&
-        !isScroller(event.target)
-      ) {
+      if (event.touches.length === 1 && !isAtEdge && !isPageZoomed()) {
         from = { x: touch.clientX, y: touch.clientY, at: event.timeStamp };
       }
     };
@@ -67,31 +61,31 @@ export const useSwipe = (
       const down = event.touches[0].clientY - from.y;
       const across = event.touches[0].clientX - from.x;
 
-      if (!isUpright) {
+      if (!isSideways) {
         if (Math.max(Math.abs(down), Math.abs(across)) < swipe.lockDistance) {
           return;
         }
-        if (Math.abs(across) >= Math.abs(down)) {
+        if (Math.abs(down) >= Math.abs(across)) {
           reset();
           return;
         }
-        isUpright = true;
+        isSideways = true;
       }
-      drag(down);
+      drag(across);
     };
     const onTouchEnd = (event: TouchEvent) => {
-      if (!from || !isUpright) {
+      if (!from || !isSideways) {
         reset();
         return;
       }
-      const down = event.changedTouches[0].clientY - from.y;
-      const speed = Math.abs(down) / Math.max(1, event.timeStamp - from.at);
+      const across = event.changedTouches[0].clientX - from.x;
+      const speed = Math.abs(across) / Math.max(1, event.timeStamp - from.at);
       const isFast =
-        speed > swipe.velocity && Math.abs(down) > swipe.velocityDistance;
+        speed > swipe.velocity && Math.abs(across) > swipe.velocityDistance;
       reset();
 
-      if (Math.abs(down) > swipe.commitDistance || isFast) {
-        latest.current(down < 0 ? 'next' : 'previous');
+      if (Math.abs(across) > swipe.commitDistance || isFast) {
+        latest.current(across < 0 ? 'next' : 'previous');
       }
     };
 

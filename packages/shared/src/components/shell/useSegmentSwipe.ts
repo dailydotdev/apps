@@ -13,7 +13,7 @@ import { revealShell } from './useShellScroll';
 
 // Chrome and fields answer a finger themselves.
 const ownTouchSelector =
-  '.shell-block, .shell-cluster, .shell-field, [role="alert"], [data-shell-row], input, textarea, select, [contenteditable="true"], video, iframe';
+  '.shell-block, .shell-cluster, .shell-field, [role="alert"], [data-shell-row], [data-own-swipe], input, textarea, select, [contenteditable="true"], video, iframe';
 
 // On the page while leaving it would drop what the member typed or changed (a
 // tuned feed, a complaint and its answer).
