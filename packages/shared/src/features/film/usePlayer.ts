@@ -62,6 +62,8 @@ export interface Player {
   /** Small pictures of the scenes, for the list. */
   pictures: Partial<Record<SceneId, string>>;
   read: (at?: { x: number; y: number }) => void;
+  /** Closes what there is to read, and the same story plays on. */
+  resume: () => void;
   goOn: () => void;
   goBack: () => void;
   /** To a row of a list, which becomes the one that plays. */
@@ -85,6 +87,10 @@ const fade = 0.16;
 
 /** A stop has said everything, and leaves this much to go on with. */
 const getSaid = ({ length }: Beat): number => length - 0.25;
+
+/** Everything is said by now, and there is still a moment to look at it. */
+const getReturn = ({ then, length }: Beat, left: number): number =>
+  Math.max(then + 1, Math.min(left, length - 2.5));
 
 const getIsReader = ({ id, isReading }: Progress): boolean =>
   isReading && isStoryId(id);
@@ -129,6 +135,8 @@ export const usePlayer = (
       mix: isLater ? 99 : 0,
       from: undefined as { id: SceneId; time: number } | undefined,
     },
+    /** Where the words were when somebody began to read. */
+    left: 0,
     held: Number(getIsReader(progress)),
     /** The same for the words, which start over in every story. */
     open: Number(getIsReader(progress)),
@@ -232,6 +240,7 @@ export const usePlayer = (
 
       if (!isSame) {
         now.local = 0;
+        now.left = 0;
         now.open = 0;
         now.focus.radius = 0;
 
@@ -511,7 +520,12 @@ export const usePlayer = (
     return {
       read: (at?: { x: number; y: number }) => {
         lookAt(at);
+        now.left = now.local;
         update({ ...now.progress, isReading: true });
+      },
+      resume: () => {
+        now.local = getReturn(reel.getBeat(now.progress.id), now.left);
+        update({ ...now.progress, isReading: false });
       },
       goOn: () => {
         const step = goOn(now.playlist, now.progress);
@@ -539,7 +553,7 @@ export const usePlayer = (
         };
       },
     };
-  }, [canvasRef]);
+  }, [canvasRef, reel]);
 
   return { canvasKey, pictures, ...actions };
 };

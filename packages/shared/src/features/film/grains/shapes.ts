@@ -21,7 +21,7 @@ export const getRoom = (size: Size) => {
   const [left, right, top, bottom] =
     (getIsSmall(size) && small) ||
     (isTall
-      ? [20, width - 20, 64, Math.min(height * 0.7, height - 200)]
+      ? [20, width - 20, 64, Math.min(height * 0.7, height - 250)]
       : [80, width - 80, 322, height - 44]);
 
   return {

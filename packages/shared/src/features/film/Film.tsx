@@ -12,7 +12,6 @@ import { Drawer } from '../../components/drawers/Drawer';
 import { HamburgerIcon } from '../../components/icons/Hamburger';
 import { PlayIcon } from '../../components/icons/Play';
 import { RootPortal } from '../../components/tooltips/Portal';
-import Link from '../../components/utilities/Link';
 import { RelativeTime } from '../../components/utilities/RelativeTime';
 import { useLaptopLayout } from '../../hooks/layout/useLaptopLayout';
 import { usePrefersReducedMotion } from '../../hooks/usePrefersReducedMotion';
@@ -30,6 +29,7 @@ import { getBody, getShortTitle, getSource } from './content';
 import { FilmActions } from './FilmActions';
 import { Headline } from './Headline';
 import { List } from './List';
+import { OpenPost } from './OpenPost';
 import { AdButtons, AdTracking } from './PlayingAd';
 import { countLeft, start } from './playlist';
 import type { Progress } from './playlist';
@@ -65,10 +65,13 @@ export interface FilmProps {
   listHeader?: ReactNode;
 }
 
+/** How much of the picture goes back, from the left. */
+const backSide = 1 / 3;
+
 const controls = 'a, button, input, textarea, select, [contenteditable]';
 
 const isControl = (target: EventTarget | null): boolean =>
-  target instanceof Element && !!target.closest(`${controls}, [data-reading]`);
+  target instanceof Element && !!target.closest(controls);
 
 const isLayerOpen = (): boolean =>
   !!document.querySelector('.ReactModal__Overlay, [aria-modal="true"]');
@@ -198,6 +201,8 @@ export const Film = ({
   const press = (input: FilmInput, at?: { x: number; y: number }) => {
     if (story && !isOpen) {
       readMore(at);
+    } else if (story && !isReduced) {
+      player.resume();
     } else if (!isEnd) {
       move('next', input);
     }
@@ -235,9 +240,26 @@ export const Film = ({
     return () => window.removeEventListener('keydown', onKeyDown);
   });
 
-  const onClick = (event: MouseEvent) => {
-    if (!isControl(event.target) && !window.getSelection()?.toString()) {
-      press('click', { x: event.clientX, y: event.clientY });
+  const onClick = (event: MouseEvent<HTMLElement>) => {
+    const { target, currentTarget, clientX, clientY } = event;
+
+    if (isControl(target) || window.getSelection()?.toString()) {
+      return;
+    }
+    const isWords =
+      target instanceof Element && !!target.closest('[data-words]');
+
+    // On a phone the sides of the picture turn the page, and the words open.
+    if (isLaptop || isOpen || isWords) {
+      press('click', { x: clientX, y: clientY });
+      return;
+    }
+    const { left: edge, width } = currentTarget.getBoundingClientRect();
+
+    if (clientX - edge < width * backSide) {
+      move('previous', 'click');
+    } else if (!isEnd) {
+      move('next', 'click');
     }
   };
   const promoted = (company: string) =>
@@ -270,18 +292,37 @@ export const Film = ({
   // On a phone the buttons wait until somebody reads.
   const isOneRow = !!story && !isLaptop;
   const source = story && getSource(story);
+  // The picture has the phone to itself until then.
+  const hasSource = isLaptop || isOpen;
   const body = story && getBody(story);
   const nextPart = parts[part + 1];
+  const more = (
+    <button
+      type="button"
+      data-then={0}
+      aria-label="Read more"
+      onClick={() => readMore()}
+      className={classNames(
+        'pointer-events-auto font-bold text-text-primary opacity-0 typo-callout',
+        body ? 'absolute bottom-0 right-0' : 'inline-block',
+        isOpen && 'invisible',
+      )}
+    >
+      more
+    </button>
+  );
 
   const overlay = (
     <div className="pointer-events-none absolute inset-x-0 bottom-0 flex flex-col pb-4 laptop:bottom-auto laptop:top-0 laptop:px-12 laptop:pt-10">
       <div
         data-reading={isOpen ? '' : undefined}
+        data-words={story ? '' : undefined}
         className={classNames(
           styles.words,
           'px-4 laptop:px-0',
+          story && 'pointer-events-auto laptop:pointer-events-none',
           isOpen &&
-            'pointer-events-auto max-h-[max(50dvh,calc(100dvh-14rem))] touch-pan-y select-text overflow-y-auto overscroll-contain laptop:pointer-events-none laptop:max-h-none laptop:overflow-visible',
+            'max-h-[max(50dvh,calc(100dvh-14rem))] touch-pan-y select-text overflow-y-auto overscroll-contain laptop:max-h-none laptop:overflow-visible',
         )}
       >
         <Headline
@@ -289,38 +330,31 @@ export const Film = ({
           beat={reel.getBeat(id)}
           onFrame={onFrame}
           isWide={isLaptop}
-          end={
-            !!story &&
-            !isLaptop && (
-              <button
-                type="button"
-                data-then={0}
-                aria-label="Read more"
-                onClick={() => readMore()}
-                className={classNames(
-                  'pointer-events-auto inline-block font-normal text-text-tertiary opacity-0 typo-callout',
-                  isOpen && 'invisible',
-                )}
-              >
-                … more
-              </button>
-            )
-          }
+          end={isOneRow && !body && more}
           className="typo-title1 laptop:max-w-[52rem] laptop:typo-mega3 laptopXL:max-w-[60rem] laptopXL:typo-mega2"
         />
         {!!body && (
           <div
             key={`${id}-body`}
-            className={classNames(styles.fold, isOpen && styles.open)}
+            data-then={isLaptop ? undefined : 0}
+            className={classNames(
+              styles.fold,
+              !isLaptop && [styles.teaser, 'opacity-0'],
+              isOpen && styles.open,
+            )}
           >
-            <div className="min-h-0 overflow-hidden" aria-hidden={!isOpen}>
+            <div
+              className="relative min-h-0 overflow-hidden typo-callout laptop:typo-body"
+              aria-hidden={isLaptop && !isOpen}
+            >
               <p
                 data-calm="left"
-                data-fold=""
-                className="pointer-events-auto pt-3 typo-body [text-wrap:pretty] laptop:max-w-[42rem] laptopXL:max-w-[45rem]"
+                data-fold={isLaptop ? '' : undefined}
+                className="pointer-events-auto overflow-hidden pt-2 [text-wrap:pretty] laptop:max-w-[42rem] laptop:pt-3 laptopXL:max-w-[45rem]"
               >
                 {body}
               </p>
+              {!isLaptop && more}
             </div>
           </div>
         )}
@@ -334,16 +368,20 @@ export const Film = ({
             <div data-calm="left" className="pointer-events-auto laptop:w-fit">
               {story && (
                 <div className="flex min-w-0 items-center gap-2 text-text-tertiary typo-callout">
-                  <img
-                    src={source?.image}
-                    alt=""
-                    className="size-6 rounded-full"
-                  />
+                  {hasSource && (
+                    <img
+                      src={source?.image}
+                      alt=""
+                      className="size-6 rounded-full"
+                    />
+                  )}
                   {/* The time wraps out of sight before the name is cut. */}
-                  <div className="flex h-5 min-w-0 flex-1 shrink flex-wrap gap-x-2 overflow-hidden laptop:flex-none">
-                    <span className="min-w-0 max-w-full truncate text-text-secondary">
-                      {source?.name}
-                    </span>
+                  <div className="flex h-5 min-w-0 flex-1 shrink flex-wrap gap-x-2 overflow-hidden tablet:flex-none">
+                    {hasSource && (
+                      <span className="min-w-0 max-w-full truncate text-text-secondary">
+                        {source?.name}
+                      </span>
+                    )}
                     <RelativeTime
                       dateTime={story.at}
                       maxHoursAgo={72}
@@ -356,7 +394,7 @@ export const Film = ({
                     logExtra={getExtra(story)}
                     onUpdatePost={onUpdatePost}
                     onComments={() => logStory(LogEvent.CommentsClick, story)}
-                    className="-mr-2 laptop:ml-3 laptop:mr-0"
+                    className="-mr-2 tablet:ml-3 tablet:mr-0"
                   />
                 </div>
               )}
@@ -404,24 +442,16 @@ export const Film = ({
                           />
                         ) : undefined
                       }
-                      onClick={() =>
-                        isOpen ? move('next', 'button') : readMore()
-                      }
+                      onClick={() => press('button')}
                       className={grow}
                     >
                       {isOpen ? 'Continue' : 'Read more'}
                     </Button>
                     {isOpen && (
-                      <Link href={getPostPath(story.post)} passHref>
-                        <Button
-                          tag="a"
-                          variant={ButtonVariant.Float}
-                          size={ButtonSize.Large}
-                          onClick={() => logStory(LogEvent.Click, story)}
-                        >
-                          Open post
-                        </Button>
-                      </Link>
+                      <OpenPost
+                        path={getPostPath(story.post)}
+                        onClick={() => logStory(LogEvent.Click, story)}
+                      />
                     )}
                   </>
                 )}
@@ -484,8 +514,8 @@ export const Film = ({
         aria-label={title}
         onClick={onClick}
         className={classNames(
-          'relative mb-[var(--shell-bottom,0px)] min-w-0 flex-1 shrink touch-pan-y select-none tablet:mb-0 laptop:touch-auto',
-          story && 'cursor-pointer',
+          'relative mb-[var(--shell-bottom,0px)] min-w-0 flex-1 shrink touch-pan-y select-none [-webkit-tap-highlight-color:transparent] tablet:mb-0 laptop:touch-auto',
+          !isEnd && 'cursor-pointer',
         )}
       >
         <canvas
