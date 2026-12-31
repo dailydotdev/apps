@@ -103,12 +103,12 @@ const stylesByTheme: Record<BannerTheme, ThemeStyle> = {
     cta: 'inverted',
   },
   [Theme.Pepper]: {
-    fill: 'bg-accent-pepper-default',
+    fill: 'bg-accent-pepper-default border border-border-subtlest-tertiary laptop:border-0',
     ink: 'theme',
     cta: 'theme',
   },
   [Theme.Background]: {
-    fill: 'bg-background-default',
+    fill: 'bg-background-default border border-border-subtlest-tertiary laptop:border-0',
     ink: 'theme',
     cta: 'theme',
   },
@@ -139,31 +139,31 @@ export function PromotionalBannerView({
         // Pinned from laptop up, so it has to sit on the header's layer: at z-3
         // it ties with sticky page content (e.g. the post action bar), which
         // comes later in the DOM and paints over it on scroll.
-        'relative z-3 flex w-full flex-col items-start py-3 pl-3 pr-12 typo-footnote tablet:pl-20 laptop:fixed laptop:z-header laptop:h-8 laptop:flex-row laptop:items-center laptop:justify-center laptop:px-10 laptop:py-0',
+        'relative z-3 mx-4 mt-3 flex items-center rounded-16 py-2.5 pl-4 pr-1.5 typo-footnote tablet:ml-20 laptop:fixed laptop:z-header laptop:m-0 laptop:h-8 laptop:w-full laptop:justify-center laptop:rounded-none laptop:px-10 laptop:py-0',
         fill,
         inkClassNames[ink],
         className,
       )}
     >
-      <p className="laptop:min-w-0 laptop:shrink laptop:truncate">
-        <strong>{banner.title}</strong> {banner.subtitle}
+      <p className="min-w-0 flex-1 shrink break-words laptop:flex-initial laptop:truncate">
+        <strong className="block typo-callout laptop:inline laptop:typo-footnote">
+          {banner.title}
+        </strong>{' '}
+        {banner.subtitle}
       </p>
       <Button
         tag="a"
         href={banner.url}
         size={buttonSize}
         variant={ButtonVariant.Primary}
-        className={classNames(
-          'mt-2 laptop:ml-4 laptop:mt-0',
-          ctaClassNames[cta],
-        )}
+        className={classNames('ml-3 laptop:ml-4', ctaClassNames[cta])}
         onClick={onCtaClick}
       >
         {banner.cta}
       </Button>
       <CloseButton
         size={buttonSize}
-        className="btn-on-fill absolute right-2 top-1 laptop:inset-y-0 laptop:my-auto"
+        className="btn-on-fill relative ml-1 after:absolute after:-inset-1.5 laptop:absolute laptop:inset-y-0 laptop:right-2 laptop:my-auto laptop:after:hidden"
         onClick={onDismiss}
       />
     </div>
