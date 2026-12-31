@@ -1,4 +1,5 @@
 import type { NextSeoProps } from 'next-seo';
+import type { AgentstoreAgentDetails } from '@dailydotdev/shared/src/features/agentstore/graphql';
 import { getAppOrigin } from '../../lib/seo';
 import { noindexSeoProps } from '../../next-seo';
 
@@ -25,3 +26,19 @@ export const getAgentstoreLinkPreview = (
   },
   ...noindexSeoProps,
 });
+
+/** What chats show for a link to one Agent: its own face. */
+export const getAgentLinkPreview = ({
+  name,
+  image,
+  promise,
+}: AgentstoreAgentDetails): NextSeoProps => {
+  const preview = getAgentstoreLinkPreview(`${name} on Agentstore`, promise);
+
+  return {
+    ...preview,
+    openGraph: { ...preview.openGraph, images: [{ url: image, alt: name }] },
+    // A square picture gets cropped in the large card
+    twitter: { cardType: 'summary' },
+  };
+};
