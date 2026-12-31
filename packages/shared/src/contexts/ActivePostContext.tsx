@@ -7,6 +7,8 @@ import { safeContextHookExport } from '../lib/func';
 
 export type PostReferrerContextProps = {
   post?: Post;
+  /** The actions stand in a bar of their own, so the post leaves them out. */
+  hasActionBar?: boolean;
   children?: ReactNode;
 };
 
@@ -14,18 +16,20 @@ export type OpenCommentHandler = (origin: Origin) => void;
 
 export type PostReferrerContext = {
   activePost?: Post;
+  hasActionBar?: boolean;
   requestOpenComment?: OpenCommentHandler;
   onOpenCommentRequest?: (handler: OpenCommentHandler) => () => void;
 };
 
 const [ActivePostContextProvider, useActivePostContextHook] =
   createContextProvider(
-    ({ post }: PostReferrerContextProps): PostReferrerContext => {
+    ({ post, hasActionBar }: PostReferrerContextProps): PostReferrerContext => {
       const openCommentHandlers = useRef(new Set<OpenCommentHandler>());
 
       return useMemo(() => {
         return {
           activePost: post,
+          hasActionBar,
           requestOpenComment: (origin) =>
             openCommentHandlers.current.forEach((handler) => handler(origin)),
           onOpenCommentRequest: (handler) => {
@@ -35,7 +39,7 @@ const [ActivePostContextProvider, useActivePostContextHook] =
             };
           },
         };
-      }, [post]);
+      }, [post, hasActionBar]);
     },
     {
       errorMessage: 'ContextNotFound',

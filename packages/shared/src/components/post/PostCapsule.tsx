@@ -1,4 +1,4 @@
-import type { ReactElement } from 'react';
+import type { CSSProperties, ReactElement } from 'react';
 import React, { useCallback, useMemo, useState } from 'react';
 import classNames from 'classnames';
 import { useRouter } from 'next/router';
@@ -17,6 +17,7 @@ import { useVotePost } from '../../hooks/vote/useVotePost';
 import { useBookmarkPost } from '../../hooks/useBookmarkPost';
 import { useBlockPanelVisibility } from '../../hooks/post/useBlockPostPanel';
 import { usePostActions } from '../../hooks/post/usePostActions';
+import type { PostOrigin } from '../../hooks/log/useLogContextData';
 import { useCopyPostLink } from '../../hooks/useCopyPostLink';
 import { useGetShortUrl } from '../../hooks/utils/useGetShortUrl';
 import { useBrandSponsorship } from '../../hooks/useBrandSponsorship';
@@ -43,6 +44,13 @@ import { RootPortal } from '../tooltips/Portal';
 export interface PostCapsuleProps {
   post: Post;
   onCommentClick: (origin: Origin) => void;
+}
+
+interface PostCapsuleBarProps extends PostCapsuleProps {
+  origin: PostOrigin;
+  isCompact?: boolean;
+  className?: string;
+  style?: CSSProperties;
 }
 
 // The phone post page carries its actions in the capsule alone, unless the
@@ -92,17 +100,15 @@ export const usePostCapsulePosition = (): PostCapsulePosition => {
 
 export const postCapsuleTransition = transition;
 
-// The post page's actions, floating one gap above the bottom bar. While
-// reading, the bar slides below the screen and the capsule takes its slot
-// at the compact size, the way the search field does.
-export function PostCapsule({
+// The actions of a post in one bar, wherever it stands.
+export function PostCapsuleBar({
   post,
+  origin,
   onCommentClick,
-}: PostCapsuleProps): ReactElement | null {
-  const origin = LogOrigin.ArticlePage;
-  const isPhone = useIsPhone();
-  const { p, bottom, translateY, height } = usePostCapsulePosition();
-  useRegisterShellField(isPhone);
+  isCompact = false,
+  className,
+  style,
+}: PostCapsuleBarProps): ReactElement {
   // Icons swap in with a short scale and blur once the reader has touched
   // the capsule; the first paint shows them as they are.
   const [isTouched, setIsTouched] = useState(false);
@@ -128,7 +134,6 @@ export function PostCapsule({
   const isUpvoteActive = post?.userState?.vote === UserVote.Up;
   const isDownvoteActive = post?.userState?.vote === UserVote.Down;
   const isAwarded = !!post?.userState?.awarded;
-  const isCompact = p === 1;
   const upvoteCount = isCompact ? undefined : post.numUpvotes;
   const commentCount = isCompact ? undefined : post.numComments;
 
@@ -208,6 +213,92 @@ export function PostCapsule({
     );
   }, [copyLink, getShortUrl, logEvent, origin, post]);
 
+  return (
+    <div
+      onPointerDown={() => setIsTouched(true)}
+      className={classNames(
+        'shell-material shell-material-action pointer-events-auto flex w-full items-center justify-between px-1',
+        isTouched && 'shell-icon-swap',
+        className,
+      )}
+      style={style}
+    >
+      <CardAction
+        id="mobile-upvote-post-btn"
+        label={isUpvoteActive ? 'Remove upvote' : 'Upvote'}
+        pressed={isUpvoteActive}
+        onClick={onToggleUpvote}
+        icon={<UpvoteButtonIcon brandAnimation={brandAnimation} />}
+        iconPressed={
+          <UpvoteButtonIcon secondary brandAnimation={brandAnimation} />
+        }
+        count={upvoteCount}
+        color={ButtonColor.Avocado}
+        className="shell-press"
+      />
+      <CardAction
+        id="mobile-downvote-post-btn"
+        label={isDownvoteActive ? 'Remove downvote' : 'Downvote'}
+        pressed={isDownvoteActive}
+        onClick={onToggleDownvote}
+        icon={<DownvoteIcon />}
+        iconPressed={<DownvoteIcon secondary />}
+        color={ButtonColor.Ketchup}
+        className="shell-press"
+      />
+      <CardAction
+        id="mobile-comment-post-btn"
+        label="Comment"
+        pressed={post.commented}
+        onClick={() => onCommentClick(LogOrigin.PostCommentButton)}
+        icon={<CommentIcon />}
+        iconPressed={<CommentIcon secondary />}
+        count={commentCount}
+        color={ButtonColor.BlueCheese}
+        className="shell-press"
+      />
+      {canAward && (
+        <CardAction
+          id="mobile-award-post-btn"
+          label="Award"
+          pressed={isAwarded}
+          onClick={onGiveAward}
+          icon={<MedalBadgeIcon secondary />}
+          iconPressed={<MedalBadgeIcon />}
+          color={ButtonColor.Cabbage}
+          className="shell-press"
+        />
+      )}
+      <BookmarkButton
+        post={post}
+        id="mobile-bookmark-post-btn"
+        pressed={post.bookmarked}
+        onClick={onToggleBookmark}
+        className="shell-press"
+      />
+      <CardAction
+        id="mobile-copy-post-btn"
+        label="Copy link"
+        onClick={onCopyLink}
+        icon={<LinkIcon />}
+        color={ButtonColor.Cabbage}
+        className="shell-press"
+      />
+    </div>
+  );
+}
+
+// The post page's actions, floating one gap above the bottom bar. While
+// reading, the bar slides below the screen and the capsule takes its slot
+// at the compact size, the way the search field does.
+export function PostCapsule({
+  post,
+  onCommentClick,
+}: PostCapsuleProps): ReactElement | null {
+  const isPhone = useIsPhone();
+  const { p, bottom, translateY, height } = usePostCapsulePosition();
+  useRegisterShellField(isPhone);
+
   // A portal cannot hydrate, so the capsule mounts once the client knows it
   // is on a phone, together with the bar and the field.
   if (!isPhone) {
@@ -225,80 +316,18 @@ export function PostCapsule({
           transition,
         }}
       >
-        <div
-          onPointerDown={() => setIsTouched(true)}
-          className={classNames(
-            'shell-material shell-material-action pointer-events-auto flex w-full items-center justify-between px-1 motion-reduce:!transition-none',
-            isTouched && 'shell-icon-swap',
-          )}
+        <PostCapsuleBar
+          post={post}
+          origin={LogOrigin.ArticlePage}
+          onCommentClick={onCommentClick}
+          isCompact={p === 1}
+          className="motion-reduce:!transition-none"
           style={{
             height,
             borderRadius: lerp(field.radiusRest, field.radiusCompact, p),
             transition,
           }}
-        >
-          <CardAction
-            id="mobile-upvote-post-btn"
-            label={isUpvoteActive ? 'Remove upvote' : 'Upvote'}
-            pressed={isUpvoteActive}
-            onClick={onToggleUpvote}
-            icon={<UpvoteButtonIcon brandAnimation={brandAnimation} />}
-            iconPressed={
-              <UpvoteButtonIcon secondary brandAnimation={brandAnimation} />
-            }
-            count={upvoteCount}
-            color={ButtonColor.Avocado}
-            className="shell-press"
-          />
-          <CardAction
-            id="mobile-downvote-post-btn"
-            label={isDownvoteActive ? 'Remove downvote' : 'Downvote'}
-            pressed={isDownvoteActive}
-            onClick={onToggleDownvote}
-            icon={<DownvoteIcon />}
-            iconPressed={<DownvoteIcon secondary />}
-            color={ButtonColor.Ketchup}
-            className="shell-press"
-          />
-          <CardAction
-            id="mobile-comment-post-btn"
-            label="Comment"
-            pressed={post.commented}
-            onClick={() => onCommentClick(LogOrigin.PostCommentButton)}
-            icon={<CommentIcon />}
-            iconPressed={<CommentIcon secondary />}
-            count={commentCount}
-            color={ButtonColor.BlueCheese}
-            className="shell-press"
-          />
-          {canAward && (
-            <CardAction
-              id="mobile-award-post-btn"
-              label="Award"
-              pressed={isAwarded}
-              onClick={onGiveAward}
-              icon={<MedalBadgeIcon secondary />}
-              iconPressed={<MedalBadgeIcon />}
-              color={ButtonColor.Cabbage}
-              className="shell-press"
-            />
-          )}
-          <BookmarkButton
-            post={post}
-            id="mobile-bookmark-post-btn"
-            pressed={post.bookmarked}
-            onClick={onToggleBookmark}
-            className="shell-press"
-          />
-          <CardAction
-            id="mobile-copy-post-btn"
-            label="Copy link"
-            onClick={onCopyLink}
-            icon={<LinkIcon />}
-            color={ButtonColor.Cabbage}
-            className="shell-press"
-          />
-        </div>
+        />
       </div>
     </RootPortal>
   );
