@@ -20,14 +20,7 @@ const rootHref: Record<ShellRoot, string> = {
 
 const homeViews = ['/', '/my-feed', '/following'];
 // The tabs of Explore's row and the sorts of its feed.
-const exploreViews = [
-  '/posts',
-  '/popular',
-  '/upvoted',
-  '/tags',
-  '/sources',
-  '/users',
-];
+const exploreViews = ['/posts', '/tags', '/sources', '/users'];
 const exploreSortPrefixes = [
   '/posts/upvoted',
   '/posts/discussed',

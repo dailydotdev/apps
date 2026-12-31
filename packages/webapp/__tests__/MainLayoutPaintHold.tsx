@@ -75,7 +75,7 @@ describe('MainLayout before boot resolves', () => {
   });
 
   it('still renders nothing for feed-shaped pages', () => {
-    mockRouter('/popular');
+    mockRouter('/my-feed');
     renderLayout();
 
     expect(
@@ -94,7 +94,7 @@ describe('MainLayout on a feed-shaped page before boot', () => {
     { session: 'a still-valid cached session', isCached: true },
     { session: 'no cached session', isCached: false },
   ])('paints before boot with $session: $isCached', ({ isCached }) => {
-    mockRouter('/popular', true);
+    mockRouter('/my-feed', true);
     render(
       <TestBootProvider
         client={new QueryClient()}
@@ -142,7 +142,7 @@ describe('MainLayout while the router is not ready', () => {
     user: undefined,
   };
 
-  it.each(['/', '/popular', '/upvoted', '/my-feed'])(
+  it.each(['/', '/my-feed'])(
     'holds %s for a signed-out visitor headed to onboarding',
     (route) => {
       mockRouter(route);
@@ -160,7 +160,7 @@ describe('MainLayout while the router is not ready', () => {
   });
 
   it('paints a cached session', () => {
-    mockRouter('/popular');
+    mockRouter('/my-feed');
     renderLayout({
       isAuthReady: false,
       isAuthReadyOrCached: true,

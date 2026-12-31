@@ -14,7 +14,7 @@ import defaultFeedPage from '@dailydotdev/shared/__tests__/fixture/feed';
 import type { MockedGraphQLResponse } from '@dailydotdev/shared/__tests__/helpers/graphql';
 import { mockGraphQL } from '@dailydotdev/shared/__tests__/helpers/graphql';
 import { TestBootProvider } from '@dailydotdev/shared/__tests__/helpers/boot';
-import Upvoted from '../pages/upvoted';
+import Upvoted from '../pages/posts/upvoted';
 
 // Compiling the feed module graph takes seconds on a cold jest transform cache,
 // so both the compile in beforeAll and the render need more than the defaults.
@@ -38,7 +38,7 @@ beforeEach(() => {
   jest.mocked(useRouter).mockImplementation(
     () =>
       ({
-        pathname: '/upvoted',
+        pathname: '/posts/upvoted',
         query: {},
         replace: jest.fn(),
         push: jest.fn(),
@@ -95,7 +95,7 @@ it('should request most upvoted feed when logged-in', async () => {
       after: '',
       loggedIn: true,
       period: 7,
-      version: 15,
+      version: 2,
       columns: 1,
     }),
   ]);
@@ -115,7 +115,7 @@ it('should request most upvoted feed when not', async () => {
         after: '',
         loggedIn: false,
         period: 7,
-        version: 15,
+        version: 2,
         columns: 1,
       }),
     ],

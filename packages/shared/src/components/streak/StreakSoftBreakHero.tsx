@@ -32,7 +32,6 @@ export enum StreakSoftBreakSurface {
 const mainFeedPages = new Set<string>([
   SharedFeedPage.MyFeed,
   SharedFeedPage.Popular,
-  SharedFeedPage.Upvoted,
   SharedFeedPage.Custom,
 ]);
 

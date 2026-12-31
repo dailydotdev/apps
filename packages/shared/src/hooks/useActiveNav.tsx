@@ -24,7 +24,6 @@ export default function useActiveNav(activeFeed: AllFeedPages): UseActiveNav {
     const homePages = [
       SharedFeedPage.MyFeed,
       SharedFeedPage.Popular,
-      SharedFeedPage.Upvoted,
       OtherFeedPage.History,
       SharedFeedPage.Custom,
       SharedFeedPage.CustomForm,
