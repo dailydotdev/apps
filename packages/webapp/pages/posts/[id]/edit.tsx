@@ -20,7 +20,6 @@ import type { ApiErrorResult } from '@dailydotdev/shared/src/graphql/common';
 import { gqlClient } from '@dailydotdev/shared/src/graphql/common';
 import { useDiscardPost } from '@dailydotdev/shared/src/hooks/input/useDiscardPost';
 import type { NextSeoProps } from 'next-seo';
-import { NextSeo } from 'next-seo';
 import { WritePostContextProvider } from '@dailydotdev/shared/src/contexts';
 import { verifyPermission } from '@dailydotdev/shared/src/graphql/squads';
 import {
@@ -50,6 +49,7 @@ import {
   canGoBackInApp,
   previousShellPath,
 } from '@dailydotdev/shared/src/components/shell/shellNav';
+import { Seo } from '../../../components/Seo';
 import { getLayout as getMainLayout } from '../../../components/layouts/MainLayout';
 import { defaultOpenGraph, defaultSeo } from '../../../next-seo';
 
@@ -303,7 +303,7 @@ function EditPost(): ReactElement {
 
   return (
     <>
-      <NextSeo {...seo} noindex nofollow />
+      <Seo {...seo} noindex nofollow />
       {isDecidingEditor && (
         <>
           <div className="hidden tablet:block">

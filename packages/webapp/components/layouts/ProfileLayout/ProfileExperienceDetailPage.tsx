@@ -1,6 +1,5 @@
 import type { ReactElement } from 'react';
 import React from 'react';
-import { NextSeo } from 'next-seo';
 import type { NextSeoProps } from 'next-seo/lib/types';
 import { MoveToIcon } from '@dailydotdev/shared/src/components/icons';
 import {
@@ -17,6 +16,7 @@ import { UserExperienceList } from '@dailydotdev/shared/src/features/profile/com
 import type { UserExperience } from '@dailydotdev/shared/src/graphql/user/profile';
 import { ShellPage } from '@dailydotdev/shared/src/components/shell/ShellPageContext';
 import { useIsPhone } from '@dailydotdev/shared/src/hooks/useViewSize';
+import { Seo } from '../../Seo';
 import type { ProfileLayoutProps } from './index';
 import { getProfileSeoDefaults } from './index';
 import { getPageSeoTitles } from '../utils';
@@ -55,12 +55,12 @@ export function ProfileExperienceDetailPage({
   // The experiences load client-side, so the head has to render before they
   // resolve or the server response falls back to the indexable defaults.
   if (!experiences || experiences.length === 0) {
-    return <NextSeo {...seo} />;
+    return <Seo {...seo} />;
   }
 
   return (
     <>
-      <NextSeo {...seo} />
+      <Seo {...seo} />
       {isPhone && <ShellPage title={title} />}
       <div className="tablet:rounded-16 tablet:border tablet:border-border-subtlest-tertiary">
         {!isPhone && (

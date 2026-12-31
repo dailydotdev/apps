@@ -1,12 +1,12 @@
 import type { ReactElement, ReactNode } from 'react';
 import React, { useContext, useEffect } from 'react';
 import { useRouter } from 'next/router';
-import { NextSeo } from 'next-seo';
 import type { NextSeoProps } from 'next-seo/lib/types';
 import GoBackHeaderMobile from '@dailydotdev/shared/src/components/post/GoBackHeaderMobile';
 import { ProfileAchievements } from '@dailydotdev/shared/src/features/profile/components/achievements/ProfileAchievements';
 import AuthContext from '@dailydotdev/shared/src/contexts/AuthContext';
 import { useSettingsContext } from '@dailydotdev/shared/src/contexts/SettingsContext';
+import { Seo } from '../../components/Seo';
 import type { ProfileLayoutProps } from '../../components/layouts/ProfileLayout';
 import {
   getLayout as getProfileLayout,
@@ -53,7 +53,7 @@ const ProfileAchievementsPage = ({
 
   return (
     <>
-      <NextSeo {...seo} />
+      <Seo {...seo} />
       <GoBackHeaderMobile title="Achievements" />
       <div className="p-4 tablet:p-6">
         <ProfileAchievements user={user} />

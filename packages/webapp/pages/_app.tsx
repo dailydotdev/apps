@@ -4,7 +4,6 @@ import type { AppProps } from 'next/app';
 import dynamic from 'next/dynamic';
 import Head from 'next/head';
 import { useConsoleLogo } from '@dailydotdev/shared/src/hooks/useConsoleLogo';
-import { DefaultSeo, NextSeo } from 'next-seo';
 import type { DehydratedState } from '@tanstack/react-query';
 import {
   HydrationBoundary,
@@ -64,7 +63,11 @@ import { useCheckLocation } from '@dailydotdev/shared/src/hooks/useCheckLocation
 import { useEnsureUserTimezone } from '@dailydotdev/shared/src/hooks/useEnsureUserTimezone';
 import { useStreakViewQueue } from '@dailydotdev/shared/src/hooks/streaks/useStreakViewQueue';
 import { getSlackShareReturnSearch } from '@dailydotdev/shared/src/hooks/integrations/slack/slackShareReturnParams';
-import Seo, { defaultSeo, defaultSeoTitle, robotsProps } from '../next-seo';
+import defaultSeoConfig, {
+  defaultSeo,
+  defaultSeoTitle,
+  robotsProps,
+} from '../next-seo';
 import useWebappVersion from '../hooks/useWebappVersion';
 import { getAppOrigin, getSiteOrigin, toJsonLd } from '../lib/seo';
 import { getOnboardingRedirect } from '../lib/onboardingRedirect';
@@ -72,6 +75,7 @@ import { isBareEmbedRoute } from '../lib/bareEmbedRoute';
 import { PixelsProvider } from '../context/PixelsContext';
 import { redactSensitivePath } from '../lib/sensitivePages';
 import { Iubenda } from '../components/Iubenda';
+import { Seo } from '../components/Seo';
 import { FeedAlgorithmPreload } from '../components/FeedAlgorithmPreload';
 
 structuredCloneJsonPolyfill();
@@ -268,19 +272,19 @@ const PageLayout = memo(function PageLayout({
         <link rel="dns-prefetch" href="https://www.redditstatic.com" />
         <link rel="dns-prefetch" href="https://analytics.tiktok.com" />
       </Head>
-      <DefaultSeo
-        {...Seo}
+      <Seo
+        {...defaultSeoConfig}
         {...defaultSeo}
         title={defaultSeoTitle}
         canonical={canonical}
         openGraph={{
-          ...Seo.openGraph,
+          ...defaultSeoConfig.openGraph,
           url: canonical,
         }}
         titleTemplate={unreadText ? `(${unreadText}) %s` : '%s'}
         robotsProps={robotsProps}
       />
-      {!!seo && <NextSeo robotsProps={robotsProps} {...seo} />}
+      {!!seo && <Seo robotsProps={robotsProps} {...seo} />}
       {getLayout ? getLayout(page, pageProps, layoutProps) : page}
     </>
   );

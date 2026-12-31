@@ -1,7 +1,6 @@
 import type { ComponentType, ReactElement } from 'react';
 import React from 'react';
 import classNames from 'classnames';
-import { NextSeo } from 'next-seo';
 import GoBackHeaderMobile from '@dailydotdev/shared/src/components/post/GoBackHeaderMobile';
 import type { ProfileSegment } from '@dailydotdev/shared/src/components/profile/ProfileSegments';
 import {
@@ -9,6 +8,7 @@ import {
   useIsPhoneSettled,
 } from '@dailydotdev/shared/src/hooks/useViewSize';
 import type { PublicProfile } from '@dailydotdev/shared/src/lib/user';
+import { Seo } from '../../Seo';
 import type { ProfileLayoutProps } from './index';
 import { getProfileSegmentSeo } from './index';
 import { ProfilePage } from './ProfilePage';
@@ -46,7 +46,7 @@ export const ProfileSegmentPage = ({
       )}
       {!isPhone && (
         <div className={classNames(!isPhoneSettled && 'hidden tablet:block')}>
-          <NextSeo {...getProfileSegmentSeo(user, segment, noindex)} />
+          <Seo {...getProfileSegmentSeo(user, segment, noindex)} />
           <GoBackHeaderMobile title={title} />
           <Feed user={user} />
         </div>

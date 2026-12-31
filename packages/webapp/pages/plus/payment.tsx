@@ -4,7 +4,6 @@ import { usePaymentContext } from '@dailydotdev/shared/src/contexts/payment/cont
 
 import { useRouter } from 'next/router';
 import { plusUrl } from '@dailydotdev/shared/src/lib/constants';
-import { NextSeo } from 'next-seo';
 
 import { useViewSize, ViewSize } from '@dailydotdev/shared/src/hooks';
 import {
@@ -19,6 +18,7 @@ import {
 import { PurchaseType } from '@dailydotdev/shared/src/graphql/paddle';
 import { PlusCheckoutContainer } from '@dailydotdev/shared/src/components/plus/PlusCheckoutContainer';
 import { usePlusSale } from '@dailydotdev/shared/src/hooks/usePlusSale';
+import { Seo } from '../../components/Seo';
 import { getPlusLayout } from '../../components/layouts/PlusLayout/PlusLayout';
 
 const PlusProductList = dynamic(
@@ -81,7 +81,7 @@ const PlusPaymentPage = (): ReactElement => {
 
   return (
     <>
-      <NextSeo nofollow noindex />
+      <Seo nofollow noindex />
       <div className="m-auto flex h-full w-full flex-col gap-6 laptop:h-fit laptop:w-[34.875rem]">
         {isLaptop && selectedProduct && (
           <div className="flex flex-col items-center gap-4">

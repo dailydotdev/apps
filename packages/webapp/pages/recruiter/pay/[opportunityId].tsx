@@ -2,7 +2,6 @@ import type { ReactElement, ReactNode } from 'react';
 import React, { useEffect, useMemo, useState } from 'react';
 import { useRouter } from 'next/router';
 import { useQuery } from '@tanstack/react-query';
-import { NextSeo } from 'next-seo';
 import HeaderLogo from '@dailydotdev/shared/src/components/layout/HeaderLogo';
 import {
   Button,
@@ -27,6 +26,7 @@ import { opportunityByIdPublicOptions } from '@dailydotdev/shared/src/features/o
 import { VIcon as CheckIcon } from '@dailydotdev/shared/src/components/icons';
 import type { ProductPricingPreview } from '@dailydotdev/shared/src/graphql/paddle';
 import { IconSize } from '@dailydotdev/shared/src/components/Icon';
+import { Seo } from '../../../components/Seo';
 
 interface PaymentCompleteMessageProps {
   opportunityId: string;
@@ -400,9 +400,7 @@ RecruiterPublicPaymentPage.getLayout = function getLayout(
 };
 
 RecruiterPublicPaymentPage.layoutProps = {
-  seo: (
-    <NextSeo title="Complete Payment - daily.dev Recruiter" nofollow noindex />
-  ),
+  seo: <Seo title="Complete Payment - daily.dev Recruiter" nofollow noindex />,
 };
 
 export default RecruiterPublicPaymentPage;

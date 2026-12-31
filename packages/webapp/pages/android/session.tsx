@@ -1,10 +1,10 @@
 import type { ReactElement } from 'react';
 import React, { useEffect, useRef, useState } from 'react';
 import type { NextSeoProps } from 'next-seo';
-import { NextSeo } from 'next-seo';
 import { Button } from '@dailydotdev/shared/src/components/buttons/Button';
 import { ButtonVariant } from '@dailydotdev/shared/src/components/buttons/common';
 import { isAndroidNative } from '@dailydotdev/shared/src/lib/func';
+import { Seo } from '../../components/Seo';
 import { AndroidPassage } from '../../components/AndroidPassage';
 import { redeemAndroidSession } from '../../lib/androidHandoff';
 import { noindexSeoProps } from '../../next-seo';
@@ -36,7 +36,7 @@ function AndroidSessionPage(): ReactElement {
 
   return (
     <>
-      <NextSeo {...seo} />
+      <Seo {...seo} />
       {isInBrowser ? (
         <AndroidPassage message="Open the daily.dev app to continue">
           <Button tag="a" href="/" variant={ButtonVariant.Primary}>

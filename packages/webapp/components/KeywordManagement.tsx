@@ -8,7 +8,6 @@ import {
 import { useInfiniteQuery, useMutation } from '@tanstack/react-query';
 import type { FeedData } from '@dailydotdev/shared/src/graphql/feed';
 import { KEYWORD_FEED_QUERY } from '@dailydotdev/shared/src/graphql/feed';
-import { NextSeo } from 'next-seo';
 import ActivitySection from '@dailydotdev/shared/src/components/profile/ActivitySection';
 import { smallPostImage } from '@dailydotdev/shared/src/lib/image';
 import {
@@ -26,6 +25,7 @@ import Link from '@dailydotdev/shared/src/components/utilities/Link';
 import type { Post } from '@dailydotdev/shared/src/graphql/posts';
 import type { GraphQLError } from 'graphql/error';
 import { getNextPageParam } from '@dailydotdev/shared/src/lib/query';
+import { Seo } from './Seo';
 import styles from './KeywordManagement.module.css';
 
 const KeywordSynonymModal = dynamic(
@@ -102,7 +102,7 @@ export default function KeywordManagement({
 
   return (
     <ResponsivePageContainer>
-      <NextSeo title="Pending Keywords" nofollow noindex />
+      <Seo title="Pending Keywords" nofollow noindex />
       <h1 className="m-0 font-bold typo-title2">{keyword.value}</h1>
       <div className="my-1 flex items-center justify-between text-text-tertiary typo-callout">
         <span>Occurrences: {keyword.occurrences}</span>

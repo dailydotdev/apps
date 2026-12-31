@@ -1,10 +1,10 @@
 import type { ReactElement } from 'react';
 import React, { useEffect, useMemo } from 'react';
 import type { NextSeoProps } from 'next-seo/lib/types';
-import { NextSeo } from 'next-seo';
 import { useFeeds } from '@dailydotdev/shared/src/hooks';
 import { useRouter } from 'next/router';
 import { webappUrl } from '@dailydotdev/shared/src/lib/constants';
+import { Seo } from '../../../components/Seo';
 import { defaultOpenGraph, defaultSeo } from '../../../next-seo';
 import { getMainFeedLayout } from '../../../components/layouts/MainFeedPage';
 import { mainFeedLayoutProps } from '../../../components/layouts/FeedLayout';
@@ -42,7 +42,7 @@ const FeedPage = (): ReactElement => {
 
   return (
     <>
-      <NextSeo {...seo} />
+      <Seo {...seo} />
     </>
   );
 };

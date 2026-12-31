@@ -1,13 +1,13 @@
 import type { ReactElement } from 'react';
 import React, { useMemo } from 'react';
 import type { NextSeoProps } from 'next-seo/lib/types';
-import { NextSeo } from 'next-seo';
 import { useRouter } from 'next/router';
 
 import { MagicIcon } from '@dailydotdev/shared/src/components/icons';
 import { IconSize } from '@dailydotdev/shared/src/components/Icon';
 import classNames from 'classnames';
 import { useSettingsContext } from '@dailydotdev/shared/src/contexts/SettingsContext';
+import { Seo } from '../Seo';
 import { getMainFeedLayout } from '../layouts/MainFeedPage';
 import { mainFeedLayoutProps } from '../layouts/FeedLayout';
 import { defaultOpenGraph, defaultSeo, defaultSeoTitle } from '../../next-seo';
@@ -36,7 +36,7 @@ const Search = (): ReactElement => {
 
   return (
     <>
-      <NextSeo {...seo} {...baseSeo} />
+      <Seo {...seo} {...baseSeo} />
       {!searchQuery && (
         <div
           className={classNames(

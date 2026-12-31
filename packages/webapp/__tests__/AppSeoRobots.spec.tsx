@@ -2,15 +2,15 @@ import type { ReactElement } from 'react';
 import React from 'react';
 import { render } from '@testing-library/react';
 import type { NextSeoProps } from 'next-seo/lib/types';
-import { DefaultSeo, NextSeo } from 'next-seo';
 import { HeadManagerContext } from 'next/dist/shared/lib/head-manager-context.shared-runtime';
+import { Seo } from '../components/Seo';
 import { defaultSeo, defaultSeoTitle, robotsProps } from '../next-seo';
 
-// Mirrors the DefaultSeo + page-level NextSeo render order in `_app.tsx`. The
+// Mirrors the default + page-level Seo render order in `_app.tsx`. The
 // HeadManagerContext captures the deduped set of head elements that next/head
 // would flush, so we can assert exactly one robots tag survives and the
 // page-level noindex wins — the whole point of moving robots off
-// `additionalMetaTags` and onto next-seo's first-class robots handling.
+// `additionalMetaTags` and onto the first-class robots props.
 const getRobotsTags = (seo?: NextSeoProps): ReactElement[] => {
   let headState: ReactElement[] = [];
   const headManager = {
@@ -22,12 +22,8 @@ const getRobotsTags = (seo?: NextSeoProps): ReactElement[] => {
 
   render(
     <HeadManagerContext.Provider value={headManager}>
-      <DefaultSeo
-        {...defaultSeo}
-        title={defaultSeoTitle}
-        robotsProps={robotsProps}
-      />
-      {!!seo && <NextSeo robotsProps={robotsProps} {...seo} />}
+      <Seo {...defaultSeo} title={defaultSeoTitle} robotsProps={robotsProps} />
+      {!!seo && <Seo robotsProps={robotsProps} {...seo} />}
     </HeadManagerContext.Provider>,
   );
 

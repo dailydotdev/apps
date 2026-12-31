@@ -17,10 +17,10 @@ import {
   plusDetailsUrl,
   webappUrl,
 } from '@dailydotdev/shared/src/lib/constants';
-import { NextSeo } from 'next-seo';
 import { useBoot } from '@dailydotdev/shared/src/hooks';
 import { MarketingCtaVariant } from '@dailydotdev/shared/src/components/marketing/cta/common';
 import { anchorDefaultRel } from '@dailydotdev/shared/src/lib/strings';
+import { Seo } from '../../components/Seo';
 import { getPlusLayout } from '../../components/layouts/PlusLayout/PlusLayout';
 
 const PlusSuccessPage = (): ReactElement => {
@@ -45,7 +45,7 @@ const PlusSuccessPage = (): ReactElement => {
 
   return (
     <>
-      <NextSeo nofollow noindex />
+      <Seo nofollow noindex />
       <div className="flex flex-1 items-center justify-center gap-20">
         <div className="flex max-w-[28.5rem] flex-col items-center">
           <ChecklistAIcon

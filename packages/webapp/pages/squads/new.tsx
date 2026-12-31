@@ -1,7 +1,6 @@
 import type { ReactElement } from 'react';
 import React, { useEffect, useState } from 'react';
 import type { NextSeoProps } from 'next-seo/lib/types';
-import { NextSeo } from 'next-seo';
 import router, { useRouter } from 'next/router';
 import { useAuthContext } from '@dailydotdev/shared/src/contexts/AuthContext';
 import Unauthorized from '@dailydotdev/shared/src/components/errors/Unauthorized';
@@ -29,6 +28,7 @@ import Toast from '@dailydotdev/shared/src/components/notifications/Toast';
 import { CompanyPageFromWebsite } from '@dailydotdev/shared/src/features/squads/components/companyPage/CompanyPageFromWebsite';
 import { saveCheckoutAttribution } from '@dailydotdev/shared/src/features/squads/lib/checkoutAttribution';
 import type { MainLayoutProps } from '@dailydotdev/shared/src/components/MainLayout';
+import { Seo } from '../../components/Seo';
 import MainLayout from '../../components/layouts/MainLayout';
 import { defaultOpenGraph, defaultSeo } from '../../next-seo';
 import { StartupsHotjar } from '../../components/Pixels';
@@ -100,7 +100,7 @@ const NewSquad = (): ReactElement | null => {
   if (query.company) {
     return (
       <>
-        <NextSeo
+        <Seo
           {...seo}
           title={companySeoTitles.title}
           openGraph={{ ...seo.openGraph, ...companySeoTitles.openGraph }}

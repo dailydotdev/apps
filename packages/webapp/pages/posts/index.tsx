@@ -1,7 +1,7 @@
 import type { ReactElement } from 'react';
 import React from 'react';
 import type { NextSeoProps } from 'next-seo/lib/types';
-import { NextSeo } from 'next-seo';
+import { Seo } from '../../components/Seo';
 import { getMainFeedLayout } from '../../components/layouts/MainFeedPage';
 import { mainFeedLayoutProps } from '../../components/layouts/FeedLayout';
 import { defaultOpenGraph } from '../../next-seo';
@@ -16,7 +16,7 @@ const seo: NextSeoProps = {
 };
 
 const Posts = (): ReactElement => {
-  return <NextSeo {...seo} />;
+  return <Seo {...seo} />;
 };
 
 Posts.getLayout = getMainFeedLayout;

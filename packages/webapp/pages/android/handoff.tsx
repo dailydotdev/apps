@@ -1,7 +1,6 @@
 import type { ReactElement } from 'react';
 import React, { useEffect, useRef, useState } from 'react';
 import type { NextSeoProps } from 'next-seo';
-import { NextSeo } from 'next-seo';
 import { Button } from '@dailydotdev/shared/src/components/buttons/Button';
 import { ButtonVariant } from '@dailydotdev/shared/src/components/buttons/common';
 import type { AppHandoff } from '@dailydotdev/shared/src/lib/betterAuth';
@@ -11,6 +10,7 @@ import {
 } from '@dailydotdev/shared/src/lib/betterAuth';
 import { getUserDefaultTimezone } from '@dailydotdev/shared/src/lib/timezones';
 import { moveWebPushToApp } from '@dailydotdev/shared/src/lib/webPush';
+import { Seo } from '../../components/Seo';
 import { AndroidPassage } from '../../components/AndroidPassage';
 import {
   getAndroidReturnIntent,
@@ -106,7 +106,7 @@ function AndroidHandoffPage(): ReactElement {
 
   return (
     <>
-      <NextSeo {...seo} />
+      <Seo {...seo} />
       <AndroidPassage message="Taking you to the daily.dev app">
         {returnIntent && (
           <Button tag="a" href={returnIntent} variant={ButtonVariant.Primary}>
