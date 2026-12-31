@@ -411,6 +411,7 @@ const HIGHLIGHTS_FILM_QUERY = gql`
       focusY
       hasBand
       isLight
+      image
       figure
       act
     }
