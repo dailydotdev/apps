@@ -44,7 +44,6 @@ import { useScrollRestoration } from '@dailydotdev/shared/src/hooks/useScrollRes
 import { useShellRouteStack } from '@dailydotdev/shared/src/components/shell/shellNav';
 import { useScrollbarWidth } from '@dailydotdev/shared/src/hooks/useScrollbarWidth';
 import { PushNotificationContextProvider } from '@dailydotdev/shared/src/contexts/PushNotificationContext';
-import { SerwistProvider } from '@serwist/turbopack/react';
 import { useThemedAsset } from '@dailydotdev/shared/src/hooks/utils';
 import { useIsLightTheme } from '@dailydotdev/shared/src/hooks/utils/useThemedAsset';
 import { useIsStandaloneApp } from '@dailydotdev/shared/src/hooks/utils/useIsStandaloneApp';
@@ -421,39 +420,32 @@ function InternalApp({ Component, pageProps, router }: AppProps): ReactElement {
   const canonical = canonicalFromRouter(router);
 
   return (
-    <SerwistProvider
-      swUrl="/serwist/sw.js"
-      disable={!user}
-      register={!!user}
-      reloadOnOnline={false}
-    >
-      <>
-        <FeedAlgorithmPreload />
-        <LazyModalElement />
-        {slackReturnSearch && <SlackShareReturn search={slackReturnSearch} />}
-        <DndContextProvider>
-          <PageLayout
-            Component={Component}
-            pageProps={pageProps}
-            canonical={canonical}
-            isLightTheme={isLightTheme}
-            isStandaloneApp={isStandaloneApp}
-            themeColor={themeColor}
-            unreadText={unreadCount ? unreadText : undefined}
-          />
-        </DndContextProvider>
-        {shouldShowLogin && (
-          <AuthModal
-            isOpen={shouldShowLogin}
-            onRequestClose={closeLogin}
-            contentLabel="Login Modal"
-            trigger={loginState?.trigger}
-          />
-        )}
-        {!isImageGenerator && <Iubenda />}
-        <div className="award-easter-egg-container" />
-      </>
-    </SerwistProvider>
+    <>
+      <FeedAlgorithmPreload />
+      <LazyModalElement />
+      {slackReturnSearch && <SlackShareReturn search={slackReturnSearch} />}
+      <DndContextProvider>
+        <PageLayout
+          Component={Component}
+          pageProps={pageProps}
+          canonical={canonical}
+          isLightTheme={isLightTheme}
+          isStandaloneApp={isStandaloneApp}
+          themeColor={themeColor}
+          unreadText={unreadCount ? unreadText : undefined}
+        />
+      </DndContextProvider>
+      {shouldShowLogin && (
+        <AuthModal
+          isOpen={shouldShowLogin}
+          onRequestClose={closeLogin}
+          contentLabel="Login Modal"
+          trigger={loginState?.trigger}
+        />
+      )}
+      {!isImageGenerator && <Iubenda />}
+      <div className="award-easter-egg-container" />
+    </>
   );
 }
 
