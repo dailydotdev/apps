@@ -1,3 +1,4 @@
+/* eslint-disable max-classes-per-file -- the client and the error it throws */
 type Headers = Record<string, string>;
 
 interface GraphQLResponse<T> {

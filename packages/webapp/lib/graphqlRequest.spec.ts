@@ -1,3 +1,4 @@
+// eslint-disable-next-line no-restricted-imports -- compared against ours
 import { GraphQLClient as LibraryClient } from 'graphql-request';
 import { GraphQLClient } from './graphqlRequest';
 

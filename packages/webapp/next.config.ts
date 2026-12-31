@@ -266,7 +266,7 @@ const nextConfig: NextConfig = {
         // Chunk names and hashes are listed in the runtime and the build
         // manifest, which every page loads.
         // eslint-disable-next-line no-param-reassign
-        config.output.hashDigestLength = 8;
+        config.output.hashDigestLength = 6;
         // eslint-disable-next-line no-param-reassign
         config.output.chunkFilename = 'static/chunks/[id].[contenthash].js';
       }
