@@ -94,7 +94,8 @@ export const getSubject = (post: Post): Post =>
   post.type === PostType.Share && post.sharedPost ? post.sharedPost : post;
 
 export const getStoryPicture = ({ post }: FilmStory): Picture => {
-  const { film, image } = getSubject(post);
+  const { film, image: ownImage } = getSubject(post);
+  const image = film?.image || ownImage;
 
   // Until the film of a new post is made, its image is the best guess.
   if (image && (!film || film.picture === 'photo')) {

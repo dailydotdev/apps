@@ -271,6 +271,8 @@ export interface PostFilm {
   focusY: number;
   hasBand: boolean;
   isLight: boolean;
+  /** Shown instead of the post's own image. */
+  image?: string | null;
   /** At most nine characters that say it all. */
   figure?: string | null;
   act: 'breaks' | 'copied' | 'gone' | 'grows' | 'shrinks' | 'holds';
