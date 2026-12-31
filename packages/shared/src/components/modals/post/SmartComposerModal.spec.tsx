@@ -224,6 +224,36 @@ describe('SmartComposerModal', () => {
     ).toBeInTheDocument();
   });
 
+  it('logs why a submit failed, without the draft', async () => {
+    const error = Object.assign(new Error('variables: my secret draft'), {
+      response: { errors: [{ extensions: { code: 'RATE_LIMITED' } }] },
+    });
+    handleSubmit.mockImplementation((event: React.FormEvent) => {
+      event.preventDefault();
+      return Promise.reject(error);
+    });
+    renderWithClient(
+      <SmartComposerModal
+        isOpen
+        initialUrl="https://daily.dev"
+        onRequestClose={onRequestClose}
+      />,
+    );
+
+    fireEvent.click(screen.getByRole('button', { name: /^Post$/ }));
+
+    await waitFor(() =>
+      expect(logEvent).toHaveBeenCalledWith({
+        event_name: LogEvent.SubmitSmartComposerError,
+        extra: JSON.stringify({
+          kind: 'link',
+          audiences: 1,
+          error: 'RATE_LIMITED',
+        }),
+      }),
+    );
+  });
+
   it('runs notification submit handling before closing after a successful post', async () => {
     renderWithClient(
       <SmartComposerModal

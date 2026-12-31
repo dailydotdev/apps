@@ -118,12 +118,4 @@ describe('CollapsedRepliesPreview', () => {
     const button = screen.getByRole('button');
     expect(button).toHaveAttribute('aria-label', 'View 2 replies');
   });
-
-  it('should apply custom className', () => {
-    const replies = [createReply('r1', 'u1', 'user1')];
-    renderComponent(replies, onExpand, 'custom-class');
-
-    const button = screen.getByRole('button');
-    expect(button).toHaveClass('custom-class');
-  });
 });

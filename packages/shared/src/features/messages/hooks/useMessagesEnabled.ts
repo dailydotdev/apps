@@ -1,5 +1,6 @@
 import { useEffect } from 'react';
 import { useAuthContext } from '../../../contexts/AuthContext';
+import { clearSavedScreen } from '../savedScreen';
 import { closeDmTransports, isDmAvailable } from '../transport';
 
 type UseMessagesEnabled = {
@@ -10,20 +11,22 @@ type UseMessagesEnabled = {
 };
 
 export const useMessagesEnabled = (): UseMessagesEnabled => {
-  const { user, isAuthReady } = useAuthContext();
-  const isLoggedIn = isAuthReady && !!user;
-  const isEnabled = isLoggedIn && isDmAvailable;
+  const { user, isAuthReady, isAuthReadyOrCached } = useAuthContext();
+  // A session still valid from the last visit is enough to open messages, so
+  // the saved inbox doesn't wait for boot.
+  const isEnabled = isAuthReadyOrCached && !!user && isDmAvailable;
 
   // Every surface that can open a chat session renders this hook, so logging
   // out here ends the session instead of leaving the socket up.
   useEffect(() => {
     if (isAuthReady && !user) {
       closeDmTransports();
+      clearSavedScreen();
     }
   }, [isAuthReady, user]);
 
   return {
     isEnabled,
-    isGatedOut: isLoggedIn && !isDmAvailable,
+    isGatedOut: isAuthReady && !!user && !isDmAvailable,
   };
 };

@@ -16,6 +16,7 @@ import { AlertContextProvider } from '../../src/contexts/AlertContext';
 import { FeaturesReadyContext } from '../../src/components/GrowthBookProvider';
 import { LazyModalElement } from '../../src/components/modals/LazyModalElement';
 import type { LogContextData } from '../../src/hooks/log/useLogContextData';
+import { ActionsProvider } from '../../src/contexts/ActionsContext';
 import { PaymentContextProvider } from '../../src/contexts/payment';
 import { getLogContextStatic } from '../../src/contexts/LogContext';
 import type { Feature } from '../../src/lib/featureManagement';
@@ -31,6 +32,8 @@ interface TestBootProviderProps {
   notification?: Partial<NotificationsContextProviderProps>;
   log?: Partial<LogContextData>;
   gb?: GrowthBook;
+  // Off for trees that mount their own ActionsProvider, like ShellStateProvider.
+  withActions?: boolean;
 }
 
 export const settingsContext: SettingsContextData = {
@@ -106,7 +109,15 @@ export const TestBootProvider = ({
   notification = {},
   log = {},
   gb = new GrowthBook(),
+  withActions = true,
 }: TestBootProviderProps): ReactElement => {
+  const content = (
+    <PaymentContextProvider>
+      {children}
+      <LazyModalElement />
+    </PaymentContextProvider>
+  );
+
   return (
     <QueryClientProvider client={client}>
       <AlertContextProvider loadedAlerts {...alerts}>
@@ -147,10 +158,11 @@ export const TestBootProvider = ({
                   value={{ ...defaultLogContextData, ...log }}
                 >
                   <NotificationsContextProvider {...notification}>
-                    <PaymentContextProvider>
-                      {children}
-                      <LazyModalElement />
-                    </PaymentContextProvider>
+                    {withActions ? (
+                      <ActionsProvider>{content}</ActionsProvider>
+                    ) : (
+                      content
+                    )}
                   </NotificationsContextProvider>
                 </LogContext.Provider>
               </SettingsContext.Provider>

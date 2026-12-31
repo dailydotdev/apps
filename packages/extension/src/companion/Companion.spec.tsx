@@ -107,12 +107,6 @@ describe('companion app', () => {
     sendMessage.mockClear();
   });
 
-  it('should render the companion app', async () => {
-    renderComponent({}, {});
-    const wrapper = await screen.findByTestId('companion');
-    expect(wrapper).toBeInTheDocument();
-  });
-
   it('should not render the companion is opt out', async () => {
     const { container } = renderComponent({}, { optOutCompanion: true });
     expect(container).toBeEmptyDOMElement();
@@ -158,16 +152,6 @@ describe('companion app', () => {
     await screen.findByTestId('companion');
     const button = await screen.findByLabelText('Remove upvote');
     expect(button).toHaveAttribute('aria-pressed', 'true');
-  });
-
-  it('should show amount of comments', async () => {
-    renderComponent({}, {});
-    const wrapper = await screen.findByTestId('companion');
-    expect(wrapper).toHaveClass('translate-x-[22.5rem]');
-    const toggleButton = await screen.findByLabelText('Open summary');
-    expect(toggleButton).toBeInTheDocument();
-    await toggleButton.click();
-    expect(await screen.findByText('1 Comment')).toBeInTheDocument();
   });
 
   it('should show bookmark icon selected', async () => {

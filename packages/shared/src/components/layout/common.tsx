@@ -226,7 +226,7 @@ export const SearchControlHeader = ({
     }
     return (
       <div className="flex w-full items-center gap-2">
-        <div className="flex min-w-0 items-center gap-1">{actions}</div>
+        <div className="flex min-w-0 shrink items-center gap-1">{actions}</div>
         {trailingActions.length > 0 && (
           <div className="ml-auto flex items-center gap-1">
             {trailingActions}
@@ -245,7 +245,7 @@ export const SearchControlHeader = ({
       </div>
 
       {isStreaksEnabled && streak && (
-        <div className="flex-0">
+        <div>
           <ReadingStreakButton streak={streak} isLoading={isLoading} />
         </div>
       )}

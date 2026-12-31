@@ -263,6 +263,7 @@ function UnifiedMobileFeedNav({
                 <Link key={item.id} href={item.href}>
                   <a
                     href={item.href}
+                    aria-label={item.isIconOnly ? 'New custom feed' : undefined}
                     onClick={() => {
                       if (!item.tag) {
                         return;

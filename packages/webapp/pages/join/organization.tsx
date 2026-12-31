@@ -183,7 +183,7 @@ const Page = ({
                 size={IconSize.XSmall}
                 className="relative top-[1px] !fill-status-help text-status-help"
               />
-              <Typography type={TypographyType.Callout}>
+              <Typography className="shrink" type={TypographyType.Callout}>
                 No seats left. Ask your admin to add more seats to the
                 organization.
               </Typography>

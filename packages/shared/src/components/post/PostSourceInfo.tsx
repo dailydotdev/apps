@@ -24,6 +24,8 @@ import { ButtonSize, ButtonVariant } from '../buttons/common';
 import type { Post } from '../../graphql/posts';
 import { PostHeaderActions } from './PostHeaderActions';
 import useShowFollowAction from '../../hooks/useShowFollowAction';
+import { DateFormat } from '../utilities';
+import { TimeFormatType } from '../../lib/dateFormat';
 
 interface SourceInfoProps {
   post: Post;
@@ -77,16 +79,24 @@ function PostSourceInfo({
       )}
     >
       {!isUnknown && (
-        <div className="flex flex-row items-center">
+        <div className="flex min-w-0 shrink flex-row items-center">
           {!isUserSource && (
             <Link href={sourcePermalink}>
-              <a className="text-text-secondary typo-callout">
+              <a className="-my-1 shrink truncate py-1 text-text-secondary typo-callout">
                 {sourceName || sourceHandle}
               </a>
             </Link>
           )}
           {showsVerifiedBadge(source) && (
             <VerifiedSquadBadge className="ml-1 size-4" />
+          )}
+          {/* On mobile the author row has no room for the date, so it sits next
+              to the squad name instead. */}
+          {!!date && (
+            <div className="contents mobileXL:hidden">
+              {!isUserSource && <Separator />}
+              <DateFormat date={date} type={TimeFormatType.Post} />
+            </div>
           )}
           {showActionBtn && (
             <>
@@ -144,12 +154,6 @@ function PostSourceInfo({
           contextMenuId="post-widgets-context"
           buttonSize={ButtonSize.Small}
         />
-      )}
-      {!!date && (
-        <>
-          {!isUnknown && <Separator />}
-          <time dateTime={date}>{date}</time>
-        </>
       )}
     </span>
   );

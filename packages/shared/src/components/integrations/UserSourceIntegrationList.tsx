@@ -59,7 +59,11 @@ export const UserSourceIntegrationList = ({
               variant={ButtonVariant.Tertiary}
               iconPosition={ButtonIconPosition.Right}
               icon={
-                <button type="button" onClick={onClick}>
+                <button
+                  type="button"
+                  aria-label={`Disconnect ${sourceIntegration.source.name}`}
+                  onClick={onClick}
+                >
                   <MiniCloseIcon />
                 </button>
               }

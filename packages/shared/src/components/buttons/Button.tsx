@@ -173,7 +173,9 @@ function ButtonComponent<TagName extends AllowedTags>(
       {...props}
       {...(isAnchor ? anchorClickProps : { onClick })}
       aria-busy={loading}
-      aria-pressed={pressed}
+      {...(isAnchor
+        ? { 'data-pressed': pressed }
+        : { 'aria-pressed': pressed })}
       aria-disabled={ariaDisabled}
       disabled={disabled}
       ref={ref}

@@ -45,7 +45,7 @@ export const MarketplacePlusCard = (): ReactElement | null => {
       <DevPlusIcon
         aria-hidden
         secondary
-        className="opacity-80 absolute -bottom-10 -right-6 -z-1 !size-40 rotate-12"
+        className="absolute -bottom-10 -right-6 -z-1 !size-40 rotate-12"
         style={{ color: plusSaleMarkColor }}
       />
       <div

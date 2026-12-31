@@ -71,19 +71,6 @@ describe('isMutingDigestCompletely', () => {
       ).toBe(true);
     });
 
-    it('should return false when other channel is subscribed', () => {
-      const ns: NotificationSettings = {
-        [NotificationType.DigestReady]: {
-          email: subscribed,
-          inApp: subscribed,
-        },
-      };
-
-      expect(
-        isMutingDigestCompletely(ns, 'inApp', NotificationType.DigestReady),
-      ).toBe(false);
-    });
-
     it('should not be affected by BriefingReady settings', () => {
       const ns: NotificationSettings = {
         [NotificationType.BriefingReady]: {

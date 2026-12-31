@@ -14,6 +14,7 @@ import { LogEvent } from '../lib/log';
 import {
   checkIsExtension,
   disabledRefetch,
+  isAndroidNative,
   isIOSNative,
   promisifyEventListener,
 } from '../lib/func';
@@ -21,7 +22,9 @@ import { useAuthContext } from './AuthContext';
 import { generateQueryKey, RequestKey } from '../lib/query';
 import { isTesting } from '../lib/constants';
 import { useLogContext } from './LogContext';
-import { postWebKitMessage, WebKitMessageHandlers } from '../lib/ios';
+import { WebKitMessageHandlers } from '../lib/ios';
+import { initOneSignal, webPushSyncStorageKey } from '../lib/webPush';
+import { hasNativeHandler, postNativeMessage } from '../lib/nativeBridge';
 import { syncWebPushSubscription } from '../graphql/notifications';
 import { storageWrapper } from '../lib/storageWrapper';
 import { ApiError, getApiError } from '../graphql/common';
@@ -65,7 +68,6 @@ type WebPushSubscriptionState = {
   optedIn?: boolean;
 };
 
-const webPushSyncStorageKey = 'web-push-subscription-synced';
 // Mirrors the API's `z.uuid()` check (RFC 4122 version and variant nibbles).
 const uuidPattern =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
@@ -127,25 +129,13 @@ function OneSignalSubProvider({
         throw new Error('Cannot initialize OneSignal push without user');
       }
 
-      const appId = process.env.NEXT_PUBLIC_ONESIGNAL_APP_ID;
-      if (!appId) {
-        throw new Error('NEXT_PUBLIC_ONESIGNAL_APP_ID is required');
-      }
-
       const osr = client.getQueryData<typeof OneSignal>(key);
 
       if (osr) {
         return osr;
       }
 
-      const OneSignalImport = (await import('react-onesignal')).default;
-
-      await OneSignalImport.init({
-        appId,
-        serviceWorkerParam: { scope: '/push/onesignal/' },
-        serviceWorkerPath: '/push/onesignal/OneSignalSDKWorker.js',
-      });
-
+      const OneSignalImport = await initOneSignal();
       await OneSignalImport.login(user.id);
 
       return OneSignalImport;
@@ -359,7 +349,7 @@ function OneSignalSubProvider({
   );
 }
 
-function NativeAppleSubProvider({
+function NativePushSubProvider({
   children,
 }: PushNotificationContextProviderProps): ReactElement {
   const client = useQueryClient();
@@ -397,8 +387,10 @@ function NativeAppleSubProvider({
         );
 
         try {
-          postWebKitMessage(WebKitMessageHandlers.PushState, null);
-          postWebKitMessage(WebKitMessageHandlers.PushUserId, user.id);
+          if (!postNativeMessage(WebKitMessageHandlers.PushState, null)) {
+            finish(false);
+          }
+          postNativeMessage(WebKitMessageHandlers.PushUserId, user.id);
         } catch {
           finish(false);
         }
@@ -408,8 +400,27 @@ function NativeAppleSubProvider({
     ...disabledRefetch,
   });
 
+  // The app forgets a member who signs out. Without this, signing in again
+  // would find their answer in the cache and never tell the app who it is.
+  const userId = user?.id;
+  const lastUserId = useRef(userId);
+  useEffect(() => {
+    if (lastUserId.current && lastUserId.current !== userId) {
+      client.removeQueries({
+        queryKey: generateQueryKey(RequestKey.ApplePush, {
+          id: lastUserId.current,
+        }),
+      });
+    }
+    lastUserId.current = userId;
+  }, [client, userId]);
+
   const subscribe = useCallback(
     async (source: NotificationPromptSource) => {
+      if (!hasNativeHandler(WebKitMessageHandlers.PushSubscribe)) {
+        return false;
+      }
+
       const promise = promisifyEventListener('push-subscribe', (event) => {
         const subscribed = !!event?.detail;
         client.setQueryData(key, subscribed);
@@ -418,21 +429,21 @@ function NativeAppleSubProvider({
             event_name: LogEvent.ClickEnableNotification,
             extra: JSON.stringify({
               origin: source,
-              provider: 'apple',
+              provider: isAndroidNative() ? 'android' : 'apple',
               permission: 'granted',
             }),
           });
         }
         return subscribed;
       });
-      postWebKitMessage(WebKitMessageHandlers.PushSubscribe, null);
+      postNativeMessage(WebKitMessageHandlers.PushSubscribe, null);
       return promise;
     },
     [client, key, logEvent],
   );
 
   const unsubscribe = useCallback(async () => {
-    postWebKitMessage(WebKitMessageHandlers.PushUnsubscribe, null);
+    postNativeMessage(WebKitMessageHandlers.PushUnsubscribe, null);
     client.setQueryData(key, false);
   }, [client, key]);
 
@@ -467,8 +478,8 @@ export function PushNotificationContextProvider({
     );
   }
 
-  if (isIOSNative()) {
-    return <NativeAppleSubProvider>{children}</NativeAppleSubProvider>;
+  if (isIOSNative() || isAndroidNative()) {
+    return <NativePushSubProvider>{children}</NativePushSubProvider>;
   }
 
   return <OneSignalSubProvider>{children}</OneSignalSubProvider>;

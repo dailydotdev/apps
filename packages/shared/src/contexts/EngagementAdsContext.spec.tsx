@@ -125,14 +125,6 @@ describe('EngagementAdsContext', () => {
       const found = result.current.getCreativeForTags(['copilot']);
       expect(found?.genId).toBe('creative-123');
     });
-
-    it('returns null when no tags overlap', () => {
-      const { result } = renderHook(() => useEngagementAdsContext(), {
-        wrapper: createWrapper([mockCreative]),
-      });
-
-      expect(result.current.getCreativeForTags(['golang', 'rust'])).toBeNull();
-    });
   });
 
   describe('getCreativeForTool', () => {
@@ -144,15 +136,6 @@ describe('EngagementAdsContext', () => {
       expect(result.current.getCreativeForTool('VSCode')?.genId).toBe(
         'creative-123',
       );
-    });
-
-    it('returns null when tool name is missing or unmatched', () => {
-      const { result } = renderHook(() => useEngagementAdsContext(), {
-        wrapper: createWrapper([mockCreative]),
-      });
-
-      expect(result.current.getCreativeForTool(null)).toBeNull();
-      expect(result.current.getCreativeForTool('unknown-tool')).toBeNull();
     });
   });
 

@@ -17,9 +17,12 @@ const COMPANY_TAGS = new Set([
 
 // Wins over a backend-set keyword title on purpose: "Tech News" is the highest
 // impressions tag page and the default template would stutter into
-// "Tech News News & Updates".
+// "Tech News News & Updates". Python and Flutter are searched together with
+// their releases ("python release news").
 const HAND_SET_TITLES: Record<string, string> = {
   'tech-news': 'Tech News: Latest Technology Updates',
+  python: 'Python News: Latest Releases & Updates',
+  flutter: 'Flutter News: Latest Releases & Updates',
 };
 
 // Variant rules match the slug rather than the display title, since the display

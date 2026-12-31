@@ -1,162 +1,30 @@
-import { useCallback, useEffect, useMemo, useRef } from 'react';
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { useAuthContext } from '../contexts/AuthContext';
-import type { Action, ActionType } from '../graphql/actions';
-import { completeUserAction, getUserActions } from '../graphql/actions';
-import { generateQueryKey, RequestKey } from '../lib/query';
-import { disabledRefetch } from '../lib/func';
-import { useShellState } from '../contexts/ShellStateContext';
+import { useContext } from 'react';
+import { ActionsContext } from '../contexts/ActionsContext';
+import type { UseActions } from '../contexts/ActionsContext';
 
-interface CompleteActionOptions {
-  /**
-   * Send the mutation even when the action is already completed. For actions
-   * the backend reacts to on every send, not only the first one.
-   */
-  force?: boolean;
-}
+export type { UseActions } from '../contexts/ActionsContext';
 
-interface UseActions {
-  actions: Action[];
-  checkHasCompleted: (type: ActionType) => boolean;
-  completeAction: (
-    type: ActionType,
-    options?: CompleteActionOptions,
-  ) => Promise<void>;
-  isActionsFetched: boolean;
-  isActionsError: boolean;
-  refetchActions: () => Promise<unknown>;
-}
+const outsideProvider: UseActions = {
+  actions: [],
+  checkHasCompleted: () => false,
+  completeAction: async () => undefined,
+  isActionsFetched: false,
+  isActionsError: false,
+  refetchActions: async () => undefined,
+};
 
-interface ActionQueryData {
-  actions: Action[];
-  serverLoaded: boolean;
-}
-
+// Every card asks for the actions several times, so the state lives once in
+// `ActionsProvider` instead of a query and a mutation per caller.
 export const useActions = (): UseActions => {
-  const client = useQueryClient();
-  const { user } = useAuthContext();
-  const { isSettled } = useShellState();
-  const actionsKey = generateQueryKey(RequestKey.Actions, user);
+  const actions = useContext(ActionsContext);
+  if (actions) {
+    return actions;
+  }
 
-  const { data, isPending, isError, refetch } = useQuery({
-    queryKey: actionsKey,
-    queryFn: async () => {
-      const serverData = await getUserActions();
-      const current = client.getQueryData<ActionQueryData>(actionsKey);
+  if (process.env.NODE_ENV === 'development') {
+    // eslint-disable-next-line no-console
+    console.error('useActions is used outside ActionsProvider');
+  }
 
-      if (!current || !Array.isArray(current)) {
-        return { actions: serverData, serverLoaded: true };
-      }
-
-      const filtered = serverData.filter(({ type }) =>
-        current.every((action) => action.type !== type),
-      );
-
-      return { actions: [...current, ...filtered], serverLoaded: true };
-    },
-    enabled: !!user && isSettled,
-    ...disabledRefetch,
-  });
-
-  const actions = useMemo(() => data?.actions ?? [], [data?.actions]);
-  const isActionsFetched = !isPending && !!data?.serverLoaded;
-  const queueRef = useRef<ActionType[]>([]);
-
-  const { mutateAsync: completeAction } = useMutation({
-    mutationFn: completeUserAction,
-    onMutate: (type) => {
-      if (!user?.id) {
-        queueRef.current = [...queueRef.current, type];
-        return () => undefined;
-      }
-
-      client.setQueryData<ActionQueryData>(actionsKey, (old) => {
-        const optimisticAction = {
-          userId: user.id,
-          type,
-          completedAt: new Date(),
-        };
-
-        if (!Array.isArray(old?.actions)) {
-          return { actions: [optimisticAction], serverLoaded: false };
-        }
-
-        // A forced resend runs on an action that is already in the cache.
-        if (old.actions.some((action) => action.type === type)) {
-          return old;
-        }
-
-        return {
-          actions: [...old?.actions, optimisticAction],
-          serverLoaded: !!old?.serverLoaded,
-        };
-      });
-
-      return () =>
-        client.setQueryData<ActionQueryData>(actionsKey, {
-          actions,
-          serverLoaded: !!data?.serverLoaded,
-        });
-    },
-    onError: (_, __, rollback: (() => void) | undefined) => {
-      if (rollback) {
-        rollback();
-      }
-    },
-  });
-
-  const checkHasCompleted = useCallback(
-    (type: ActionType) =>
-      actions?.some((action) => action.type === type && !!action.completedAt),
-    [actions],
-  );
-
-  const handleCompleteAction = useCallback(
-    async (type: ActionType): Promise<void> => {
-      if (checkHasCompleted(type)) {
-        return;
-      }
-
-      await completeAction(type);
-    },
-    [checkHasCompleted, completeAction],
-  );
-
-  useEffect(() => {
-    if (!user) {
-      return;
-    }
-
-    if (queueRef.current.length > 0) {
-      queueRef.current.forEach((type) => handleCompleteAction(type));
-      queueRef.current = [];
-    }
-  }, [handleCompleteAction, user]);
-
-  return useMemo<UseActions>(() => {
-    return {
-      actions,
-      completeAction: async (
-        type: ActionType,
-        { force }: CompleteActionOptions = {},
-      ): Promise<void> => {
-        if (!force && checkHasCompleted(type)) {
-          return;
-        }
-
-        await completeAction(type);
-      },
-      checkHasCompleted,
-      isActionsFetched,
-      isActionsError: isError,
-      refetchActions: refetch,
-    };
-  }, [
-    actions,
-    completeAction,
-    checkHasCompleted,
-    isActionsFetched,
-    isError,
-    refetch,
-  ]);
+  return outsideProvider;
 };

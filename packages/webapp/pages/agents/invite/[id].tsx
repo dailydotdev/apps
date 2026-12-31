@@ -1,0 +1,66 @@
+import type { GetServerSideProps } from 'next';
+import type { ReactElement } from 'react';
+import React from 'react';
+import type { NextSeoProps } from 'next-seo';
+import type { GraphQLError } from '@dailydotdev/shared/src/lib/errors';
+import { AgentstoreHead } from '@dailydotdev/shared/src/features/agentstore/components/AgentstoreHead';
+import { InvitePage } from '@dailydotdev/shared/src/features/agentstore/components/InvitePage';
+import { StartPage } from '@dailydotdev/shared/src/features/agentstore/components/StartPage';
+import type { AgentstoreInviteSender } from '@dailydotdev/shared/src/features/agentstore/graphql';
+import { getAgentstoreInviteSender } from '@dailydotdev/shared/src/features/agentstore/graphql';
+import { ApiError } from '@dailydotdev/shared/src/graphql/common';
+import { getAgentstoreLinkPreview } from '../../../components/agentstore/linkPreview';
+import { noindexSeoProps } from '../../../next-seo';
+
+interface InviteRouteProps {
+  id: string;
+  /** Nobody when the link has a code that doesn't exist. */
+  sender: AgentstoreInviteSender | null;
+}
+
+const InviteRoute = ({ id, sender }: InviteRouteProps): ReactElement => (
+  <>
+    <AgentstoreHead />
+    {sender ? (
+      <InvitePage id={id} sender={sender} />
+    ) : (
+      <StartPage title="This invite link doesn't work, but you can still start" />
+    )}
+  </>
+);
+
+InviteRoute.layoutProps = { hideAppBanner: true };
+
+export default InviteRoute;
+
+export const getServerSideProps: GetServerSideProps<
+  InviteRouteProps & { seo: NextSeoProps }
+> = async ({ params, res }) => {
+  const id = String(params?.id);
+
+  try {
+    const sender = await getAgentstoreInviteSender(id);
+    const [firstName] = sender.name.trim().split(/\s+/);
+
+    return {
+      props: {
+        id,
+        sender,
+        seo: getAgentstoreLinkPreview(`${firstName} invited you to Agentstore`),
+      },
+    };
+  } catch (err) {
+    const { response } = err as GraphQLError;
+    if (response?.errors?.[0]?.extensions?.code === ApiError.NotFound) {
+      res.statusCode = 404;
+      return {
+        props: {
+          id,
+          sender: null,
+          seo: { title: 'Agentstore', ...noindexSeoProps },
+        },
+      };
+    }
+    throw err;
+  }
+};

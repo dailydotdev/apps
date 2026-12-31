@@ -104,7 +104,7 @@ export function MarketingCtaVideo({
         className="pointer-events-none absolute inset-0 z-1 flex items-center justify-center"
         aria-hidden
       >
-        <span className="bg-black/60 flex size-24 items-center justify-center rounded-full text-white transition-transform group-hover:scale-110">
+        <span className="flex size-24 items-center justify-center rounded-full text-white transition-transform group-hover:scale-110">
           <PlayIcon secondary size={IconSize.XXLarge} />
         </span>
       </div>

@@ -55,11 +55,14 @@ const signInProof = (secret: string, email: string): string => {
 };
 
 export const login = async (page: Page): Promise<void> => {
-  // Actions the tests take can complete an achievement, and its modal covers
-  // whatever the test clicks next.
+  // The site opens modals by itself, such as a streak milestone or an unlocked
+  // achievement, and one covers whatever the test clicks next. No test opens a
+  // modal, so close any that shows up. Another can open as one closes, so check
+  // again on each retry rather than wait for none to be left.
   await page.addLocatorHandler(
-    page.getByRole('heading', { name: 'Achievement Unlocked!' }),
+    page.locator('.ReactModal__Content').last(),
     () => page.keyboard.press('Escape'),
+    { noWaitAfter: true },
   );
   // Logged-out visitors to / get the landing page, whose "Log in" is a link to
   // this page, so go straight to it. Signed-in visitors leave it for the feed.

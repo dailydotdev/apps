@@ -1,4 +1,9 @@
-import { BootApp, getBootData, getEarlyBootScript } from './boot';
+import {
+  BootApp,
+  getBootData,
+  getCachedSessionScript,
+  getEarlyBootScript,
+} from './boot';
 import { BOOT_LOCAL_KEY } from '../contexts/common';
 import { decrypt } from '../components/crypto';
 
@@ -182,5 +187,30 @@ describe('getEarlyBootScript', () => {
       second: true,
     });
     expect(fetchMock).toHaveBeenCalledTimes(2);
+  });
+});
+
+describe('getCachedSessionScript', () => {
+  const run = (cached?: string) => {
+    if (cached) {
+      localStorage.setItem(BOOT_LOCAL_KEY, cached);
+    }
+    // eslint-disable-next-line no-eval
+    (0, eval)(getCachedSessionScript());
+    return document.documentElement.classList.contains('cached-session');
+  };
+
+  afterEach(() => {
+    localStorage.clear();
+    document.documentElement.classList.remove('cached-session');
+  });
+
+  it('should mark the page for a cached signed-in user only', () => {
+    expect(run()).toBe(false);
+    expect(run('not json')).toBe(false);
+    expect(run(JSON.stringify({ user: { id: 'anonymous' } }))).toBe(false);
+    expect(
+      run(JSON.stringify({ user: { id: 'u1', providers: ['google'] } })),
+    ).toBe(true);
   });
 });

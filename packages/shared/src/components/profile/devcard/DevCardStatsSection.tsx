@@ -31,7 +31,7 @@ export function DevCardStatsSection({
           secondary
           className={classNames('shrink-0', iconClassName)}
         />
-        <span className="truncate">{label}</span>
+        <span className="shrink truncate">{label}</span>
       </span>
     </span>
   );

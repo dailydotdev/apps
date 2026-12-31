@@ -174,6 +174,7 @@ const Page = (): ReactElement => {
           )}
           <Button
             icon={<SettingsIcon className="text-text-secondary" />}
+            aria-label="Notification settings"
             onClick={() => {
               router?.push(`${settingsUrl}/notifications`);
             }}
@@ -222,6 +223,7 @@ const Page = (): ReactElement => {
                 <Button
                   tag="a"
                   icon={<ArrowIcon className="-rotate-90" />}
+                  aria-label="Go back"
                   size={ButtonSize.Small}
                   variant={ButtonVariant.Tertiary}
                 />
@@ -247,6 +249,7 @@ const Page = (): ReactElement => {
                 )}
                 <Button
                   icon={<SettingsIcon className="text-text-secondary" />}
+                  aria-label="Notification settings"
                   onClick={() => {
                     router?.push(`${settingsUrl}/notifications`);
                   }}

@@ -15,8 +15,6 @@ import {
   SET_BOOKMARK_READ_STATE,
 } from '@dailydotdev/shared/src/graphql/bookmarks';
 import nock from 'nock';
-import { del, set } from 'idb-keyval';
-import { PersistentContextKeys } from '@dailydotdev/shared/src/hooks/usePersistentContext';
 import React from 'react';
 import type { RenderResult } from '@testing-library/react';
 import {
@@ -37,10 +35,7 @@ import type { MockedGraphQLResponse } from '@dailydotdev/shared/__tests__/helper
 import { mockGraphQL } from '@dailydotdev/shared/__tests__/helpers/graphql';
 import { RequestKey, StaleTime } from '@dailydotdev/shared/src/lib/query';
 import { waitForNock } from '@dailydotdev/shared/__tests__/helpers/utilities';
-import {
-  createReadyGrowthBook,
-  TestBootProvider,
-} from '@dailydotdev/shared/__tests__/helpers/boot';
+import { TestBootProvider } from '@dailydotdev/shared/__tests__/helpers/boot';
 import * as viewSize from '@dailydotdev/shared/src/hooks/useViewSize';
 import type { ReactNode } from 'react';
 import BookmarksPage from '../pages/bookmarks';
@@ -183,7 +178,6 @@ function renderComponent(
   mocks: MockedGraphQLResponse[] = [createFeedMock()],
   user?: LoggedUser,
   seedCache?: (queryClient: QueryClient) => void,
-  gb?: ReturnType<typeof createReadyGrowthBook>,
 ): RenderResult {
   const resolvedUser = arguments.length < 2 ? defaultUser : user;
   client = new QueryClient();
@@ -192,7 +186,7 @@ function renderComponent(
   mocks.forEach(mockGraphQL);
 
   return render(
-    <TestBootProvider client={client} auth={{ user: resolvedUser }} gb={gb}>
+    <TestBootProvider client={client} auth={{ user: resolvedUser }}>
       {BookmarksPage.getLayout(
         <BookmarksPage />,
         {},
@@ -206,6 +200,14 @@ const useTablet = () => {
   jest.spyOn(viewSize, 'useViewSize').mockReturnValue(false);
   jest.spyOn(viewSize, 'useIsPhone').mockReturnValue(false);
 };
+
+// The page's menu, not a row's
+const getPageMenu = () =>
+  screen.getByRole('button', {
+    name: (name, element) =>
+      name === 'Options' &&
+      !element.getAttribute('data-testid')?.startsWith('bookmark-options-'),
+  });
 
 it('should request bookmarks feed', async () => {
   renderComponent();
@@ -262,9 +264,7 @@ it('should unbookmark every post in the view once confirmed', async () => {
     request: { query: BOOKMARKS_COUNT_QUERY, variables: countVariables },
     result: { data: { bookmarksCount: 0 } },
   });
-  fireEvent.keyDown(screen.getByRole('button', { name: 'Options' }), {
-    key: 'Enter',
-  });
+  fireEvent.keyDown(getPageMenu(), { key: 'Enter' });
   fireEvent.click(await screen.findByText('Unbookmark all'));
   expect(
     await screen.findByText('Unbookmark all 2 posts?'),
@@ -318,11 +318,7 @@ it('should count and unbookmark only the posts a tag filter keeps', async () => 
       return { data: { removeBookmarks: { _: true } } };
     },
   });
-  // The page's menu, not a row's
-  const [pageMenu] = screen
-    .getAllByRole('button', { name: 'Options' })
-    .filter((button) => !button.dataset.testid?.startsWith('bookmark-'));
-  fireEvent.keyDown(pageMenu, { key: 'Enter' });
+  fireEvent.keyDown(getPageMenu(), { key: 'Enter' });
   fireEvent.click(await screen.findByText('Unbookmark all'));
   expect(await screen.findByText('Unbookmark 1 post?')).toBeInTheDocument();
   fireEvent.click(screen.getByRole('button', { name: 'Unbookmark all' }));
@@ -331,119 +327,29 @@ it('should count and unbookmark only the posts a tag filter keeps', async () => 
 });
 
 describe('weekly picks entry point', () => {
-  const picksGrowthBook = (enabled: boolean) => {
-    const gb = createReadyGrowthBook();
-    gb.setFeatures({ weekly_picks_v2: { defaultValue: enabled } });
-    return gb;
+  const currentPicksMock: MockedGraphQLResponse = {
+    request: { query: MY_CURRENT_PICKS_QUERY },
+    result: {
+      data: {
+        myCurrentPicks: {
+          id: 'picks-1',
+          weekStart: '2026-11-02',
+          author: {
+            id: defaultUser.id,
+            name: defaultUser.name,
+            username: defaultUser.username,
+            image: defaultUser.image,
+            permalink: '',
+          },
+          items: [],
+        },
+      },
+    },
   };
 
-  // The home card enrolls readers; the flag is read here only after it has
-  beforeEach(async () => {
-    await set(PersistentContextKeys.WeeklyPicksEnrolled, [defaultUser.id]);
-  });
-
-  afterEach(async () => {
-    await del(PersistentContextKeys.WeeklyPicksEnrolled);
-  });
-
-  it('should link to the picks flow when the flag is on', async () => {
+  it('should offer the edit link to a user with picks this week', async () => {
     useTablet();
-    renderComponent(
-      [createFeedMock()],
-      defaultUser,
-      undefined,
-      picksGrowthBook(true),
-    );
-    await waitForNock();
-    const link = await screen.findByRole('link', { name: 'Make your picks' });
-    expect(link).toHaveAttribute(
-      'href',
-      expect.stringContaining('picks/new?origin=bookmarks'),
-    );
-  });
-
-  it('should render an icon-only button on phones', async () => {
-    jest.spyOn(viewSize, 'useViewSize').mockReturnValue(true);
-    jest.spyOn(viewSize, 'useIsPhone').mockReturnValue(true);
-    mockInlineShellActions = true;
-    renderComponent(
-      [createFeedMock()],
-      defaultUser,
-      undefined,
-      picksGrowthBook(true),
-    );
-    // The phone shell is the slowest first render in this file; on a loaded CI
-    // runner it can take longer than the 1s default to reach the actions.
-    const link = await screen.findByRole(
-      'link',
-      { name: 'Make your picks' },
-      { timeout: 3000 },
-    );
-    await waitForNock();
-    expect(link).toHaveAttribute(
-      'href',
-      expect.stringContaining('picks/new?origin=bookmarks'),
-    );
-    expect(link).not.toHaveTextContent('Make your picks');
-  });
-
-  it('should hide the button when the flag is off', async () => {
-    useTablet();
-    renderComponent(
-      [createFeedMock()],
-      defaultUser,
-      undefined,
-      picksGrowthBook(false),
-    );
-    await waitForNock();
-    await screen.findByTestId('searchField');
-    expect(screen.queryByText('Make your picks')).not.toBeInTheDocument();
-  });
-
-  it('should hide the button for a reader the home card has not enrolled', async () => {
-    // Another account's enrollment on this device does not count
-    await set(PersistentContextKeys.WeeklyPicksEnrolled, ['someone-else']);
-    useTablet();
-    renderComponent(
-      [createFeedMock()],
-      defaultUser,
-      undefined,
-      picksGrowthBook(true),
-    );
-    await waitForNock();
-    await screen.findByTestId('searchField');
-    expect(screen.queryByText('Make your picks')).not.toBeInTheDocument();
-  });
-
-  it('should offer the edit link when the flag is off but the user has picks this week', async () => {
-    useTablet();
-    renderComponent(
-      [
-        createFeedMock(),
-        {
-          request: { query: MY_CURRENT_PICKS_QUERY },
-          result: {
-            data: {
-              myCurrentPicks: {
-                id: 'picks-1',
-                weekStart: '2026-11-02',
-                author: {
-                  id: defaultUser.id,
-                  name: defaultUser.name,
-                  username: defaultUser.username,
-                  image: defaultUser.image,
-                  permalink: '',
-                },
-                items: [],
-              },
-            },
-          },
-        },
-      ],
-      defaultUser,
-      undefined,
-      picksGrowthBook(false),
-    );
+    renderComponent([createFeedMock(), currentPicksMock]);
     await waitForNock();
     const link = await screen.findByRole('link', {
       name: "Edit this week's picks",
@@ -454,11 +360,34 @@ describe('weekly picks entry point', () => {
     );
   });
 
-  it('should hide the button when logged out', async () => {
+  it('should render an icon-only button on phones', async () => {
+    jest.spyOn(viewSize, 'useViewSize').mockReturnValue(true);
+    jest.spyOn(viewSize, 'useIsPhone').mockReturnValue(true);
+    mockInlineShellActions = true;
+    renderComponent([createFeedMock(), currentPicksMock]);
+    // The phone shell is the slowest first render in this file; on a loaded CI
+    // runner it can take longer than the 1s default to reach the actions.
+    const link = await screen.findByRole(
+      'link',
+      { name: "Edit this week's picks" },
+      { timeout: 3000 },
+    );
+    await waitForNock();
+    expect(link).toHaveAttribute(
+      'href',
+      expect.stringContaining('picks/new?origin=bookmarks'),
+    );
+    expect(link).not.toHaveTextContent("Edit this week's picks");
+  });
+
+  it('should hide the button for a user without picks this week', async () => {
     useTablet();
-    renderComponent([], undefined, undefined, picksGrowthBook(true));
-    await waitFor(() => expect(routerReplace).toBeCalledWith('/'));
-    expect(screen.queryByText('Make your picks')).not.toBeInTheDocument();
+    renderComponent();
+    await waitForNock();
+    await screen.findByTestId('searchField');
+    expect(
+      screen.queryByText("Edit this week's picks"),
+    ).not.toBeInTheDocument();
   });
 });
 

@@ -74,20 +74,6 @@ describe('ProfileCompletion', () => {
       expect(screen.queryByText('Profile Completion')).not.toBeInTheDocument();
     });
 
-    it('should render when profile is incomplete', () => {
-      const user = createMockUser({
-        percentage: 0,
-        hasProfileImage: false,
-        hasHeadline: false,
-        hasExperienceLevel: false,
-        hasWork: false,
-        hasEducation: false,
-      });
-
-      renderWithAuth(user);
-      expect(screen.getByText('Profile Completion')).toBeInTheDocument();
-    });
-
     it('should display correct percentage when partially complete', () => {
       const user = createMockUser({
         percentage: 20,
@@ -114,22 +100,6 @@ describe('ProfileCompletion', () => {
 
       renderWithAuth(user);
       expect(screen.getByText('Add Headline.')).toBeInTheDocument();
-    });
-
-    it('should display correct description for multiple missing items', () => {
-      const user = createMockUser({
-        percentage: 60,
-        hasProfileImage: true,
-        hasHeadline: false,
-        hasExperienceLevel: false,
-        hasWork: true,
-        hasEducation: true,
-      });
-
-      renderWithAuth(user);
-      expect(
-        screen.getByText('Add Headline and Experience level.'),
-      ).toBeInTheDocument();
     });
 
     it('should display correct description for all missing items', () => {

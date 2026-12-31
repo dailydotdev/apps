@@ -12,8 +12,8 @@ interface SquadNavbarItemProps {
   path?: string;
   onClick?: ButtonProps<'a'>['onClick'];
   elementProps?: Omit<ComponentProps<'li'>, 'onClick'>;
-  // Override the default "…'s directory page" label when this row is reused
-  // outside the Squads directory (e.g. the explore / notifications headers).
+  // Says more than the visible label. Start it with that label, so speaking
+  // what is on screen still finds the tab.
   ariaLabel?: string;
   // Pass false when the target page's data is heavy, so Next.js does not
   // fetch it for every link in view (it still prefetches on hover).
@@ -33,7 +33,7 @@ export function SquadDirectoryNavbarItem({
   const button = (
     <Button
       aria-current={isActive ? 'page' : undefined}
-      aria-label={ariaLabel ?? `Navigate to ${label}'s directory page`}
+      aria-label={ariaLabel}
       className="capitalize"
       href={path}
       onClick={onClick}

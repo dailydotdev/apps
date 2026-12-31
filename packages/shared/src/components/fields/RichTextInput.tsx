@@ -350,7 +350,7 @@ function RichTextInput(
         orderedList: allowBlockFormatting ? undefined : false,
         listItem: allowBlockFormatting ? undefined : false,
         codeBlock: allowBlockFormatting ? undefined : false,
-        blockquote: false,
+        blockquote: allowBlockFormatting ? undefined : false,
         horizontalRule: false,
         link: false,
       }),
@@ -393,6 +393,7 @@ function RichTextInput(
         ...(inputId ? { id: inputId } : {}),
         role: 'textbox',
         'aria-multiline': 'true',
+        'aria-label': textareaProps.placeholder || 'Share your thoughts',
       },
       handlePaste: (_view, event) => {
         const hasFiles = (event.clipboardData?.files?.length ?? 0) > 0;

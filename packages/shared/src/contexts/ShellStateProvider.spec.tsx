@@ -52,7 +52,11 @@ beforeEach(() => {
 });
 
 const Wrapper = ({ children }: { children: ReactNode }) => (
-  <TestBootProvider client={queryClient} auth={{ user: loggedUser }}>
+  <TestBootProvider
+    client={queryClient}
+    auth={{ user: loggedUser }}
+    withActions={false}
+  >
     <ShellStateProvider>{children}</ShellStateProvider>
   </TestBootProvider>
 );

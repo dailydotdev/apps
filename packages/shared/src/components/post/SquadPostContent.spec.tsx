@@ -1,7 +1,9 @@
 import React from 'react';
 import { QueryClient } from '@tanstack/react-query';
+import { renderToString } from 'react-dom/server';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { TestBootProvider } from '../../../__tests__/helpers/boot';
+import { mockDesktop, mockMatchMedia } from '../../../__tests__/helpers/media';
 import loggedUser from '../../../__tests__/fixture/loggedUser';
 import {
   postWithCommunitySentiment,
@@ -17,6 +19,7 @@ import { generateQueryKey, getPostByIdKey, RequestKey } from '../../lib/query';
 import { LazyModal } from '../modals/common/types';
 import * as lazyModal from '../../hooks/useLazyModal';
 import { SquadPostContentRaw } from './SquadPostContent';
+import { PollPostContent } from './poll/PollPostContent';
 
 jest.mock('./SquadPostWidgets', () => ({
   SquadPostWidgets: () => <aside />,
@@ -213,4 +216,37 @@ describe('SquadPostContent new post boost strip', () => {
       props: { post: ownPost, origin: Origin.PostBoostButton },
     });
   });
+});
+
+describe('squad post hydration', () => {
+  afterEach(() => mockMatchMedia());
+
+  it.each([
+    { type: PostType.Freeform, Content: SquadPostContentRaw },
+    { type: PostType.Poll, Content: PollPostContent },
+  ])(
+    'matches the server markup of a $type post on desktop',
+    ({ type, Content }) => {
+      const page = (
+        <TestBootProvider client={new QueryClient()}>
+          <Content
+            post={{ ...freeformPost, type }}
+            origin={Origin.ArticlePage}
+            isPostPage
+          />
+        </TestBootProvider>
+      );
+      const onRecoverableError = jest.fn();
+      const container = document.createElement('div');
+      document.body.appendChild(container);
+
+      // The server cannot measure the viewport, so it answers as a phone.
+      mockMatchMedia();
+      container.innerHTML = renderToString(page);
+      mockDesktop();
+      render(page, { container, hydrate: true, onRecoverableError });
+
+      expect(onRecoverableError).not.toHaveBeenCalled();
+    },
+  );
 });

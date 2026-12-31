@@ -204,6 +204,7 @@ export function UserExperienceItem({
                 onClick={() =>
                   openModal({
                     type: LazyModal.VerifyExperience,
+                    props: { experience },
                   })
                 }
               >

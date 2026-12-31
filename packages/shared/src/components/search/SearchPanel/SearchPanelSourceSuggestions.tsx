@@ -67,7 +67,7 @@ const PanelItem = ({ suggestion, showFollow, ...rest }: PanelItemProps) => {
           </span>
           {suggestion.verified && <VerifiedSquadBadge />}
         </span>
-        <span className="text-text-quarternary typo-footnote">
+        <span className="text-text-quaternary typo-footnote">
           @{suggestion.subtitle}
         </span>
       </div>

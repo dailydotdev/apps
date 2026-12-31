@@ -321,7 +321,7 @@ export function YouPage(): ReactElement | null {
               />
               <span className="flex min-w-0 flex-1 flex-col">
                 <span className="flex min-w-0 items-center gap-1">
-                  <span className="truncate font-bold typo-title3">
+                  <span className="shrink truncate font-bold typo-title3">
                     {user.name}
                   </span>
                   {isPlus && <PlusUser withText={false} />}

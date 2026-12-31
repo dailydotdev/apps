@@ -42,7 +42,7 @@ const FilterPill = ({
     )}
   >
     {leading}
-    <span className="truncate font-medium">{label}</span>
+    <span className="shrink truncate font-medium">{label}</span>
   </button>
 );
 

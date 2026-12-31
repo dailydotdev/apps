@@ -36,7 +36,7 @@ function ClickableTextComponent<Tag extends AvailableTags>(
   return (
     <Tag
       {...props}
-      aria-pressed={pressed}
+      aria-pressed={isLink ? undefined : pressed}
       ref={ref}
       className={classNames(
         'flex cursor-pointer flex-row items-center text-text-tertiary hover:underline focus:underline',

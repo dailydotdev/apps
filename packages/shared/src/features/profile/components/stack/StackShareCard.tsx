@@ -48,7 +48,7 @@ const StackTool = ({
   const tile = FALLBACK_TILE_STYLES[index % FALLBACK_TILE_STYLES.length];
 
   return (
-    <div className="border-white/10 bg-white/5 flex items-center gap-3.5 rounded-20 border px-4 py-3">
+    <div className="flex items-center gap-3.5 rounded-20 border px-4 py-3">
       <ToolLogo
         title={title}
         faviconUrl={iconUrl}
@@ -139,7 +139,7 @@ export const StackShareCard = ({
       >
         {visibleSections.map((section) => (
           <div key={section} className="min-w-0">
-            <h5 className="border-white/10 mb-4 border-b pb-2.5 text-lg font-bold uppercase tracking-widest text-raw-salt-90/64">
+            <h5 className="mb-4 border-b pb-2.5 text-lg font-bold uppercase tracking-widest text-raw-salt-90/64">
               {section}
             </h5>
             <div className="flex flex-col gap-3">
@@ -158,7 +158,7 @@ export const StackShareCard = ({
           app.daily.dev/
           <b className="font-semibold text-[#D9A6F2]">{user.username}</b>
         </span>
-        <span className="text-[19px] text-raw-salt-90/64">
+        <span className="shrink text-[19px] text-raw-salt-90/64">
           Where developers grow together
         </span>
       </div>

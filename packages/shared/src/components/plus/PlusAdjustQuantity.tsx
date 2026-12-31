@@ -94,6 +94,7 @@ export const PlusAdjustQuantity = ({
           size={ButtonSize.Large}
           variant={ButtonVariant.Secondary}
           icon={<MinusIcon />}
+          aria-label="Decrease quantity"
           disabled={itemQuantity <= minQuantity} // Use minQuantity here
           loading={checkoutItemsLoading}
           onClick={() => onQuantityChange(itemQuantity - 1)}
@@ -102,6 +103,7 @@ export const PlusAdjustQuantity = ({
           size={ButtonSize.Large}
           variant={ButtonVariant.Secondary}
           icon={<PlusIcon />}
+          aria-label="Increase quantity"
           loading={checkoutItemsLoading}
           onClick={() => onQuantityChange(itemQuantity + 1)}
         />

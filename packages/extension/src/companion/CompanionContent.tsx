@@ -65,7 +65,11 @@ export default function CompanionContent({
       className="relative flex h-auto w-[22.5rem] flex-col rounded-tl-16 border border-r-0 border-border-subtlest-quaternary bg-background-default p-6"
     >
       <div className="flex flex-row items-center gap-3">
-        <a href={process.env.NEXT_PUBLIC_WEBAPP_URL} target="_parent">
+        <a
+          href={process.env.NEXT_PUBLIC_WEBAPP_URL}
+          target="_parent"
+          aria-label="daily.dev"
+        >
           <LogoIcon className={{ container: 'w-8 rounded-8' }} />
         </a>
         {post?.trending && <HotLabel />}

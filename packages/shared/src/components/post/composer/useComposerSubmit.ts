@@ -123,7 +123,7 @@ export const useComposerSubmit = ({
         if (isEveryItemPending || !user?.username) {
           return;
         }
-        goTo(`${webappUrl}${user.username}/posts/`);
+        goTo(`${webappUrl}${user.username || user.id}/posts/`);
       },
       onError: (error) =>
         displayToast(

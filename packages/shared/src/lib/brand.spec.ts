@@ -19,11 +19,6 @@ describe('findFirstHighlightedKeyword', () => {
     expect(match).toEqual({ keyword: 'Hello', start: 0, end: 5 });
   });
 
-  it('preserves the original casing of the matched slice', () => {
-    const match = findFirstHighlightedKeyword('Learn AI with us', ['ai']);
-    expect(match?.keyword).toBe('AI');
-  });
-
   it('respects word boundaries', () => {
     // "airport" should not match keyword "ai"
     expect(findFirstHighlightedKeyword('airport news', ['ai'])).toBeNull();

@@ -5,6 +5,8 @@ import { QueryClient } from '@tanstack/react-query';
 import type { NextRouter } from 'next/router';
 import { useRouter } from 'next/router';
 import { TestBootProvider } from '@dailydotdev/shared/__tests__/helpers/boot';
+import loggedUser from '@dailydotdev/shared/__tests__/fixture/loggedUser';
+import type { AuthContextData } from '@dailydotdev/shared/src/contexts/AuthContext';
 import type { LayoutVariant } from '@dailydotdev/shared/src/lib/layoutVariant';
 import { LAYOUT_FRAME_CLASS } from '@dailydotdev/shared/src/lib/layoutVariant';
 import * as hooks from '@dailydotdev/shared/src/hooks/useViewSize';
@@ -47,11 +49,19 @@ describe('MainLayout with a server-resolved shell', () => {
     );
   });
 
-  const renderLayout = (layoutVariant?: LayoutVariant): RenderResult =>
+  const renderLayout = (
+    layoutVariant?: LayoutVariant,
+    auth: Partial<AuthContextData> = {},
+  ): RenderResult =>
     render(
       <TestBootProvider
         client={new QueryClient()}
-        auth={{ isAuthReady: false, isLoggedIn: false, user: undefined }}
+        auth={{
+          isAuthReady: false,
+          isLoggedIn: false,
+          user: undefined,
+          ...auth,
+        }}
       >
         <MainLayout layoutVariant={layoutVariant}>
           <p>prerendered page content</p>
@@ -68,6 +78,23 @@ describe('MainLayout with a server-resolved shell', () => {
       container.querySelector(`.${LAYOUT_FRAME_CLASS}`),
     ).toBeInTheDocument();
     expect(screen.getByText('prerendered page content')).toBeInTheDocument();
+  });
+
+  it('holds the space of the sign-in strip until boot', () => {
+    renderLayout('v2');
+
+    expect(screen.getByTestId('sign-in-strip-placeholder')).toBeInTheDocument();
+    expect(
+      screen.queryByRole('region', { name: 'Sign in to daily.dev' }),
+    ).not.toBeInTheDocument();
+  });
+
+  it('holds no space for the sign-in strip with a cached user', () => {
+    renderLayout('v2', { user: loggedUser, isLoggedIn: true });
+
+    expect(
+      screen.queryByTestId('sign-in-strip-placeholder'),
+    ).not.toBeInTheDocument();
   });
 
   it('keeps rendering the header without a resolved shell until hydration', () => {

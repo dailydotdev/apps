@@ -148,7 +148,7 @@ export const SourceNameWithSeal = ({
       className,
     )}
   >
-    <span className="truncate">{source.name}</span>
+    <span className="shrink truncate">{source.name}</span>
     {showsVerifiedBadge(source) && <VerifiedSquadBadge />}
   </span>
 );

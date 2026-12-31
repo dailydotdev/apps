@@ -24,7 +24,7 @@ function OrDivider({
       className={classNames(
         'flex items-center justify-center typo-callout',
         className?.container,
-        className?.text || 'text-text-quarternary',
+        className?.text || 'text-text-quaternary',
       )}
       role="separator"
     >

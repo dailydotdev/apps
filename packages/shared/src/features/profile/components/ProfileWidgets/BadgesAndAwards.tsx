@@ -132,7 +132,7 @@ export const BadgesAndAwards = ({
       {topReaders && topReaders.length > 0 && (
         <div
           className="flex flex-col gap-2"
-          role="list"
+          role="group"
           aria-label="User badges"
         >
           {topReaders.map((badge) => (
@@ -144,7 +144,7 @@ export const BadgesAndAwards = ({
       {hasCoresAccess && awards && awards.length > 0 && (
         <div
           className="mt-4 grid grid-cols-5 gap-4 laptop:grid-cols-6"
-          role="list"
+          role="group"
           aria-label="User awards"
         >
           {awards.map((award) => (

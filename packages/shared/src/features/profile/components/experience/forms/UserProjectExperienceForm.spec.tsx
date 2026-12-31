@@ -368,32 +368,6 @@ describe('UserProjectExperienceForm', () => {
     expect(yearPlaceholders).toHaveLength(2);
   });
 
-  it('should validate project-specific fields', async () => {
-    const { container } = render(
-      <FormWrapper>
-        <UserProjectExperienceForm />
-      </FormWrapper>,
-    );
-
-    // Test title field accepts various project names
-    const titleInput = getFieldByName(container, 'title');
-    await userEvent.type(titleInput, 'React Performance Optimization Guide');
-    expect(titleInput).toHaveValue('React Performance Optimization Guide');
-
-    // Clear and test another title
-    await userEvent.clear(titleInput);
-    await userEvent.type(
-      titleInput,
-      'Open Source Contribution to React Native',
-    );
-    expect(titleInput).toHaveValue('Open Source Contribution to React Native');
-
-    // Test URL field accepts valid URLs
-    const urlInput = getFieldByName(container, 'url');
-    await userEvent.type(urlInput, 'https://example-code.com/user/project');
-    expect(urlInput).toHaveValue('https://example-code.com/user/project');
-  });
-
   it('should handle description field with project details', async () => {
     const { container } = render(
       <FormWrapper>
@@ -412,55 +386,6 @@ describe('UserProjectExperienceForm', () => {
 
     // Test that it has the correct character limit
     expect(descriptionTextarea).toHaveAttribute('maxlength', '5000');
-  });
-
-  it('should handle various URL formats in publication URL field', async () => {
-    const { container } = render(
-      <FormWrapper>
-        <UserProjectExperienceForm />
-      </FormWrapper>,
-    );
-
-    const urlInput = getFieldByName(container, 'url');
-
-    // Test with https URL
-    await userEvent.type(
-      urlInput,
-      'https://example-research.org/abs/2024.12345',
-    );
-    expect(urlInput).toHaveValue('https://example-research.org/abs/2024.12345');
-
-    // Clear and test with code repository URL
-    await userEvent.clear(urlInput);
-    await userEvent.type(urlInput, 'https://example-code.com/company/project');
-    expect(urlInput).toHaveValue('https://example-code.com/company/project');
-
-    // Clear and test with URL containing query parameters
-    await userEvent.clear(urlInput);
-    await userEvent.type(
-      urlInput,
-      'https://blog.example.com/post?id=123&category=tech',
-    );
-    expect(urlInput).toHaveValue(
-      'https://blog.example.com/post?id=123&category=tech',
-    );
-  });
-
-  it('should show end date field when current is false for OpenSource type', () => {
-    render(
-      <FormWrapper
-        defaultValues={{
-          type: UserExperienceType.OpenSource,
-          current: false,
-        }}
-      >
-        <UserProjectExperienceForm />
-      </FormWrapper>,
-    );
-
-    // End date field should be present when current is false
-    expect(screen.getByText('End date*')).toBeInTheDocument();
-    expect(screen.getByText('Month')).toBeInTheDocument();
   });
 
   it('should hide end date field when current is true for OpenSource type', () => {

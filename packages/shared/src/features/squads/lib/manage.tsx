@@ -21,6 +21,7 @@ import {
   TrashIcon,
   UserIcon,
 } from '../../../components/icons';
+import { isCompanyPage } from './companyPage';
 import {
   canSetSquadButton,
   canSetSquadWebsite,
@@ -105,10 +106,6 @@ const planGates: Partial<Record<SquadManageSection, SquadManagePlanGate>> = {
     plan: SquadManageLockedPlan.Startups,
     isIncluded: isCompanySquad,
   },
-  [SquadManageSection.Agent]: {
-    plan: SquadManageLockedPlan.Startups,
-    isIncluded: isCompanySquad,
-  },
 };
 
 // Whether the viewer's role opens the section, whatever the squad's plan
@@ -142,13 +139,14 @@ const canSeeSection = (squad: Squad, section: SquadManageSection): boolean => {
     case SquadManageSection.Integrations:
       return verifyPermission(squad, SourcePermissions.ConnectSlack);
     case SquadManageSection.Agent: {
-      // Every plan includes the MCP server and API: admins, and moderators
-      // holding a paid seat
+      // Every company page has the MCP server and API, free included: admins,
+      // and moderators holding a paid seat
       const role = squad.currentMember?.role;
 
       return (
-        role === SourceMemberRole.Admin ||
-        (role === SourceMemberRole.Moderator && !!squad.currentMember?.seat)
+        isCompanyPage(squad) &&
+        (role === SourceMemberRole.Admin ||
+          (role === SourceMemberRole.Moderator && !!squad.currentMember?.seat))
       );
     }
     case SquadManageSection.DangerZone:

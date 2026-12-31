@@ -352,7 +352,7 @@ function DetailCard({
               className={classNames(
                 'h-1 flex-1 rounded-16 transition-colors duration-300',
                 index === activeIndex ? 'bg-text-link' : 'bg-surface-hover',
-                'hover:opacity-80 cursor-pointer',
+                'cursor-pointer',
               )}
               onClick={() => onGoToIndex(index)}
               aria-label={`Go to tip ${index + 1}`}

@@ -480,6 +480,7 @@ const PostAnalyticsPage = ({
             variant={ButtonVariant.Tertiary}
             size={ButtonSize.Medium}
             icon={<ArrowIcon className="-rotate-90" />}
+            aria-label="Go back"
             onClick={() => {
               router.back();
             }}

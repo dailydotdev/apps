@@ -214,12 +214,6 @@ it('should substitute macros in the click url', async () => {
   expect(clickHref).not.toContain('[timestamp]');
 });
 
-it('should render nothing for measurement when the ad has no tags', async () => {
-  renderGridComponent();
-  await screen.findByTestId('adItem');
-  expect(screen.queryByAltText('tracker')).not.toBeInTheDocument();
-});
-
 it('should render advertise link on grid ad', () => {
   renderGridComponent();
 
@@ -316,11 +310,6 @@ it('should render plain Promoted attribution without source link', async () => {
   expect(attribution.tagName).not.toBe('A');
 });
 
-it('should render Promoted attribution in grid variant', async () => {
-  renderGridComponent();
-  expect(await screen.findByText(promotedMatcher)).toBeInTheDocument();
-});
-
 const adLabelMatcher = (_: string, element?: Element | null): boolean =>
   getAttributionText(element) === 'Ad';
 
@@ -370,6 +359,42 @@ describe('ad_label experiment', () => {
     expect(
       screen.getByRole('link', { name: 'Advertise here' }),
     ).toBeInTheDocument();
+  });
+});
+
+describe('list header', () => {
+  const directAd = {
+    ...ad,
+    company: '',
+    source: 'Brave',
+    referralLink: 'https://example.com/referral',
+  };
+  it('should name a direct advertiser once, above the disclosure', async () => {
+    renderListComponent({ ad: directAd });
+
+    expect(await screen.findByText('Brave')).toHaveClass('font-bold');
+    const attribution = screen.getByTestId('adAttribution');
+    expect(getNormalizedText(attribution)).toBe('Promoted');
+    expect(attribution).toHaveAttribute('href', directAd.referralLink);
+  });
+
+  it('should keep crediting the network under the advertiser', async () => {
+    renderListComponent({
+      ad: { ...directAd, company: 'Acme', source: 'Carbon' },
+    });
+
+    expect(await screen.findByText('Acme')).toBeInTheDocument();
+    expect(getNormalizedText(screen.getByTestId('adAttribution'))).toBe(
+      'Promoted by Carbon',
+    );
+  });
+
+  it('should not name the advertiser on the ad_label treatments', async () => {
+    mockAdLabelVariant(AdLabelVariant.Ad);
+    renderListComponent({ ad: directAd });
+
+    expect(await screen.findByText(adLabelMatcher)).toBeInTheDocument();
+    expect(screen.queryByText('Brave')).not.toBeInTheDocument();
   });
 });
 

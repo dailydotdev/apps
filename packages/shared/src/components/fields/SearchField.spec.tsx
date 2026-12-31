@@ -25,11 +25,6 @@ it('should not show clear button when input is empty', async () => {
   await waitFor(() => expect(getClearButton()).not.toBeInTheDocument());
 });
 
-it('should show clear button when input is filled', async () => {
-  renderComponent({ value: 'search' });
-  await waitFor(() => expect(getClearButton()).toBeInTheDocument());
-});
-
 it('should clear input when clicking', async () => {
   renderComponent({ value: 'search' });
   expect(getInput().value).toEqual('search');

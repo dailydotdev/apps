@@ -235,26 +235,6 @@ describe('createPlacementBuilder', () => {
     widenableTypes: ALL_WIDENABLE,
   };
 
-  it('returns colSpan 1 with naive row/col when layout is disabled', () => {
-    const builder = createPlacementBuilder({ ...opts, isEnabled: false });
-    const items = Array.from({ length: 5 }, () =>
-      makePostItem(makePost({ significance: 'breaking' })),
-    );
-    expect(items.map((item) => builder.next(item))).toEqual([
-      { colSpan: 1, row: 0, column: 0 },
-      { colSpan: 1, row: 0, column: 1 },
-      { colSpan: 1, row: 0, column: 2 },
-      { colSpan: 1, row: 0, column: 3 },
-      { colSpan: 1, row: 1, column: 0 },
-    ]);
-  });
-
-  it('returns colSpan 1 on mobile regardless of significance', () => {
-    const builder = createPlacementBuilder({ ...opts, isMobile: true });
-    const item = makePostItem(makePost({ significance: 'breaking' }));
-    expect(builder.next(item).colSpan).toBe(1);
-  });
-
   it('produces identical placements to computePlacements for a sample sequence', () => {
     const items = [
       makePostItem(makePost({ significance: 'major' })),

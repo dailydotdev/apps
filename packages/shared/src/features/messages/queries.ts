@@ -9,7 +9,6 @@ import {
   getCompanySupportChat,
   getDirectMessageAccess,
   getDirectMessageConversation,
-  getDirectMessageConversations,
   getDirectMessageRequestCount,
   getDirectMessageRequests,
   getDirectMessageUnreadCount,
@@ -23,6 +22,8 @@ import type {
   DmPeer,
   DmPostPreview,
 } from './types';
+import { keepKnownMessages } from './conversations';
+import { getSavedScreen } from './savedScreen';
 import { applyEdit } from './stanzas';
 import {
   getSupportChatId,
@@ -113,22 +114,20 @@ export const dmThreadQueryKey = (user: QueryUser, peerId: string) =>
 export const dmConversationsQueryOptions = (user: QueryUser) =>
   queryOptions<DmConversation[]>({
     queryKey: dmConversationsQueryKey(user),
-    queryFn: () => getDmTransport(user!.id).listConversations(),
+    queryFn: async ({ client, queryKey }) =>
+      keepKnownMessages(
+        await getDmTransport(user!.id).listConversations(),
+        client.getQueryData<DmConversation[]>(queryKey),
+      ),
+    // The full inbox waits for the chat connection and one archive lookup per
+    // conversation, so the last visit's rows show in the meantime.
+    initialData: () => {
+      const { inbox } = getSavedScreen(user?.id);
+
+      return inbox?.length ? inbox : undefined;
+    },
+    initialDataUpdatedAt: 0,
     enabled: !!user?.id,
-  });
-
-// The inbox rows as the API knows them: who, and how many unread, but no last
-// message. They come back in one request, while the full inbox waits for the
-// chat connection and one archive lookup per conversation, so the list can
-// show these in the meantime. The mock's conversations aren't in the API.
-export const dmConversationPeersQueryKey = (user: QueryUser) =>
-  generateQueryKey(RequestKey.DirectMessages, user, 'peers');
-
-export const dmConversationPeersQueryOptions = (user: QueryUser) =>
-  queryOptions({
-    queryKey: dmConversationPeersQueryKey(user),
-    queryFn: getDirectMessageConversations,
-    enabled: !!user?.id && !isDmMockMode,
   });
 
 // Server copies win, but messages that never reached the server only exist
@@ -280,6 +279,7 @@ export const upsertConversationMessage = (
     {
       ...existing,
       lastMessage: message,
+      isPreviewLoading: false,
       unreadCount: existing.unreadCount + (isIncoming ? 1 : 0),
     },
     ...conversations.filter((conversation) => conversation !== existing),
@@ -458,7 +458,15 @@ export const dmRequestCountQueryKey = (user: QueryUser) =>
 export const dmRequestsQueryOptions = (user: QueryUser) =>
   queryOptions<DirectMessageConversation[]>({
     queryKey: dmRequestsQueryKey(user),
-    queryFn: getDirectMessageRequests,
+    // The API reads from a replica, which can still list a request the viewer
+    // just answered. An answered one never waits again.
+    queryFn: async ({ client }) =>
+      (await getDirectMessageRequests()).filter(
+        ({ peer }) =>
+          client.getQueryData<DirectMessageConversation | null>(
+            dmConversationQueryKey(user, peer.id),
+          )?.isRequest !== false,
+      ),
     staleTime: StaleTime.Default,
     enabled: !!user?.id,
   });
@@ -482,20 +490,33 @@ export const dmRequestCountQueryOptions = (user: QueryUser) =>
     enabled: !!user?.id,
   });
 
-// After a request is sent, accepted or declined. Only accepting adds to the
-// inbox, which costs an archive query per conversation to reload.
-export const invalidateDmRequestQueries = (
+// After a request is accepted or declined. Adjusted locally like the unread
+// count: a refetch right away can bring the request back. Only accepting adds
+// to the inbox, which costs an archive query per conversation to reload.
+export const resolveDmRequest = (
   client: QueryClient,
   user: QueryUser,
   peerId: string,
   { isAccepted = false }: { isAccepted?: boolean } = {},
 ): void => {
-  client.invalidateQueries({
-    queryKey: generateQueryKey(RequestKey.DirectMessagePeer, user, peerId),
-  });
-  client.invalidateQueries({ queryKey: dmConversationQueryKey(user, peerId) });
-  client.invalidateQueries({ queryKey: dmRequestsQueryKey(user) });
-  client.invalidateQueries({ queryKey: dmRequestCountQueryKey(user) });
+  const rowKey = dmConversationQueryKey(user, peerId);
+  const row = client.getQueryData<DirectMessageConversation | null>(rowKey);
+
+  if (row?.isRequest) {
+    client.setQueryData<DirectMessageConversation>(rowKey, {
+      ...row,
+      isRequest: false,
+    });
+    client.setQueryData<number>(dmRequestCountQueryKey(user), (count) =>
+      count === undefined ? count : Math.max(0, count - 1),
+    );
+  }
+
+  client.setQueryData<DirectMessageConversation[]>(
+    dmRequestsQueryKey(user),
+    (requests) => requests?.filter(({ peer }) => peer.id !== peerId),
+  );
+  client.invalidateQueries({ queryKey: dmPeerQueryKey(user, peerId) });
 
   if (isAccepted) {
     client.invalidateQueries({ queryKey: dmConversationsQueryKey(user) });
@@ -542,15 +563,6 @@ export const markDmConversationRead = async (
   client.setQueryData<DirectMessageConversation | null>(
     rowKey,
     (conversation) => conversation && { ...conversation, unreadCount: 0 },
-  );
-  client.setQueryData<DirectMessageConversation[]>(
-    dmConversationPeersQueryKey(user),
-    (conversations) =>
-      conversations?.map((conversation) =>
-        conversation.peer.id === peerId
-          ? { ...conversation, unreadCount: 0 }
-          : conversation,
-      ),
   );
 
   await getDmTransport(user!.id).markRead(peerId);

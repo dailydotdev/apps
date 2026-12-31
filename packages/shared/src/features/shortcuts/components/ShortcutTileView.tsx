@@ -320,7 +320,7 @@ export function ShortcutTileView({
     appearanceContainerClass,
     draggable && 'cursor-grab active:cursor-grabbing',
     isDragging &&
-      'z-10 rotate-[-2deg] bg-surface-float shadow-2 motion-reduce:rotate-0',
+      'rotate-[-2deg] bg-surface-float shadow-2 motion-reduce:rotate-0',
     className,
   );
 

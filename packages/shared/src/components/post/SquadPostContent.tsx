@@ -1,4 +1,4 @@
-import type { ComponentType, ReactElement } from 'react';
+import type { ComponentType, ReactElement, RefObject } from 'react';
 import React, { useRef } from 'react';
 import classNames from 'classnames';
 import PostContentContainer from './PostContentContainer';
@@ -167,7 +167,10 @@ export function SquadPostContentRaw({
       >
         {/* Scoped to the post column, so a quote can only come from the post
             itself and not from the comments or the rail beside it. */}
-        <SelectionSnapshotBar containerRef={contentRef} post={underlyingPost} />
+        <SelectionSnapshotBar
+          containerRef={contentRef as RefObject<HTMLElement>}
+          post={underlyingPost}
+        />
         <BasePostContent
           className={{
             ...className,
@@ -204,6 +207,7 @@ export function SquadPostContentRaw({
               onReadArticle={onReadArticle}
               hideSubscribeAction={hideSubscribeAction}
               className={sourceInfoClassName}
+              date={isUserSource ? undefined : post.createdAt}
             />
             {shouldShowBanner && !isUserSource && isLaptop && (
               <BoostNewPostStrip post={post} />

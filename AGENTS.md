@@ -9,9 +9,9 @@ pnpm monorepo for the daily.dev app suite:
 - `packages/webapp`: Next.js Pages Router, not App Router (`app/` exists only for the service worker and the not-found page), deployed on Vercel.
 - `packages/extension`: Chrome/Edge/Opera extension.
 - `packages/shared`: components, hooks, GraphQL, design system. Code used by both surfaces lives here.
-- `packages/storybook`, `packages/playwright`, `packages/eslint-rules`.
 - Lint and format with oxlint and oxfmt, configured once at the root (`.oxlintrc.json`, `.oxfmtrc.json`). Plugins oxlint lacks natively (testing-library, jest-dom, tailwindcss, sort-exports) load as `jsPlugins`; `import/order` loads as `import-js/order`, and `naming-convention` and `consistent-return` come from `oxlint-plugins/eslint-compat.mjs`, so their directives use the `eslint-compat/` prefix. Suppress with `eslint-disable-next-line` directives, never `oxlint-disable`.
 - Storybook is designer territory: Vercel deploys it from `main` when `packages/storybook` or `packages/shared` changes, and as a PR preview only when the branch touches `packages/storybook` (`scripts/vercel-ignore-build.sh`, which also skips webapp builds for changes the webapp never reads), and it has no CI job, no strict typecheck, and `.gitattributes` collapses its diffs on GitHub. Don't add checks for it.
+- Storybook's GrowthBook mock renders every unpinned flag as on. Pin the real values with `FeatureOverrides` (`packages/storybook/mock/GrowthBookProvider.tsx`) before a story claims to show production.
 
 ## Verification
 
@@ -27,9 +27,11 @@ pnpm monorepo for the daily.dev app suite:
 
 - Write code that reads like the surrounding code: match its comment density, naming, and idioms. The reasoning behind a fix goes in the commit message, not a comment above the code.
 - Tests exist to catch real regressions, not to raise coverage. Skip tests that duplicate an existing one or assert implementation details that break on harmless refactors.
+- This repo is public: keep internal metrics (user counts, distributions, percentiles), individual users' stats and staffing matters out of code, comments, commits and PR descriptions.
 - Import from source files, never through barrel `index.ts` files, and don't add new barrels.
 - Queries are options-creator functions spread into `useQuery` (see `packages/shared/src/hooks/AGENTS.md`). Page or feature scoped state uses `createContextProvider` from `lib/createContextProvider.tsx` (see `contexts/ActivePostContext.tsx`).
 - GraphQL has no codegen. Types in `packages/shared/src/graphql/types.ts` and the domain files are hand-written; update them with the query you edit.
+- Every `application/ld+json` block goes through `toJsonLd` (`packages/webapp/lib/seo.ts`), never `JSON.stringify`: user text containing `</script>` would break out of the tag.
 - Production builds send GraphQL documents by hash, and only a top-level `const` holding one named query or mutation can be swapped for its hash (`packages/shared/scripts/persistedDocuments.js`). Don't build a document inside a function or inline in a call: vary it with variables and `@include`/`@skip`. `persistedDocuments.spec.ts` fails on any other shape, and the webapp build fails if a swapped document's text still reaches a client chunk. Documents with an `Upload` variable keep their text: a request carrying a file goes as multipart form data, which is never sent by hash. A file nested in an input type is invisible to the build, so add that type to `UPLOAD_TYPES` there; until then the client fetches the text before sending.
 - Every GraphQL query is its own request. They run in parallel over HTTP/3, so the cost is dependent waves, not request count: don't add client-side batching, which holds fast queries behind the slowest one.
 - Data the shell needs on every page load for a logged-in user (actions, streak, feed list) comes from one `SHELL_STATE_QUERY` (`graphql/shellState.ts`) that `ShellStateProvider` fans out into the per-hook cache keys, so add a root field there instead of a new standalone shell query and gate the hook on `useShellState().isSettled` so it only fetches on its own as the fallback. Never merge boot, the feed, or the post query with anything slower, and gate widget queries on the surface that renders them.
@@ -40,12 +42,16 @@ pnpm monorepo for the daily.dev app suite:
 
 - Flags live in `packages/shared/src/lib/featureManagement.ts`. Never default an experiment flag to `true`: the default is the control value, and a truthy default ships the experiment to everyone on merge with no rollback short of a deploy.
 - `useConditionalFeature` with `shouldEvaluate` so a flag is only evaluated when the component would render.
+- Installed extension builds keep reading the old flag key, and use their compiled default once a flag is archived. Restart an experiment under a new key, and check those old defaults before archiving.
 - When removing a flag, match the product request: delete the gated behavior or keep it permanently, and remove the discarded path's code and tests.
 
 ## Design system
 
 - Semantic tokens (`text-primary`, `bg-surface-float`, `border-border-subtlest-tertiary`) and `typo-*` classes only; the `no-custom-color` ESLint rule blocks raw palette and hex colors, which also break theme switching.
 - No raw `px` in arbitrary Tailwind values: the scale for multiples of 4, `rem` otherwise (`h-[1.125rem]`).
+- `base.css` sets `* { flex-shrink: 0 }`, so a truncated label in a flex row needs `min-w-0 shrink truncate`, not `truncate` alone.
+- Floating bars, docks and pills use `rounded-12` or `rounded-16` on the outer container; `rounded-full` is for true circles (avatars, dots, square icon buttons).
+- `DropdownMenuContent` scrolls internally: cap its height with `scrollableClassName` (off-phone only), never `className`, or long lists get two scrollbars.
 - One-off styles outside the token system go in `packages/shared/src/styles/custom.ts`.
 - Full-screen media lightboxes need a dark overlay (`bg-overlay-primary-pepper`), not the Modal default `bg-overlay-quaternary-onion`. Close buttons over images use `ButtonVariant.Primary`; `Float` vanishes over photos.
 - Dismissible banners/cards use the shared `CloseButton`, not a full-width text "Dismiss" button.
@@ -55,6 +61,7 @@ pnpm monorepo for the daily.dev app suite:
 ## Product conventions
 
 - User-facing copy is American English, never British: `color`, `behavior`, `favorite`, `honor`, `center`, `catalog`, `gray`, `canceled`, `-ize`/`-ization` (`customize`, `organization`, `optimize`). This covers JSX text, labels, placeholders, `aria-label`s, toasts, error messages, emails, public docs, and CLI output. Fixed external names stay as they are (`aria-labelledby`, API enum values like `CANCELLED`).
+- No invented stats or placeholder copy, Storybook included: use the product's real strings or remove the element.
 - Shared sections render on several surfaces (header popover and standalone page, regular and Plus); apply changes to every instance.
 - Activity list modals (reposts, upvotes, history) reuse feed card primitives (`FeedItemContainer`, `PostCardHeader`): compact rows, no dominating images.
 - User-facing limits get helper copy, not `3/5` counters, unless product asks for progress UI.
@@ -68,11 +75,8 @@ pnpm monorepo for the daily.dev app suite:
 - Infinite scroll: pass `fetchNextPage`, `canFetchMore` (from `hasNextPage`), and `isFetchingNextPage` as separate props; never derive `canFetchMore` from callback existence (see `InfiniteScrolling.tsx`).
 - Portaled drawers/overlays must `stopPropagation` on the overlay click, otherwise `useOutsideClick` closes the parent modal (see `drawers/Drawer.tsx`).
 - Next's scroll restoration is off, so the router scrolls to the top on every route change, back/forward included. `useScrollRestoration`, mounted once in `_app`, saves each history entry's position as you leave it and restores it on back/forward for every page; it must wait for the page to reach full height, or phones get stranded mid-feed. Never turn back into a full page load (`beforePopState` plus `location.href`): the reload drops the saved positions and the query cache, so readers land at the top.
+- Remounted off-screen content must keep its height: a placeholder shorter than the real card or comment makes the saved scroll position unreachable.
 - Markdown conversion: never run formatting regexes over already-generated HTML (image `src` URLs contain `_`).
-
-## Node.js version upgrade checklist
-
-Update `.nvmrc`, `Dockerfile`, `.github/workflows/e2e-tests.yml`, `.circleci/config.yml` (multiple spots), `packages/playwright/package.json` engines, the `volta` field in the root `package.json`, and `README.md`. Then `pnpm install` and commit the lockfile.
 
 ## Package guides
 

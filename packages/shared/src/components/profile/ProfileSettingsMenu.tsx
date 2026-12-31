@@ -200,7 +200,7 @@ const useAccountPageItems = () => {
               achievements: {
                 title: 'Achievements',
                 icon: MedalBadgeIcon,
-                href: `${webappUrl}${user?.username}/achievements`,
+                href: `${webappUrl}${user?.username || user?.id}/achievements`,
                 external: true,
               },
             }),
@@ -304,6 +304,7 @@ const useAccountPageItems = () => {
       }),
     [
       logEvent,
+      user?.id,
       user?.username,
       optOutAchievements,
       shouldHideGameCenter,

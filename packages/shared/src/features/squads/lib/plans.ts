@@ -139,7 +139,7 @@ export const squadPlanDetails: Record<SquadPlan, SquadPlanDetails> = {
       'Content strategy built with your agent',
       'Reach notes when a post needs work',
       'Skills for Claude Code and any agent',
-      'API, so your agent posts and boosts',
+      'Boost credits your agent can spend',
       '1 seat',
     ],
   },
@@ -170,7 +170,6 @@ export const freeCompanyPageIncludes = [
 export const freeCompanyPageLacks = [
   'No distribution tools',
   'No monthly boost credits',
-  'No API posting',
   'No intel on what developers in your space read',
 ];
 
@@ -185,7 +184,7 @@ export const squadPlanOverFree: Record<SquadPlan, SquadPlanDetails> = {
       'Weekly intel on up to 5 topics',
       'Content strategy built with your agent',
       'Skills for any coding agent',
-      'API, so your agent posts and boosts',
+      'Boost credits your agent can spend',
       '1 seat',
     ],
   },

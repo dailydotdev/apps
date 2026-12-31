@@ -623,7 +623,7 @@ export const ConversationThread = ({
           <Link href={peer.permalink} passHref>
             <a className="flex min-w-0 items-center gap-2">
               <ProfilePicture user={peer} size={ProfileImageSize.Small} />
-              <span className="truncate">{peer.name}</span>
+              <span className="shrink truncate">{peer.name}</span>
             </a>
           </Link>
         )
@@ -704,7 +704,7 @@ export const ConversationThread = ({
             <Link href={peer.permalink} passHref>
               <a className="flex min-w-0 flex-1 items-center gap-2">
                 <ProfilePicture user={peer} size={ProfileImageSize.Medium} />
-                <FlexCol className="min-w-0">
+                <FlexCol className="min-w-0 shrink">
                   <Typography type={TypographyType.Callout} bold truncate>
                     {peer.name}
                   </Typography>

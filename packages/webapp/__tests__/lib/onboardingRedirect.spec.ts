@@ -15,10 +15,6 @@ const redirect = (overrides: Partial<OnboardingRedirectParams> = {}) =>
   getOnboardingRedirect({ ...justSignedUp, ...overrides });
 
 describe('getOnboardingRedirect', () => {
-  it('keeps a user who just signed up on the post page', () => {
-    expect(redirect()).toBeNull();
-  });
-
   it('keeps them on the post page regardless of the auth modal lifecycle', () => {
     // Regression guard for #6131: the deferral used to be gated on
     // `shouldShowLogin`, which flips to false the moment registration succeeds

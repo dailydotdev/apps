@@ -15,6 +15,7 @@ import { ShellSquare } from '../shell/ShellSquare';
 import { MiniCloseIcon } from '../icons';
 import { IconSize } from '../Icon';
 import { RootPortal } from '../tooltips/Portal';
+import { isPageZoomed } from '../../lib/func';
 import { useVisualViewport } from '../../hooks/utils/useVisualViewport';
 import { motion } from '../shell/constants';
 import { attachSheetDrag } from '../shell/sheetDrag';
@@ -301,6 +302,9 @@ function BaseDrawer({
     // Touch pans reach the native scroller even from unscrollable content;
     // block them unless an inner scroller (textarea, drawer body) owns them.
     const onTouchMove = (e: TouchEvent) => {
+      if (isPageZoomed()) {
+        return;
+      }
       let el = e.target as HTMLElement | null;
       while (el && el !== e.currentTarget) {
         if (el.scrollHeight > el.clientHeight) {

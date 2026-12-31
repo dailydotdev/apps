@@ -425,14 +425,14 @@ const BuyCoreDesktop = ({ amountNeededCopy, promo }: BuyCoresProps) => {
     <ModalBody className="!p-0 tablet:rounded-b-16">
       <div className="flex min-h-0 flex-1 flex-row gap-4 p-4">
         <CoreOptions
-          className="min-w-0 overflow-y-auto pr-1"
+          className="min-w-0 shrink overflow-y-auto pr-1"
           amountNeededCopy={amountNeededCopy}
           promo={promo}
         />
         <BuyCoresCheckout
           className={classNames(
             !selectedProduct && 'hidden',
-            'min-w-0 overflow-y-auto rounded-16 p-4',
+            'min-w-0 shrink overflow-y-auto rounded-16 p-4',
           )}
         />
         {!selectedProduct && isLaptop && <CoresFriendshipArt />}

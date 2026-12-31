@@ -46,8 +46,10 @@ import {
   restoreLfgReachOut,
 } from '../../graphql';
 import {
+  declineLfgReachOutsFromSender,
   invalidateLfgReachOutQueries,
   lfgReachOutQueryOptions,
+  updateLfgReachOutStatus,
 } from '../../queries';
 import { formatUtcOffset, getLfgReachOutUrl } from '../../lib/format';
 import { LfgContextCard } from '../LfgContextCard';
@@ -189,14 +191,15 @@ const ReachOutResponse = ({
         ...extra,
       }),
     });
-  const afterAnswer = () => invalidateLfgReachOutQueries(queryClient, user);
+  const setStatus = (status: LfgReachOutStatus) =>
+    updateLfgReachOutStatus(queryClient, user, reachOut, status);
   const toList = () => router.replace(getLfgReachOutUrl());
 
   const accept = useMutation({
     mutationFn: () => acceptLfgReachOut(reachOut.id),
     onSuccess: () => {
       log(LogEvent.AcceptLfgReachOut);
-      afterAnswer();
+      setStatus(LfgReachOutStatus.Accepted);
       queryClient.invalidateQueries({
         queryKey: dmConversationsQueryKey(user),
       });
@@ -212,7 +215,7 @@ const ReachOutResponse = ({
         reason?.message ?? "Couldn't accept the request. Please try again.",
       );
       if (reason) {
-        afterAnswer();
+        invalidateLfgReachOutQueries(queryClient, user);
       }
     },
   });
@@ -221,7 +224,7 @@ const ReachOutResponse = ({
     mutationFn: () => restoreLfgReachOut(reachOut.id),
     onSuccess: () => {
       log(LogEvent.RestoreLfgReachOut);
-      afterAnswer();
+      setStatus(LfgReachOutStatus.Pending);
       router.replace(getLfgReachOutUrl(reachOut.id));
     },
     onError: () => displayToast("Couldn't undo it. Please try again."),
@@ -231,7 +234,7 @@ const ReachOutResponse = ({
     mutationFn: () => declineLfgReachOut(reachOut.id),
     onSuccess: () => {
       log(LogEvent.DeclineLfgReachOut);
-      afterAnswer();
+      setStatus(LfgReachOutStatus.Declined);
       displayToast("Declined. They won't be told.", {
         persistent: true,
         action: { copy: 'Undo', onClick: () => restore.mutate() },
@@ -252,7 +255,7 @@ const ReachOutResponse = ({
     }) => reportLfgReachOut({ id: reachOut.id, reason, comment }),
     onSuccess: (_, { reason }) => {
       log(LogEvent.ReportLfgReachOut, { reason });
-      afterAnswer();
+      declineLfgReachOutsFromSender(queryClient, user, reachOut);
       displayToast(
         "Reported and blocked. We'll review the account and their other requests.",
       );
@@ -366,7 +369,12 @@ const ReachOutClosed = ({
           filtered: !!reachOut.filtered,
         }),
       });
-      invalidateLfgReachOutQueries(queryClient, user);
+      updateLfgReachOutStatus(
+        queryClient,
+        user,
+        reachOut,
+        LfgReachOutStatus.Pending,
+      );
     },
     onError: () => displayToast("Couldn't restore it. Please try again."),
   });
@@ -437,7 +445,7 @@ export const LfgReachOutDetail = ({
           sender && (
             <span className="flex min-w-0 items-center gap-2">
               <ProfilePicture user={sender} size={ProfileImageSize.Small} />
-              <span className="truncate">{sender.name}</span>
+              <span className="shrink truncate">{sender.name}</span>
             </span>
           )
         }
@@ -458,7 +466,7 @@ export const LfgReachOutDetail = ({
           <Link href={sender.permalink} passHref>
             <a className="flex min-w-0 flex-1 items-center gap-2">
               <ProfilePicture user={sender} size={ProfileImageSize.Medium} />
-              <FlexCol className="min-w-0">
+              <FlexCol className="min-w-0 shrink">
                 <span className="flex items-center gap-1">
                   <Typography type={TypographyType.Callout} bold truncate>
                     {sender.name}

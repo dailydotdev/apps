@@ -73,5 +73,4 @@ services:
       - GROWTHBOOK_CLIENT_KEY='local'
       - MOCK_USER_ID=testuser
       - NJORD_ORIGIN=http://njord-transactions-server
-      - GONDUL_ORIGIN=http://host.docker.internal:9021
       - BROKKR_ORIGIN=http://brokkr-grpc:50051

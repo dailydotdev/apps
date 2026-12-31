@@ -252,22 +252,6 @@ export const featureForceAd = new Feature('force_ad', false);
 
 export const featureAdEntityParams = new Feature('ad_entity_params', false);
 
-// Weekly picks: gates the home card, the /bookmarks button and /picks/new.
-// Only evaluated once the home card would show, so the experiment enrolls
-// just the readers it can reach; the other entry points follow that
-// enrollment. The public page /picks/:id is never gated so shared links keep
-// working.
-export const featureWeeklyPicks = new Feature('weekly_picks_v2', false);
-
-// The home card's background checks: this week's picks and reading signals,
-// fetched on every signed-in home load. A plain rollout flag with no
-// experiment rule, so evaluating it enrolls nobody: it is the kill switch
-// for the checks and keeps them to the experiment's traffic share.
-export const featureWeeklyPicksChecks = new Feature(
-  'weekly_picks_checks',
-  false,
-);
-
 // clickbait_shield_new_users: days of Clickbait Shield a new signup gets. The
 // API decides the arm at signup without allocating; the apps only evaluate it
 // (and so enroll the user) when a clickbait title is shown inside the
@@ -275,11 +259,4 @@ export const featureWeeklyPicksChecks = new Feature(
 export const featureClickbaitShieldNewUsers = new Feature(
   'clickbait_shield_new_users',
   0,
-);
-
-// Sign-up asks for the experience level as one-tap options instead of a
-// dropdown. Evaluated only when a sign-up form shows the field.
-export const featureExperienceLevelPicker = new Feature(
-  'experience_level_picker',
-  false,
 );

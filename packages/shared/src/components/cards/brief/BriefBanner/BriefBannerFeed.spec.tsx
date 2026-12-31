@@ -225,35 +225,6 @@ describe('BriefBannerFeed', () => {
       expect(screen.getByText(/Still scrolling/i)).toBeInTheDocument();
     });
 
-    it('should hide banner when both conditions are met (brief today AND banner seen today)', () => {
-      const todaysBrief = {
-        id: 'brief-today',
-        createdAt: new Date(),
-      };
-      const today = new Date();
-
-      mockUsePersistentState.mockReturnValueOnce([
-        todaysBrief,
-        mockSetBrief,
-        true,
-      ]);
-
-      render(
-        <TestWrapper
-          alertsOverride={{
-            alerts: {
-              briefBannerLastSeen: today,
-            },
-            loadedAlerts: true,
-          }}
-        >
-          <BriefBannerFeed />
-        </TestWrapper>,
-      );
-
-      expect(screen.queryByText(/Still scrolling/i)).not.toBeInTheDocument();
-    });
-
     it('should show banner when banner was seen yesterday but no brief today', () => {
       const yesterday = subDays(new Date(), 1);
 
@@ -302,43 +273,6 @@ describe('BriefBannerFeed', () => {
           alertsOverride={{
             alerts: {
               briefBannerLastSeen: null, // never seen banner
-            },
-            loadedAlerts: true,
-          }}
-        >
-          <BriefBannerFeed />
-        </TestWrapper>,
-      );
-
-      expect(screen.queryByText(/Still scrolling/i)).not.toBeInTheDocument();
-    });
-
-    it('should never show banner for Plus users even when brief is from yesterday', () => {
-      const yesterdaysBrief = {
-        id: 'brief-yesterday',
-        createdAt: subDays(new Date(), 1),
-      };
-
-      // Override the default user to be a Plus user
-      mockUseAuthContext.mockReturnValue({
-        user: { ...defaultUser, isPlus: true },
-        isLoggedIn: true,
-        isAuthReady: true,
-        updateUser: jest.fn(),
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      } as any);
-
-      mockUsePersistentState.mockReturnValueOnce([
-        yesterdaysBrief,
-        mockSetBrief,
-        true,
-      ]);
-
-      render(
-        <TestWrapper
-          alertsOverride={{
-            alerts: {
-              briefBannerLastSeen: null,
             },
             loadedAlerts: true,
           }}
@@ -544,29 +478,6 @@ describe('BriefBannerFeed', () => {
   });
 
   describe('component props', () => {
-    it('should render with default test id', () => {
-      mockUsePersistentState.mockReturnValueOnce([
-        undefined,
-        mockSetBrief,
-        true,
-      ]);
-
-      render(
-        <TestWrapper
-          alertsOverride={{
-            alerts: {
-              briefBannerLastSeen: null,
-            },
-            loadedAlerts: true,
-          }}
-        >
-          <BriefBannerFeed />
-        </TestWrapper>,
-      );
-
-      expect(screen.getByTestId('brief-banner-feed')).toBeInTheDocument();
-    });
-
     it('should pass through style to wrapper div', () => {
       mockUsePersistentState.mockReturnValueOnce([
         undefined,

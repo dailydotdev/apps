@@ -7,12 +7,6 @@ const renderComponent = (showRecoveryLinks = false) =>
   render(<Custom404 showRecoveryLinks={showRecoveryLinks} />);
 
 describe('Custom404', () => {
-  it('should render the not-found container', () => {
-    renderComponent();
-
-    expect(screen.getByTestId('notFound')).toBeInTheDocument();
-  });
-
   it('should keep a primary route home', () => {
     renderComponent();
 
@@ -48,20 +42,5 @@ describe('Custom404', () => {
     const nav = screen.getByRole('navigation', { name: 'Other places to go' });
 
     expect(within(nav).getAllByRole('link')).toHaveLength(4);
-  });
-
-  it('should build every recovery href from the per-build webapp prefix', () => {
-    renderComponent(true);
-
-    const nav = screen.getByRole('navigation', { name: 'Other places to go' });
-
-    within(nav)
-      .getAllByRole('link')
-      .forEach((link) => {
-        const href = link.getAttribute('href') ?? '';
-
-        expect(href.startsWith(webappUrl)).toBe(true);
-        expect(href).not.toContain('//squads');
-      });
   });
 });

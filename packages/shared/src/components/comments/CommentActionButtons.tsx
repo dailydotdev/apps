@@ -35,6 +35,7 @@ import { SourcePermissions } from '../../graphql/sources';
 import { LazyModal } from '../modals/common/types';
 import { useLazyModal } from '../../hooks/useLazyModal';
 import { labels, largeNumberFormat } from '../../lib';
+import { pluralize } from '../../lib/strings';
 import { useToastNotification } from '../../hooks/useToastNotification';
 import type { VoteEntityPayload } from '../../hooks';
 import {
@@ -440,6 +441,10 @@ export default function CommentActionButtons({
       {numUpvotes > 0 && (
         <Tooltip content="See who upvoted">
           <ClickableText
+            aria-label={`${largeNumberFormat(numUpvotes)} ${pluralize(
+              'upvote',
+              numUpvotes,
+            )}, see who upvoted`}
             className={classNames('ml-auto !block', truncateTextClassNames)}
             onClick={() => onShowUpvotes(comment.id, numUpvotes)}
           >

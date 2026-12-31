@@ -71,8 +71,8 @@ const inlineMarkdownToHtml = (value: string): string => {
 
 /**
  * Converts markdown to HTML using basic markdown syntax.
- * Supports headings, lists (ordered/unordered), code blocks, inline code,
- * bold, italic, links, and images.
+ * Supports headings, lists (ordered/unordered), blockquotes, code blocks,
+ * inline code, bold, italic, links, and images.
  *
  * @param markdown - The markdown string to convert
  * @returns HTML string representation of the markdown
@@ -90,6 +90,7 @@ export const markdownToHtmlBasic = (markdown: string): string => {
   const htmlParts: string[] = [];
   let listType: 'ul' | 'ol' | null = null;
   let listItems: string[] = [];
+  let quoteLines: string[] = [];
   let isInCodeBlock = false;
   let codeBlockLines: string[] = [];
   let hasRenderedBlock = false;
@@ -120,8 +121,30 @@ export const markdownToHtmlBasic = (markdown: string): string => {
     pendingBlankLines = 0;
   };
 
+  const flushQuote = () => {
+    if (quoteLines.length === 0) {
+      return;
+    }
+
+    const content = markdownToHtmlBasic(quoteLines.join('\n')) || '<p></p>';
+    htmlParts.push(`<blockquote>${content}</blockquote>`);
+    hasRenderedBlock = true;
+    quoteLines = [];
+  };
+
   lines.forEach((line) => {
     const trimmed = line.trim();
+
+    if (!isInCodeBlock && trimmed.startsWith('>')) {
+      if (quoteLines.length === 0) {
+        flushList();
+        flushPendingEmptyParagraphs();
+      }
+      quoteLines.push(trimmed.replace(/^> ?/, ''));
+      return;
+    }
+
+    flushQuote();
 
     if (trimmed.startsWith('```')) {
       if (isInCodeBlock) {
@@ -209,6 +232,7 @@ export const markdownToHtmlBasic = (markdown: string): string => {
   }
 
   flushList();
+  flushQuote();
 
   return htmlParts.join('');
 };
@@ -327,27 +351,8 @@ const serializeList = (node: Element, ordered: boolean): string => {
     .join('\n');
 };
 
-/**
- * Converts HTML to markdown using basic markdown syntax.
- * Supports headings, lists (ordered/unordered), code blocks, inline code,
- * bold, italic, links, and images.
- *
- * @param html - The HTML string to convert
- * @returns Markdown string representation of the HTML
- *
- * @example
- * htmlToMarkdownBasic('<p><strong>bold</strong> and <em>italic</em></p>')
- * // Returns: '**bold** and _italic_'
- */
-export const htmlToMarkdownBasic = (html: string): string => {
-  if (!html) {
-    return '';
-  }
-
-  const parser = new DOMParser();
-  const doc = parser.parseFromString(html, 'text/html');
-
-  const blocks = Array.from(doc.body.childNodes)
+const serializeBlocks = (parent: Element): string => {
+  const blocks = Array.from(parent.childNodes)
     .map((node) => {
       if (node.nodeType === Node.TEXT_NODE) {
         const normalized = normalizeText(node.textContent || '').trim();
@@ -381,6 +386,11 @@ export const htmlToMarkdownBasic = (html: string): string => {
           return `##### ${serializeChildren(node).trim()}`;
         case 'h6':
           return `###### ${serializeChildren(node).trim()}`;
+        case 'blockquote':
+          return serializeBlocks(node)
+            .split('\n')
+            .map((line) => (line ? `> ${line}` : '>'))
+            .join('\n');
         case 'ul':
           return serializeList(node, false);
         case 'ol':
@@ -398,6 +408,29 @@ export const htmlToMarkdownBasic = (html: string): string => {
     .join('\n\n')
     .replace(/\n{4,}/g, '\n\n\n')
     .trim();
+};
+
+/**
+ * Converts HTML to markdown using basic markdown syntax.
+ * Supports headings, lists (ordered/unordered), blockquotes, code blocks,
+ * inline code, bold, italic, links, and images.
+ *
+ * @param html - The HTML string to convert
+ * @returns Markdown string representation of the HTML
+ *
+ * @example
+ * htmlToMarkdownBasic('<p><strong>bold</strong> and <em>italic</em></p>')
+ * // Returns: '**bold** and _italic_'
+ */
+export const htmlToMarkdownBasic = (html: string): string => {
+  if (!html) {
+    return '';
+  }
+
+  const parser = new DOMParser();
+  const doc = parser.parseFromString(html, 'text/html');
+
+  return serializeBlocks(doc.body);
 };
 
 export default markdownToHtmlBasic;

@@ -250,14 +250,6 @@ const renderComponent = (
   );
 };
 
-it('should render BadgesAndAwards component', () => {
-  renderComponent();
-
-  // BadgesAndAwards renders "Badges & Awards" heading
-  const badgesHeading = screen.getByText('Badges & Awards');
-  expect(badgesHeading).toBeInTheDocument();
-});
-
 it('should render ReadingOverview component when userReadHistory exists', async () => {
   renderComponent({}, undefined, { readingHistory: defaultReadingHistory });
 

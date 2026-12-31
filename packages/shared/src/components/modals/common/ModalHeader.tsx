@@ -155,6 +155,7 @@ export function ModalHeaderTabs(props: ModalTabsProps): ReactElement {
           type="button"
           size={ButtonSize.Small}
           className="flex -rotate-90 tablet:hidden"
+          aria-label="Close"
           icon={<ArrowIcon />}
           onClick={onRequestClose}
         />
@@ -168,6 +169,7 @@ export function ModalHeaderTabs(props: ModalTabsProps): ReactElement {
 const ModalHeaderStepsButton = (props: ButtonProps<'button'>) => (
   <Button
     icon={<ArrowIcon className="-rotate-90" />}
+    aria-label="Go back"
     className="-ml-2 mr-2"
     variant={ButtonVariant.Tertiary}
     {...props}

@@ -12,6 +12,7 @@ import ConditionalWrapper from '../../ConditionalWrapper';
 import { useBookmarkProvider, useFeedPreviewMode } from '../../../hooks';
 import { getTrendingDescription } from './getTrendingDescription';
 import { BookmarkNoteStrip } from '../../bookmark/BookmarkNoteStrip';
+import { CardMenuContext, useCardHold } from '../../../hooks/feed/useCardHold';
 
 export interface FlagProps extends Pick<Post, 'trending' | 'pinnedAt'> {
   listMode?: boolean;
@@ -48,7 +49,7 @@ interface FeedItemContainerProps {
 
 function FeedItemContainer(
   {
-    flagProps = {},
+    flagProps,
     children,
     domProps,
     bookmarked,
@@ -59,9 +60,14 @@ function FeedItemContainer(
   const { highlightBookmarkedPost } = useBookmarkProvider({
     bookmarked: bookmarked ?? false,
   });
-  const { listMode, pinnedAt, trending } = flagProps;
+  const { listMode, pinnedAt, trending } = flagProps ?? {};
   const { type, description } = getRaisedLabel({ pinnedAt, trending });
   const isFeedPreview = useFeedPreviewMode();
+  const { menuRef, holdProps } = useCardHold({
+    onClickCapture: domProps.onClickCapture,
+  });
+  // As in the list card: an ad that is not a post has no menu to open.
+  const isHoldable = !!flagProps;
 
   return (
     <ConditionalWrapper
@@ -79,17 +85,21 @@ function FeedItemContainer(
     >
       <Card
         {...domProps}
+        {...(isHoldable && holdProps)}
         data-testid="postItem"
         data-feed-item
         ref={ref}
         className={classNames(
           domProps.className,
+          isHoldable && 'shell-hold',
           !listMode && isFeedPreview && 'hover:border-border-subtlest-tertiary',
           highlightBookmarkedPost &&
             '!border-action-bookmark-active !bg-action-bookmark-float hover:!border-action-bookmark-default',
         )}
       >
-        {children}
+        <CardMenuContext.Provider value={menuRef}>
+          {children}
+        </CardMenuContext.Provider>
         {!!bookmarkNote && (
           <BookmarkNoteStrip
             note={bookmarkNote}

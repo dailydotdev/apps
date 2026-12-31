@@ -91,6 +91,8 @@ export const verifiedSquadCardGlow =
 // dark enough for light status text and the floating squares to read.
 export const shellCoverScrim = `linear-gradient(to bottom, color-mix(in srgb, ${colors.pepper[90]}, transparent 65%), transparent)`;
 
+export const imageCropShade = `0 0 0 100rem color-mix(in srgb, ${colors.pepper[90]}, transparent 36%)`;
+
 // Marketplace hero behind card copy: dark on the left where the words sit,
 // clear on the right so the illustration still shows.
 export const marketplaceHeroScrim = `linear-gradient(90deg, color-mix(in srgb, ${colors.pepper[90]}, transparent 15%) 0%, color-mix(in srgb, ${colors.pepper[90]}, transparent 45%) 55%, transparent 100%)`;
@@ -138,3 +140,9 @@ export const startupsLavenderBorder = `color-mix(in srgb, ${startupsLavender} 32
 export const startupsLavenderWash = `linear-gradient(100deg, color-mix(in srgb, ${startupsLavender} 20%, transparent), color-mix(in srgb, ${startupsLavender} 6%, transparent))`;
 
 export const startupsLavenderGlow = `linear-gradient(180deg, color-mix(in srgb, ${startupsLavender} 9%, transparent), transparent 160px)`;
+
+// The Agents are photographed on this cream, so the page continues it.
+export const agentstoreBg = '#FEF7F3';
+
+// A shade deeper than the page, for the small app tiles on it
+export const agentstoreTile = '#FAEDE5';

@@ -6,7 +6,7 @@ import { UserPersonalizedDigestType } from '../../graphql/users';
 import { useLogContext } from '../../contexts/LogContext';
 import AuthContext from '../../contexts/AuthContext';
 import { getUserInitialTimezone } from '../../lib/timezones';
-import { isIOSNative } from '../../lib/func';
+import { isAndroidNative, isIOSNative } from '../../lib/func';
 import { useToastNotification } from '../../hooks/useToastNotification';
 
 interface UseReadingReminderProps {
@@ -71,9 +71,11 @@ export const useReadingReminder = ({
     const isGranted = await onEnablePush(
       NotificationPromptSource.ReadingReminder,
     ).catch(() => false);
-    // iOS has no way to close its alert without an answer.
+    // The apps have no way to close the alert without an answer.
     const isDenied =
-      isIOSNative() || globalThis.Notification?.permission === 'denied';
+      isIOSNative() ||
+      isAndroidNative() ||
+      globalThis.Notification?.permission === 'denied';
 
     if (!isGranted && isDenied) {
       displayToast('Reminder saved. Allow notifications to get it.');

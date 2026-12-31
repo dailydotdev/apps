@@ -3,6 +3,7 @@ import type { ReactElement } from 'react';
 import React, { useState } from 'react';
 import type { RenderResult } from '@testing-library/react';
 import {
+  act,
   findByText,
   fireEvent,
   render,
@@ -57,6 +58,7 @@ import {
 import AuthContext from '../contexts/AuthContext';
 import { getLogContextStatic } from '../contexts/LogContext';
 import Feed from './Feed';
+import { ActionsProvider } from '../contexts/ActionsContext';
 import defaultFeedPage from '../../__tests__/fixture/feed';
 import defaultUser from '../../__tests__/fixture/loggedUser';
 import ad from '../../__tests__/fixture/ad';
@@ -326,18 +328,20 @@ function renderComponent(
       >
         <SettingsContext.Provider value={settingsContext}>
           <LogContext.Provider value={{ ...defaultLogContextData, logEvent }}>
-            <LazyModalElement />
-            <Toast autoDismissNotifications={false} />
-            <TopHeroSlotProvider>
-              <TopHeroSlotTarget />
-              <Feed
-                feedQueryKey={['feed']}
-                feedName={feedName}
-                query={query}
-                variables={variables}
-                {...feedProps}
-              />
-            </TopHeroSlotProvider>
+            <ActionsProvider>
+              <LazyModalElement />
+              <Toast autoDismissNotifications={false} />
+              <TopHeroSlotProvider>
+                <TopHeroSlotTarget />
+                <Feed
+                  feedQueryKey={['feed']}
+                  feedName={feedName}
+                  query={query}
+                  variables={variables}
+                  {...feedProps}
+                />
+              </TopHeroSlotProvider>
+            </ActionsProvider>
           </LogContext.Provider>
         </SettingsContext.Provider>
       </AuthContext.Provider>
@@ -3321,6 +3325,92 @@ describe('Feed ad cadence with highlight cards', () => {
       expect(screen.queryAllByTestId('postItem').length).toBe(posts.length);
     });
     expect(screen.queryAllByTestId('feedItemColSpanWrapper').length).toBe(0);
+  });
+});
+
+describe('Feed card window', () => {
+  let leaveViewport: () => void;
+
+  beforeEach(() => {
+    const watched = new Map<Element, IntersectionObserverCallback>();
+    jest
+      .mocked(window.IntersectionObserver)
+      .mockImplementation((callback, options) => {
+        const isWindow = options?.rootMargin === '200% 0px';
+        // Rail cards past the first page mount once the rail reaches them.
+        const isRailReach = options?.rootMargin === '0px 50%';
+        return {
+          thresholds: [0],
+          observe: (element: Element) => {
+            if (isRailReach) {
+              callback(
+                [
+                  {
+                    target: element,
+                    isIntersecting: true,
+                    intersectionRatio: 1,
+                  } as unknown as IntersectionObserverEntry,
+                ],
+                {} as IntersectionObserver,
+              );
+            }
+            return isWindow && watched.set(element, callback);
+          },
+          unobserve: (element: Element) => isWindow && watched.delete(element),
+          disconnect: jest.fn(),
+        } as unknown as IntersectionObserver;
+      });
+    leaveViewport = () =>
+      act(() =>
+        [...watched].forEach(([target, callback]) =>
+          callback(
+            [
+              {
+                target,
+                isIntersecting: false,
+                intersectionRatio: 0,
+                boundingClientRect: { height: 400 },
+              } as unknown as IntersectionObserverEntry,
+            ],
+            {} as IntersectionObserver,
+          ),
+        ),
+      );
+  });
+
+  const buildPosts = (count: number) =>
+    Array.from({ length: count }, (_, i) => buildPost(`p${i}`));
+
+  it('should drop far posts of a long feed and keep its ads', async () => {
+    renderWithHighlightLayout({
+      posts: buildPosts(60),
+      highlightEnabled: false,
+    });
+    await getFeedItemTestIds();
+    leaveViewport();
+
+    expect(screen.queryAllByTestId('postItem')).toHaveLength(0);
+    expect(screen.getAllByTestId('feedItemHolder')).toHaveLength(60);
+    expect(screen.getAllByTestId('adItem').length).toBeGreaterThan(0);
+  });
+
+  it.each([
+    ['is short', { count: 20 }],
+    ['is horizontal', { count: 60, isHorizontal: true }],
+  ])('should keep every post of a feed that %s', async (_, params) => {
+    const { count, ...layout } = params;
+    renderWithHighlightLayout({
+      posts: buildPosts(count),
+      highlightEnabled: false,
+      ...layout,
+    });
+    await screen.findAllByTestId('postItem');
+    await waitFor(() =>
+      expect(screen.getAllByTestId('postItem')).toHaveLength(count),
+    );
+    leaveViewport();
+
+    expect(screen.getAllByTestId('postItem')).toHaveLength(count);
   });
 });
 

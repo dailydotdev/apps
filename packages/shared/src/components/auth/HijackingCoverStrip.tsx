@@ -40,7 +40,7 @@ function HijackingCoverCard({
           style={coverArtPosition}
         />
         <div className="cover-hero-dome pointer-events-none absolute inset-0" />
-        <div className="from-raw-pepper-90/70 pointer-events-none absolute inset-x-0 bottom-0 h-12 bg-gradient-to-t to-transparent" />
+        <div className="pointer-events-none absolute inset-x-0 bottom-0 h-12 bg-gradient-to-t to-transparent" />
         {children}
       </div>
     </section>

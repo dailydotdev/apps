@@ -334,13 +334,7 @@ export const DropdownMenuOptions = ({
                 aria-label={ariaLabel}
               >
                 {anchorProps?.href ? (
-                  <Link
-                    href={anchorProps.href}
-                    passHref
-                    className={className}
-                    role="menuitem"
-                    {...anchorProps}
-                  >
+                  <Link href={anchorProps.href} passHref>
                     <a
                       data-ad-click={anchorProps['data-ad-click']}
                       className={className}

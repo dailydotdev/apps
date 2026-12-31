@@ -149,7 +149,8 @@ const nextConfig: NextConfig = {
     // Next's default merges the CSS modules of a page's chunks into shared
     // files, so the same rules ship in several of a page's stylesheets. With
     // merging off, each chunk keeps its own CSS and pages load less of it.
-    cssChunking: false,
+    // Turbopack, which `next dev` runs on, refuses to start with it set.
+    ...(!process.env.TURBOPACK && { cssChunking: false }),
     turbopackFileSystemCacheForDev: false,
     useTypeScriptCli: false, // to not clash with our strict ts setup
   },
@@ -303,6 +304,10 @@ const nextConfig: NextConfig = {
 
       return {
         beforeFiles: [
+          {
+            source: '/agentstore.md',
+            destination: `${process.env.NEXT_PUBLIC_API_URL}/agentstore.md`,
+          },
           {
             source: '/.well-known/security.txt',
             destination: '/api/files/security',

@@ -12,7 +12,7 @@ export const parsedQueryToString = (query: ParsedUrlQuery): string => {
 };
 
 export const canonicalFromRouter = (router: BaseRouter): string => {
-  const [path] = router.asPath.split('?');
+  const [path] = router.asPath.split(/[?#]/);
   const includeQuery = path === '/search';
   return `${CANONICAL_ORIGIN}${path}${
     includeQuery ? parsedQueryToString(router.query) : ''

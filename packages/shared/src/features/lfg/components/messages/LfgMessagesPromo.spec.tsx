@@ -45,6 +45,7 @@ const mockActions = (completed: ActionType[] = []) =>
 
 beforeEach(() => {
   jest.clearAllMocks();
+  localStorage.clear();
   jest.mocked(useAuthContext).mockReturnValue({
     user: { id: 'me' },
   } as ReturnType<typeof useAuthContext>);
@@ -110,5 +111,21 @@ describe('LfgMessagesPromo', () => {
 
     await waitFor(() => expect(getMyLfgPost).toHaveBeenCalled());
     expect(screen.queryByText('Looking for group')).not.toBeInTheDocument();
+  });
+
+  it('opens with the card from the last visit, before anything loads', async () => {
+    const { unmount } = renderPromo();
+    await screen.findByRole('link', { name: 'New post' });
+    unmount();
+
+    jest.mocked(getMyLfgPost).mockReturnValue(new Promise(() => undefined));
+    jest.mocked(useActions).mockReturnValue({
+      checkHasCompleted: () => false,
+      completeAction,
+      isActionsFetched: false,
+    } as unknown as ReturnType<typeof useActions>);
+    renderPromo();
+
+    expect(screen.getByRole('link', { name: 'New post' })).toBeInTheDocument();
   });
 });

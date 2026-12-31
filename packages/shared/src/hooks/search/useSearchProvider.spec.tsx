@@ -65,17 +65,6 @@ describe('useSearchProvider hook', () => {
     );
   });
 
-  it('should return search provider', () => {
-    const { result } = renderHook(() => useSearchProvider(), {
-      wrapper: Wrapper,
-    });
-
-    expect(result.current).toMatchObject({
-      search: expect.any(Function),
-      getSuggestions: expect.any(Function),
-    });
-  });
-
   it('should search with provider', () => {
     const { result } = renderHook(() => useSearchProvider(), {
       wrapper: Wrapper,

@@ -354,6 +354,7 @@ export const FeedTunePanel = ({
   return (
     <section
       aria-label="Tune your feed"
+      data-keeps-page
       className={classNames(
         'fixed z-header flex flex-col bg-background-default',
         isSheet

@@ -122,9 +122,12 @@ export const remoteThemes: Record<ThemeMode, RemoteTheme> = {
 };
 
 export function applyTheme(
-  themeMode: ThemeMode,
+  preferredMode: ThemeMode,
   el: HTMLElement = document.documentElement,
 ): void {
+  // A page with a single look sets this before the first paint
+  const themeMode = (el?.dataset.forcedTheme as ThemeMode) ?? preferredMode;
+
   if (!el || el.classList.contains(themeMode)) {
     return;
   }
@@ -437,11 +440,11 @@ export const SettingsContextProvider = ({
   };
 
   useEffect(() => {
-    if (!loadedSettings || setTheme.current) {
+    if (!loadedSettings) {
       return;
     }
 
-    applyTheme(themeModes[settings.theme]);
+    applyTheme(setTheme.current || themeModes[settings.theme]);
   }, [settings.theme, loadedSettings]);
 
   const { mutateAsync: updateRemoteSettings } = useMutation<

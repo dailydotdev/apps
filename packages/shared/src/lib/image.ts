@@ -550,6 +550,9 @@ export const cloudinaryCharmNotEnoughTags =
 export const cloudinaryHijackingCoverArt =
   'https://media.daily.dev/image/upload/s--lCzzhJXe--/f_auto,q_auto/v1783981048/public/ChatGPT%20Image%20Jul%2014%2C%202026%2C%2001_17_08%20AM';
 
+export const cloudinaryPatchyFace =
+  'https://media.daily.dev/image/upload/v1794998764/public/patchy-v1-face-happy.webp';
+
 export const cloudinaryPatchyWaiting =
   'https://media.daily.dev/image/upload/s--U0ZcltHH--/f_auto/v1791728711/public/patchy-waiting';
 

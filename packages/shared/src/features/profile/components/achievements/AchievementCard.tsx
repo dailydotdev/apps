@@ -63,7 +63,7 @@ export function AchievementCard({
     <div
       className={classNames(
         'group/achievement relative flex flex-col rounded-16 border p-4 transition-colors',
-        isUnlocked ? 'bg-surface-float' : 'bg-surface-subtle',
+        isUnlocked && 'bg-surface-float',
         rarityTier
           ? ['overflow-visible', rarityGlowClasses[rarityTier]]
           : 'border-border-subtlest-tertiary',

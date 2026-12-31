@@ -11,9 +11,11 @@ export function DevCardTwitterCover({
   devcard,
   coverImage,
 }: Pick<UseDevCard, 'devcard' | 'coverImage'>): ReactElement | null {
-  if (!devcard) {
+  if (!devcard?.user || !devcard.theme) {
     return null;
   }
+
+  const { user, theme, articlesRead = 0, sources = [], tags = [] } = devcard;
 
   return (
     <div
@@ -21,26 +23,26 @@ export function DevCardTwitterCover({
       style={{ backgroundImage: `url(${coverImage})` }}
     >
       <div className="flex flex-col items-center">
-        <DevCardContainer theme={devcard.theme} className="max-w-[21.25rem]">
+        <DevCardContainer theme={theme} className="max-w-[21.25rem]">
           <div
             className="flex w-full flex-col-reverse items-center gap-4 rounded-24 p-3"
             style={{ boxShadow: devCardBoxShadow }}
           >
             <DevCardStats
-              user={devcard.user}
-              articlesRead={devcard.articlesRead}
+              user={user}
+              articlesRead={articlesRead}
               maxStreak={devcard.streak?.max}
             />
             <DevCardFooter
               shouldShowLogo={false}
-              theme={devcard.theme}
+              theme={theme}
               type={DevCardType.Compact}
-              sources={devcard.sources}
-              tags={devcard.tags}
+              sources={sources}
+              tags={tags}
             />
           </div>
         </DevCardContainer>
-        <p className="font-white mt-5 flex flex-row gap-1 text-center typo-callout">
+        <p className="mt-5 flex flex-row gap-1 text-center typo-callout">
           Based on my activity on <Logo />
         </p>
       </div>

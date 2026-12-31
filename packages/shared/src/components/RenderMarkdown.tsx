@@ -209,6 +209,7 @@ const RenderMarkdown = ({
                     <Button
                       variant={ButtonVariant.Tertiary}
                       icon={<CopyIcon />}
+                      aria-label="Copy code"
                       disabled={copying || isLoading}
                       size={ButtonSize.Small}
                       onClick={() => {

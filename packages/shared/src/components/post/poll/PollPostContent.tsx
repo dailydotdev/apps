@@ -190,6 +190,7 @@ function PollPostContentRaw({
               onReadArticle={onReadArticle}
               hideSubscribeAction={hideSubscribeAction}
               className={sourceInfoClassName}
+              date={isUserSource ? undefined : post.createdAt}
             />
             {shouldShowBanner && !isUserSource && isLaptop && (
               <BoostNewPostStrip post={post} />

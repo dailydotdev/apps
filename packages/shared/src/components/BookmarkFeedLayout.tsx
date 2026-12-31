@@ -32,7 +32,6 @@ import { Button, ButtonSize, ButtonVariant } from './buttons/Button';
 import { ShareIcon, SortIcon, StarIcon } from './icons';
 import Link from './utilities/Link';
 import { myCurrentPicksQueryOptions } from '../graphql/picks';
-import { useWeeklyPicksEntry } from '../hooks/picks/useWeeklyPicksEntry';
 import { IconSize } from './Icon';
 import {
   findIndexOfPostInData,
@@ -147,16 +146,11 @@ export default function BookmarkFeedLayout({
   const { folders: bookmarkFolders } = useBookmarkFolderList();
   const bookmarkPath = (router.asPath ?? router.pathname ?? '').split('?')[0];
   const { user } = useContext(AuthContext);
-  const { isEnabled: isWeeklyPicksEnabled } = useWeeklyPicksEntry({
-    shouldEvaluate: !!user,
-  });
-  // Someone who created picks from a shared link is outside the flag but
-  // still needs a way back to edit them this week.
+  // Someone who created picks from a shared link needs a way back to edit
+  // them this week.
   const { data: currentPicks } = useQuery(myCurrentPicksQueryOptions(user));
-  const showPicksButton = !!user && (isWeeklyPicksEnabled || !!currentPicks);
-  const picksLabel = currentPicks
-    ? "Edit this week's picks"
-    : 'Make your picks';
+  const showPicksButton = !!user && !!currentPicks;
+  const picksLabel = "Edit this week's picks";
   const { logEvent } = useLogContext();
   const isPhone = useIsPhone();
   const isLaptop = useViewSizeClient(ViewSize.Laptop);

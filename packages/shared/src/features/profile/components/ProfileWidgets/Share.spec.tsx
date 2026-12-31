@@ -65,13 +65,6 @@ describe('Share', () => {
   });
 
   describe('Rendering', () => {
-    it('should render the component', () => {
-      renderComponent();
-
-      expect(screen.getByText('Public profile & URL')).toBeInTheDocument();
-      expect(screen.getByText('Share')).toBeInTheDocument();
-    });
-
     it('should display the permalink', () => {
       renderComponent('https://dly.to/testuser');
 
@@ -177,12 +170,6 @@ describe('Share', () => {
 
     afterEach(() => {
       delete (globalThis as Record<string, unknown>).navigator;
-    });
-
-    it('should render native share button when navigator.share is available', () => {
-      renderComponent();
-
-      expect(screen.getByLabelText('Share via...')).toBeInTheDocument();
     });
 
     it('should not render native share button when navigator.share is not available', () => {

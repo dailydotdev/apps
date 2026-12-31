@@ -466,7 +466,7 @@ const TokenCreatedModal = ({
       <ModalBody className="flex flex-col gap-4">
         <div className="flex items-center gap-2 rounded-12 bg-status-warning p-3">
           <LockIcon size={IconSize.Small} className="shrink-0" />
-          <Typography type={TypographyType.Callout}>
+          <Typography className="shrink" type={TypographyType.Callout}>
             This token will only be shown once.
             <br />
             Copy it now!
@@ -480,6 +480,7 @@ const TokenCreatedModal = ({
             variant={ButtonVariant.Tertiary}
             size={ButtonSize.Small}
             icon={<CopyIcon />}
+            aria-label="Copy token"
             onClick={handleCopy}
           />
         </div>
@@ -549,6 +550,7 @@ const TokenListItem = ({
         variant={ButtonVariant.Tertiary}
         size={ButtonSize.Small}
         icon={<TrashIcon />}
+        aria-label={`Revoke ${name}`}
         onClick={() => onRevoke(id)}
         className="shrink-0"
       />

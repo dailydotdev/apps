@@ -55,6 +55,7 @@ export const ListAwardsModal = ({
               onClick={onBack}
               size={ButtonSize.Small}
               className="mr-2 flex -rotate-90"
+              aria-label="Go back"
               icon={<ArrowIcon />}
             />
           </Modal.Header>

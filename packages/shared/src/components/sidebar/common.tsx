@@ -287,7 +287,7 @@ export const ItemInner = ({
       >
         {item.titleSuffix ? (
           <span className="flex min-w-0 items-center gap-1">
-            <span className="truncate">{item.title}</span>
+            <span className="shrink truncate">{item.title}</span>
             {item.titleSuffix}
           </span>
         ) : (

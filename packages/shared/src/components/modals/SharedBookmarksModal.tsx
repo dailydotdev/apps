@@ -94,6 +94,7 @@ export default function SharedBookmarksModal({
                   size={ButtonSize.Small}
                   variant={ButtonVariant.Tertiary}
                   icon={<CopyIcon />}
+                  aria-label="Copy link"
                   onClick={() => copyRssUrl()}
                 />
               }

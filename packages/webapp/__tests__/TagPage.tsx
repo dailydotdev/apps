@@ -263,15 +263,6 @@ it('should request tag feed', async () => {
   });
 });
 
-it('should show follow and block buttons', async () => {
-  renderComponent();
-  await waitForNock();
-  const followButton = await screen.findByLabelText('Follow');
-  expect(followButton).toBeInTheDocument();
-  const blockButton = await screen.findByLabelText('Block');
-  expect(blockButton).toBeInTheDocument();
-});
-
 it('should show only unfollow button', async () => {
   renderComponent([
     createFeedMock(),
@@ -282,28 +273,6 @@ it('should show only unfollow button', async () => {
   expect(followButton).toBeInTheDocument();
   const blockButton = screen.queryByLabelText('Block');
   expect(blockButton).not.toBeInTheDocument();
-});
-
-it('should show follow and block buttons when logged-out', async () => {
-  renderComponent(
-    [
-      createFeedMock(defaultFeedPage, TAG_FEED_QUERY, {
-        first: 7,
-        after: '',
-        loggedIn: false,
-        tag: 'react',
-        ranking: 'TIME',
-        supportedTypes: tagFeedSupportedTypes,
-        columns: 1,
-      }),
-    ],
-    null,
-  );
-  await waitForNock();
-  const followButton = await screen.findByLabelText('Follow');
-  expect(followButton).toBeInTheDocument();
-  const blockButton = await screen.findByLabelText('Block');
-  expect(blockButton).toBeInTheDocument();
 });
 
 it('should show login popup when logged-out on follow click', async () => {

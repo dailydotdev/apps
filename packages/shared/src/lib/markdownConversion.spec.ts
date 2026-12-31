@@ -253,4 +253,26 @@ describe('markdownConversion', () => {
 
     expect(markdown).toBe('![Clip](https://daily.dev/clip.mp4)');
   });
+
+  it('should keep consecutive quoted lines in one blockquote', () => {
+    const html = markdownToHtmlBasic('> line one\n> line two');
+
+    expect(html).toBe(
+      '<blockquote><p>line one</p><p>line two</p></blockquote>',
+    );
+    expect(htmlToMarkdownBasic(html)).toBe('> line one\n>\n> line two');
+  });
+
+  it.each([
+    ['separate quotes', '> first\n\n> second'],
+    ['text around a quote', 'before\n\n> quote\n\nafter'],
+    [
+      'formatting in a quote',
+      '> **bold** [link](https://daily.dev)\n>\n> - a\n> - b',
+    ],
+    ['nested quotes', '> outer\n>\n> > inner'],
+    ['a code block with a leading >', '```\n> not a quote\n```'],
+  ])('should keep %s in markdown round-trip', (_, markdown) => {
+    expect(htmlToMarkdownBasic(markdownToHtmlBasic(markdown))).toBe(markdown);
+  });
 });

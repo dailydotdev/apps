@@ -44,6 +44,7 @@ export enum Origin {
   Share = 'share',
   Notification = 'notification',
   NotificationsPage = 'notifications page',
+  Push = 'push',
   Boot = 'boot',
   SquadMembersList = 'squad members list',
   SquadChecklist = 'squad checklist',
@@ -158,6 +159,7 @@ export enum Origin {
   BetterAuthNativeIdToken = 'betterauth native id token',
   BetterAuthNativeIdTokenBoot = 'betterauth native id token boot',
   IOSNativeAuth = 'ios native auth',
+  AndroidNativeAuth = 'android native auth',
   BetterAuthSocialUrl = 'betterauth social url',
   AuthOneTap = 'auth one tap',
   LoginTurnstile = 'login turnstile',
@@ -170,6 +172,17 @@ export enum Origin {
 }
 
 export enum LogEvent {
+  // Connecting an app or a coding agent
+  ViewConnectorConsent = 'view connector consent',
+  AllowConnector = 'allow connector',
+  DenyConnector = 'deny connector',
+  ConnectorConsentError = 'connector consent error',
+  DisconnectConnector = 'disconnect connector',
+  // Agentstore
+  StartAgentstore = 'start agentstore',
+  AddAgentstore = 'add agentstore',
+  OpenAgentstoreChat = 'open agentstore chat',
+  ViewAgentstoreInvite = 'view agentstore invite',
   // AdSense slots on the /read template and the organic post page. First-party
   // per-placement lifecycle — the shared unit ids blend AdSense's own
   // reporting, and Google reports nothing about requests it never answered.
@@ -188,6 +201,7 @@ export enum LogEvent {
   OpenReadingDrawer = 'open reading drawer',
   CloseReadingDrawer = 'close reading drawer',
   SubmitSmartComposer = 'submit smart composer',
+  SubmitSmartComposerError = 'submit smart composer error',
   CreatePost = 'create post',
   SwitchComposerKind = 'switch composer kind',
   ToggleComposerMarkdown = 'toggle composer markdown',
@@ -489,10 +503,6 @@ export enum LogEvent {
   ClickPickPost = 'click pick post',
   ClickMakeYourPicks = 'click make your picks',
   ClickAddToPicks = 'click add to picks',
-  // The home feed card: a nudge to make picks, or the live list's opens
-  ImpressionPicksHero = 'impression picks hero',
-  ClickPicksHero = 'click picks hero',
-  DismissPicksHero = 'dismiss picks hero',
   // End Weekly picks
   // The creator copied a link to, or downloaded the card of, one of their
   // achievements. Records the action, not that anything was posted anywhere.
@@ -542,6 +552,7 @@ export enum LogEvent {
   // Start Brief
   ImpressionBrief = 'impression brief',
   ClickBrief = 'click brief',
+  ListenBrief = 'listen brief',
   StartBriefPurchase = 'start brief purchase',
   BriefPaywall = 'brief paywall',
   // End Brief
@@ -702,6 +713,7 @@ export enum LogEvent {
 }
 
 export enum TargetType {
+  Connector = 'connector',
   LfgPost = 'lfg post',
   LfgReachOut = 'lfg reach out',
   Spotlight = 'spotlight',

@@ -8,16 +8,17 @@ import { Tab, TabContainer } from '../tabs/TabContainer';
 import type { RegistrationFormValues } from './RegistrationForm';
 import type { RegistrationError } from '../../lib/auth';
 import {
-  iosNativeAuth,
+  requestNativeAuth,
   isNativeAuthSupported,
   AuthEventNames,
   AuthEvent,
+  AuthTriggers,
   autoProfileTriggers,
   isStartupsAuthTrigger,
 } from '../../lib/auth';
 import {
   getBetterAuthErrorMessage,
-  betterAuthSignInWithIdToken,
+  betterAuthSignInNatively,
   betterAuthOneTapCallback,
   betterAuthSendVerificationOTP,
   betterAuthVerifyEmailOTP,
@@ -42,6 +43,7 @@ import {
   checkIsExtension,
   getChromeIntentUrl,
   isAndroidMetaInAppBrowser,
+  isAndroidNative,
   isIOSNative,
   shouldUseSocialAuthPopup,
 } from '../../lib/func';
@@ -206,7 +208,10 @@ function AuthOptionsInner({
     );
   };
   const [activeDisplay, setActiveDisplay] = useState(() =>
-    storage.getItem(SIGNIN_METHOD_KEY) && !forceDefaultDisplay && !isStartups
+    storage.getItem(SIGNIN_METHOD_KEY) &&
+    !forceDefaultDisplay &&
+    !isStartups &&
+    defaultDisplay !== AuthDisplay.ForgotPassword
       ? AuthDisplay.SignBack
       : defaultDisplay,
   );
@@ -712,9 +717,10 @@ function AuthOptionsInner({
       // Why native sign-in ended without a token, when the app says so or
       // never answers. A cancel is the user's choice and stays quiet.
       let nativeFailure: { error: string; code?: string } | undefined;
-      const res = await iosNativeAuth(provider, {
+      const res = await requestNativeAuth(provider, {
+        signupIntent,
         onTimeout: () => {
-          nativeFailure = { error: 'No reply from the iOS app' };
+          nativeFailure = { error: 'No reply from the app' };
         },
         onFailure: ({ error, code, cancelled }) => {
           if (!cancelled) {
@@ -730,19 +736,20 @@ function AuthOptionsInner({
             extra: JSON.stringify({
               provider,
               ...nativeFailure,
-              origin: Origin.IOSNativeAuth,
+              origin: isAndroidNative()
+                ? Origin.AndroidNativeAuth
+                : Origin.IOSNativeAuth,
             }),
           });
           onSocialError(SOCIAL_AUTH_RETRY_MESSAGE);
         }
         return;
       }
-      const result = await betterAuthSignInWithIdToken({
-        provider: provider.toLowerCase(),
-        token: res.token,
-        nonce: res.nonce,
+      const result = await betterAuthSignInNatively(
+        provider,
+        res,
         additionalData,
-      });
+      );
       if (result.error) {
         logEvent({
           event_name: authErrorEventName,
@@ -877,6 +884,7 @@ function AuthOptionsInner({
     !isNativeAuthSupported('google') &&
     hasLoggedAuthOpen &&
     !isEmailLogin &&
+    trigger !== AuthTriggers.Agentstore &&
     (activeDisplay === AuthDisplay.Default ||
       activeDisplay === AuthDisplay.OnboardingSignup);
   useGoogleOneTap({
@@ -914,6 +922,17 @@ function AuthOptionsInner({
   useEventListener(broadcastChannel, 'message', onProviderMessage);
 
   useEventListener(globalThis, 'message', onProviderMessage);
+
+  // Without a popup the provider opens in this page. Going back can restore the
+  // page exactly as it was left, with the buttons still waiting for a sign-in
+  // that was abandoned.
+  useEventListener(globalThis, 'pageshow', (e: PageTransitionEvent) => {
+    if (!e.persisted || !isSocialAuthLoading || windowPopup.current) {
+      return;
+    }
+    setIsSocialAuthLoading(false);
+    onAuthStateUpdate?.({ isLoading: false });
+  });
 
   const onEmailRegistration = (emailAd: string) => {
     // before displaying registration, ensure the email doesn't exist
@@ -1067,6 +1086,7 @@ function AuthOptionsInner({
             signUpDescription={signUpDescription}
             signupProviders={signupProviders}
             socialSignupOnly={socialSignupOnly}
+            hideLoginLink={hideLoginLink}
             isStartups={isStartups}
             onLogInChange={onLogInChange}
             socialError={socialError}

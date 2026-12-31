@@ -588,7 +588,7 @@ export const TAG_FEED_QUERY = gql`
 
 export const TAG_TOP_POSTS_QUERY = gql`
   query TagTopPosts($tag: String!, $first: Int) {
-    page: tagFeed(tag: $tag, first: $first, ranking: POPULARITY) {
+    page: tagFeed(tag: $tag, first: $first, ranking: TIME) {
       edges {
         node {
           id

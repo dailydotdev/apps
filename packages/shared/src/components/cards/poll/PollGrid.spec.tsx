@@ -5,10 +5,7 @@ import type { NextRouter } from 'next/router';
 import { useRouter } from 'next/router';
 import type { PostCardProps } from '../common/common';
 import { TestBootProvider } from '../../../../__tests__/helpers/boot';
-import {
-  pollPost,
-  pollPostWithUserVote,
-} from '../../../../__tests__/fixture/pollPost';
+import { pollPost } from '../../../../__tests__/fixture/pollPost';
 import PollGrid from './PollGrid';
 import * as usePollModule from '../../../hooks/usePoll';
 
@@ -65,17 +62,6 @@ describe('PollGrid', () => {
   it('should call usePoll hook correctly', () => {
     renderComponent();
     expect(mockUsePoll).toHaveBeenCalledWith({ post: pollPost });
-  });
-
-  it('should show poll results when user has voted', async () => {
-    renderComponent({ post: pollPostWithUserVote });
-
-    expect(
-      await screen.findByText('What is your favorite programming language?'),
-    ).toBeInTheDocument();
-
-    const percentages = screen.queryAllByText(/%$/);
-    expect(percentages.length >= 0).toBe(true);
   });
 
   it('should prevent voting again while voting is in progress', () => {

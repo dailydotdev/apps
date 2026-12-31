@@ -54,7 +54,7 @@ export const ProfilePanelSection = ({
   // look as the Explore/Squads rows) whenever you're on your profile page or
   // any of its sub-pages — mirrors how the rail resolves the Profile tab.
   const currentPath = (router?.asPath || '').split('?')[0];
-  const profileBase = user?.username ? `/${user.username}` : null;
+  const profileBase = user ? `/${user.username || user.id}` : null;
   const isProfileActive =
     !!profileBase &&
     (currentPath === profileBase || currentPath.startsWith(`${profileBase}/`));
@@ -147,7 +147,7 @@ export const ProfilePanelSection = ({
                 size={ProfileImageSize.Medium}
                 className="!rounded-10 border-background-default"
               />
-              <div className="flex min-w-0 items-center gap-1">
+              <div className="flex min-w-0 shrink items-center gap-1">
                 <Typography
                   type={TypographyType.Subhead}
                   color={TypographyColor.Primary}
