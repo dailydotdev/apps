@@ -36,10 +36,10 @@ describe('useSwipe', () => {
   beforeEach(() => {
     jest.clearAllMocks();
     window.innerWidth = 390;
-    render(<Stage />);
   });
 
   it('should go on to the left and back to the right', () => {
+    render(<Stage />);
     swipe([300, 400], [150, 410]);
     expect(onSwipe).toHaveBeenLastCalledWith('next');
 
@@ -48,6 +48,7 @@ describe('useSwipe', () => {
   });
 
   it('should leave up, down and the edges to the page and the system', () => {
+    render(<Stage />);
     swipe([200, 500], [210, 200]);
     swipe([10, 400], [250, 400]);
     swipe([380, 400], [150, 400]);
