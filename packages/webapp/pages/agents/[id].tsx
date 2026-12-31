@@ -9,7 +9,7 @@ import { StartPage } from '@dailydotdev/shared/src/features/agentstore/component
 import type { AgentstoreAgentDetails } from '@dailydotdev/shared/src/features/agentstore/graphql';
 import { getAgentstoreAgent } from '@dailydotdev/shared/src/features/agentstore/graphql';
 import { ApiError } from '@dailydotdev/shared/src/graphql/common';
-import { getAgentstoreLinkPreview } from '../../components/agentstore/linkPreview';
+import { getAgentLinkPreview } from '../../components/agentstore/linkPreview';
 import { noindexSeoProps } from '../../next-seo';
 
 interface AgentRouteProps {
@@ -41,10 +41,7 @@ export const getServerSideProps: GetServerSideProps<
     return {
       props: {
         agent,
-        seo: getAgentstoreLinkPreview(
-          `${agent.name} on Agentstore`,
-          agent.promise,
-        ),
+        seo: getAgentLinkPreview(agent),
       },
     };
   } catch (err) {
