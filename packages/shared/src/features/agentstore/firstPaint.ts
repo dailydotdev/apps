@@ -1,5 +1,3 @@
-import { generateStorageKey, StorageTopic } from '../../lib/storage';
-import { storageWrapper } from '../../lib/storageWrapper';
 import {
   fontUrl,
   logoPicture,
@@ -7,16 +5,9 @@ import {
   teamPicture,
 } from './chatApps';
 
-// The page waits for its scripts, and before launch for the flag too. All of
-// this runs from the document head, so that wait already has the store's color
-// and the font is there when the words are.
-
-const openedKey = generateStorageKey(StorageTopic.Popup, 'agentstoreOpened');
-
-export const rememberOpened = (): void =>
-  storageWrapper.setItem(openedKey, '1');
-
-export const forgetOpened = (): void => storageWrapper.removeItem(openedKey);
+// The page waits for its scripts. All of this runs from the document head, so
+// that wait already has the store's color and the font is there when the words
+// are.
 
 export const forceLight = (): void => {
   document.documentElement.dataset.forcedTheme = 'light';
@@ -37,9 +28,7 @@ const preloads = [
 ];
 
 /** The picked Agents stand in place of the team, so their page skips it. */
-export const getFirstPaintScript = (isGated: boolean): string =>
-  `(function(){try{
-${isGated ? `if(!localStorage.getItem("${openedKey}"))return;` : ''}
+export const firstPaintScript = `(function(){try{
 var d=document.documentElement;
 d.classList.add("light");
 d.dataset.forcedTheme="light";
