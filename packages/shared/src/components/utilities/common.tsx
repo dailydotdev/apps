@@ -257,7 +257,6 @@ export enum SharedFeedPage {
   MyFeed = 'my-feed',
   Popular = 'popular',
   Search = 'search',
-  Upvoted = 'upvoted',
   Custom = 'custom',
   CustomForm = 'custom-form',
 }

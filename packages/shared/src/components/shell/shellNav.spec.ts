@@ -49,7 +49,6 @@ describe('isRootView', () => {
     expect(isRootView(ShellRoot.Explore, '/posts/best-of/[period]')).toBe(
       false,
     );
-    expect(isRootView(ShellRoot.Explore, '/popular')).toBe(true);
     expect(isRootView(ShellRoot.Explore, '/posts/[id]')).toBe(false);
     expect(isRootView(ShellRoot.Explore, '/tags/[tag]')).toBe(false);
   });

@@ -26,7 +26,6 @@ const renderAt = (pathname: string) => {
 describe('ExploreSortMenu', () => {
   it.each([
     ['/posts', 'Popular'],
-    ['/popular', 'Popular'],
     ['/posts/latest', 'By date'],
   ])('names the sort of %s and offers no period', (pathname, label) => {
     renderAt(pathname);
@@ -38,7 +37,6 @@ describe('ExploreSortMenu', () => {
 
   it.each([
     ['/posts/upvoted', 'By upvotes'],
-    ['/upvoted', 'By upvotes'],
     ['/posts/discussed', 'By comments'],
   ])('offers the period inside the sheet on %s', (pathname, label) => {
     renderAt(pathname);

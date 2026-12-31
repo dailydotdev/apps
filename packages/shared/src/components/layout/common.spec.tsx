@@ -4,7 +4,6 @@ import SettingsContext from '../../contexts/SettingsContext';
 import { useViewSize, ViewSize } from '../../hooks/useViewSize';
 import { useReadingStreak } from '../../hooks/streaks';
 import { useFeedName } from '../../hooks/feed/useFeedName';
-import { useQueryState } from '../../hooks/utils/useQueryState';
 import { useLaptopLayout } from '../../hooks/layout/useLaptopLayout';
 import { SharedFeedPage } from '../utilities';
 import { SearchControlHeader } from './common';
@@ -20,13 +19,6 @@ jest.mock('../../hooks/streaks', () => ({
 
 jest.mock('../../hooks/feed/useFeedName', () => ({
   useFeedName: jest.fn(),
-}));
-
-jest.mock('../../hooks/utils/useQueryState', () => ({
-  QueryStateKeys: {
-    FeedPeriod: 'feed-period',
-  },
-  useQueryState: jest.fn(),
 }));
 
 jest.mock('../filters/MyFeedHeading', () => ({
@@ -85,7 +77,6 @@ jest.mock('../../hooks/layout/useLaptopLayout', () => ({
 const mockUseViewSize = useViewSize as jest.Mock;
 const mockUseReadingStreak = useReadingStreak as jest.Mock;
 const mockUseFeedName = useFeedName as jest.Mock;
-const mockUseQueryState = useQueryState as jest.Mock;
 const mockUseLaptopLayout = useLaptopLayout as jest.Mock;
 
 const renderComponent = ({
@@ -147,10 +138,8 @@ describe('SearchControlHeader', () => {
       isStreaksEnabled: false,
     });
     mockUseFeedName.mockReturnValue({
-      isUpvoted: false,
       isSortableFeed: false,
     });
-    mockUseQueryState.mockReturnValue([0, jest.fn()]);
     mockUseLaptopLayout.mockReturnValue(false);
   });
 

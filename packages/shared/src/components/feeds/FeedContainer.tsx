@@ -109,7 +109,6 @@ export const feedNameToHeading: Record<
     | SharedFeedPage.Search
     | SharedFeedPage.MyFeed
     | SharedFeedPage.Popular
-    | SharedFeedPage.Upvoted
     | OtherFeedPage.Following
   >,
   string
@@ -117,7 +116,6 @@ export const feedNameToHeading: Record<
   search: 'Search',
   'my-feed': 'For you',
   popular: 'Popular',
-  upvoted: 'Most upvoted',
   following: 'Following',
 };
 

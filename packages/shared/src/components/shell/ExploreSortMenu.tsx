@@ -16,13 +16,13 @@ const sorts: { key: string; label: string; href: string; paths: string[] }[] = [
     key: 'popular',
     label: 'Popular',
     href: '/posts',
-    paths: ['/posts', '/popular'],
+    paths: ['/posts'],
   },
   {
     key: 'upvoted',
     label: 'By upvotes',
     href: '/posts/upvoted',
-    paths: ['/posts/upvoted', '/upvoted'],
+    paths: ['/posts/upvoted'],
   },
   {
     key: 'discussed',

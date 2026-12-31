@@ -39,7 +39,7 @@ describe('getOnboardingRedirect', () => {
     expect(redirect({ pathname })).toBeNull();
   });
 
-  it.each(['/', '/popular', '/upvoted', '/my-feed'])(
+  it.each(['/', '/my-feed'])(
     'forces onboarding on the main feed at %s',
     (pathname) => {
       expect(redirect({ pathname })).toEqual({

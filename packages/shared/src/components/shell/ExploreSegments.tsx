@@ -19,11 +19,7 @@ const tabs: ExploreTab[] = [
     key: 'posts',
     label: 'Posts',
     href: `${webappUrl}posts`,
-    isActive: (path) =>
-      path === '/posts' ||
-      path === '/popular' ||
-      path === '/upvoted' ||
-      path.startsWith('/posts/'),
+    isActive: (path) => path === '/posts' || path.startsWith('/posts/'),
   },
   {
     key: 'tags',

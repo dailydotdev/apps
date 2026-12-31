@@ -17,7 +17,7 @@ import defaultFeedPage from '@dailydotdev/shared/__tests__/fixture/feed';
 import type { MockedGraphQLResponse } from '@dailydotdev/shared/__tests__/helpers/graphql';
 import { mockGraphQL } from '@dailydotdev/shared/__tests__/helpers/graphql';
 import { TestBootProvider } from '@dailydotdev/shared/__tests__/helpers/boot';
-import Popular from '../pages/popular';
+import Popular from '../pages/posts/index';
 
 // Compiling the feed module graph takes seconds on a cold jest transform cache,
 // so both the compile in beforeAll and the render need more than the defaults.
@@ -37,7 +37,7 @@ beforeEach(() => {
   jest.mocked(useRouter).mockImplementation(
     () =>
       ({
-        pathname: '/popular',
+        pathname: '/posts',
         query: {},
         replace: jest.fn(),
         push: jest.fn(),
@@ -90,7 +90,7 @@ it('should request anonymous popular feed', async () => {
         first: 7,
         after: '',
         loggedIn: false,
-        version: 15,
+        version: 2,
         ranking: RankingAlgorithm.Popularity,
         columns: 1,
       }),

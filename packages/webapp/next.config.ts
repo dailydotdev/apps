@@ -62,10 +62,8 @@ const iconLoader = {
 const feedPageChunks = new Set(
   [
     'index',
-    'popular',
     'my-feed',
     'following',
-    'upvoted',
     'posts',
     'posts/latest',
     'posts/discussed',
@@ -444,6 +442,16 @@ const nextConfig: NextConfig = {
         {
           source: '/discussed',
           destination: '/posts/discussed',
+          permanent: true,
+        },
+        {
+          source: '/popular',
+          destination: '/posts',
+          permanent: true,
+        },
+        {
+          source: '/upvoted',
+          destination: '/posts/upvoted',
           permanent: true,
         },
         // The /watercooler feed page was removed; the squad lives on.

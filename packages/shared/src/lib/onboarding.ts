@@ -7,12 +7,7 @@
 // is shared between the logged-out redirect in `MainLayout` and the logged-in
 // one in the webapp's `getOnboardingRedirect`. Both must agree, or the same
 // URL forces onboarding for one audience and not the other.
-const onboardingFeedPathnames = new Set([
-  '/',
-  '/popular',
-  '/upvoted',
-  '/my-feed',
-]);
+const onboardingFeedPathnames = new Set(['/', '/my-feed']);
 
 export const isOnboardingFeedPathname = (pathname: string): boolean =>
   onboardingFeedPathnames.has(pathname);

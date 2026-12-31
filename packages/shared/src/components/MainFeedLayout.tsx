@@ -195,9 +195,6 @@ const propsByFeed: Partial<Record<FeedConfigPage, FeedQueryProps>> = {
     query: ANONYMOUS_FEED_QUERY,
     queryIfLogged: FEED_V2_QUERY,
   },
-  upvoted: {
-    query: MOST_UPVOTED_FEED_QUERY,
-  },
   [OtherFeedPage.ExploreLatest]: {
     query: ANONYMOUS_FEED_QUERY,
   },
@@ -310,7 +307,6 @@ export default function MainFeedLayout({
     !isExtension && isRootView(ShellRoot.Explore, router?.pathname ?? '');
   const isHomePage = router.pathname === webappUrl;
   const {
-    isUpvoted,
     isPopular,
     isAnyExplore,
     isExploreLatest,
@@ -610,8 +606,7 @@ export default function MainFeedLayout({
   );
 
   const feedProps = useMemo<FeedProps<unknown> | null>(() => {
-    const feedWithActions =
-      isUpvoted || isPopular || isSortableFeed || isCustomFeed;
+    const feedWithActions = isPopular || isSortableFeed || isCustomFeed;
     // in list search by default we do not show any results but empty state
     // so returning false so feed does not do any requests
     if ((isSearchOn && !searchQuery) || isProviderSearch) {
@@ -690,7 +685,6 @@ export default function MainFeedLayout({
 
     const getVariables = () => {
       if (
-        isUpvoted ||
         feedWithDateRange.includes(tab) ||
         feedWithDateRange.includes(urlToTab[router.pathname])
       ) {
@@ -772,7 +766,6 @@ export default function MainFeedLayout({
   }, [
     chipsNode,
     shouldUseListFeedLayout,
-    isUpvoted,
     isPopular,
     isSortableFeed,
     isCustomFeed,
