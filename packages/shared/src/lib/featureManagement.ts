@@ -56,7 +56,13 @@ export const featureFeedAdTemplate = new Feature('feed_ad_template', {
   default: {
     adStart: 2,
   },
-} as Record<FeedSettingsKeys, FeedAdTemplate>);
+  // One after every 3 to 5 stories.
+  film: {
+    adStart: 3,
+    adRepeat: 5,
+    adJitter: 1,
+  },
+} as Record<FeedSettingsKeys | 'film', FeedAdTemplate>);
 
 export const featureValidLanguages = new Feature('valid_languages', {
   en: 'English',

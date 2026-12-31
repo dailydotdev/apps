@@ -1,11 +1,12 @@
 import React from 'react';
 import { QueryClient } from '@tanstack/react-query';
-import { render, screen } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
 import type { NextRouter } from 'next/router';
 import { useRouter } from 'next/router';
 import { TestBootProvider } from '../../../__tests__/helpers/boot';
 import type { HighlightsPageData } from '../../graphql/highlights';
 import { HIGHLIGHTS_PAGE_QUERY_KEY } from '../../graphql/highlights';
+import { canPlayFilm } from '../../features/film/canPlayFilm';
 import { useLaptopLayout } from '../../hooks/layout/useLaptopLayout';
 import { HighlightsPage } from './HighlightsPage';
 
@@ -15,6 +16,18 @@ jest.mock('next/router', () => ({
 
 jest.mock('../../hooks/layout/useLaptopLayout', () => ({
   useLaptopLayout: jest.fn(),
+}));
+
+jest.mock('./HighlightsFilm', () => ({
+  HighlightsFilm: ({ onFail }: { onFail: () => void }) => (
+    <button type="button" onClick={onFail}>
+      The film
+    </button>
+  ),
+}));
+
+jest.mock('../../features/film/canPlayFilm', () => ({
+  canPlayFilm: jest.fn(() => false),
 }));
 
 const mockUseLaptopLayout = useLaptopLayout as jest.Mock;
@@ -100,6 +113,18 @@ describe('HighlightsPage', () => {
     expect(
       screen.getByRole('heading', { level: 1, name: 'Happening Now' }),
     ).toHaveClass('sr-only');
+    expect(screen.getByText('The first highlight')).toBeInTheDocument();
+  });
+
+  it('should show the list when the film fails', async () => {
+    mockUseLaptopLayout.mockReturnValue(true);
+    jest.mocked(canPlayFilm).mockReturnValue(true);
+    renderComponent();
+
+    const film = await screen.findByRole('button', { name: 'The film' });
+    expect(screen.queryByText('The first highlight')).not.toBeInTheDocument();
+    fireEvent.click(film);
+
     expect(screen.getByText('The first highlight')).toBeInTheDocument();
   });
 });
