@@ -1,4 +1,4 @@
-import type { ReactElement } from 'react';
+import type { MouseEvent, ReactElement } from 'react';
 import React from 'react';
 import classNames from 'classnames';
 import { CardAction } from '../../components/buttons/CardAction';
@@ -23,7 +23,7 @@ interface FilmActionsProps {
   /** What the events say on top of the post. */
   logExtra: Record<string, unknown>;
   onUpdatePost: UpdateFilmPost;
-  onComments: () => void;
+  onComments: (event: MouseEvent) => void;
   className?: string;
 }
 

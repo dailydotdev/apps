@@ -7,8 +7,6 @@ const titleByRoute: Record<string, string> = {
   '/posts/latest': seeAllPosts,
   '/posts/upvoted': seeAllPosts,
   '/posts/discussed': seeAllPosts,
-  '/popular': seeAllPosts,
-  '/upvoted': seeAllPosts,
   '/highlights': seeAllPosts,
   '/highlights/[channel]': seeAllPosts,
   '/highlights/all': seeAllPosts,

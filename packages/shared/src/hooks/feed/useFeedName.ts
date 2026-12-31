@@ -7,7 +7,6 @@ interface UseFeedNameProps {
 }
 
 interface UseFeedName {
-  isUpvoted: boolean;
   isPopular: boolean;
   isSearch: boolean;
   isAnyExplore: boolean;
@@ -38,7 +37,6 @@ const explorePages: AllFeedPages[] = [
 
 export const useFeedName = ({ feedName }: UseFeedNameProps): UseFeedName => {
   return {
-    isUpvoted: feedName === SharedFeedPage.Upvoted,
     isPopular: feedName === SharedFeedPage.Popular,
     isSearch: feedName?.startsWith(SharedFeedPage.Search),
     isAnyExplore: explorePages.includes(feedName),

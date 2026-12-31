@@ -1,4 +1,4 @@
-import type { ReactElement } from 'react';
+import type { MouseEvent, ReactElement } from 'react';
 import React, { useEffect, useState } from 'react';
 import { useRouter } from 'next/router';
 import {
@@ -10,7 +10,7 @@ import Link from '../../components/utilities/Link';
 
 interface OpenPostProps {
   path: string;
-  onClick: () => void;
+  onClick: (event: MouseEvent) => void;
 }
 
 /** The page of a post takes a moment, so the button says it's on its way. */

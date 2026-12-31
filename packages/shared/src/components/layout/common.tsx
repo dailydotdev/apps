@@ -12,7 +12,7 @@ import MyFeedHeading from '../filters/MyFeedHeading';
 import type { DropdownProps } from '../fields/Dropdown';
 import { Dropdown } from '../fields/Dropdown';
 import { ButtonSize, ButtonVariant } from '../buttons/common';
-import { CalendarIcon, SortIcon } from '../icons';
+import { SortIcon } from '../icons';
 import { IconSize } from '../Icon';
 import { RankingAlgorithm } from '../../graphql/feed';
 import SettingsContext from '../../contexts/SettingsContext';
@@ -21,7 +21,6 @@ import { useViewSize, ViewSize } from '../../hooks';
 import { ReadingStreakButton } from '../streak/ReadingStreakButton';
 import { useReadingStreak } from '../../hooks/streaks';
 import type { AllFeedPages } from '../../lib/query';
-import { QueryStateKeys, useQueryState } from '../../hooks/utils/useQueryState';
 import type { AllowedTags, TypographyProps } from '../typography/Typography';
 import { Typography } from '../typography/Typography';
 import { ToggleClickbaitShield } from '../buttons/ToggleClickbaitShield';
@@ -61,12 +60,8 @@ export const SearchControlHeader = ({
   algoState: [selectedAlgo, setSelectedAlgo],
   chips,
 }: SearchControlHeaderProps): ReactElement | null => {
-  const [selectedPeriod, setSelectedPeriod] = useQueryState({
-    key: [QueryStateKeys.FeedPeriod],
-    defaultValue: 0,
-  });
   const { sortingEnabled } = useContext(SettingsContext);
-  const { isUpvoted, isSortableFeed } = useFeedName({ feedName });
+  const { isSortableFeed } = useFeedName({ feedName });
   const isMobile = useViewSize(ViewSize.MobileL);
   const isLaptopLayout = useLaptopLayout();
   const { streak, isLoading, isStreaksEnabled } = useReadingStreak();
@@ -143,16 +138,6 @@ export const SearchControlHeader = ({
         }
       />
     ),
-    isUpvoted ? (
-      <Dropdown
-        {...dropdownProps}
-        key="algorithm"
-        icon={<CalendarIcon size={dropdownIconSize} />}
-        selectedIndex={selectedPeriod}
-        options={periodTexts}
-        onChange={(_, index) => setSelectedPeriod(index)}
-      />
-    ) : null,
     sortingEnabled && isSortableFeed && (
       <Dropdown
         {...dropdownProps}

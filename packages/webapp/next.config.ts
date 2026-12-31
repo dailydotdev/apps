@@ -7,7 +7,6 @@ import { writeIconSprite } from '@dailydotdev/shared/iconSprite';
 import type { NextConfig } from 'next';
 import type { Redirect, Rewrite } from 'next/dist/lib/load-custom-routes';
 import { getMarkdownRewrites } from './lib/markdownRoutes';
-import NextEsmPlugin from './nextEsmPlugin';
 
 const { version } = JSON.parse(
   readFileSync('../extension/package.json', 'utf8'),
@@ -62,10 +61,8 @@ const iconLoader = {
 const feedPageChunks = new Set(
   [
     'index',
-    'popular',
     'my-feed',
     'following',
-    'upvoted',
     'posts',
     'posts/latest',
     'posts/discussed',
@@ -268,11 +265,6 @@ const nextConfig: NextConfig = {
           enforce: 'pre',
           use: [{ loader: resolve('./dropChunkNamesLoader.js') }],
         });
-        config.plugins.push(new NextEsmPlugin());
-        // Chunk names and hashes are listed in the runtime and the build
-        // manifest, which every page loads.
-        // eslint-disable-next-line no-param-reassign
-        config.output.hashDigestLength = 8;
       }
 
       if (!isServer && !dev && config.optimization.splitChunks) {
@@ -453,6 +445,16 @@ const nextConfig: NextConfig = {
         {
           source: '/discussed',
           destination: '/posts/discussed',
+          permanent: true,
+        },
+        {
+          source: '/popular',
+          destination: '/posts',
+          permanent: true,
+        },
+        {
+          source: '/upvoted',
+          destination: '/posts/upvoted',
           permanent: true,
         },
         // The /watercooler feed page was removed; the squad lives on.

@@ -5,12 +5,9 @@ import { isOnboardingFeedPathname } from './onboarding';
 // separate lists that silently drifted apart, so pin the set here: changing it
 // changes who gets forced into onboarding on both surfaces at once.
 describe('isOnboardingFeedPathname', () => {
-  it.each(['/', '/popular', '/upvoted', '/my-feed'])(
-    'forces onboarding on %s',
-    (pathname) => {
-      expect(isOnboardingFeedPathname(pathname)).toBe(true);
-    },
-  );
+  it.each(['/', '/my-feed'])('forces onboarding on %s', (pathname) => {
+    expect(isOnboardingFeedPathname(pathname)).toBe(true);
+  });
 
   it.each([
     '/following',
@@ -28,7 +25,7 @@ describe('isOnboardingFeedPathname', () => {
 
   it('matches route patterns, not resolved hrefs', () => {
     // Callers pass `router.pathname`, so a resolved URL must not match.
-    expect(isOnboardingFeedPathname('/popular?ref=install')).toBe(false);
+    expect(isOnboardingFeedPathname('/my-feed?ref=install')).toBe(false);
     expect(isOnboardingFeedPathname('/feeds/my-custom-feed')).toBe(false);
   });
 });

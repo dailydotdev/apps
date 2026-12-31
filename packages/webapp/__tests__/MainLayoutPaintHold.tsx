@@ -8,6 +8,7 @@ import {
   createReadyGrowthBook,
   TestBootProvider,
 } from '@dailydotdev/shared/__tests__/helpers/boot';
+import type { AuthContextData } from '@dailydotdev/shared/src/contexts/AuthContext';
 import loggedUser from '@dailydotdev/shared/__tests__/fixture/loggedUser';
 import * as hooks from '@dailydotdev/shared/src/hooks/useViewSize';
 import MainLayout from '../components/layouts/MainLayout';
@@ -74,7 +75,7 @@ describe('MainLayout before boot resolves', () => {
   });
 
   it('still renders nothing for feed-shaped pages', () => {
-    mockRouter('/popular');
+    mockRouter('/my-feed');
     renderLayout();
 
     expect(
@@ -93,7 +94,7 @@ describe('MainLayout on a feed-shaped page before boot', () => {
     { session: 'a still-valid cached session', isCached: true },
     { session: 'no cached session', isCached: false },
   ])('paints before boot with $session: $isCached', ({ isCached }) => {
-    mockRouter('/popular', true);
+    mockRouter('/my-feed', true);
     render(
       <TestBootProvider
         client={new QueryClient()}
@@ -112,5 +113,61 @@ describe('MainLayout on a feed-shaped page before boot', () => {
     );
 
     expect(!!screen.queryByText('feed')).toBe(isCached);
+  });
+});
+
+describe('MainLayout while the router is not ready', () => {
+  beforeEach(() => {
+    jest.clearAllMocks();
+    jest.spyOn(hooks, 'useViewSize').mockImplementation(() => true);
+  });
+
+  const renderLayout = (auth: Partial<AuthContextData>): RenderResult =>
+    render(
+      <TestBootProvider
+        client={new QueryClient()}
+        gb={createReadyGrowthBook()}
+        auth={auth}
+      >
+        <MainLayout>
+          <p>feed</p>
+        </MainLayout>
+      </TestBootProvider>,
+    );
+
+  const signedOut = {
+    isAuthReady: true,
+    isAuthReadyOrCached: true,
+    isLoggedIn: false,
+    user: undefined,
+  };
+
+  it.each(['/', '/my-feed'])(
+    'holds %s for a signed-out visitor headed to onboarding',
+    (route) => {
+      mockRouter(route);
+      renderLayout(signedOut);
+
+      expect(screen.queryByText('feed')).not.toBeInTheDocument();
+    },
+  );
+
+  it('paints a feed-shaped page that does not force onboarding when signed out', () => {
+    mockRouter('/search');
+    renderLayout(signedOut);
+
+    expect(screen.getByText('feed')).toBeInTheDocument();
+  });
+
+  it('paints a cached session', () => {
+    mockRouter('/my-feed');
+    renderLayout({
+      isAuthReady: false,
+      isAuthReadyOrCached: true,
+      isLoggedIn: true,
+      user: loggedUser,
+    });
+
+    expect(screen.getByText('feed')).toBeInTheDocument();
   });
 });
