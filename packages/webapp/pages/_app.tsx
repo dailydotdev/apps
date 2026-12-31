@@ -18,6 +18,7 @@ import { SubscriptionContextProvider } from '@dailydotdev/shared/src/contexts/Su
 import { ShortcutsProvider } from '@dailydotdev/shared/src/features/shortcuts/contexts/ShortcutsProvider';
 import { canonicalFromRouter } from '@dailydotdev/shared/src/lib/canonical';
 import '@dailydotdev/shared/src/styles/globals.css';
+import '../styles/iubenda.css';
 import useLogPageView from '@dailydotdev/shared/src/hooks/log/useLogPageView';
 import { BootDataProvider } from '@dailydotdev/shared/src/contexts/BootProvider';
 import { ShellStateProvider } from '@dailydotdev/shared/src/contexts/ShellStateProvider';
@@ -43,6 +44,7 @@ import { useScrollRestoration } from '@dailydotdev/shared/src/hooks/useScrollRes
 import { useShellRouteStack } from '@dailydotdev/shared/src/components/shell/shellNav';
 import { useScrollbarWidth } from '@dailydotdev/shared/src/hooks/useScrollbarWidth';
 import { PushNotificationContextProvider } from '@dailydotdev/shared/src/contexts/PushNotificationContext';
+import { SerwistProvider } from '@serwist/turbopack/react';
 import { useThemedAsset } from '@dailydotdev/shared/src/hooks/utils';
 import { useIsLightTheme } from '@dailydotdev/shared/src/hooks/utils/useThemedAsset';
 import { useIsStandaloneApp } from '@dailydotdev/shared/src/hooks/utils/useIsStandaloneApp';
@@ -63,7 +65,6 @@ import { useCheckLocation } from '@dailydotdev/shared/src/hooks/useCheckLocation
 import { useEnsureUserTimezone } from '@dailydotdev/shared/src/hooks/useEnsureUserTimezone';
 import { useStreakViewQueue } from '@dailydotdev/shared/src/hooks/streaks/useStreakViewQueue';
 import { getSlackShareReturnSearch } from '@dailydotdev/shared/src/hooks/integrations/slack/slackShareReturnParams';
-import { lazyComponent } from '@dailydotdev/shared/src/lib/lazyComponent';
 import Seo, { defaultSeo, defaultSeoTitle, robotsProps } from '../next-seo';
 import useWebappVersion from '../hooks/useWebappVersion';
 import { getAppOrigin, getSiteOrigin, toJsonLd } from '../lib/seo';
@@ -71,7 +72,7 @@ import { getOnboardingRedirect } from '../lib/onboardingRedirect';
 import { isBareEmbedRoute } from '../lib/bareEmbedRoute';
 import { PixelsProvider } from '../context/PixelsContext';
 import { redactSensitivePath } from '../lib/sensitivePages';
-import { ConsentStubs } from '../components/ConsentStubs';
+import { Iubenda } from '../components/Iubenda';
 import { FeedAlgorithmPreload } from '../components/FeedAlgorithmPreload';
 
 structuredCloneJsonPolyfill();
@@ -83,18 +84,6 @@ const AuthModal = dynamic(
       /* webpackChunkName: "authModal" */ '@dailydotdev/shared/src/components/auth/AuthModal'
     ),
 );
-
-// Waits for boot anyway, so its chunk loads while boot is on its way.
-const Iubenda = lazyComponent(() =>
-  Promise.all([
-    import('../components/Iubenda'),
-    import('../styles/iubenda.css'),
-  ]).then(([mod]) => mod.Iubenda),
-);
-
-if (typeof window !== 'undefined') {
-  Iubenda.preload();
-}
 
 const SlackShareReturn = dynamic(
   () =>
@@ -432,37 +421,39 @@ function InternalApp({ Component, pageProps, router }: AppProps): ReactElement {
   const canonical = canonicalFromRouter(router);
 
   return (
-    <>
-      <FeedAlgorithmPreload />
-      <LazyModalElement />
-      {slackReturnSearch && <SlackShareReturn search={slackReturnSearch} />}
-      <DndContextProvider>
-        <PageLayout
-          Component={Component}
-          pageProps={pageProps}
-          canonical={canonical}
-          isLightTheme={isLightTheme}
-          isStandaloneApp={isStandaloneApp}
-          themeColor={themeColor}
-          unreadText={unreadCount ? unreadText : undefined}
-        />
-      </DndContextProvider>
-      {shouldShowLogin && (
-        <AuthModal
-          isOpen={shouldShowLogin}
-          onRequestClose={closeLogin}
-          contentLabel="Login Modal"
-          trigger={loginState?.trigger}
-        />
-      )}
-      {!isImageGenerator && (
-        <>
-          <ConsentStubs />
-          <Iubenda />
-        </>
-      )}
-      <div className="award-easter-egg-container" />
-    </>
+    <SerwistProvider
+      swUrl="/serwist/sw.js"
+      disable={!user}
+      register={!!user}
+      reloadOnOnline={false}
+    >
+      <>
+        <FeedAlgorithmPreload />
+        <LazyModalElement />
+        {slackReturnSearch && <SlackShareReturn search={slackReturnSearch} />}
+        <DndContextProvider>
+          <PageLayout
+            Component={Component}
+            pageProps={pageProps}
+            canonical={canonical}
+            isLightTheme={isLightTheme}
+            isStandaloneApp={isStandaloneApp}
+            themeColor={themeColor}
+            unreadText={unreadCount ? unreadText : undefined}
+          />
+        </DndContextProvider>
+        {shouldShowLogin && (
+          <AuthModal
+            isOpen={shouldShowLogin}
+            onRequestClose={closeLogin}
+            contentLabel="Login Modal"
+            trigger={loginState?.trigger}
+          />
+        )}
+        {!isImageGenerator && <Iubenda />}
+        <div className="award-easter-egg-container" />
+      </>
+    </SerwistProvider>
   );
 }
 

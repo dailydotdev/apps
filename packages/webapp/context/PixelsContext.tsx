@@ -8,15 +8,12 @@ import {
   WebKitMessageHandlers,
 } from '@dailydotdev/shared/src/lib/ios';
 import { trackCoreSignup } from '@dailydotdev/shared/src/lib/coreAdEvents';
-import { lazyComponent } from '@dailydotdev/shared/src/lib/lazyComponent';
+import {
+  EXPERIENCE_TO_SENIORITY,
+  hashEmailForMeta,
+  Pixels,
+} from '../components/Pixels';
 import { CoreAdEvents } from '../components/CoreAdEvents';
-import { EXPERIENCE_TO_SENIORITY, hashEmailForMeta } from '../lib/pixels';
-
-// Each pixel waits for the page to be interactive anyway, and events wait for
-// the pixels (`whenPixelLoads`).
-const Pixels = lazyComponent(() =>
-  import('../components/Pixels').then((mod) => mod.Pixels),
-);
 
 type Tracker = (...args: unknown[]) => void;
 

@@ -30,7 +30,6 @@ import { tcfVendorIds } from '@dailydotdev/shared/src/lib/tcfVendors';
 import * as ads from '@dailydotdev/shared/src/lib/ads';
 import { RequestKey } from '@dailydotdev/shared/src/lib/query';
 import { useTcfConsent } from '@dailydotdev/shared/src/features/monetization/useTcfConsent';
-import { ConsentStubs } from '../components/ConsentStubs';
 import { Iubenda, openIubendaPreferences } from '../components/Iubenda';
 import {
   enhanceIubendaBannerNow,
@@ -129,7 +128,6 @@ const renderComponent = (auth: Partial<AuthContextData> = {}) =>
       client={new QueryClient()}
       auth={{ isAuthReady: true, ...auth }}
     >
-      <ConsentStubs />
       <Iubenda />
     </TestBootProvider>,
   );
@@ -181,7 +179,6 @@ describe('Iubenda publisher consent renewal', () => {
         client={client}
         auth={{ isAuthReady: true, geo: { region: 'PL' } }}
       >
-        <ConsentStubs />
         <Iubenda />
       </TestBootProvider>
     );
@@ -278,7 +275,6 @@ it('replaces cached ad links on consent changes and cancels stale feed responses
           {children}
         </ActiveFeedContext.Provider>
       </FeaturesReadyContext.Provider>
-      <ConsentStubs />
       <Iubenda />
     </TestBootProvider>
   );
@@ -374,7 +370,6 @@ describe('Iubenda injection gating', () => {
         client={new QueryClient()}
         auth={{ isAuthReady: false }}
       >
-        <ConsentStubs />
         <Iubenda />
       </TestBootProvider>,
     );
@@ -382,7 +377,6 @@ describe('Iubenda injection gating', () => {
 
     rerender(
       <TestBootProvider client={new QueryClient()} auth={{ isAuthReady: true }}>
-        <ConsentStubs />
         <Iubenda />
       </TestBootProvider>,
     );
@@ -411,10 +405,10 @@ describe('Iubenda script loading', () => {
 
     await waitFor(() => expect(injectedScripts().length).toBe(5));
     expect(injectedScripts().map(scriptName)).toEqual([
-      'inline:tcf-stub',
-      'inline:gpp-stub',
       `https://cs.iubenda.com/sync/${SITE_ID}.js`,
+      'inline:tcf-stub',
       'https://cdn.iubenda.com/cs/tcf/safe-tcf-v2.js',
+      'inline:gpp-stub',
       'https://cdn.iubenda.com/cs/iubenda_cs.js',
     ]);
   });
@@ -657,18 +651,6 @@ describe('Iubenda consent mirroring', () => {
     expect(onScroll).toHaveBeenCalled();
     banner.remove();
   });
-});
-
-it('defines the consent apis without waiting for the lazy banner chunk', () => {
-  render(
-    <TestBootProvider client={new QueryClient()} auth={{ isAuthReady: true }}>
-      <ConsentStubs />
-    </TestBootProvider>,
-  );
-
-  expect(typeof (globalThis as ConsentApiWindow).__tcfapi).toBe('function');
-  expect(typeof (globalThis as ConsentApiWindow).__gpp).toBe('function');
-  expect(win._iub?.csConfiguration).toBeUndefined();
 });
 
 it('keeps the first-layer stylesheet in the app module graph', () => {
