@@ -64,6 +64,11 @@ jobs:
     container:
       image: mcr.microsoft.com/playwright:v1.58.2-noble
       options: --user 1001
+    env:
+      # Runs without the Actions secrets (Dependabot, forks) cannot assign the
+      # preview domain in add-preview-domain.yml. They skip the page loads and
+      # still enforce the limit, which reads the deployment's own URL.
+      HAS_PREVIEW_DOMAIN: ${{ secrets.VERCEL_BEARER_TOKEN != '' }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -161,7 +166,7 @@ jobs:
           fi
 
       - name: Wait for the preview domain to serve this commit
-        if: steps.preview.outputs.url
+        if: steps.preview.outputs.url && env.HAS_PREVIEW_DOMAIN == 'true'
         env:
           DEPLOYMENT_URL: ${{ steps.preview.outputs.url }}
           PREVIEW_URL: ${{ steps.target.outputs.domain }}
@@ -205,7 +210,7 @@ jobs:
           node weight/manifest.mjs "$PRODUCTION_URL" "$DEPLOYMENT_URL" weight-results/static.json
 
       - name: Load pages on both
-        if: steps.preview.outputs.url
+        if: steps.preview.outputs.url && env.HAS_PREVIEW_DOMAIN == 'true'
         # Only the manifest diff fails the check.
         continue-on-error: true
         env:
