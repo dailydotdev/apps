@@ -108,6 +108,7 @@ export const generateStorageKey = (
 
 export enum RequestKey {
   AgentstoreAgents = 'agentstore_agents',
+  AgentstoreSubmissions = 'agentstore_submissions',
   DevCard = 'devcard',
   Providers = 'providers',
   Bookmarks = 'bookmarks',
