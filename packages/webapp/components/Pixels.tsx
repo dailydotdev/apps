@@ -3,7 +3,6 @@ import React, { useEffect } from 'react';
 import Script from 'next/script';
 import { useRouter } from 'next/router';
 import { isProduction } from '@dailydotdev/shared/src/lib/constants';
-import type { UserExperienceLevel } from '@dailydotdev/shared/src/lib/user';
 import { useAuthContext } from '@dailydotdev/shared/src/contexts/AuthContext';
 import { GdprConsentKey } from '@dailydotdev/shared/src/hooks/useCookieBanner';
 import { useConsentCookie } from '@dailydotdev/shared/src/hooks/useCookieConsent';
@@ -14,6 +13,7 @@ import {
   StartupsHotjarEvent,
   trackHotjarEvent,
 } from '@dailydotdev/shared/src/lib/hotjar';
+import { hashEmailForMeta } from '../lib/pixels';
 import { isSensitivePage } from '../lib/sensitivePages';
 
 const FB_PIXEL_ID = '519268979315924';
@@ -32,28 +32,6 @@ export type PixelProps = {
 
 export type HotjarProps = {
   hotjarId: string;
-};
-
-// Meta matches on the SHA-256 of the trimmed, lowercased email. Hashing it
-// here keeps a value set after init (a signup in this session) from going out
-// in plain text.
-export const hashEmailForMeta = async (
-  email?: string,
-): Promise<string | undefined> => {
-  const normalized = email?.trim().toLowerCase();
-
-  if (!normalized || !globalThis.crypto?.subtle) {
-    return undefined;
-  }
-
-  const digest = await globalThis.crypto.subtle.digest(
-    'SHA-256',
-    new TextEncoder().encode(normalized),
-  );
-
-  return Array.from(new Uint8Array(digest))
-    .map((byte) => byte.toString(16).padStart(2, '0'))
-    .join('');
 };
 
 const FbTracking = ({ userId, consent, email }: PixelProps): ReactElement => {
@@ -467,19 +445,6 @@ const QuoraTracking = (): ReactElement => {
       </noscript>
     </>
   );
-};
-
-export const EXPERIENCE_TO_SENIORITY: Record<
-  keyof typeof UserExperienceLevel,
-  string
-> = {
-  LESS_THAN_1_YEAR: 'junior',
-  MORE_THAN_1_YEAR: 'junior',
-  MORE_THAN_2_YEARS: 'mid',
-  MORE_THAN_4_YEARS: 'mid',
-  MORE_THAN_6_YEARS: 'senior',
-  MORE_THAN_10_YEARS: 'senior',
-  NOT_ENGINEER: 'not_engineer',
 };
 
 export const Pixels = (): ReactElement => {
