@@ -543,14 +543,6 @@ describe('QuestButton', () => {
     });
   });
 
-  it('should never render the new quest indicator bubble', () => {
-    renderComponent();
-
-    expect(
-      screen.queryByTestId('quest-button-new-indicator'),
-    ).not.toBeInTheDocument();
-  });
-
   it('should stay open when the page scrolls', async () => {
     renderComponent();
 

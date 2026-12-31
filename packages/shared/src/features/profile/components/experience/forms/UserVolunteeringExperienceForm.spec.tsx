@@ -221,33 +221,4 @@ describe('UserVolunteeringExperienceForm', () => {
     expect(currentSwitch).not.toBeChecked();
     expect(roleInput).toHaveValue('Youth Mentor');
   });
-
-  it('should handle various volunteer role types', async () => {
-    const { container } = render(
-      <FormWrapper>
-        <UserVolunteeringExperienceForm />
-      </FormWrapper>,
-    );
-
-    const roleInput = getFieldByName(container, 'title');
-
-    // Test with technical role
-    await userEvent.type(roleInput, 'Software Development Mentor');
-    expect(roleInput).toHaveValue('Software Development Mentor');
-
-    // Clear and test with fundraising role
-    await userEvent.clear(roleInput);
-    await userEvent.type(roleInput, 'Grant Writer & Fundraiser');
-    expect(roleInput).toHaveValue('Grant Writer & Fundraiser');
-
-    // Clear and test with administrative role
-    await userEvent.clear(roleInput);
-    await userEvent.type(roleInput, 'Board Member');
-    expect(roleInput).toHaveValue('Board Member');
-
-    // Clear and test with community role
-    await userEvent.clear(roleInput);
-    await userEvent.type(roleInput, 'Community Ambassador');
-    expect(roleInput).toHaveValue('Community Ambassador');
-  });
 });

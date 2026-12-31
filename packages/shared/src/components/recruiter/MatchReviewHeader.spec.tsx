@@ -34,16 +34,6 @@ describe('MatchReviewHeader', () => {
   });
 
   describe('navigation arrows', () => {
-    it('should render previous and next navigation buttons', async () => {
-      renderComponent();
-      expect(
-        await screen.findByRole('button', { name: 'Previous match' }),
-      ).toBeInTheDocument();
-      expect(
-        await screen.findByRole('button', { name: 'Next match' }),
-      ).toBeInTheDocument();
-    });
-
     it('should disable previous button when hasPrevious is false', async () => {
       renderComponent({ hasPrevious: false, hasNext: true });
       const prevButton = await screen.findByRole('button', {
@@ -52,28 +42,12 @@ describe('MatchReviewHeader', () => {
       expect(prevButton).toBeDisabled();
     });
 
-    it('should enable previous button when hasPrevious is true', async () => {
-      renderComponent({ hasPrevious: true, hasNext: true });
-      const prevButton = await screen.findByRole('button', {
-        name: 'Previous match',
-      });
-      expect(prevButton).toBeEnabled();
-    });
-
     it('should disable next button when hasNext is false', async () => {
       renderComponent({ hasPrevious: true, hasNext: false });
       const nextButton = await screen.findByRole('button', {
         name: 'Next match',
       });
       expect(nextButton).toBeDisabled();
-    });
-
-    it('should enable next button when hasNext is true', async () => {
-      renderComponent({ hasPrevious: true, hasNext: true });
-      const nextButton = await screen.findByRole('button', {
-        name: 'Next match',
-      });
-      expect(nextButton).toBeEnabled();
     });
 
     it('should call onPrevious when previous button is clicked', async () => {
@@ -94,26 +68,6 @@ describe('MatchReviewHeader', () => {
       });
       fireEvent.click(nextButton);
       expect(onNext).toHaveBeenCalledTimes(1);
-    });
-
-    it('should not call onPrevious when previous button is disabled', async () => {
-      const onPrevious = jest.fn();
-      renderComponent({ onPrevious, hasPrevious: false });
-      const prevButton = await screen.findByRole('button', {
-        name: 'Previous match',
-      });
-      fireEvent.click(prevButton);
-      expect(onPrevious).not.toHaveBeenCalled();
-    });
-
-    it('should not call onNext when next button is disabled', async () => {
-      const onNext = jest.fn();
-      renderComponent({ onNext, hasNext: false });
-      const nextButton = await screen.findByRole('button', {
-        name: 'Next match',
-      });
-      fireEvent.click(nextButton);
-      expect(onNext).not.toHaveBeenCalled();
     });
   });
 

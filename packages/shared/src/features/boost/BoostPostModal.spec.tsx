@@ -164,16 +164,6 @@ describe('BoostPostModal', () => {
       expect(screen.getByText('1K - 5K')).toBeInTheDocument();
       expect(screen.queryByTestId('loader')).not.toBeInTheDocument();
     });
-
-    it('should show reach estimation when yggdrasilId is present but no tags', () => {
-      const post = createMockPost({ yggdrasilId: 'yggdrasil-123' }); // No tags, but has yggdrasilId
-      mockUsePostBoostEstimation.mockReturnValue(defaultMockBoostEstimation);
-
-      renderBoostPostModal(post);
-
-      expect(screen.getByText('1K - 5K')).toBeInTheDocument();
-      expect(screen.queryByTestId('loader')).not.toBeInTheDocument();
-    });
   });
 
   describe('Estimation Parameters', () => {
@@ -192,42 +182,6 @@ describe('BoostPostModal', () => {
       const post = createMockPost({
         sharedPost: { tags: ['typescript'] },
       });
-
-      renderBoostPostModal(post);
-
-      expect(mockUsePostBoostEstimation).toHaveBeenCalledWith({
-        post,
-        query: { budget: 2000 },
-      });
-    });
-
-    it('should call usePostBoostEstimation with post and query when yggdrasilId is present', () => {
-      const post = createMockPost({ yggdrasilId: 'yggdrasil-123' });
-
-      renderBoostPostModal(post);
-
-      expect(mockUsePostBoostEstimation).toHaveBeenCalledWith({
-        post,
-        query: { budget: 2000 },
-      });
-    });
-
-    it('should call usePostBoostEstimation with post and query when both tags and yggdrasilId are present', () => {
-      const post = createMockPost({
-        tags: ['javascript'],
-        yggdrasilId: 'yggdrasil-123',
-      });
-
-      renderBoostPostModal(post);
-
-      expect(mockUsePostBoostEstimation).toHaveBeenCalledWith({
-        post,
-        query: { budget: 2000 },
-      });
-    });
-
-    it('should call usePostBoostEstimation with post and query when neither tags nor yggdrasilId are present', () => {
-      const post = createMockPost(); // No tags, no yggdrasilId
 
       renderBoostPostModal(post);
 

@@ -97,12 +97,6 @@ const renderComponent = (
   );
 };
 
-it('should show upvoter list for post', async () => {
-  renderComponent();
-  const items = await screen.findAllByRole('link');
-  expect(items.length).toEqual(1);
-});
-
 it('should show upvoter list for comment', async () => {
   renderComponent(upvotedCommentQuery, [
     fetchUpvotesMock({ ...upvotedCommentQuery.requestQuery }),

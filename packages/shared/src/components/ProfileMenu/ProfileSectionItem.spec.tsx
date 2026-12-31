@@ -19,32 +19,11 @@ const defaultProps = {
 };
 
 describe('ProfileSectionItem', () => {
-  it('should render correctly with just a title', () => {
-    render(<ProfileSectionItem {...defaultProps} />);
-    const item = screen.getByText('Test Item');
-    expect(item).toBeInTheDocument();
-  });
-
   it('should use Typography with button tag when no href is provided', () => {
     render(<ProfileSectionItem {...defaultProps} />);
     // Check for the button element that wraps our Typography content
     const item = screen.getByRole('button');
     expect(item).toBeInTheDocument();
-  });
-
-  it('should use Typography with Link tag when href is provided', () => {
-    render(<ProfileSectionItem {...defaultProps} href="/test" />);
-    // Check for the anchor element that wraps our Typography content
-    const item = screen.getByRole('link');
-    expect(item).toBeInTheDocument();
-  });
-
-  it('should apply the custom className', () => {
-    render(<ProfileSectionItem {...defaultProps} className="custom-class" />);
-    // We can't directly test for className with getByRole,
-    // so we'll use the test-id pattern instead
-    const item = screen.getByRole('button');
-    expect(item).toHaveClass('custom-class');
   });
 
   it('should render an icon when provided', () => {

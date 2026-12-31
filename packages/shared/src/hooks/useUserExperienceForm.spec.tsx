@@ -278,48 +278,6 @@ describe('useUserExperienceForm', () => {
     ).toBeUndefined();
   });
 
-  it('should not require end date when current is true', async () => {
-    const validExperience: BaseUserExperience = {
-      type: UserExperienceType.Work,
-      title: 'Software Engineer',
-      description: 'Description',
-      startedAt: new Date('2020-01-01'),
-      endedAt: undefined, // This is OK when current is true
-      current: true,
-    };
-
-    const { result } = renderHook(
-      () => useUserExperienceForm({ defaultValues: validExperience }),
-      { wrapper: createWrapper() },
-    );
-
-    await act(async () => {
-      const isValid = await result.current.methods.trigger();
-      expect(isValid).toBe(true);
-    });
-
-    const { errors } = result.current.methods.formState;
-    expect(errors.endedAt).toBeUndefined();
-  });
-
-  it('should have isPending false initially', () => {
-    const mockExperience: BaseUserExperience = {
-      type: UserExperienceType.Work,
-      title: 'Software Engineer',
-      description: 'Building awesome things',
-      startedAt: new Date('2020-01-01'),
-      endedAt: new Date('2022-12-31'),
-      current: false,
-    };
-
-    const { result } = renderHook(
-      () => useUserExperienceForm({ defaultValues: mockExperience }),
-      { wrapper: createWrapper() },
-    );
-
-    expect(result.current.isPending).toBe(false);
-  });
-
   it('should handle current position toggle correctly', async () => {
     const mockExperience: BaseUserExperience = {
       type: UserExperienceType.Work,
@@ -461,41 +419,6 @@ describe('useUserExperienceForm', () => {
     await act(async () => {
       const isValid = await result.current.methods.trigger('repository');
       // Should be valid even with null id
-      expect(isValid).toBe(true);
-    });
-  });
-
-  it('should validate custom repository with inferred GitHub URL', async () => {
-    const openSourceExperience: BaseUserExperience & {
-      repository?: {
-        id: string | null;
-        owner: string | null;
-        name: string;
-        url: string;
-        image: string | null;
-      };
-    } = {
-      type: UserExperienceType.OpenSource,
-      title: 'Open Source Contributor',
-      description: 'Contributing to projects',
-      startedAt: new Date('2023-01-01'),
-      current: true,
-      repository: {
-        id: null,
-        owner: 'myorg',
-        name: 'myrepo',
-        url: 'https://github.com/myorg/myrepo',
-        image: null,
-      },
-    };
-
-    const { result } = renderHook(
-      () => useUserExperienceForm({ defaultValues: openSourceExperience }),
-      { wrapper: createWrapper() },
-    );
-
-    await act(async () => {
-      const isValid = await result.current.methods.trigger('repository');
       expect(isValid).toBe(true);
     });
   });

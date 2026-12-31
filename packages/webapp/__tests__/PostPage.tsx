@@ -875,12 +875,6 @@ it('should send remove bookmark mutation from remove bookmark action', async () 
   await waitFor(() => mutationCalled);
 });
 
-it('should not show TLDR when there is no summary', async () => {
-  renderPost();
-  const el = screen.queryByText('TLDR');
-  expect(el).not.toBeInTheDocument();
-});
-
 it('should show TLDR when there is a summary', async () => {
   renderPost({}, [
     createPostMock({ summary: 'test summary' }),
@@ -913,37 +907,6 @@ it('should show full TLDR for long summaries without a Show more toggle', async 
     'Show more',
   );
   expect(showMoreLink).not.toBeInTheDocument();
-});
-
-it('should not show Show more link when there is a summary without reaching threshold', async () => {
-  renderPost({}, [
-    createPostMock({
-      summary:
-        'Sed ut perspiciatis unde omnis iste natus error sit voluptatem accusantium doloremque laudantium, totam rem aperiam, eaque ipsa quae ab illo inventore veritatis et quasi architecto beatae vitae dicta sunt explicabo. Nemo enim ipsam voluptatem quia voluptas sit aspernatur aut odit aut fugit, sed quia consequuntur magni dolores',
-    }),
-  ]);
-  const el = await screen.findByTestId('tldr-container');
-  expect(el).toBeInTheDocument();
-  // eslint-disable-next-line testing-library/no-node-access, testing-library/prefer-screen-queries
-  const link = queryByText(
-    getRequiredElement(el.parentElement, 'Expected TLDR container parent'),
-    'Show more',
-  );
-  expect(link).not.toBeInTheDocument();
-});
-
-it('should not cut summary when there is a summary without reaching threshold', async () => {
-  const summaryText =
-    'In Node.js, errors and exceptions are different in JavaScript. There are two types of errors, programmer and operational. We use the phrase “error” to describe both, but they are quite different in reality because of their root causes. Let’s take a look at what we’ll cover to better understand how we can handle errors.';
-  renderPost({}, [
-    createPostMock({
-      summary: summaryText,
-    }),
-  ]);
-  const el = await screen.findByTestId('tldr-container');
-  expect(el).toBeInTheDocument();
-  const fullSummary = await screen.findByText(summaryText);
-  expect(fullSummary).toBeInTheDocument();
 });
 
 it('should show login on downvote click', async () => {

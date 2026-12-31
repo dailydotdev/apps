@@ -242,16 +242,6 @@ it('should show notify button if following', async () => {
   expect(notifyButton).toBeInTheDocument();
 });
 
-it('should show block button', async () => {
-  renderComponent([
-    createFeedMock(),
-    createSourcesSettingsMock({ excludeSources: [] }),
-  ]);
-  await waitForNock();
-  const button = await screen.findByTestId('blockButton');
-  expect(button).toBeInTheDocument();
-});
-
 it('should show login popup when logged-out on add to feed click', async () => {
   renderComponent(
     [

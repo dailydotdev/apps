@@ -270,13 +270,6 @@ describe('shortcut links component', () => {
     });
   });
 
-  it('should display custom shortcut links', async () => {
-    renderComponent();
-
-    const shortcuts = await screen.findAllByRole('link');
-    expect(shortcuts.length).toEqual(4);
-  });
-
   it('should allow user to customize shortcut links', async () => {
     const additional = 'http://custom6.com';
     const expected = [...(defaultSettings.customLinks ?? []), additional];

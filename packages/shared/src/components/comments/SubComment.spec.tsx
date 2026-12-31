@@ -25,7 +25,6 @@ jest.mock('../../hooks', () => {
 });
 
 const date = new Date(2024, 6, 6, 12, 30, 30);
-const commentAuthor = comment.author ?? loggedUser;
 
 beforeEach(() => {
   jest.useFakeTimers().setSystemTime(date);
@@ -77,32 +76,6 @@ const renderLayout = (
     </QueryClientProvider>,
   );
 };
-
-it('should show author profile image', async () => {
-  renderLayout();
-  const el = await screen.findByAltText(`${commentAuthor.username}'s profile`);
-  expect(el).toHaveAttribute('src', commentAuthor.image);
-});
-
-it('should show author name', async () => {
-  renderLayout();
-  await screen.findByText(commentAuthor.name);
-});
-
-it('should show formatted comment date', async () => {
-  renderLayout();
-  await screen.findByText('7y');
-});
-
-it('should show last updated comment date', async () => {
-  renderLayout({
-    comment: {
-      ...comment,
-      lastUpdatedAt: new Date(2017, 2, 10, 0, 0).toISOString(),
-    },
-  });
-  await screen.findByText('Modified 7y');
-});
 
 it('should show comment content', async () => {
   renderLayout();

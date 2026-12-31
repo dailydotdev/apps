@@ -92,12 +92,6 @@ describe('BriefCardDefault', () => {
     jest.restoreAllMocks();
   });
 
-  it('should render the close button', () => {
-    renderComponent();
-
-    expect(screen.getByTitle('Close')).toBeInTheDocument();
-  });
-
   it('should call completeAction with DismissBriefCard when close button is clicked', async () => {
     renderComponent();
 

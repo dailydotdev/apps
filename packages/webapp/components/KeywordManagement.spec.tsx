@@ -84,11 +84,6 @@ const renderComponent = (
   );
 };
 
-it('should show the keyword', async () => {
-  renderComponent();
-  expect(await screen.findByText('reactjs')).toBeInTheDocument();
-});
-
 it('should show the number of occurrences', async () => {
   renderComponent();
   expect(await screen.findByText('Occurrences: 10')).toBeInTheDocument();

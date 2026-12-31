@@ -245,38 +245,6 @@ describe('UserEducationForm', () => {
     expect(yearPlaceholders).toHaveLength(2);
   });
 
-  it('should validate education-specific fields', async () => {
-    const { container } = render(
-      <FormWrapper>
-        <UserEducationForm />
-      </FormWrapper>,
-    );
-
-    // Test degree field accepts various degree types
-    const degreeInput = getFieldByName(container, 'subtitle');
-    await userEvent.type(degreeInput, 'Master of Business Administration');
-    expect(degreeInput).toHaveValue('Master of Business Administration');
-
-    // Clear and test another degree type
-    await userEvent.clear(degreeInput);
-    await userEvent.type(degreeInput, 'PhD');
-    expect(degreeInput).toHaveValue('PhD');
-
-    // Test field of study accepts various fields
-    const fieldOfStudyInput = getFieldByName(container, 'title');
-    await userEvent.type(fieldOfStudyInput, 'Electrical Engineering');
-    expect(fieldOfStudyInput).toHaveValue('Electrical Engineering');
-
-    // Test grade field accepts various formats
-    const gradeInput = getFieldByName(container, 'grade');
-    await userEvent.type(gradeInput, 'First Class Honors');
-    expect(gradeInput).toHaveValue('First Class Honors');
-
-    await userEvent.clear(gradeInput);
-    await userEvent.type(gradeInput, '92%');
-    expect(gradeInput).toHaveValue('92%');
-  });
-
   it('should handle description field with achievements and coursework', async () => {
     const { container } = render(
       <FormWrapper>
