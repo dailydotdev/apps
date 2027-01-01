@@ -1068,7 +1068,7 @@ describe('boot refetch on window focus', () => {
 
   it('should not refetch boot on focus within the interval', async () => {
     await renderLoggedIn();
-    await focusWindowAfter(ONE_MINUTE);
+    await focusWindowAfter(BOOT_FOCUS_REFETCH_INTERVAL / 2);
     expect(getBootData).toHaveBeenCalledTimes(1);
   });
 
@@ -1089,7 +1089,7 @@ describe('boot refetch on window focus', () => {
         BOOT_LOCAL_KEY,
         JSON.stringify({ ...getStoredBootData(), user }),
       );
-      await focusWindowAfter(ONE_MINUTE);
+      await focusWindowAfter(BOOT_FOCUS_REFETCH_INTERVAL / 2);
       expect(getBootData).toHaveBeenCalledTimes(2);
     },
   );
