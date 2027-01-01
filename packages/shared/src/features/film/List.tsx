@@ -15,7 +15,6 @@ interface ListProps {
   getTitle: (id: SceneId) => string;
   onPick: (id: SceneId, part: number) => void;
   header?: ReactNode;
-  className?: string;
 }
 
 /** How much of the list stays in sight around the row that plays. */
@@ -29,7 +28,6 @@ export const List = ({
   getTitle,
   onPick,
   header,
-  className,
 }: ListProps): ReactElement => {
   const ref = useRef<HTMLDivElement>(null);
   const isReduced = usePrefersReducedMotion();
@@ -72,7 +70,6 @@ export const List = ({
       className={classNames(
         styles.list,
         'flex min-h-0 flex-1 shrink flex-col gap-4 overflow-y-auto overscroll-contain px-3 pb-10',
-        className,
       )}
     >
       {header}

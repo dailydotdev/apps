@@ -486,6 +486,7 @@ export enum LogEvent {
   PickWhatsOffChoice = 'pick whats off choice',
   // End Feed explain
   SetHighlightsPlacement = 'set highlights placement',
+  SetHighlightsView = 'set highlights view',
   InstallPWA = 'install pwa',
   // Start Share
   ShareProfile = 'share profile',

@@ -84,6 +84,8 @@ interface HighlightsFilmProps {
   onFail: () => void;
   /** On a phone these stand over the film, in place of the page's header. */
   tabs?: ReactNode;
+  /** Goes to the list. */
+  viewButton?: ReactNode;
 }
 
 export const HighlightsFilm = ({
@@ -92,6 +94,7 @@ export const HighlightsFilm = ({
   startId,
   onFail,
   tabs,
+  viewButton,
 }: HighlightsFilmProps): ReactElement => {
   const { user, isAuthReady } = useAuthContext();
   const client = useQueryClient();
@@ -184,6 +187,7 @@ export const HighlightsFilm = ({
       onUpdatePost={onUpdatePost}
       onFail={onFail}
       tabs={tabs}
+      viewButton={viewButton}
       listHeader={
         channel?.digest && (
           <DigestCTA

@@ -36,6 +36,8 @@ export type SettingsFlags = {
   defaultWriteTab?: WriteFormTab;
   legacyPostLayoutOptOut?: boolean;
   highlightCardsOptOut?: boolean;
+  // Happening Now as a list instead of a film.
+  highlightsFilmOptOut?: boolean;
   // Persists that the user chose to enable reader permissions from an install
   // prompt. Future read clicks skip the prompt and open the reader modal
   // directly unless the user later opts out.

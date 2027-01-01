@@ -38,12 +38,6 @@ export const getNext = (
         .find((other) => !isAdId(other) || !seen.includes(other)) ??
       getEndId(part));
 
-/** The stories from here to the end of the list, with this one. */
-export const countLeft = (playlist: Playlist, { part, id }: Progress): number =>
-  isEndId(id)
-    ? 0
-    : playlist[part].slice(playlist[part].indexOf(id)).filter(isStoryId).length;
-
 export const markSeen = (progress: Progress, id: SceneId): Progress =>
   progress.seen.includes(id) || isEndId(id)
     ? progress

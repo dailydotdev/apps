@@ -30,6 +30,7 @@ import { Chips, ShellRow, ShellRowKind } from '../shell/ShellRow';
 import { CopyHighlightsLink } from './CopyHighlightsLink';
 import { DigestCTA } from './DigestCTA';
 import { HighlightItem } from './HighlightItem';
+import { HighlightsViewButton } from './HighlightsViewButton';
 import { useHighlightsFilm } from './useHighlightsFilm';
 
 const HighlightsFilm = dynamic(
@@ -198,7 +199,7 @@ export const HighlightsPage = (): ReactElement => {
   const activeTab = isAllTab
     ? ALL_HIGHLIGHTS_LABEL
     : (channelLabel ?? MAJOR_HEADLINES_LABEL);
-  const { isFilm, onFail } = useHighlightsFilm(activeTab);
+  const { isFilm, onToggle, onFail } = useHighlightsFilm(activeTab);
   const { isLoggedIn } = useAuthContext();
   // Signed out, the header stays for its ways to log in and get the app.
   const isPhoneFilm = useIsPhoneNow() && isLoggedIn && isFilm;
@@ -212,7 +213,7 @@ export const HighlightsPage = (): ReactElement => {
     })),
   ];
 
-  const filmTabs = isPhoneFilm && (
+  const chips = (
     <ShellRow kind={ShellRowKind.Chips}>
       <Chips
         items={tabs.map(({ label, url }) => ({
@@ -224,6 +225,11 @@ export const HighlightsPage = (): ReactElement => {
         }))}
       />
     </ShellRow>
+  );
+
+  const filmTabs = isPhoneFilm && chips;
+  const viewButton = onToggle && (
+    <HighlightsViewButton isFilm={isFilm} onToggle={onToggle} />
   );
 
   const navId = useId();
@@ -281,10 +287,10 @@ export const HighlightsPage = (): ReactElement => {
           </SquadDirectoryNavbar>
           {/* `ml-6` clears the navbar's overflow arrow, which is positioned
               just past the end of the pill list. */}
-          <CopyHighlightsLink
-            className="ml-6 shrink-0"
-            origin={Origin.HappeningNow}
-          />
+          <div className="ml-6 flex shrink-0 items-center gap-1">
+            {viewButton}
+            <CopyHighlightsLink origin={Origin.HappeningNow} />
+          </div>
         </header>
       )}
       <main
@@ -299,11 +305,20 @@ export const HighlightsPage = (): ReactElement => {
             <h1 className="feed-highlights-title-gradient font-bold typo-large-title">
               Happening Now
             </h1>
-            <CopyHighlightsLink
-              className="ml-auto"
-              origin={Origin.HappeningNow}
-            />
+            <div className="ml-auto flex items-center gap-1">
+              {!isFilm && !isPhone && viewButton}
+              <CopyHighlightsLink origin={Origin.HappeningNow} />
+            </div>
           </header>
+        )}
+        {/* The film's own row, with the way back to it. */}
+        {isPhone && !!viewButton && !isFilm && (
+          <div className="flex items-center">
+            <div className="min-w-0 flex-1 [mask-image:linear-gradient(to_right,black_calc(100%-1rem),transparent)]">
+              {chips}
+            </div>
+            <div className="mx-2">{viewButton}</div>
+          </div>
         )}
         <TabContainer
           controlledActive={activeTab}
@@ -330,6 +345,7 @@ export const HighlightsPage = (): ReactElement => {
                   startId={expandedId}
                   onFail={onFail}
                   tabs={filmTabs}
+                  viewButton={viewButton}
                 />
               ) : (
                 <MajorHeadlinesTab
@@ -349,6 +365,7 @@ export const HighlightsPage = (): ReactElement => {
                   startId={expandedId}
                   onFail={onFail}
                   tabs={filmTabs}
+                  viewButton={viewButton}
                 />
               ) : (
                 <AllHighlightsTab active={isAllTab} expandedId={expandedId} />
@@ -366,6 +383,7 @@ export const HighlightsPage = (): ReactElement => {
                     startId={expandedId}
                     onFail={onFail}
                     tabs={filmTabs}
+                    viewButton={viewButton}
                   />
                 ) : (
                   <ChannelTab channel={ch} expandedId={expandedId} />
