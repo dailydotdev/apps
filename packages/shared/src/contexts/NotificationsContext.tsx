@@ -10,6 +10,7 @@ import React, {
 export interface NotificationsContextData {
   unreadCount: number;
   isNotificationsReady?: boolean;
+  setUnreadCount: (value: number) => void;
   clearUnreadCount: () => void;
   incrementUnreadCount: (value?: number) => void;
 }
@@ -39,31 +40,36 @@ export const NotificationsContextProvider = ({
     setCurrentUnreadCount(unreadCount);
   }, [unreadCount]);
 
-  const clearUnreadCount = useCallback(() => {
-    setCurrentUnreadCount(0);
-    onUpdateUnreadCount?.(0);
-  }, [onUpdateUnreadCount]);
+  const setUnreadCount = useCallback(
+    (value: number) => {
+      setCurrentUnreadCount(value);
+      onUpdateUnreadCount?.(value);
+    },
+    [onUpdateUnreadCount],
+  );
+
+  const clearUnreadCount = useCallback(
+    () => setUnreadCount(0),
+    [setUnreadCount],
+  );
 
   const incrementUnreadCount = useCallback(
-    (value = 1) => {
-      const nextUnreadCount = currentUnreadCount + value;
-
-      setCurrentUnreadCount(nextUnreadCount);
-      onUpdateUnreadCount?.(nextUnreadCount);
-    },
-    [currentUnreadCount, onUpdateUnreadCount],
+    (value = 1) => setUnreadCount(currentUnreadCount + value),
+    [currentUnreadCount, setUnreadCount],
   );
 
   const data = useMemo<NotificationsContextData>(
     () => ({
       isNotificationsReady,
       unreadCount: currentUnreadCount,
+      setUnreadCount,
       clearUnreadCount,
       incrementUnreadCount,
     }),
     [
       isNotificationsReady,
       currentUnreadCount,
+      setUnreadCount,
       clearUnreadCount,
       incrementUnreadCount,
     ],

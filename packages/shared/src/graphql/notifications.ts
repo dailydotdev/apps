@@ -171,6 +171,12 @@ export type NewNotification = Pick<
   | 'numTotalAvatars'
 >;
 
+export const UNREAD_NOTIFICATIONS_COUNT_QUERY = gql`
+  query UnreadNotificationsCount {
+    unreadNotificationsCount
+  }
+`;
+
 export const NEW_NOTIFICATIONS_SUBSCRIPTION = gql`
   subscription NewNotification {
     newNotification {
