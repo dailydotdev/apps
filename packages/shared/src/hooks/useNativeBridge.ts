@@ -10,9 +10,10 @@ import {
   postNativeMessage,
   setNativeHandlers,
 } from '../lib/nativeBridge';
-import { refreshPage } from '../components/shell/shellRefresh';
+import { refreshPage, refreshShell } from '../components/shell/shellRefresh';
 import {
   hasOpenLayer,
+  isReadingOpen,
   requestReadingClose,
 } from '../components/shell/readingStore';
 import {
@@ -20,7 +21,13 @@ import {
   owningRoot,
   ShellRoot,
 } from '../components/shell/shellNav';
+import { revealShell } from '../components/shell/useShellScroll';
+import { THIRTY_MINUTES } from '../lib/time';
 import { useReadingStreak } from './streaks/useReadingStreak';
+import { useRefreshUnreadCount } from './useRefreshUnreadCount';
+
+// Away this long, a member comes back to new posts instead of their place.
+export const FEED_REFRESH_AFTER = THIRTY_MINUTES;
 
 // What a back press closes before history moves: the reading drawer, then
 // the top-most sheet, menu or dialog.
@@ -53,6 +60,7 @@ export const useNativeBridge = (): void => {
   const { streak, isStreaksEnabled } = useReadingStreak();
   const lastStreak = useRef<number>(undefined);
   const [inWrapper, setInWrapper] = useState(false);
+  const refreshUnreadCount = useRefreshUnreadCount();
 
   useEffect(() => {
     setInWrapper(isAndroidApp || isIOSNative());
@@ -63,11 +71,45 @@ export const useNativeBridge = (): void => {
       return undefined;
     }
     setNativeHandlers({
-      refresh: () => refreshPage(queryClient).then(() => true),
+      refresh: () =>
+        Promise.all([refreshPage(queryClient), refreshUnreadCount()]).then(
+          () => true,
+        ),
       back: closeTopLayer,
     });
     return () => setNativeHandlers(null);
-  }, [inWrapper, queryClient]);
+  }, [inWrapper, queryClient, refreshUnreadCount]);
+
+  useEffect(() => {
+    if (!inWrapper) {
+      return undefined;
+    }
+    let hiddenAt: number | undefined;
+    const onVisibilityChange = () => {
+      if (document.visibilityState === 'hidden') {
+        hiddenAt = Date.now();
+        return;
+      }
+      const isStale =
+        hiddenAt !== undefined && Date.now() - hiddenAt >= FEED_REFRESH_AFTER;
+      hiddenAt = undefined;
+      if (
+        !isStale ||
+        !isRootView(owningRoot(router.pathname), router.pathname) ||
+        isReadingOpen() ||
+        hasOpenLayer()
+      ) {
+        return;
+      }
+      revealShell();
+      window.scrollTo({ top: 0 });
+      refreshShell(queryClient);
+    };
+    document.addEventListener('visibilitychange', onVisibilityChange);
+
+    return () =>
+      document.removeEventListener('visibilitychange', onVisibilityChange);
+  }, [inWrapper, queryClient, router.pathname]);
 
   useEffect(() => {
     if (!inWrapper) {
