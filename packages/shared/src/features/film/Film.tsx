@@ -7,12 +7,8 @@ import {
   ButtonSize,
   ButtonVariant,
 } from '../../components/buttons/Button';
-import { CardAction } from '../../components/buttons/CardAction';
 import { AdSlot } from '../../components/cards/ad/common/AdSlot';
-import { Drawer } from '../../components/drawers/Drawer';
-import { HamburgerIcon } from '../../components/icons/Hamburger';
 import { PlayIcon } from '../../components/icons/Play';
-import { RootPortal } from '../../components/tooltips/Portal';
 import { RelativeTime } from '../../components/utilities/RelativeTime';
 import { useLaptopLayout } from '../../hooks/layout/useLaptopLayout';
 import { useIsPhoneNow } from '../../hooks/useViewSize';
@@ -35,7 +31,7 @@ import { List } from './List';
 import { OpenPost } from './OpenPost';
 import { PostSheet } from './PostSheet';
 import { AdButtons, AdTracking } from './PlayingAd';
-import { countLeft, start } from './playlist';
+import { start } from './playlist';
 import type { Progress } from './playlist';
 import { createReel } from './reel';
 import { Segments } from './Segments';
@@ -65,6 +61,8 @@ export interface FilmProps {
   onFail: () => void;
   /** On top of the picture, on a phone. */
   tabs?: ReactNode;
+  /** Next to the tabs, where there is no list beside the film. */
+  viewButton?: ReactNode;
   /** Above the list. */
   listHeader?: ReactNode;
 }
@@ -122,13 +120,13 @@ export const Film = ({
   onUpdatePost,
   onFail,
   tabs,
+  viewButton,
   listHeader,
 }: FilmProps): ReactElement => {
   const client = useQueryClient();
   const filmRef = useRef<HTMLDivElement>(null);
   const stageRef = useRef<HTMLElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
-  const [isListOpen, setIsListOpen] = useState(false);
   const [isPostOpen, setIsPostOpen] = useState(false);
   const [progress, setProgress] = useState(() =>
     findProgress(parts, feedName, startId),
@@ -160,7 +158,7 @@ export const Film = ({
     onProgress: setProgress,
     isReduced,
     getIsCovered: isLayerOpen,
-    pictured: isLaptop || isListOpen ? playlist.flat() : [],
+    pictured: isLaptop ? playlist.flat() : [],
     onFail,
   });
   const { canvasKey, onFrame, read } = player;
@@ -169,7 +167,6 @@ export const Film = ({
   const ad = reel.ads.get(id);
   const isEnd = isEndId(id);
   const isOpen = !!story && progress.isReading;
-  const left = countLeft(playlist, progress);
   const { logStory, logAd, logMove, getExtra } = useFilmLog({
     feedName,
     origin,
@@ -301,10 +298,8 @@ export const Film = ({
       onPick={(row, rowPart) => {
         logMove('jump', 'list');
         player.jumpTo(row, rowPart);
-        setIsListOpen(false);
       }}
       header={listHeader}
-      className={isLaptop ? undefined : '!px-1'}
     />
   );
   // On a phone the buttons wait until somebody reads.
@@ -586,20 +581,8 @@ export const Film = ({
           <div className={classNames(styles.tabs, 'min-w-0 flex-1 shrink')}>
             {tabs}
           </div>
-          <CardAction
-            icon={<HamburgerIcon />}
-            label={`${left} left, open the list`}
-            onClick={() => setIsListOpen(true)}
-            className="mx-2"
-          />
+          {!!viewButton && <div className="mx-2">{viewButton}</div>}
         </div>
-      )}
-      {!isLaptop && (
-        <RootPortal>
-          <Drawer isOpen={isListOpen} onClose={() => setIsListOpen(false)}>
-            {list}
-          </Drawer>
-        </RootPortal>
       )}
       {isPhone && story && (isOpen || isPostOpen) && (
         <PostSheet

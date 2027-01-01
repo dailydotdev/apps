@@ -6,6 +6,8 @@ import { useRouter } from 'next/router';
 import { TestBootProvider } from '../../../__tests__/helpers/boot';
 import type { HighlightsPageData } from '../../graphql/highlights';
 import { HIGHLIGHTS_PAGE_QUERY_KEY } from '../../graphql/highlights';
+import type { SettingsFlags } from '../../graphql/settings';
+import type { SettingsContextData } from '../../contexts/SettingsContext';
 import { canPlayFilm } from '../../features/film/canPlayFilm';
 import { useLaptopLayout } from '../../hooks/layout/useLaptopLayout';
 import { HighlightsPage } from './HighlightsPage';
@@ -56,7 +58,16 @@ const pageData: HighlightsPageData = {
   ],
 };
 
-const renderComponent = (pathname = '/highlights') => {
+const renderComponent = (
+  pathname = '/highlights',
+  {
+    settings,
+    logEvent = jest.fn(),
+  }: {
+    settings?: Partial<SettingsContextData>;
+    logEvent?: jest.Mock;
+  } = {},
+) => {
   jest.mocked(useRouter).mockReturnValue({
     pathname,
     asPath: pathname,
@@ -70,7 +81,7 @@ const renderComponent = (pathname = '/highlights') => {
   client.setQueryData(HIGHLIGHTS_PAGE_QUERY_KEY, pageData);
 
   return render(
-    <TestBootProvider client={client}>
+    <TestBootProvider client={client} settings={settings} log={{ logEvent }}>
       <HighlightsPage />
     </TestBootProvider>,
   );
@@ -126,5 +137,41 @@ describe('HighlightsPage', () => {
     fireEvent.click(film);
 
     expect(screen.getByText('The first highlight')).toBeInTheDocument();
+  });
+
+  it('should go to the list and remember it', async () => {
+    mockUseLaptopLayout.mockReturnValue(true);
+    jest.mocked(canPlayFilm).mockReturnValue(true);
+    const updateFlag = jest.fn();
+    const logEvent = jest.fn();
+    renderComponent('/highlights', { settings: { updateFlag }, logEvent });
+
+    fireEvent.click(
+      await screen.findByRole('button', { name: 'Show as a list' }),
+    );
+
+    expect(updateFlag).toHaveBeenCalledWith('highlightsFilmOptOut', true);
+    expect(logEvent).toHaveBeenCalledWith(
+      expect.objectContaining({
+        event_name: 'set highlights view',
+        target_id: 'list',
+      }),
+    );
+  });
+
+  it('should open as a list for somebody who chose it', async () => {
+    mockUseLaptopLayout.mockReturnValue(false);
+    jest.mocked(canPlayFilm).mockReturnValue(true);
+    renderComponent('/highlights', {
+      settings: { flags: { highlightsFilmOptOut: true } as SettingsFlags },
+    });
+
+    expect(
+      await screen.findByRole('button', { name: 'Play as a film' }),
+    ).toBeInTheDocument();
+    expect(screen.getByText('The first highlight')).toBeInTheDocument();
+    expect(
+      screen.queryByRole('button', { name: 'The film' }),
+    ).not.toBeInTheDocument();
   });
 });
