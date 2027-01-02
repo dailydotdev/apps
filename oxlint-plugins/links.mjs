@@ -129,10 +129,74 @@ const usernameFallback = {
   },
 };
 
+// `webappUrl` is "/" on the webapp and a full address only in the extension.
+const isWebappUrl = (node) =>
+  node?.name === 'webappUrl' ||
+  node?.property?.name === 'NEXT_PUBLIC_WEBAPP_URL';
+
+const startsWithWebappUrl = (node) => {
+  switch (node?.type) {
+    case 'TemplateLiteral':
+      return (
+        node.quasis[0].value.raw === '' && isWebappUrl(node.expressions[0])
+      );
+    case 'LogicalExpression':
+      return startsWithWebappUrl(node.left) || startsWithWebappUrl(node.right);
+    case 'ConditionalExpression':
+      return (
+        startsWithWebappUrl(node.consequent) ||
+        startsWithWebappUrl(node.alternate)
+      );
+    default:
+      return isWebappUrl(node);
+  }
+};
+
+// Where a path is no use: `link` is what people share or copy, `url` and
+// `canonical` are read by other sites, and `new URL` throws without a base.
+const absoluteNames = new Set(['link', 'url', 'canonical']);
+
+const absoluteUrl = {
+  meta: {
+    type: 'problem',
+    schema: [],
+    messages: {
+      relative:
+        'This needs a full address, but `webappUrl` is only "/" on the webapp. Use getAbsoluteWebappUrl() for links people share, or getAppOrigin() in page metadata.',
+    },
+  },
+  create(context) {
+    const check = (node) => {
+      if (startsWithWebappUrl(node)) {
+        context.report({ node, messageId: 'relative' });
+      }
+    };
+
+    return {
+      Property(node) {
+        if (absoluteNames.has(node.key.name)) {
+          check(node.value);
+        }
+      },
+      JSXAttribute(node) {
+        if (absoluteNames.has(node.name.name)) {
+          check(node.value?.expression);
+        }
+      },
+      NewExpression(node) {
+        if (node.callee.name === 'URL' && node.arguments.length === 1) {
+          check(node.arguments[0]);
+        }
+      },
+    };
+  },
+};
+
 export default {
   meta: { name: 'links' },
   rules: {
     'no-trigger-around-link': noTriggerAroundLink,
     'username-fallback': usernameFallback,
+    'absolute-url': absoluteUrl,
   },
 };

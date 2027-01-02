@@ -3,7 +3,7 @@ import React from 'react';
 import { useRouter } from 'next/router';
 import { BasePaymentProvider } from './BasePaymentProvider';
 import type { OpenCheckoutProps } from './context';
-import { webappUrl } from '../../lib/constants';
+import { getAbsoluteWebappUrl } from '../../lib/links';
 import { PurchaseType } from '../../graphql/paddle';
 
 export const ChromeExtensionProvider = ({
@@ -25,8 +25,7 @@ export const ChromeExtensionProvider = ({
       params.append('discountId', discountId);
     }
 
-    const url = new URL(`${webappUrl}plus/payment?${params.toString()}`);
-    router.push(url.toString());
+    router.push(getAbsoluteWebappUrl(`plus/payment?${params.toString()}`));
   };
 
   return (
