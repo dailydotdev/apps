@@ -647,6 +647,7 @@
     ],
     "links/no-trigger-around-link": "error",
     "links/username-fallback": "error",
+    "links/absolute-url": "error",
     "page-weight/no-static-heavy-import": [
       "error",
       {
@@ -972,9 +973,11 @@
       ],
       "jsPlugins": [
         "eslint-plugin-testing-library",
-        "eslint-plugin-jest-dom"
+        "eslint-plugin-jest-dom",
+        "./oxlint-plugins/tests.mjs"
       ],
       "rules": {
+        "tests/wait-for-assertion": "error",
         "tailwindcss/no-custom-classname": "off",
         "jest-dom/prefer-empty": [
           "error"
