@@ -1,7 +1,7 @@
 import createDOMPurify, { type DOMPurify } from 'dompurify';
 import type { GetServerSidePropsContext } from 'next/dist/types';
 import type { NextRouter } from 'next/router';
-import { AFTER_AUTH_PARAM } from '../../../components/auth/common';
+import { AFTER_AUTH_PARAM } from '../../../lib/auth';
 import { getPathnameWithQuery, getSameOriginPath } from '../../../lib/links';
 
 let purify: DOMPurify | undefined;

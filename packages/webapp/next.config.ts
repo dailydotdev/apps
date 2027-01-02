@@ -234,6 +234,10 @@ const nextConfig: NextConfig = {
         // GrowthBook's visual editor experiments, which boot never sends.
         // eslint-disable-next-line no-param-reassign
         config.resolve.alias['dom-mutator'] = false;
+        // GrowthBook's own fetching and streaming of features. Ours come with
+        // boot, and nothing in the browser gives GrowthBook a client key.
+        // eslint-disable-next-line no-param-reassign
+        config.resolve.alias['./feature-repository.mjs'] = false;
       }
 
       // Below Next's own groups and webpack's defaults, so it only takes what
@@ -253,6 +257,14 @@ const nextConfig: NextConfig = {
           enforce: true,
           reuseExistingChunk: true,
         };
+      }
+
+      if (!isServer && !dev) {
+        config.module.rules.push({
+          test: /[\\/]react-syntax-highlighter[\\/]dist[\\/]esm[\\/].*\.js$/,
+          enforce: 'pre',
+          use: [{ loader: resolve('./dropChunkNamesLoader.js') }],
+        });
       }
 
       if (!isServer && !dev && config.optimization.splitChunks) {

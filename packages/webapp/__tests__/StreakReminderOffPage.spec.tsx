@@ -22,7 +22,7 @@ import { NotificationType } from '@dailydotdev/shared/src/components/notificatio
 import { TOAST_NOTIF_KEY } from '@dailydotdev/shared/src/hooks/useToastNotification';
 import type { ToastNotification } from '@dailydotdev/shared/src/hooks/useToastNotification';
 import { LogEvent, TargetType } from '@dailydotdev/shared/src/lib/log';
-import { AFTER_AUTH_PARAM } from '@dailydotdev/shared/src/components/auth/common';
+import { AFTER_AUTH_PARAM } from '@dailydotdev/shared/src/lib/auth';
 import StreakReminderOffPage, {
   streakReminderOffFailedToast,
   streakReminderOffToast,
